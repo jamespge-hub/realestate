@@ -23,7 +23,9 @@ html[data-bar=light] #app .md-header .header-container{--hb:#fff;--hi:#111}
 #app .md-header .header-container:has(.jpn>div:is(:hover,:focus-within)>.p)::before{opacity:0}
 #app .md-header .logo{align-items:center;text-decoration:none}
 #app .md-header .logo img{transition:filter .35s}
-html:is([data-bar=light],[data-bar=sky]) #app .md-header .logo img,#app .md-header .header-container:has(.jpn>div:is(:hover,:focus-within)>.p) .logo img{filter:invert(1) hue-rotate(180deg)}
+html:is([data-bar=light],[data-bar=sky]) #app .md-header .logo img,#app .md-header .header-container:has(.jpn>div:is(:hover,:focus-within)>.p) .logo img{filter:brightness(0)}
+#app .md-header .logo{position:relative}
+#app .md-header .logo::before{content:"";position:absolute;z-index:1;left:0;top:50%;translate:0 -50%;width:180px;height:50px;background:url(https://cdn.lofty.com/image/fs/560122404876720/website/0/cmsbuild/h200_2026423_c14089d3a8b54ca7-png.webp) 50%/contain no-repeat;clip-path:inset(33.5% 54.6% 41% 39.2%);pointer-events:none}
 #app .md-header .logo::after{content:"James Page";font:26px/34px var(--serif);letter-spacing:-.01em;color:var(--hi);white-space:nowrap;border-left:2px solid var(--red);margin-left:12px;padding-left:15px;transition:color .35s}
 @media(min-width:1180px){
 #app .md-header .animation-container{display:flex!important;align-items:center;padding:0 var(--pad)!important}
@@ -50,6 +52,7 @@ html:is([data-bar=light],[data-bar=sky]) #app .md-header .logo img,#app .md-head
 @media(max-width:1179px){
 #app .md-header .logo-menu{justify-self:start;margin-left:0!important}
 #app .md-header .logo img{width:128px!important;height:36px!important;object-fit:contain!important}
+#app .md-header .logo::before{width:128px;height:36px}
 #app .md-header .logo::after{font-size:20px;line-height:26px;margin-left:9px;padding-left:11px}
 #app .md-header .menu-bar{background:var(--hi)!important}
 }
@@ -850,3 +853,8 @@ body:is(.listing,.listing-detail) #app .md-header :is(.logo,.logo-menu){height:5
 #app :is(.md-form,.md-nbr-form) :is(.disclaimer-content,.disclaimer-content p,.party-consent p){color:#555!important}
 #app :is(.md-form,.md-nbr-form) .disclaimer-content a{color:#111!important;text-decoration:underline!important}
 #app .house-status .status-text{color:#444!important}
+@media(max-width:767px){
+#app .md-house .main-title{display:block!important;height:auto!important}
+#app .md-house .main-title .mg-title{width:auto!important;margin:0 0 14px!important}
+#app .md-house .main-title .mg-more{display:inline-block!important;position:static!important;width:auto!important;margin:0 0 22px!important}
+}

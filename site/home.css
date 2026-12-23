@@ -240,6 +240,7 @@
 #app .tb-l li{grid-template-columns:minmax(0,1fr) auto!important;row-gap:10px}#app .tb-l i{grid-column:1/-1;grid-row:2}
 #app .jp-links{grid-template-columns:1fr!important}
 }
+@media(max-width:820px){.jg-info{bottom:calc(80px + env(safe-area-inset-bottom))}#app:has(.jh) .md-blog .mg-title{display:block!important;height:auto!important}#app:has(.jh) .md-blog .mg-title .mg-more{position:static!important;display:inline-block!important;width:auto!important;margin:14px 0 0!important;transform:none!important}#app .tb-b{white-space:normal;padding:14px 22px!important}}
 @media(max-width:560px){#app .tl-g{grid-template-columns:1fr!important}}
 @media(prefers-reduced-motion:reduce){.jh,.jh-word span{animation:none}.jh-word,.jh-back,.jh-front{translate:none}#app .st li a,#app:has(.jh) .featured-area-item{transition:none!important}}
 
@@ -247,4 +248,4 @@
 #app .md-testimonial.layout11 .swiper-slide{width:100%!important}
 #app .md-testimonial.layout11 .comment{margin:0 0 26px!important;padding:0!important}
 #app .md-testimonial.layout11 .comment-info{margin:0!important;padding:0!important}
-#app .md-testimonial.layout11 .review-subtitle :is(h2,h3,p,span){color:#d6d6d6!important}
+#app .md-testimonial.layout11 .review-subtitle,#app .md-testimonial.layout11 .review-subtitle *{color:#d6d6d6!important}
