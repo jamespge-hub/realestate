@@ -46,6 +46,7 @@ function place() {
   if (!sky || !sky.isConnected) return;
   const w = sky.clientWidth, h = sky.clientHeight, L = look(now.name, w, h); if (!L || !w || !h) return;
   if (now.u !== L.u) { now.u = L.u; for (const k of ['a', 'b']) sky.style.setProperty('--' + k, 'url(' + L.u + k + '.avif)'); sky.style.setProperty('--m', 'url(' + L.u + 'm.webp)'); }
+  sky.style.setProperty('--g', Math.round((Math.max(...L.r) / 1000 * L.ih * Math.max(w / L.iw, h / L.ih)) / h * 100 - 4) + '%');
   const W = $('.jp-word', sky); if (!now.word) return L;
   pen.font = '600 100px myFont-CrimsonText-SemiBold, "Crimson Text", Georgia, serif'; const m = pen.measureText(now.word), wide = m.width / 100 - .03 * now.word.length, asc = m.fontBoundingBoxAscent / 100, des = m.fontBoundingBoxDescent / 100;
   const s = Math.max(w / L.iw, h / L.ih), ox = (w - L.iw * s) / 2, tall = L.k === 't', keep = tall ? .87 : .80, hid = tall ? .36 : .46, top = (w < 1180 ? 54 : 88) + (tall ? 22 : 26), n = L.r.length - 1;
@@ -78,12 +79,12 @@ function ending() {
 }
 
 /* the header takes the ink that reads best on whatever is under it */
-const KIND = [['.jp-peak', 'over'], ['.jp-end', 'sky'], ['.jp-sc', 'over'], ['[data-ground]', ''], ['.jp-dark,.jp-section:has(.jp-faq),.md-footer', 'dark']];
+const KIND = [['.jp-peak', 'over'], ['.jp-sc', 'over'], ['[data-ground]', ''], ['.jp-dark,.jp-section:has(.jp-faq),.md-footer', 'dark']];
 let spots = [], tick = 0;
 function scan() { spots = []; const seen = new Set(); for (const [s, k] of KIND) $$(s).forEach((e) => { if (seen.has(e)) return; seen.add(e); spots.push([e, k || e.dataset.ground]); }); bar(); }
 function bar() {
   tick = 0; const y = innerWidth < 1180 ? 52 : 86; let k = 'light', best = 1e9;
-  for (const [e, v] of spots) { const b = e.getBoundingClientRect(); if (b.top <= y && b.bottom > y && b.height < best) { best = b.height; k = v; } }
+  for (const [e, v] of spots) { const b = e.getBoundingClientRect(), host = e.classList.contains('jp-sc'), t = b.top + (e.classList.contains('jp-peak') ? b.height * .24 : 0), h = host && sky ? sky.offsetHeight : b.bottom - t; if (t <= y && t + h > y && h < best) { best = h; k = v; } }
   if (!spots.length && document.body.matches('.listing,.detail')) k = 'dark';
   if (root.dataset.bar !== k) root.dataset.bar = k;
 }
