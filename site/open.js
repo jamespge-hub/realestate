@@ -3,6 +3,7 @@ import { $, $$, calm, BASE, scan, bring, spare } from './jp.js';
 self.JOK = 1;
 const sec = $('.jo'), q = (s) => $(s, sec), room = q('.jo-room'), net = navigator.connection || {}, mm = (s) => matchMedia(s);
 const small = mm('(max-width:820px)').matches, touch = mm('(hover:none)').matches, thin = net.saveData || /2g|3g/.test(net.effectiveType || '') || (navigator.deviceMemory && navigator.deviceMemory < 3);
+const apple = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.platform));
 const RAD = Math.PI / 180, E0 = 573, N1 = 4967, VX = 1.9, END = 6.4, CUT = 2.74;
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x)), mix = (a, b, t) => a + (b - a) * t, ease = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * t * (t * (t * 6 - 15) + 10); };
 const see01 = (el, o) => { const s = el.style; s.opacity = o; s.visibility = o < .02 ? 'hidden' : 'visible'; };
@@ -197,22 +198,22 @@ const html = document.documentElement, TRAVEL = 2.1, HOMES = 3.95;
 function tall(on) { if (html.classList.contains('jo-tall') === on) return; const t = sec.getBoundingClientRect(), a = t.height; html.classList.toggle('jo-tall', on); const b = sec.getBoundingClientRect().height, y = scrollY, top = y + t.top; if (!on && y > top + 4) scrollTo({ top: y >= top + a - innerHeight * .6 ? y + b - a : top, behavior: 'instant' }); else if (on && y > top + b - innerHeight * 1.2 && t.bottom < innerHeight * .75) scrollTo({ top: y + b - a, behavior: 'instant' }); }
 const flat = () => { state = 3; sec.classList.remove('on', 'in'); card.hidden = true; if (F) F.ready = false; tall(false); [lights, tagBox, home, spot].forEach((e) => see01(e, 0)); see01(text, 1); see01(shade, 1); if (!held) { dawnStill(); setD(1); } };
 const wait = setTimeout(() => { if (state < 2 && !held) { dawnStill(); setTimeout(() => { if (state < 2) setD(1); }, calm ? 0 : 5000); } }, 6500);
-/* how long one picture takes on this device, to pick how sharp it can be */
+/* how long one picture takes on this device: far too long means it keeps the still picture. Anything in between is settled by pace(), from real frames */
 async function gauge() { const g = F.gl, b = new Uint8Array(4); let best = 1e9; for (let i = 0; i < 4; i++) { const t = performance.now(); F.draw(t); g.bindFramebuffer(g.FRAMEBUFFER, null); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, b); if (i) best = Math.min(best, performance.now() - t); await new Promise((ok) => setTimeout(ok, 0)); } return best; }
 async function begin() {
   state = 1; const c = q('.jo-view');
   try {
     if (!able()) throw 0;
     warm(); await bring('flight.js'); await bring('skies.js'); const K = window.CentralOregonFlight;
-    F = new K(c, { ...FILES, towns: BOX.map((b) => ({ src: GEO + S0 + b[0] + '.avif', box: [b[1], b[2], b[1] + b[3] * 1000, b[2] + b[3] * 1000] })) }, Object.assign({ pixels: small ? 950000 : 2100000, samples: small ? 2 : 4, frame: (w, h) => { const S = SHOT[kind()]; return { f: Math.max(w / S.w, h / S.h) * S.f, h: S.y }; } }, self.JO_OPT));
+    F = new K(c, { ...FILES, towns: BOX.map((b) => ({ src: GEO + S0 + b[0] + '.avif', box: [b[1], b[2], b[1] + b[3] * 1000, b[2] + b[3] * 1000] })) }, Object.assign({ pixels: small ? (apple ? 1350000 : 950000) : 2100000, samples: small ? 2 : 4, frame: (w, h) => { const S = SHOT[kind()]; return { f: Math.max(w / S.w, h / S.h) * S.f, h: S.y }; } }, self.JO_OPT));
     F.auto = false; F.show = 99; const me = F; c.addEventListener('webglcontextlost', (e) => { e.preventDefault(); if (F !== me) return; if (document.hidden) { state = 5; F.ready = false; } else if (state === 2) flat(); });
     await document.fonts.load('600 80px myFont-CrimsonText-SemiBold').catch(() => 0);
     const all = F.load(), ready = new Promise((ok) => { const w = setInterval(() => { if (me.ready) { clearInterval(w); ok(); } }, 40); }); all.catch(() => 0); await Promise.race([all, ready]);
-    const fine = F.pic(F.files.fine).catch(() => 0); said = SHOT[kind()].say; await F.airUp(Object.assign({ word: said, size: small ? 1024 : 2048, steps: small ? 36 : 56 }, self.JO_AIR)); const bm = await fine; if (bm) F.finer(bm, 588, 4894, 22, 28); await today; F.homes(LIT); buttons(); speak(-1);
+    const fine = F.pic(F.files.fine).catch(() => 0); said = SHOT[kind()].say; await F.airUp(Object.assign({ word: said, size: small ? 1024 : 2048, steps: small ? 36 : 56, half: small ? 2.5 : 2.25 }, self.JO_AIR)); const bm = await fine; if (bm) F.finer(bm, 588, 4894, 22, 28); await today; F.homes(LIT); buttons(); speak(-1);
     find({ pageSize: 1 }).then((l) => { if (l[0]) enter(l[0]); }).catch(() => 0);
     /* one frame behind the still picture first, so the hand over is not where the work happens */
     plan(); F.cam0 = 0; F.view = (dt) => eng(last = camera(u, dt)); if (day2) d = 1; was = 0; set(u); F.draw(performance.now()); set(u);
-    if (!self.JO_OPT) { const ms = await gauge(); if (ms > 110) throw 0; F.opt.pixels *= small ? (ms < 7 ? 1.6 : ms < 10.5 ? 1.25 : ms < 17 ? 1 : ms < 30 ? .62 : .42) : (ms < 5 ? 1.5 : ms < 13 ? 1 : ms < 24 ? .62 : .4); }
+    if (!self.JO_OPT && await gauge() > 150) throw 0;
     await new Promise((ok) => requestAnimationFrame(ok)); if (state !== 1) return; state = 2; clearTimeout(wait);
     const at = () => { if (state !== 2 || first) return; const r = sec.getBoundingClientRect(); if (!html.classList.contains('jo-tall') && r.bottom < innerHeight * .4) return; if (-r.top > room.clientHeight * 1.24) { u = END; lit = 1; there = 1; } first = performance.now(); F.t0 = first / 1000 + .6; tall(true); sec.classList.add('on'); scan(); removeEventListener('scroll', at); }; at(); if (!first) addEventListener('scroll', at, { passive: true }); wake();
     if (self.JOT) self.JOT({ F, set: (t, D, L) => { u = t; v = 0; if (D !== undefined) { held = true; setD(D); } if (L !== undefined) lit = L; }, get: () => ({ u, v, d, lit, town, free, cam: last, clock: F.clock, tags: tags.filter((t) => t.on).length, lights: LIT.length, mine, scale: F.scale, avg, been: been.size, state }), visit, open2, leave, next, example, frame, stay: (x) => { stay = x; } });
@@ -225,7 +226,7 @@ function enter(h) {
 /* everything about one moment of the flight */
 function set(t) {
   const G = F.gold, S = F.S, low = t < CUT; let k = 30.2 + 1.5 * (1 - Math.pow(1 - d, 1.7)) + extra; if (d > .9) k += ease(.3, 2.4, t) * .02; k = low ? mix(k, Math.min(k, 29.9), ease(2.44, 2.70, t)) : 18.6; F.clock = k;
-  const m = ease(2.36, 2.62, t) * (1 - ease(2.72, 3.02, t)), e = S ? S.e : -20, n = clamp((e + 7) / 7, 0, 1); F.sea.cov = low ? 1 : 0; F.sea.go = Math.abs(t - CUT); F.sea.warm = DAY ? .13 * ease(2.58, 2.84, t) : 0; F.sea.mist = S ? [0, 1, 2].map((i) => (S.zen[i] * 1.9 + S.hor[i] * .5) * .42 + S.sc[i] * .10 + S.mc[i] * .16 + S.glo[i] * .05).concat(m) : [0, 0, 0, 0];
+  const m = ease(2.36, 2.62, t) * (1 - ease(2.72, 3.02, t)), e = S ? S.e : -20, n = clamp((e + 7) / 7, 0, 1); F.sea.cov = low ? 1 : 0; F.sea.go = Math.abs(t - CUT); F.sea.warm = DAY ? .022 * ease(2.66, 2.86, t) : 0; F.sea.mist = S ? [0, 1, 2].map((i) => (S.zen[i] * 1.9 + S.hor[i] * .5) * .42 + S.sc[i] * .10 + S.mc[i] * .16 + S.glo[i] * .05).concat(m) : [0, 0, 0, 0];
   const by = ease(4.85, 5.35, t), kv = free && free.home ? ease(.4, 1, free.t) : 0, k1 = Math.max(ease(4.75, 5.2, t), kv), g = ease(2.5, 2.98, t), mm = Math.pow(n, .7);
   F.near = 1 - .97 * Math.max(ease(4.5, 5.1, t), free && free.home ? ease(0, .8, free.t) : 0); F.bloom = low ? mix(.8, .5, n) : 1; F.expo = low ? mix(1.15, .42, mm) : 1 - Math.max(.52 * by, .46 * kv); F.sat = 0;
   /* black, silver and champagne */
