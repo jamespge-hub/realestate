@@ -7,14 +7,15 @@ const pics = (list) => list.map((u) => { const i = new Image(); i.decoding = 'as
 /* pictures written into the page: if one was turned away, ask GitHub for it */
 const retry = (t) => { if (t.dataset.again || !/jsdelivr/.test(t.currentSrc || t.src)) return; t.dataset.again = 1; $$('source', t.parentNode).forEach((s) => { s.srcset = spare(s.srcset); }); t.src = spare(t.src); };
 document.addEventListener('error', (e) => { if (e.target.tagName === 'IMG') retry(e.target); }, true);
+/* the newer homepage opens with open.js; this file then only runs the parts further down */
 $$('.jh img,.jf img').forEach((t) => { if (t.complete && !t.naturalWidth) retry(t); });
 
 /* ---------- the opening ---------- */
 const hero = $('.jh'), dial = $('.jh-time'), fly = $('.jh-fly'), still = $('.jh-still');
 let n = 1, held = false, reel, pen, t0, last = 0;
-const readN = () => { n = held ? 1 - dial.value / 100 : parseFloat(getComputedStyle(hero).getPropertyValue('--n')) || 0; const b = hero.getBoundingClientRect(), k = n > .42 || -b.top > b.height * .3 ? 'over' : 'sky'; if (hero.dataset.ground !== k) { hero.dataset.ground = k; bar(); } if (!held && document.activeElement !== dial) dial.value = Math.round(100 - n * 100); };
-dial.addEventListener('input', () => { held = true; hero.style.animation = 'none'; hero.style.setProperty('--n', (1 - dial.value / 100).toFixed(3)); readN(); });
-if (!calm && matchMedia('(hover:hover)').matches) hero.addEventListener('pointermove', (e) => { const r = hero.getBoundingClientRect(); hero.style.setProperty('--px', ((e.clientX - r.left) / r.width * 2 - 1).toFixed(3)); hero.style.setProperty('--py', ((e.clientY - r.top) / r.height * 2 - 1).toFixed(3)); });
+const readN = () => { if (!hero) return; n = held ? 1 - dial.value / 100 : parseFloat(getComputedStyle(hero).getPropertyValue('--n')) || 0; const b = hero.getBoundingClientRect(), k = n > .42 || -b.top > b.height * .3 ? 'over' : 'sky'; if (hero.dataset.ground !== k) { hero.dataset.ground = k; bar(); } if (!held && document.activeElement !== dial) dial.value = Math.round(100 - n * 100); };
+if (dial) dial.addEventListener('input', () => { held = true; hero.style.animation = 'none'; hero.style.setProperty('--n', (1 - dial.value / 100).toFixed(3)); readN(); });
+if (hero && !calm && matchMedia('(hover:hover)').matches) hero.addEventListener('pointermove', (e) => { const r = hero.getBoundingClientRect(); hero.style.setProperty('--px', ((e.clientX - r.left) / r.width * 2 - 1).toFixed(3)); hero.style.setProperty('--py', ((e.clientY - r.top) / r.height * 2 - 1).toFixed(3)); });
 const cw = slim ? 548 : 1568;
 if ($('.ask')) $('.ask').dataset.ground = 'dark'; if ($('.st')) $('.st').dataset.ground = 'over';
 /* real drone frames, played back and forth */
@@ -85,7 +86,7 @@ function show(k) {
 }
 nav.forEach((b, k) => b.addEventListener('click', () => { if (state === 2) $$('.jf-stop')[k].scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' }); else show(k); }));
 const wake = (v) => { awake = v; const b = q('.jf-go'); b.textContent = v ? 'Back to night' : 'Wake up here'; b.setAttribute('aria-pressed', v); };
-q('.jf-go').addEventListener('click', () => wake(!awake));
+if (sec) q('.jf-go').addEventListener('click', () => wake(!awake));
 const flat = () => { state = 3; sec.classList.remove('on'); if (F) F.ready = false; q('.jf-view').style.opacity = 0; q('.jf-ask').style.opacity = 1; q('.jf-foot').style.opacity = 1; q('.jf-foot').style.visibility = 'visible'; q('.jf-hint').style.opacity = 0; sec.style.setProperty('--w', 0); sec.dataset.ground = 'over'; };
 async function begin() {
   state = 1; const c = q('.jf-view');
@@ -124,7 +125,7 @@ function flight(now, dt, gap) {
   const mm = Math.round(F.clock * 60) % 1440, hr = Math.floor(mm / 60), txt = ((hr + 11) % 12 + 1) + ':' + String(mm % 60).padStart(2, '0') + (hr < 12 ? ' AM' : ' PM'); if (told !== txt) { told = txt; q('.jf-clock').textContent = txt; }
 }
 /* this year's medians, from the file his site already reads */
-fetch('https://raw.githubusercontent.com/jamespge-hub/realestate/main/data/market.json').then((r) => r.json()).then((d) => {
+if (sec) fetch('https://raw.githubusercontent.com/jamespge-hub/realestate/main/data/market.json').then((r) => r.json()).then((d) => {
   const y = d.towns.bend.year, mo = (s, o) => new Date(s.slice(0, 10) + 'T12:00:00').toLocaleDateString('en-US', o), a = mo(y.from, { month: 'long' }), b = mo(y.to, { month: 'long', year: 'numeric' });
   if (T.every((t) => d.towns[t[0]] && d.towns[t[0]].year.median > 5e4 && d.towns[t[0]].year.to === y.to)) { T.forEach((t) => { t[4] = Math.round(d.towns[t[0]].year.median / 1000); }); span = b.startsWith(a) ? b : a + ' through ' + b; show(stop); }
 }).catch(() => 0);
@@ -133,16 +134,16 @@ fetch('https://raw.githubusercontent.com/jamespge-hub/realestate/main/data/marke
 let was = 0, seen = 0;
 function tick(now) {
   requestAnimationFrame(tick); const gap = now - (was || now); was = now;
-  const r = hero.getBoundingClientRect();
-  if (r.bottom > 0) { if (now < 9000 || held || n > 0) readN(); if (pen) film(now); }
+  const r = hero && hero.getBoundingClientRect();
+  if (hero && r.bottom > 0) { if (now < 9000 || held || n > 0) readN(); if (pen) film(now); }
   if (now - seen > 250) { seen = now; }
   glow(now); flight(now, Math.min(.1, gap / 1000), gap);
 }
-const onScroll = () => { const r = hero.getBoundingClientRect(); if (r.bottom > 0) { hero.style.setProperty('--sink', calm ? 0 : clamp(-r.top / (r.height * .6), 0, 1).toFixed(3)); readN(); } step(); dusk(); };
+const onScroll = () => { const r = hero && hero.getBoundingClientRect(); if (hero && r.bottom > 0) { hero.style.setProperty('--sink', calm ? 0 : clamp(-r.top / (r.height * .6), 0, 1).toFixed(3)); readN(); } step(); dusk(); };
 let wait = 0; addEventListener('scroll', () => { if (!wait) wait = requestAnimationFrame(() => { wait = 0; onScroll(); }); }, { passive: true });
 addEventListener('resize', () => { hang(); onScroll(); });
-door(); if (!G) { let k = 0; const again = setInterval(() => { door(); if (G || ++k > 20) clearInterval(again); if (G) scan(); }, 500); }
+door(); if (gate && !G) { let k = 0; const again = setInterval(() => { door(); if (G || ++k > 20) clearInterval(again); if (G) scan(); }, 500); }
 scan(); onScroll(); requestAnimationFrame(tick);
 /* the moving picture waits until the page itself has finished loading */
-const start = () => setTimeout(() => { if (thin) return; const x = slim ? '-t.avif' : '.avif'; fly.width = cw; pen = fly.getContext('2d'); reel = pics(['d0', 'd1', 'n0', 'n1'].map((f) => M + f + x)); }, 300);
+const start = () => setTimeout(() => { if (thin || !hero) return; const x = slim ? '-t.avif' : '.avif'; fly.width = cw; pen = fly.getContext('2d'); reel = pics(['d0', 'd1', 'n0', 'n1'].map((f) => M + f + x)); }, 300);
 if (document.readyState === 'complete') start(); else addEventListener('load', start);

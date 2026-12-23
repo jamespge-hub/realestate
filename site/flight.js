@@ -64,25 +64,29 @@ var VS_TERRAIN = COMMON + [
 ' lay=t.z;gl_Position=uVP*vec4(w,1.);}'].join('\n');
 var FS_TERRAIN = COMMON + SKY + [
 'in vec3 w;in float hh;flat in float lay;uniform vec3 uCam;uniform sampler2D uN,uS,uM;uniform sampler2DArray uI,uW;uniform vec4 uIB[7],uNu;',
-'uniform vec3 uAmb,uSunC,uMoonC;uniform float uCity,uHaze,uT,uNight;out vec4 o;',
+'uniform vec3 uAmb,uSunC,uMoonC;uniform float uCity,uHaze,uT,uNight,uFine;uniform sampler2D uX;uniform vec4 uXB;out vec4 o;',
 'float hash(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}',
 'float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}',
 'void main(){',
 ' vec2 uv=w.xz/vec2(125.,153.);vec2 gx=dFdx(w.xz),gy=dFdy(w.xz);',
-' vec2 g=texture(uN,w.xz*uNu.xy+uNu.zw).rg;vec4 m=texture(uM,uv);vec3 al=texture(uS,uv).rgb;float wat=m.a;',
+' vec2 g=texture(uN,w.xz*uNu.xy+uNu.zw).rg;vec2 g0=g;',
+/* the volcanoes up close: slopes from the sharper survey */
+' if(uFine>0.){vec2 fq=(w.xz-uXB.xy)*uXB.zw,fe=smoothstep(vec2(0.),vec2(.05),fq)*smoothstep(vec2(0.),vec2(.05),1.-fq);float fk=fe.x*fe.y;if(fk>0.){vec2 d=vec2(texture(uX,vec2(fq.x,fq.y*.5)).r,texture(uX,vec2(fq.x,.5+fq.y*.5)).r)*2.-1.;g=mix(g,sign(d)*d*d*1.7,fk);float D0=length(w-uCam),q0=exp(-D0*.075)*(.10+min(length(g),1.)*.45);g+=(vec2(vn(w.xz*41.),vn(w.xz*41.+31.7))-.5)*q0+(vec2(vn(w.xz*97.+3.),vn(w.xz*97.+61.7))-.5)*q0*.8;}}',
+' vec4 m=texture(uM,uv);vec3 al=texture(uS,uv).rgb;float wat=m.a;',
 ' vec4 b=uIB[int(max(lay,0.))];vec2 q=(w.xz-b.xy)*b.z;vec2 ed=smoothstep(vec2(0.),vec2(.09),q)*smoothstep(vec2(0.),vec2(.09),1.-q);float k=lay<0.?0.:ed.x*ed.y;',
 ' vec3 ic=textureGrad(uI,vec3(q,max(lay,0.)),gx*b.z,gy*b.z).rgb;float iw=textureGrad(uW,vec3(q,max(lay,0.)),gx*b.z,gy*b.z).r;',
 ' al=mix(al,ic,k);wat=mix(wat,iw,k);al*=al;float l0=dot(al,vec3(.3,.5,.2));al=mix(al,l0*vec3(1.04,1.,.94),.34);al=mix(al,l0*vec3(.66,.98,1.30),uNight*.84);',
 ' vec3 V=w-uCam;float D=length(V);vec3 v=V/D;',
 ' float near=exp(-D*.16);float nz=vn(w.xz*9.)*.6+vn(w.xz*23.)*.4;',
-' float lum=dot(al,vec3(.3,.5,.2));float sl=length(g);',
-' float sn=smoothstep(1.42,2.02,hh+(lum-.10)*1.25+(nz-.5)*.22)*(1.-smoothstep(.75,1.25,sl));',
+' float lum=dot(al,vec3(.3,.5,.2));float sl=uFine>0.?mix(length(g0),length(g),.55)*.86:length(g);',
+' float sn=smoothstep(1.42,2.02,hh+(lum-.10)*1.25+(nz-.5)*.22)*(1.-smoothstep(uFine>0.?.66:.75,uFine>0.?1.02:1.25,sl+(nz-.5)*uFine*.34));',
 ' sn*=mix(.55,1.,smoothstep(.03,.12,lum+(hh-1.9)*.10));',
 ' al=mix(al,vec3(.80,.85,.93)*(.82+.6*min(lum,.35)),sn);al*=1.+(nz-.5)*.35*near;',
 ' vec3 n=normalize(vec3(-g.x*VX,1.,-g.y*VX));float ao=mix(.30,1.,m.g*m.g);',
 ' float ha=m.r*m.r*27.-3.;float vis=smoothstep(ha-.30,ha+.42,uSunE);',
 ' vec3 L=uAmb*ao*(.55+.45*n.y);',
-' L+=uMoonC*(max(dot(n,uMoon),0.)*.85+.15*max(uMoon.y,0.))*ao;',
+' L+=uMoonC*(max(dot(n,uMoon),0.)*(.85+uFine*1.5)+.15*max(uMoon.y,0.))*ao;',
+' if(uFine>0.){vec2 sh=normalize(uSun.xz);float fs=dot(n.xz,sh)*1.6;L*=clamp(1.+fs*.55,.45,1.7);L+=(uZen*1.1+uHor*.32+uAnt*.55)*max(-fs,0.)*ao*uFine;L+=uGlo*max(fs,0.)*.30*ao*smoothstep(-9.,0.,uSunE);}',
 ' vec3 sd=normalize(vec3(uSun.x,max(uSun.y,.035),uSun.z));',
 ' L+=uSunC*(max(dot(n,sd),0.)*.94+.02)*vis*mix(.7,1.,ao);',
 ' vec3 c=al*L;',
@@ -96,12 +100,12 @@ var FS_TERRAIN = COMMON + SKY + [
 
 var VS_FULL = COMMON + 'out vec2 uv;void main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);uv=p;gl_Position=vec4(p*2.-1.,1.,1.);}';
 var FS_SKY = COMMON + SKY + [
-'in vec2 uv;uniform vec3 uR,uU,uF;uniform vec2 uTan;uniform mat3 uGal;uniform float uStar,uMoonR;uniform sampler2D uFace;out vec4 o;',
+'in vec2 uv;uniform vec3 uR,uU,uF;uniform vec2 uTan;uniform mat3 uGal;uniform float uStar,uMoonR,uDip;uniform sampler2D uFace;out vec4 o;',
 'float hash(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}',
 'float vn(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(hash(i),hash(i+vec3(1,0,0)),f.x),mix(hash(i+vec3(0,1,0)),hash(i+vec3(1,1,0)),f.x),f.y),mix(mix(hash(i+vec3(0,0,1)),hash(i+vec3(1,0,1)),f.x),mix(hash(i+vec3(0,1,1)),hash(i+vec3(1,1,1)),f.x),f.y),f.z);}',
 'void main(){vec2 q=uv*2.-1.;vec3 v=normalize(uF+uR*q.x*uTan.x+uU*q.y*uTan.y);vec3 c=sky(v);',
 ' if(uStar>.01){vec3 g=uGal*v;float b=asin(clamp(g.z,-1.,1.));float n=vn(g*5.)*.5+vn(g*13.)*.3+vn(g*31.)*.2;c+=vec3(.30,.36,.52)*exp(-b*b*26.)*(n*n)*.060*uStar*smoothstep(-.02,.16,v.y);}',
-' float sd=degrees(acos(clamp(dot(v,uSun),-1.,1.)));float up=smoothstep(-.004,.004,v.y);',
+' float sd=degrees(acos(clamp(dot(v,uSun),-1.,1.)));float up=smoothstep(-.004,.004,v.y+uDip);',
 ' c+=(vec3(14.,8.6,4.6)*smoothstep(.62,.50,sd)+vec3(1.6,.86,.40)*exp(-sd*.55)+vec3(.55,.30,.16)*exp(-sd*.13))*smoothstep(-1.2,.6,uSunE)*up;',
 ' vec3 mx=normalize(cross(vec3(0,1,0),uMoon)),my=cross(uMoon,mx);vec2 mp=vec2(dot(v,mx),dot(v,my))/uMoonR;float md=length(mp);',
 ' if(dot(v,uMoon)>0.&&md<1.2){float e=smoothstep(1.,.955,md);float f=texture(uFace,vec2(mp.x,-mp.y)/2.04+.5).r;f=mix(.34,1.06,pow(f,.8));',
@@ -138,12 +142,12 @@ var FS_WORD = COMMON + 'in vec2 uv;in float hy,al;uniform sampler2D uA;uniform v
 var FS_DOWN = COMMON + 'in vec2 uv;uniform sampler2D uA;uniform vec2 uD;uniform float uCut;out vec4 o;void main(){vec3 c=texture(uA,uv+uD*vec2(-1,-1)).rgb+texture(uA,uv+uD*vec2(1,-1)).rgb+texture(uA,uv+uD*vec2(-1,1)).rgb+texture(uA,uv+uD*vec2(1,1)).rgb;c*=.25;if(uCut>0.){c*=texture(uA,uv).a;float l=max(c.r,max(c.g,c.b));c*=smoothstep(uCut*.35,uCut*1.6,l);c=min(c,vec3(9.));}o=vec4(c,1.);}';
 var FS_UP = COMMON + 'in vec2 uv;uniform sampler2D uA;uniform vec2 uD;uniform float uG;out vec4 o;void main(){vec3 c=texture(uA,uv).rgb*4.;c+=(texture(uA,uv+uD*vec2(1,0)).rgb+texture(uA,uv-uD*vec2(1,0)).rgb+texture(uA,uv+uD*vec2(0,1)).rgb+texture(uA,uv-uD*vec2(0,1)).rgb)*2.;c+=texture(uA,uv+uD).rgb+texture(uA,uv-uD).rgb+texture(uA,uv+uD*vec2(1,-1)).rgb+texture(uA,uv+uD*vec2(-1,1)).rgb;o=vec4(c/16.*uG,1.);}';
 var FS_OUT = COMMON + [
-'in vec2 uv;uniform sampler2D uA,uB;uniform float uBl,uWhite,uExp,uT,uAsp;out vec4 o;',
+'in vec2 uv;uniform sampler2D uA,uB;uniform float uBl,uWhite,uExp,uT,uAsp,uSat;out vec4 o;',
 'float h(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}',
 'void main(){vec3 c=texture(uA,uv).rgb+texture(uB,uv).rgb*uBl;c*=uExp;',
 ' vec2 q=(uv-.5)*vec2(min(uAsp,1.6),1.);c*=1.-.42*smoothstep(.30,1.05,length(q));',
 ' c=(c*(2.51*c+.03))/(c*(2.43*c+.59)+.14);c=pow(clamp(c,0.,1.),vec3(1./2.2));',
-' c=mix(c,vec3(1.),uWhite);c+=(h(gl_FragCoord.xy+fract(uT)*61.)-.5)/200.;o=vec4(c,1.);}'].join('\n');
+' if(uSat!=0.)c=clamp(mix(vec3(dot(c,vec3(.25,.60,.15))),c,1.+uSat),0.,1.);c=mix(c,vec3(1.),uWhite);c+=(h(gl_FragCoord.xy+fract(uT)*61.)-.5)/200.;o=vec4(c,1.);}'].join('\n');
 
 function mul(a, b) { var o = new Float32Array(16); for (var c = 0; c < 4; c++) for (var r = 0; r < 4; r++) o[c * 4 + r] = a[r] * b[c * 4] + a[4 + r] * b[c * 4 + 1] + a[8 + r] * b[c * 4 + 2] + a[12 + r] * b[c * 4 + 3]; return o; }
 function cross(a, b) { return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]; }
@@ -151,6 +155,9 @@ function unit(a) { var l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, 
 function aim(az, alt) { az = az * RAD - GRID; alt *= RAD; return [Math.sin(az) * Math.cos(alt), Math.sin(alt), -Math.cos(az) * Math.cos(alt)]; }
 function bytes(s) { var b = atob(s), o = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) o[i] = b.charCodeAt(i); return o; }
 
+/* every file has a second source: if the delivery service turns a visitor away, it comes straight from GitHub */
+function get(u) { var ok = function (r) { if (!r.ok) throw new Error(r.status + ' ' + u); return r; }; return fetch(u).then(ok).catch(function () { return fetch(u.replace('cdn.jsdelivr.net/gh/jamespge-hub/realestate@', 'raw.githubusercontent.com/jamespge-hub/realestate/')).then(ok); }); }
+function pic(u) { return get(u).then(function (r) { return r.blob(); }).then(function (b) { return createImageBitmap(b, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }); }); }
 function Flight(canvas, files, opt) {
   opt = opt || {};
   this.canvas = canvas; this.files = files; this.opt = opt;
@@ -170,9 +177,7 @@ Flight.prototype = {
     return { p: p, u: u };
   },
   load: function () {
-    var me = this, f = this.files;
-    function get(u) { var ok = function (r) { if (!r.ok) throw new Error(r.status + ' ' + u); return r; }; return fetch(u).then(ok).catch(function () { return fetch(u.replace('cdn.jsdelivr.net/gh/jamespge-hub/realestate@', 'raw.githubusercontent.com/jamespge-hub/realestate/')).then(ok); }); }
-    function pic(u) { return get(u).then(function (r) { return r.blob(); }).then(function (b) { return createImageBitmap(b, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }); }); }
+    var me = this, f = this.files, pic = this.pic;
     var need = [pic(f.height), pic(f.maps), pic(f.region), get(f.night).then(function (r) { return r.json(); }), pic(f.water), pic(f.crest), pic(f.moon)];
     return Promise.all(need).then(function (r) {
       return me.build(r[0], r[1], r[2], r[3], r[4], r[5], r[6]); }).then(function () { me.ready = true;
@@ -180,6 +185,7 @@ Flight.prototype = {
       return Promise.all(f.towns.map(function (t, i) { return pic(t.src).then(function (bm) { return bm.width === 1024 ? bm : createImageBitmap(bm, { resizeWidth: 1024, resizeHeight: 1024, resizeQuality: 'high', premultiplyAlpha: 'none', colorSpaceConversion: 'none' }); }).then(function (bm) { me.inset(bm, i); }); }));
     });
   },
+  pic: pic,
   read: function (bm) { var c = document.createElement('canvas'); c.width = bm.width; c.height = bm.height; var g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(bm, 0, 0); return g.getImageData(0, 0, bm.width, bm.height).data; },
   tex: function (target, wrap, min, mag, an) { var gl = this.gl, t = gl.createTexture(); gl.bindTexture(target, t); gl.texParameteri(target, gl.TEXTURE_WRAP_S, wrap); gl.texParameteri(target, gl.TEXTURE_WRAP_T, wrap); gl.texParameteri(target, gl.TEXTURE_MIN_FILTER, min); gl.texParameteri(target, gl.TEXTURE_MAG_FILTER, mag); if (an && this.aniso) gl.texParameterf(target, this.aniso.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(an, gl.getParameter(this.aniso.MAX_TEXTURE_MAX_ANISOTROPY_EXT))); return t; },
   build: async function (bh, bm, bs, nt, bw, bc, bf) {
@@ -306,6 +312,8 @@ Flight.prototype = {
     return t;
   },
   points: function (a, b, live) { var gl = this.gl, v = gl.createVertexArray(), o = []; gl.bindVertexArray(v); [a, b].forEach(function (d, i) { var q = gl.createBuffer(); o.push(q); gl.bindBuffer(gl.ARRAY_BUFFER, q); gl.bufferData(gl.ARRAY_BUFFER, d instanceof Float32Array ? d : new Float32Array(d), live ? gl.DYNAMIC_DRAW : gl.STATIC_DRAW); gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, 4, gl.FLOAT, false, 0, 0); }); gl.bindVertexArray(null); return { v: v, b: o }; },
+  // the sharper survey of one box, in map km: east, north, width, height
+  finer: function (bm, e, n, w, h) { var gl = this.gl, T2 = gl.TEXTURE_2D; this.tX = this.tex(T2, gl.CLAMP_TO_EDGE, gl.LINEAR_MIPMAP_LINEAR, gl.LINEAR, 8); gl.texImage2D(T2, 0, gl.R8, gl.RED, gl.UNSIGNED_BYTE, bm); gl.generateMipmap(T2); this.xb = [e - E0, N1 - n, 1 / w, 1 / h]; },
   inset: function (bm, i) { var gl = this.gl, A = gl.TEXTURE_2D_ARRAY; gl.bindTexture(A, this.tI); gl.texSubImage3D(A, 0, 0, 0, i, 1024, 1024, 1, gl.RGBA, gl.UNSIGNED_BYTE, bm); gl.generateMipmap(A); this.have[i] = 1; },
   ground: function (x, z) { var c = clamp(x / CELL - .5, 0, TW - 1.001), r = clamp(z / CELL - .5, 0, TH - 1.001), i = c | 0, j = r | 0, u = c - i, v = r - j, a = j * TW + i, H = this.H; return mix(mix(H[a], H[a + 1], u), mix(H[a + TW], H[a + TW + 1], u), v); },
   target: function (w, h, depth, samples) {
@@ -319,7 +327,7 @@ Flight.prototype = {
   resize: function () {
     var c = this.canvas, cw = c.clientWidth || 300, ch = c.clientHeight || 200, cap = this.opt.pixels || 2300000, r = Math.min(this.opt.ratio || window.devicePixelRatio || 1, Math.sqrt(cap / (cw * ch))) * this.scale;
     var w = Math.max(2, Math.round(cw * r)), h = Math.max(2, Math.round(ch * r)); this.cw = cw; this.ch = ch; this.ratio = r;
-    var asp = cw / ch, key = cw + 'x' + ch; if (this.lay !== key) { this.lay = key; var half = 20.5 + 4.5 * clamp((asp - 1.6) / .6, 0, 1); this.fv = asp > 1 ? Math.min(40 * RAD, 2 * Math.atan(Math.tan(half * RAD) / Math.min(asp, 2.4))) : 50 * RAD; this.pixc = ch / (2 * Math.tan(this.fv / 2)); this.hor = this.opt.horizon || (asp < .8 ? .42 : asp > 1.8 ? .43 : .45); this.compose(); }
+    var asp = cw / ch, key = cw + 'x' + ch; if (this.lay !== key) { this.lay = key; var half = 20.5 + 4.5 * clamp((asp - 1.6) / .6, 0, 1); this.fv = asp > 1 ? Math.min(40 * RAD, 2 * Math.atan(Math.tan(half * RAD) / Math.min(asp, 2.4))) : 50 * RAD; this.pixc = ch / (2 * Math.tan(this.fv / 2)); this.hor = this.opt.horizon || (asp < .8 ? .42 : asp > 1.8 ? .43 : .45); if (this.opt.frame) { var fr = this.opt.frame(cw, ch); this.pixc = fr.f; this.fv = 2 * Math.atan(ch / 2 / fr.f); this.hor = fr.h; } this.compose(); }
     if (this.w === w && this.h === h) return; this.w = w; this.h = h; c.width = w; c.height = h;
     var gl = this.gl, me = this; [this.fm, this.fa].concat(this.fb || []).forEach(function (o) { me.drop(o); });
     var s = this.opt.samples === undefined ? 4 : this.opt.samples; if (s) { var ok = gl.getInternalformatParameter(gl.RENDERBUFFER, this.hdr ? gl.RGBA16F : gl.RGBA8, gl.SAMPLES); s = Math.min(s, ok && ok.length ? ok[0] : 0); }
@@ -337,6 +345,7 @@ Flight.prototype = {
     this.hop = { t: 0, d: secs || clamp(2.6 + leg / 30, 3.2, 5.6), a: c.slice(), b: b, leg: leg, by: Math.abs(to - this.p) < 1.01, pa: this.p, pb: to, ha: this.hr === undefined ? this.hourAt(this.p) : this.hr, hb: this.hourAt(to) };
   },
   where2: function (dt) {
+    if (this.view) return this.view(dt);
     var h = this.hop, c, me = this; if (!h) { this.hr = this.hourAt(this.p); return this.spline(this.p); }
     h.t = this.opt.calm ? 1 : Math.min(1, h.t + dt / h.d); var t = h.t, e = t * t * t * (t * (t * 6 - 15) + 10), s = Math.sin(Math.PI * e);
     if (t >= 1) { this.p = h.pb; this.hop = null; this.hr = h.hb; return this.spline(this.p); }
@@ -363,12 +372,11 @@ Flight.prototype = {
     if (this.auto) this.clock = mix(this.hr, 31.80 + (this.late || 0), this.wake || 0);
     var S = this.heaven(), asp = this.w / this.h, calm = this.opt.calm;
     this.sx += (this.px - this.sx) * (1 - Math.exp(-dt * 2.4)); this.sy += (this.py - this.sy) * (1 - Math.exp(-dt * 2.4));
-    var sway = calm ? 0 : Math.sin(Math.max(0, T - (this.t0 || 0)) * .115), hd = c[3] + this.sx * 1.3 + sway * .8, ti = -Math.atan((1 - 2 * this.hor) * Math.tan(this.fv / 2)) / RAD + c[4] - this.sy * .7;
-    var fv = this.fv;
+    var near = this.near === undefined ? 1 : this.near, sway = calm ? 0 : Math.sin(Math.max(0, T - (this.t0 || 0)) * .115) * near, fv = this.zoom ? 2 * Math.atan(Math.tan(this.fv / 2) / this.zoom) : this.fv, hd = c[3] + this.sx * 1.3 + sway * .8, ti = -Math.atan((1 - 2 * this.hor) * Math.tan(fv / 2)) / RAD + c[4] - this.sy * .7;
     if (this.lh !== undefined && dt > 0) { var rate = (c[3] - this.lh) / dt; this.roll += (clamp(-rate * .10, -6, 6) - this.roll) * (1 - Math.exp(-dt * 2.2)); } this.lh = c[3];
     var F = [Math.sin(hd * RAD) * Math.cos(ti * RAD), Math.sin(ti * RAD), -Math.cos(hd * RAD) * Math.cos(ti * RAD)], R = unit(cross(F, [0, 1, 0])), U = cross(R, F), ro = (calm ? 0 : this.roll) * RAD, cr = Math.cos(ro), sr = Math.sin(ro);
     var R2 = [0, 1, 2].map(function (k) { return R[k] * cr + U[k] * sr; }), U2 = [0, 1, 2].map(function (k) { return U[k] * cr - R[k] * sr; }); R = R2; U = U2;
-    var cam = this.cam = [c[0] - R[0] * sway * .55, c[1] + (calm ? 0 : Math.sin(T * .17) * .05), c[2] - R[2] * sway * .55];
+    var cam = this.cam = [c[0] - R[0] * sway * .55, c[1] + (calm ? 0 : Math.sin(Math.max(0, T - (this.t0 || 0)) * .17) * .05 * near), c[2] - R[2] * sway * .55];
     var ty = Math.tan(fv / 2), tx = ty * asp, zn = .06, zf = 240, Pj = new Float32Array([1 / tx, 0, 0, 0, 0, 1 / ty, 0, 0, 0, 0, -(zf + zn) / (zf - zn), -1, 0, 0, -2 * zf * zn / (zf - zn), 0]);
     var Vr = new Float32Array([R[0], U[0], -F[0], 0, R[1], U[1], -F[1], 0, R[2], U[2], -F[2], 0, 0, 0, 0, 1]), V = new Float32Array(Vr); for (i = 0; i < 3; i++) V[12 + i] = -(V[i] * cam[0] + V[4 + i] * cam[1] + V[8 + i] * cam[2]);
     var VP = this.VP = mul(Pj, V), VR = mul(Pj, Vr);
@@ -380,12 +388,12 @@ Flight.prototype = {
       var l = 0; for (k = 3; k > 0; k--) if (t.er[k] * VX / d * pix < tol) { l = k; break; }
       var G = L[l + t.g * 4], o = G.n * 4; G.data[o] = t.ox; G.data[o + 1] = t.oz; G.data[o + 2] = t.lay >= 0 && me.have[t.lay] ? t.lay : -1; G.n++; me.shown++;
     });
-    var dst = this.fm || this.fa; gl.bindFramebuffer(gl.FRAMEBUFFER, dst.f); gl.viewport(0, 0, this.w, this.h); gl.depthMask(true); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.disable(gl.BLEND);
-    var p = this.P.terrain, u = p.u, T2 = gl.TEXTURE_2D, TA = gl.TEXTURE_2D_ARRAY; gl.useProgram(p.p); gl.uniformMatrix4fv(u.uVP, false, VP); this.set3(u.uCam, cam); this.skyU(u); this.set3(u.uAmb, S.amb); this.set3(u.uSunC, S.sc); this.set3(u.uMoonC, S.mc); gl.uniform1f(u.uCity, S.city); gl.uniform1f(u.uHaze, mix(.0042, .0050, S.day)); gl.uniform1f(u.uT, T); gl.uniform1f(u.uNight, S.city); gl.uniform4fv(u.uIB, this.IB);
+    var dst = this.fm || this.fa, town = this.street === undefined ? 1 : this.street, lamps = Math.pow(town, 1.6); gl.bindFramebuffer(gl.FRAMEBUFFER, dst.f); gl.viewport(0, 0, this.w, this.h); gl.depthMask(true); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.disable(gl.BLEND);
+    var p = this.P.terrain, u = p.u, T2 = gl.TEXTURE_2D, TA = gl.TEXTURE_2D_ARRAY; gl.useProgram(p.p); gl.uniformMatrix4fv(u.uVP, false, VP); this.set3(u.uCam, cam); this.skyU(u); this.set3(u.uAmb, S.amb); this.set3(u.uSunC, S.sc); this.set3(u.uMoonC, S.mc); gl.uniform1f(u.uCity, S.city * town); gl.uniform1f(u.uHaze, mix(.0042, .0050, S.day)); gl.uniform1f(u.uT, T); gl.uniform1f(u.uNight, S.city); gl.uniform4fv(u.uIB, this.IB); gl.uniform1f(u.uFine, this.tX ? 1 : 0); this.bind(6, T2, this.tX || this.tF, u.uX); gl.uniform4fv(u.uXB, this.xb || [0, 0, 1, 1]);
     this.bind(2, T2, this.tS, u.uS); this.bind(3, T2, this.tM, u.uM); this.bind(4, TA, this.tI, u.uI); this.bind(5, TA, this.tW, u.uW);
     var on = -1; L.forEach(function (l) { if (!l.n) return; if (on !== l.g) { on = l.g; var g = me.grids[on]; me.bind(0, T2, g.h, u.uH); me.bind(1, T2, g.n, u.uN); me.set3(u.uGr, g.gr); gl.uniform4fv(u.uNu, g.nu); } gl.bindVertexArray(l.vao); gl.bindBuffer(gl.ARRAY_BUFFER, l.inst); gl.bufferSubData(gl.ARRAY_BUFFER, 0, l.data, 0, l.n * 4); gl.drawElementsInstanced(gl.TRIANGLES, l.count, gl.UNSIGNED_SHORT, 0, l.n); });
     // sky behind everything
-    p = this.P.sky; u = p.u; gl.useProgram(p.p); gl.depthMask(false); this.skyU(u); this.set3(u.uR, R); this.set3(u.uU, U); this.set3(u.uF, F); gl.uniform2f(u.uTan, tx, ty); gl.uniform1f(u.uStar, S.star); gl.uniform1f(u.uMoonR, this.moonR || .0135); this.bind(0, T2, this.tF, u.uFace);
+    p = this.P.sky; u = p.u; gl.useProgram(p.p); gl.depthMask(false); this.skyU(u); this.set3(u.uR, R); this.set3(u.uU, U); this.set3(u.uF, F); gl.uniform2f(u.uTan, tx, ty); gl.uniform1f(u.uStar, S.star); gl.uniform1f(u.uMoonR, this.moonR || .0135); gl.uniform1f(u.uDip, this.dip || 0); this.bind(0, T2, this.tF, u.uFace);
     var sl = Math.sin(LAT), cl = Math.cos(LAT), st = Math.sin(S.lst), ct = Math.cos(S.lst), cg = Math.cos(GRID), sg = Math.sin(GRID);
     // columns: where each equatorial axis points in the scene
     var eq = [[1, 0, 0], [0, 1, 0], [0, 0, 1]].map(function (q) { var cH = q[0] * ct + q[1] * st, sH = q[0] * st - q[1] * ct, ea = -sH, no = q[2] * cl - cH * sl, up = q[2] * sl + cH * cl; return [ea * cg - no * sg, up, -(no * cg + ea * sg)]; });
@@ -404,16 +412,19 @@ Flight.prototype = {
     });
     gl.blendFuncSeparate(gl.ONE, gl.ONE, gl.ZERO, gl.ONE);
     if (S.on > .02) {
-      var K = pix * .0098; p = this.P.light; u = p.u; gl.useProgram(p.p); gl.uniformMatrix4fv(u.uVP, false, VP); this.set3(u.uCam, cam); gl.uniform1f(u.uK, K); gl.uniform1f(u.uT, calm ? 0 : T); gl.uniform1f(u.uOn, S.on); gl.uniform1f(u.uGain, .40 * (.35 + .65 * S.city)); gl.bindVertexArray(this.vl.v); gl.drawArrays(gl.POINTS, 0, this.nl);
-      this.traffic(calm ? 0 : dt); p = this.P.car; u = p.u; gl.useProgram(p.p); gl.uniformMatrix4fv(u.uVP, false, VP); this.set3(u.uCam, cam); gl.uniform1f(u.uK, K); gl.uniform1f(u.uGain, .95 * (.3 + .7 * S.city)); gl.bindVertexArray(this.vc.v); gl.drawArrays(gl.POINTS, 0, Math.round(this.cars.length * (this.clock > 25 && this.clock < 29 ? .45 : 1)));
+      var K = pix * .0098; p = this.P.light; u = p.u; gl.useProgram(p.p); gl.uniformMatrix4fv(u.uVP, false, VP); this.set3(u.uCam, cam); gl.uniform1f(u.uK, K); gl.uniform1f(u.uT, calm ? 0 : T); gl.uniform1f(u.uOn, S.on); gl.uniform1f(u.uGain, .40 * (.35 + .65 * S.city) * lamps); gl.bindVertexArray(this.vl.v); gl.drawArrays(gl.POINTS, 0, this.nl);
+      this.traffic(calm ? 0 : dt); p = this.P.car; u = p.u; gl.useProgram(p.p); gl.uniformMatrix4fv(u.uVP, false, VP); this.set3(u.uCam, cam); gl.uniform1f(u.uK, K); gl.uniform1f(u.uGain, .95 * (.3 + .7 * S.city) * lamps); gl.bindVertexArray(this.vc.v); gl.drawArrays(gl.POINTS, 0, Math.round(this.cars.length * (this.clock > 25 && this.clock < 29 ? .45 : 1)));
     }
+    var cx = { VP: VP, VR: VR, cam: cam, F: F, R: R, U: U, tx: tx, ty: ty, pix: pix, T: calm ? 0 : T, dt: dt, zn: zn, zf: zf, S: S };
+    if (this.addLights) this.addLights(cx);
     gl.disable(gl.BLEND); gl.disable(gl.DEPTH_TEST); gl.bindVertexArray(this.none);
     if (this.fm) { gl.bindFramebuffer(gl.READ_FRAMEBUFFER, this.fm.f); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, this.fa.f); gl.blitFramebuffer(0, 0, this.w, this.h, 0, 0, this.w, this.h, gl.COLOR_BUFFER_BIT, gl.NEAREST); }
+    if (this.addAir) this.addAir(cx);
     var B = this.fb; p = this.P.down; u = p.u; gl.useProgram(p.p);
     for (i = 0; i < B.length; i++) { var src = i ? B[i - 1] : this.fa; gl.bindFramebuffer(gl.FRAMEBUFFER, B[i].f); gl.viewport(0, 0, B[i].w, B[i].h); gl.uniform2f(u.uD, .5 / src.w * (i ? 1 : 1), .5 / src.h); gl.uniform1f(u.uCut, i ? 0 : .55); this.bind(0, T2, src.t, u.uA); gl.drawArrays(gl.TRIANGLES, 0, 3); }
     p = this.P.up; u = p.u; gl.useProgram(p.p); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
     for (i = B.length - 1; i > 0; i--) { gl.bindFramebuffer(gl.FRAMEBUFFER, B[i - 1].f); gl.viewport(0, 0, B[i - 1].w, B[i - 1].h); gl.uniform2f(u.uD, 1 / B[i].w, 1 / B[i].h); gl.uniform1f(u.uG, .82); this.bind(0, T2, B[i].t, u.uA); gl.drawArrays(gl.TRIANGLES, 0, 3); }
-    gl.disable(gl.BLEND); p = this.P.out; u = p.u; gl.useProgram(p.p); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, this.w, this.h); this.bind(0, T2, this.fa.t, u.uA); this.bind(1, T2, B[0].t, u.uB); gl.uniform1f(u.uBl, mix(.40, .24, S.day)); gl.uniform1f(u.uWhite, this.white); gl.uniform1f(u.uExp, mix(1.18, 1.06, S.day)); gl.uniform1f(u.uT, calm ? 0 : T); gl.uniform1f(u.uAsp, asp); gl.drawArrays(gl.TRIANGLES, 0, 3);
+    gl.disable(gl.BLEND); p = this.P.out; u = p.u; gl.useProgram(p.p); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, this.w, this.h); this.bind(0, T2, this.fa.t, u.uA); this.bind(1, T2, B[0].t, u.uB); gl.uniform1f(u.uBl, mix(.40, .24, S.day)); gl.uniform1f(u.uWhite, this.white); gl.uniform1f(u.uExp, mix(1.18, 1.06, S.day) * (this.expo || 1)); gl.uniform1f(u.uT, calm ? 0 : T); gl.uniform1f(u.uAsp, asp); gl.uniform1f(u.uSat, this.sat || 0); gl.drawArrays(gl.TRIANGLES, 0, 3);
   },
   traffic: function (dt) {
     var me = this, P = this.cp, Q = this.cq, gl = this.gl;
@@ -434,5 +445,5 @@ Flight.prototype = {
   },
   kill: function () { var x = this.gl && this.gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); this.ready = false; }
 };
-window.CentralOregonFlight = Flight;
+Flight.SKY = SKY; window.CentralOregonFlight = Flight;
 })();

@@ -148,4 +148,17 @@ def main():
 
 
 if __name__ == "__main__":
+    # The homepage lights, one per home for sale. They never hold up the market numbers.
+    try:
+        import update_lights
+        update_lights.main()
+    except Exception as e:
+        print("Kept the last good lights:", e)
+        try:
+            age = (dt.date.today() - dt.date.fromisoformat(json.loads((ROOT / "data" / "lights.json").read_text())["checked"])).days
+        except Exception:
+            age = 99
+        if age >= 3:
+            with open(ROOT / "problems.txt", "a") as f:
+                f.write(f"homepage lights: {e}\n")
     main()

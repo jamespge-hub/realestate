@@ -22,8 +22,8 @@ body{-webkit-font-smoothing:antialiased}
 #app .md-header .header-container{--hb:#0e0e0e;--hi:#fff;background:var(--hb)!important;transition:background-color .35s}
 #app .md-header .header-bg{background:none!important}
 #app .md-header .header-container::before{content:"";position:absolute;inset:0 0 -84px;z-index:-1;pointer-events:none;background:linear-gradient(rgba(8,11,22,.66),rgba(8,11,22,.5) 30%,rgba(8,11,22,.2) 66%,rgba(8,11,22,0));opacity:0;transition:opacity .35s}
-html:is([data-bar=over],:not([data-bar]):has(:is(.jp-hero,.md-nbr-info,.md-banner,.md-sell-banner,.md-evaluation-banner,.md-hero,.md-agent-contact,.blog-header,.md-content:where(.layout8,.layout6),:where(#jpt) .hero),.jh)) #app .md-header .header-container{--hb:rgba(14,14,14,0)}
-html:is([data-bar=over],:not([data-bar]):has(:is(.jp-hero,.md-nbr-info,.md-banner,.md-sell-banner,.md-evaluation-banner,.md-hero,.md-agent-contact,.blog-header,.md-content:where(.layout8,.layout6),:where(#jpt) .hero),.jh)) #app .md-header .header-container::before{opacity:1}
+html:is([data-bar=over],:not([data-bar]):has(:is(.jp-hero,.md-nbr-info,.md-banner,.md-sell-banner,.md-evaluation-banner,.md-hero,.md-agent-contact,.blog-header,.md-content:where(.layout8,.layout6),:where(#jpt) .hero),.jh,.jo)) #app .md-header .header-container{--hb:rgba(14,14,14,0)}
+html:is([data-bar=over],:not([data-bar]):has(:is(.jp-hero,.md-nbr-info,.md-banner,.md-sell-banner,.md-evaluation-banner,.md-hero,.md-agent-contact,.blog-header,.md-content:where(.layout8,.layout6),:where(#jpt) .hero),.jh,.jo)) #app .md-header .header-container::before{opacity:1}
 html[data-bar=sky] #app .md-header .header-container{--hb:rgba(255,255,255,0);--hi:#111}
 html[data-bar=light] #app .md-header .header-container{--hb:#fff;--hi:#111}
 #app .md-header .header-container:has(.jpn>div:is(:hover,:focus-within)>.p){--hb:#fff;--hi:#111}
