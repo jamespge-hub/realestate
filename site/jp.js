@@ -93,7 +93,7 @@ function ending() {
 const KIND = [['.jp-peak', 'over'], ['.jp-view', 'over'], ['main>.md-hero', 'over'], ['[data-ground]', ''], ['.jp-dark:not(.jp-end),.jp-section:has(>.jp-faq),.md-testimonial,.md-footer,#jpt .jpt-faq,#jpf', 'dark']];
 let spots = [], tick = 0;
 const over = (e) => { let t = 1e9; $$('h1,h2,p,a,label,.sub-title', e).forEach((x) => { const b = x.getBoundingClientRect(); if (b.height > 4 && b.width > 4) t = Math.min(t, b.top + scrollY); }); return t; };
-const rise = (e) => { const g = $('.jp-word,.jh-word', e), b = g && g.getBoundingClientRect(); return b && b.height ? b.top + (g.matches('.jp-word') ? b.height * .12 : 0) : 1e9; };
+const rise = (e) => { const g = $('.jp-word,.jh-word', e), b = g && g.getBoundingClientRect(); return b && b.height ? b.top + b.height * (g.matches('.jp-word') ? .1 : -.11) : 1e9; };
 function scan() { spots = []; const seen = new Set(); for (const [s, k] of KIND) $$(s).forEach((e) => { if (seen.has(e)) return; seen.add(e); spots.push([e, k, e.matches('.jp-view') ? words() : e.matches('.jh,.md-hero') ? over(e) : 1e9]); }); bar(); }
 function bar() {
   tick = 0; const y = innerWidth < 1180 ? (document.body.matches('.listing,.listing-detail') ? 50 : 68) : 86; let k = 'light', best = 1e9;
