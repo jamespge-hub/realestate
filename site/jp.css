@@ -910,3 +910,5 @@ body:is(.listing,.listing-detail) #app .md-header :is(.logo,.logo-menu){height:5
 .landing-page #app .md-form .info-form .submit::first-letter{text-transform:uppercase}
 @media(max-width:767px){.landing-page #app .md-form .info-box{gap:20px}}
 .landing-page #app .mg-title h2,.landing-page #app .md-house-listing h2{color:#111!important}
+html:is([data-bar=dark],[data-bar=light]) #app .md-header .header-container{transition-duration:.1s}
+.pop h2,.pop h2 *{font:600 32px/1.1 var(--serif)!important;letter-spacing:-.02em!important;color:#111!important;text-transform:none!important}
