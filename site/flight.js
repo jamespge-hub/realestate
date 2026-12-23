@@ -169,8 +169,9 @@ Flight.prototype = {
   },
   load: function () {
     var me = this, f = this.files;
-    function pic(u) { return fetch(u).then(function (r) { if (!r.ok) throw new Error(r.status + ' ' + u); return r.blob(); }).then(function (b) { return createImageBitmap(b, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }); }); }
-    var need = [pic(f.height), pic(f.maps), pic(f.region), fetch(f.night).then(function (r) { return r.json(); }), pic(f.water), pic(f.crest), pic(f.moon)];
+    function get(u) { var ok = function (r) { if (!r.ok) throw new Error(r.status + ' ' + u); return r; }; return fetch(u).then(ok).catch(function () { return fetch(u.replace('cdn.jsdelivr.net/gh/jamespge-hub/realestate@', 'raw.githubusercontent.com/jamespge-hub/realestate/')).then(ok); }); }
+    function pic(u) { return get(u).then(function (r) { return r.blob(); }).then(function (b) { return createImageBitmap(b, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }); }); }
+    var need = [pic(f.height), pic(f.maps), pic(f.region), get(f.night).then(function (r) { return r.json(); }), pic(f.water), pic(f.crest), pic(f.moon)];
     return Promise.all(need).then(function (r) {
       me.build(r[0], r[1], r[2], r[3], r[4], r[5], r[6]); me.ready = true;
       // the sharp town pictures stream in after the first frame can already draw

@@ -1,5 +1,7 @@
 /* ---------- homepage ---------- */
 @property --n{syntax:"<number>";inherits:true;initial-value:0}
+/* only used if the shared styles don't arrive. Never set --coal here: jp.js looks for it to know that they did */
+:where(:root){--serif:myFont-CrimsonText-SemiBold,Georgia,serif;--sans:myFont-Inter-Medium,system-ui,sans-serif;--pad:clamp(20px,4.5vw,64px);--gut:clamp(36px,6vw,112px);--night:#0a0e19;--red:#C8102E;--h1:clamp(40px,5.2vw,92px);--h2:clamp(32px,3.5vw,58px)}
 #app:has(.jh){display:flex;flex-direction:column}
 #app:has(.jh)>*{order:12;width:100%;box-sizing:border-box;flex:none}
 #app:has(.jh)>.md-header{order:0}#app:has(.jh) .header-placeholder{display:none!important}

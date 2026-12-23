@@ -29,11 +29,11 @@ html[data-bar=light] #app .md-header .header-container{--hb:#fff;--hi:#111}
 #app .md-header .header-container:has(.jpn>div:is(:hover,:focus-within)>.p){--hb:#fff;--hi:#111}
 #app .md-header .header-container:has(.jpn>div:is(:hover,:focus-within)>.p)::before{opacity:0}
 #app .md-header .logo{align-items:center;text-decoration:none}
-#app .md-header .logo img{transition:filter .35s}
+#app .md-header .logo img{transition:none}
 html:is([data-bar=light],[data-bar=sky]) #app .md-header .logo img,#app .md-header .header-container:has(.jpn>div:is(:hover,:focus-within)>.p) .logo img{filter:brightness(0)}
 #app .md-header .logo{position:relative}
 #app .md-header .logo::before{content:"";position:absolute;z-index:1;left:0;top:50%;translate:0 -50%;width:180px;height:50px;background:url(https://cdn.lofty.com/image/fs/560122404876720/website/0/cmsbuild/h200_2026423_c14089d3a8b54ca7-png.webp) 50%/contain no-repeat;clip-path:inset(33.5% 54.6% 41% 39.2%);pointer-events:none}
-#app .md-header .logo::after{content:"James Page";font:26px/34px var(--serif);letter-spacing:-.01em;color:var(--hi);white-space:nowrap;border-left:2px solid var(--red);margin-left:12px;padding-left:15px;transition:color .35s}
+#app .md-header .logo::after{content:"James Page";font:26px/34px var(--serif);letter-spacing:-.01em;color:var(--hi);white-space:nowrap;border-left:2px solid var(--red);margin-left:12px;padding-left:15px}
 @media(min-width:1180px){
 #app .md-header .animation-container{display:flex!important;align-items:center;padding:0 var(--pad)!important}
 #app .md-header .logo-menu{order:-1;flex:none;margin:0 auto 0 -13px;height:88px!important}

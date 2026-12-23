@@ -1,8 +1,8 @@
 /* jamespagerealtor.com homepage motion: the drone picture, the front door, the low sun and the night flight. Loaded by jp.js when the page has a .jh block. */
-import { $, $$, calm, BASE, scan, bar } from './jp.js';
+import { $, $$, calm, BASE, scan, bar, spare, bring } from './jp.js';
 const M = BASE + 'home/', small = matchMedia('(max-width:820px)').matches, slim = matchMedia('(max-width:560px)').matches, net = navigator.connection || {}, thin = net.saveData || /2g|3g/.test(net.effectiveType || '');
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x)), ease = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * t * (t * (t * 6 - 15) + 10); };
-const pics = (list) => list.map((u) => { const i = new Image(); i.decoding = 'async'; i.src = u; return i; }), all = (a) => a && a.every((x) => x.complete && x.naturalWidth), near = (el, k) => { const r = el.getBoundingClientRect(); return r.top < innerHeight * k && r.bottom > -innerHeight * .4; };
+const pics = (list) => list.map((u) => { const i = new Image(); i.decoding = 'async'; i.onerror = () => { i.onerror = null; i.src = spare(u); }; i.src = u; return i; }), all = (a) => a && a.every((x) => x.complete && x.naturalWidth), near = (el, k) => { const r = el.getBoundingClientRect(); return r.top < innerHeight * k && r.bottom > -innerHeight * .4; };
 
 /* ---------- the opening ---------- */
 const hero = $('.jh'), dial = $('.jh-time'), fly = $('.jh-fly'), still = $('.jh-still');
@@ -86,7 +86,7 @@ async function begin() {
   state = 1; const c = q('.jf-view');
   try {
     if (thin || (navigator.deviceMemory && navigator.deviceMemory < 3)) throw 0;
-    await import(BASE + 'flight.js'); const K = window.CentralOregonFlight, d = M + 'geo/', s = small ? 's/' : '';
+    await bring('flight.js'); const K = window.CentralOregonFlight, d = M + 'geo/', s = small ? 's/' : '';
     F = new K(c, { height: d + 'height.webp', maps: d + s + 'maps.avif', region: d + s + 'region.avif', night: d + 'night.json', water: d + 'water.webp', crest: d + 'crest.webp', moon: d + 'moon.webp', towns: T.map((t) => ({ src: d + s + t[0] + '.avif', box: BOX[t[0]] })) }, { calm, top: innerWidth < 1180 ? 74 : 108, clear: 100, pixels: small ? 900000 : 2300000 });
     F.auto = true; F.p = -1; c.addEventListener('webglcontextlost', (e) => { e.preventDefault(); flat(); });
     if (!calm) sec.addEventListener('pointermove', (e) => { F.px = e.clientX / innerWidth * 2 - 1; F.py = e.clientY / innerHeight * 2 - 1; });
