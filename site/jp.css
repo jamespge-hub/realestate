@@ -888,7 +888,12 @@ body:is(.listing,.listing-detail) #app .md-header :is(.logo,.logo-menu){height:5
 .landing-page #app .md-pp-header::before{content:"";position:absolute;inset:0 0 -70px;z-index:-1;pointer-events:none;background:linear-gradient(rgba(8,11,22,.74),rgba(8,11,22,.5) 40%,rgba(8,11,22,0))}
 .landing-page #app .md-pp-header .logo{display:flex!important;align-items:center;width:auto!important;max-width:none!important;text-decoration:none!important}
 .landing-page #app .md-pp-header .logo::after{content:"James Page";font:24px/34px var(--serif);letter-spacing:-.01em;color:#fff;white-space:nowrap;border-left:2px solid var(--red);margin-left:12px;padding-left:15px}
-@media(min-width:1180px){.landing-page #app .md-pp-header::after{content:"541.280.3400";position:absolute;right:var(--pad);top:50%;translate:0 -50%;font:600 19px/1 var(--sans);color:#fff}}
+@media(min-width:1180px){.landing-page #app .md-pp-header{padding:0 calc(var(--pad) - 20px)!important;box-sizing:border-box}.landing-page #app .md-pp-header .head-account>*{display:none!important}.landing-page #app .md-pp-header .head-account{width:auto!important;padding:0 20px 0 10px!important}.landing-page #app .md-pp-header .head-account::after{content:"541.280.3400";font:600 19px/1 var(--sans);color:#fff;white-space:nowrap}}
+.landing-page #app .md-pp-header .head-menu{justify-content:flex-end!important}
+.landing-page #app .md-pp-header .head-menu .menu-item,.landing-page #app .md-pp-header .head-menu .menu-item *{color:#fff!important;font:600 15px/20px var(--sans)!important;letter-spacing:0!important;text-transform:lowercase!important}
+.landing-page #app .md-pp-header .head-menu .menu-item span{display:inline-block!important}
+.landing-page #app .md-pp-header .head-menu .menu-item span::first-letter{text-transform:uppercase}
+@media(max-width:767px){.landing-page #app .md-pp-header .logo::after{font-size:22px;margin-left:10px;padding-left:11px}.landing-page #app .md-pp-header .logo img{width:118px!important;height:auto!important}}
 .landing-page #app main h2,.landing-page #app h2,.landing-page #app .info-form>.title{font:600 var(--h2)/1.06 var(--serif)!important;letter-spacing:-.022em!important;text-transform:lowercase!important}
 .landing-page #app h2::first-letter,.landing-page #app .info-form>.title::first-letter{text-transform:uppercase}
 .landing-page #app .info-price{font-family:var(--serif)!important;font-weight:600!important;letter-spacing:-.02em}
