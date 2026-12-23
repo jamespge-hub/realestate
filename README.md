@@ -38,6 +38,7 @@ To change the look:
 3. Put the first 10 characters of the new commit in both boxes and press Save.
 4. If `home.html` or `home.css` changed, put the new code in the first Embed on the hidden page `/test-page`, publish, look at it, then do the same on Home.
 5. Look at the live site at phone, tablet and computer widths.
- To put the old look back, delete those two pieces of code and publish. The homepage from before is saved in Lofty as the hidden page "Home backup Dec 23 2026".
+
+To put the old look back, restore the original Style and Script text, then the original Home. The exact text of both boxes is in the website growth report, Backups tab. The homepage from before is saved in Lofty as the hidden page "Home backup Dec 23 2026" (`/home-backup-dec-23`).
 
 The land is U.S. Geological Survey elevation and aerial imagery with the mountains drawn 1.9 times their height. The town lights follow U.S. Census Bureau streets, weighted by NASA night images. The snow, the traffic and the size of the moon are illustrated.
