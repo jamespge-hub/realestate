@@ -76,7 +76,8 @@ function frame(now) {
 function park() { if (state !== 2 || share > 0) return; const c = q('.jb-view'), n = c.cloneNode(false); sec.classList.remove('on'); state = 0; F.kill(); F = null; c.replaceWith(n); n.style.opacity = ''; tour = false; still = false; at = -1; press(-1); fill(-1, 0); wake(false); wk = 0; see01(row, 0); see01(hint, 1); label(); }
 
 /* ---------- the search below ---------- */
-const S = () => $('.md-search'), end = () => root.scrollHeight - innerHeight, high = () => wide.matches && !gone && scrollY < end() - 2;
+/* the place where the search fills the window under the header */
+const S = () => $('.md-search'), end = () => { const s = S(); return s ? Math.min(root.scrollHeight - innerHeight, Math.round(s.getBoundingClientRect().top + scrollY - 88)) : 0; }, high = () => wide.matches && !gone && scrollY < end() - 2;
 let gone = false, up;
 function edge() { const h = high(); if (h !== up) { up = h; root.classList.toggle('jb-high', h); } }
 const glide = () => scrollTo({ top: end(), behavior: calm ? 'auto' : 'smooth' });

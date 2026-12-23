@@ -8,14 +8,13 @@ html:not(.jb-off) #app:has(.jb)>*{order:3;flex:none;width:100%;box-sizing:border
 html:not(.jb-off) #app:has(.jb)>.md-content.layout4{order:2}
 #app .md-custom-code:has(.jb),#app .md-custom-code:has(.jb)>.mg-container,#app .md-custom-code:has(.jb)>.mg-container>.custom-code-html-content{display:contents!important}
 /* the header stands on the picture, see-through, and on anything wider than a phone it stays while the homes scroll */
-html:not(.jb-off) #app:has(.jb)>.md-header{order:0;height:0!important;min-height:0!important}
-html:not(.jb-off) #app:has(.jb) .md-header .header-placeholder{display:none!important}
+html:not(.jb-off) #app:has(.jb)>.md-header{order:0}
 html:not([data-bar],.jb-off) #app:has(.jb) .md-header .header-container{--hb:rgba(14,14,14,0)}
 html:not([data-bar],.jb-off) #app:has(.jb) .md-header .header-container::before{opacity:1}
 html:not(.jb-off) #app:has(.jb) .md-header .header-container::before{inset:0 0 -34px;background:linear-gradient(rgba(8,11,22,.62),rgba(8,11,22,.5) 36%,rgba(8,11,22,.24) 68%,rgba(8,11,22,.06) 88%,rgba(8,11,22,0))}
 @media(min-width:768px){html:not(.jb-off) #app:has(.jb) .md-header .header-container{position:fixed!important;top:0!important;left:0!important;right:0!important;width:100%!important}}
 
-.jb{--H:clamp(540px,calc(100svh - 167px),1100px);--top:108px;--nav:50px;order:1!important;position:relative;height:var(--H);margin:0;overflow:hidden;overflow:clip;isolation:isolate;background:linear-gradient(#2c2f57,#6a4d63 24%,#a86a55 38%,#b8774f 43%,#3a2f41 44%,#1a1830);color:#fff}
+.jb{--H:clamp(540px,calc(100svh - 167px),1100px);--top:108px;--nav:50px;--hh:88px;order:1!important;position:relative;height:var(--H);margin:calc(-1*var(--hh)) 0 0!important;overflow:hidden;overflow:clip;isolation:isolate;background:linear-gradient(#2c2f57,#6a4d63 24%,#a86a55 38%,#b8774f 43%,#3a2f41 44%,#1a1830);color:#fff}
 .jb-still{position:absolute;left:0;top:0;width:100%!important;height:100%!important;max-width:none!important;object-fit:cover;object-position:50% 43%}
 .jb-view{position:absolute;left:0;top:0;width:100%;height:100%;display:block;opacity:0;transition:opacity 1s}
 .jb.on .jb-view{opacity:1}
@@ -63,7 +62,7 @@ html:not(.jb-off) #app:has(.jb) .md-header .header-container::before{inset:0 0 -
 @media(min-width:1180px) and (max-width:1380px){#app .jb-look{display:none}}
 /* tablets: the call bar is along the bottom, so everything stands above it */
 @media(max-width:1179px){
-.jb{--H:clamp(520px,calc(100svh - 224px),1100px);--top:78px}
+.jb{--H:clamp(520px,calc(100svh - 172px),1100px);--top:104px}
 #app .jb-look{display:none}
 }
 @media(min-width:768px) and (max-width:999px){
@@ -76,7 +75,7 @@ html:not(.jb-off) #app:has(.jb) .md-header .header-container::before{inset:0 0 -
 #app .jb-ask{--em:min(14.47vw,calc((var(--H)*.45 - var(--top) + 4.2vw)/2.88));--base:calc(var(--H)*.45 + 4.2vw - .34*var(--em))}
 }
 @media(max-width:767px){
-.jb{--H:clamp(470px,calc(100svh - 110px - env(safe-area-inset-bottom)),900px);--nav:88px}
+.jb{--H:clamp(470px,calc(100svh - 110px - env(safe-area-inset-bottom)),900px);--nav:88px;--hh:54px;--top:78px}
 .jb-foot{bottom:4px}
 .jb-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 24px;align-items:center;min-height:0;padding-bottom:14px}
 .jb-price{grid-area:1/1}.jb-hour{grid-area:1/2;align-self:end}.jb-says{grid-area:2/1/3/3}.jb-see{grid-area:3/1}.jb-go{grid-area:3/2}
