@@ -92,12 +92,16 @@ function ending() {
 /* the header takes the ink that reads best on whatever is under it */
 const KIND = [['.jp-peak', 'over'], ['.jp-view', 'over'], ['main>.md-hero', 'over'], ['[data-ground]', ''], ['.jp-dark:not(.jp-end),.jp-section:has(>.jp-faq),.md-testimonial,.md-footer,#jpt .jpt-faq,#jpf', 'dark']];
 let spots = [], tick = 0;
-const over = (e) => { let t = 1e9; $$('h1,h2,p,a,label,.sub-title', e).forEach((x) => { const b = x.getBoundingClientRect(); if (b.height > 4 && b.width > 4) t = Math.min(t, b.top + scrollY); }); return t; };
+/* a see-through header only while nothing readable has reached it: from the first words of a section on, it is solid */
+const topmost = (s, r) => { let t = 1e9, m; if (r) $$(s, r).forEach((x) => { const b = x.getBoundingClientRect(); if (b.height > 4 && b.width > 4 && b.top < t) { t = b.top; m = x; } }); return m; };
+const TEXT = 'h1,h2,h3,p,a,label,input,.sub-title,.jp-eyebrow';
+const lead = (e) => e.matches('.jp-view') ? now.host && topmost(TEXT, box(now.host)) : e.matches('.jp-peak') ? topmost('a', $('.jp-next', e.parentElement)) : e.matches('.jh,.md-hero,.st') ? topmost(TEXT, e) : null;
 const rise = (e) => { const g = $('.jp-word,.jh-word', e), b = g && g.getBoundingClientRect(); return b && b.height ? b.top + b.height * (g.matches('.jp-word') ? .1 : -.11) : 1e9; };
-function scan() { spots = []; const seen = new Set(); for (const [s, k] of KIND) $$(s).forEach((e) => { if (seen.has(e)) return; seen.add(e); spots.push([e, k, e.matches('.jp-view') ? words() : e.matches('.jh,.md-hero') ? over(e) : 1e9]); }); bar(); }
+function scan() { spots = []; const seen = new Set(); for (const [s, k] of KIND) $$(s).forEach((e) => { if (seen.has(e)) return; seen.add(e); spots.push([e, k, lead(e)]); }); bar(); }
 function bar() {
-  tick = 0; const y = innerWidth < 1180 ? (document.body.matches('.listing,.listing-detail') ? 50 : 68) : 86; let k = 'light', best = 1e9;
-  for (const [e, v, w] of spots) { const b = e.getBoundingClientRect(), t = b.top + (e.classList.contains('jp-peak') ? b.height * .24 : 0), h = b.bottom - t; if (t <= y && t + h > y && h < best) { best = h; k = v || e.dataset.ground; if (w - scrollY < y + 6 || rise(e) < (innerWidth < 1180 ? 48 : 62)) k = 'dark'; } }
+  tick = 0; const wide = innerWidth >= 1180, y = wide ? 86 : document.body.matches('.listing,.listing-detail') ? 50 : 68; let k = 'light', best = 1e9, on;
+  for (const s of spots) { const [e, v] = s, b = e.getBoundingClientRect(), t = b.top + (e.classList.contains('jp-peak') ? b.height * .24 : 0), h = b.bottom - t; if (t <= y && t + h > y && h < best) { best = h; k = v || e.dataset.ground; on = s; } }
+  if (on && /over|sky/.test(k)) { const [e, , w] = on, room = e.matches('.jf') && $('.jf-room', e); if ((w && w.isConnected && w.getBoundingClientRect().top < y + 6) || rise(e) < (wide ? 62 : 48) || (room && room.getBoundingClientRect().top < -4)) k = 'dark'; }
   if (!spots.length && document.body.matches('.listing,.detail')) k = 'dark';
   if (root.dataset.bar !== k) root.dataset.bar = k;
 }
