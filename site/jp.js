@@ -103,7 +103,7 @@ function ending() {
 }
 
 /* the header takes the ink that reads best on whatever is under it */
-const KIND = [['.jp-peak', 'over'], ['.jp-view', 'over'], ['main>.md-hero', 'over'], ['[data-ground]', ''], ['.jp-dark:not(.jp-end),.jp-section:has(>.jp-faq),.md-testimonial,.md-footer,#jpt .jpt-faq,#jpf', 'dark']];
+const KIND = [['.jp-peak', 'over'], ['.jp-view', 'over'], ['main>.md-hero', 'over'], ['[data-ground]', ''], ['.jp-dark:not(.jp-end),.jp-section:has(>.jp-faq),.md-testimonial,.md-footer,#jpt .jpt-faq,#jpf,.save-share-container,.listing .md-content.layout4', 'dark']];
 let spots = [], tick = 0;
 /* a see-through header only while nothing readable has reached it: from the first words of a section on, it is solid */
 const topmost = (s, r) => { let t = 1e9, m; if (r) $$(s, r).forEach((x) => { const b = x.getBoundingClientRect(); if (b.height > 4 && b.width > 4 && b.top < t) { t = b.top; m = x; } }); return m; };
@@ -112,11 +112,35 @@ const lead = (e) => e.matches('.jp-view') ? now.host && topmost(TEXT, box(now.ho
 const rise = (e) => { const g = $('.jp-word,.jh-word', e), b = g && g.getBoundingClientRect(); return b && b.height ? b.top + b.height * (g.matches('.jp-word') ? .1 : -.11) : 1e9; };
 function scan() { spots = []; const seen = new Set(); for (const [s, k] of KIND) $$(s).forEach((e) => { if (seen.has(e)) return; seen.add(e); spots.push([e, k, lead(e)]); }); bar(); }
 function bar() {
-  tick = 0; const wide = innerWidth >= 1180, y = wide ? 86 : innerWidth < 768 && document.body.matches('.listing,.listing-detail') ? 50 : 68; let k = 'light', best = 1e9, on;
+  tick = 0; const wide = innerWidth >= 1180, top = $('.md-header .header-container'), foot = top ? top.getBoundingClientRect().bottom : 0, y = document.body.matches('.listing,.listing-detail') && foot > 8 ? foot + 2 : wide ? 86 : 68; let k = 'light', best = 1e9, on;
   for (const s of spots) { const [e, v] = s, b = e.getBoundingClientRect(), t = b.top + (e.classList.contains('jp-peak') ? b.height * .24 : 0), h = b.bottom - t; if (t <= y && t + h > y && h < best) { best = h; k = v || e.dataset.ground; on = s; } }
   if (on && /over|sky/.test(k)) { const [e, , w] = on, room = e.matches('.jf') ? $('.jf-room', e) : (e.matches('.jo') || e.matches('.jb') && innerWidth > 767) && e; if ((w && w.isConnected && w.getBoundingClientRect().top < y + 6) || rise(e) < (wide ? 62 : 48) || (room && room.getBoundingClientRect().top < -4)) k = 'dark'; }
   if (!spots.length && document.body.matches('.listing,.detail')) k = 'dark';
-  if (root.dataset.bar !== k) root.dataset.bar = k;
+  if (root.dataset.bar !== k) { root.dataset.bar = k; const m = $('meta[name=theme-color]'), c = /light|sky/.test(k) ? '#ffffff' : '#0e0e0e'; if (m && m.content !== c) m.content = c; }
+  /* the header has left (a home's page on a phone): its pinned bar takes over his name */
+  if (foot < 8 !== root.hasAttribute('data-gone')) root.toggleAttribute('data-gone', foot < 8);
+}
+/* a Lofty window with buttons of its own at the bottom (filters, share, sign in, the search) gets the call bar's place for as long as it is open */
+let look2 = 0;
+function give() {
+  const n = $('#jp-mbar'); if (!n || innerWidth > 1179) { root.removeAttribute('data-win'); clearInterval(look2); look2 = 0; return; }
+  let e = document.elementsFromPoint(innerWidth / 2, innerHeight - 20).find((x) => !n.contains(x)), on = false;
+  for (; e && e !== document.body; e = e.parentElement) if (getComputedStyle(e).position === 'fixed') { on = e.offsetHeight > innerHeight * .45 && !e.matches('.comp-media-pop,.menu-wrap'); break; }
+  if (on !== root.hasAttribute('data-win')) root.toggleAttribute('data-win', on);
+  if (on && !look2) look2 = setInterval(give, 350); if (!on && look2) { clearInterval(look2); look2 = 0; }
+}
+addEventListener('click', () => { for (const t of [40, 400, 1200]) setTimeout(give, t); }, true);
+/* a field under 16 pixels makes an iPhone zoom the whole page in, so it grows to 16 the moment it is touched */
+addEventListener('touchstart', (e) => { const f = e.target.closest && e.target.closest('input,select,textarea'); if (f && !/checkbox|radio|range|submit|button/.test(f.type) && parseFloat(getComputedStyle(f).fontSize) < 16) f.style.setProperty('font-size', '16px', 'important'); }, { capture: true, passive: true });
+/* real apostrophes in the page's own words (never in a home's MLS text), and blog previews without the words of their first heading */
+function curl() {
+  const w = document.createTreeWalker($('main') || document.body, NodeFilter.SHOW_TEXT), no = 'script,style,textarea,code,pre,.md-detail-info,.house-grid-item,.search-result-house-grid'; let n;
+  while ((n = w.nextNode())) {
+    const t = n.nodeValue; let v = t;
+    if (/[A-Za-z]'[A-Za-z]/.test(t)) v = v.replace(/([A-Za-z])'(?=[A-Za-z])/g, '$1\u2019');
+    if (/^\s*The short answer\s+[A-Z]/.test(v) && n.parentElement.closest('.md-blog,.md-blog-list')) v = v.replace(/^\s*The short answer\s+/, '');
+    if (v !== t && !n.parentElement.closest(no)) n.nodeValue = v;
+  }
 }
 addEventListener('scroll', () => { if (!tick) tick = requestAnimationFrame(bar); }, { passive: true });
 let wait; addEventListener('resize', () => { fit(); bar(); clearTimeout(wait); wait = setTimeout(() => { fit(); scan(); }, 200); });
@@ -131,8 +155,9 @@ function mark() {
   $$('link[rel*=icon]').forEach((e) => e.remove());
   const l = document.createElement('link'); l.rel = 'icon'; l.href = "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='16' fill='%23111'/><text x='16' y='20' font-family='Georgia' font-size='16' fill='%23fff' text-anchor='middle'>JP</text><path d='M10 23h12v2H10z' fill='%23C8102E'/></svg>"; document.head.append(l);
 }
-/* let people pinch to zoom on a phone, whenever Lofty turns it off again */
-const zoom = () => $$('meta[name=viewport]').forEach((v) => { if (/user-scalable|maximum-scale/.test(v.content)) v.content = 'width=device-width, initial-scale=1'; });
+/* let people pinch to zoom on a phone, whenever Lofty turns it off again. Safari on an iPhone or iPad lets them pinch whatever this says, and with a maximum it doesn't jump in by itself when a field is tapped */
+const apple = /iP(hone|ad|od)|Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1 && !/CriOS|FxiOS|EdgiOS|GSA/.test(navigator.userAgent), VIEW = 'width=device-width, initial-scale=1' + (apple ? ', maximum-scale=1' : '');
+const zoom = () => $$('meta[name=viewport]').forEach((v) => { if (v.content !== VIEW && (apple || /user-scalable|maximum-scale/.test(v.content))) v.content = VIEW; });
 /* Lofty redraws the header once while it starts and drops the menu that the site-wide script had built; have it built again before the next frame */
 function menu() {
   const head = $('.md-header'); if (!head) return;
@@ -147,7 +172,7 @@ async function start() {
   scan();
   await ready();
   root.classList.add('jp-ok'); dispatchEvent(new Event('resize'));
-  const tend = () => { if (inner || home) ending(); if (now.host && !now.host.isConnected) { const h = first(); if (h) watch(h); } phone(); scan(); };
+  const tend = () => { if (inner || home) ending(); if (now.host && !now.host.isConnected) { const h = first(); if (h) watch(h); } phone(); curl(); scan(); give(); };
   tend(); fit();
   new MutationObserver(() => { clearTimeout(wait); wait = setTimeout(tend, 250); }).observe($('main') || document.body, { childList: true, subtree: true });
   if (HTMLScriptElement.supports && HTMLScriptElement.supports('speculationrules')) { const s = document.createElement('script'); s.type = 'speculationrules'; s.textContent = JSON.stringify({ prefetch: [{ where: { and: [{ href_matches: '/*' }, { not: { href_matches: '/listing*' } }, { not: { href_matches: '/*\\?*' } }] }, eagerness: 'moderate' }] }); document.head.append(s); }
