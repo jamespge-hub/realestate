@@ -66,7 +66,7 @@ def summary(rows, a, b):
     r = [x for x in rows if a <= x["soldDateStr"][:7] <= b]
     if not r:
         return None
-    days = [(dt.date.fromisoformat(x["soldDateStr"][:10]) - dt.date.fromtimestamp(x["mlsListDateL"])).days
+    days = [(dt.date.fromisoformat(x["soldDateStr"][:10]) - dt.datetime.fromtimestamp(x["mlsListDateL"], dt.timezone.utc).date()).days
             for x in r if x.get("mlsListDateL")]
     days = [d for d in days if 0 <= d < 1500]
     return {"from": a, "to": b, "sales": len(r), "median": round(statistics.median(x["soldPrice"] for x in r)),
@@ -92,6 +92,7 @@ def main():
             rows = sold(name)
             year = summary(rows, max(FIRST, month_add(last, -11)), last)
             month = summary(rows, last, last)
+            recent = summary(rows, max(FIRST, month_add(last, -2)), last)
             q3 = summary([x for x in rows if "Single" in x["propertyType"]], max(FIRST, month_add(last, -2)), last)
             if not year or year["sales"] < MIN_SALES[key] * 0.9 or not 150000 < year["median"] < 3000000:
                 raise ValueError(f"unlikely result {year}")
@@ -100,11 +101,13 @@ def main():
                 raise ValueError(f"median moved from {prev['year']['median']} to {year['median']}")
             if prev and prev["year"]["to"] == last and year["sales"] < prev["year"]["sales"] * 0.9:
                 raise ValueError(f"sales fell from {prev['year']['sales']} to {year['sales']}")
+            if not recent or recent["sales"] < 15 or not recent["daysToClose"] or not 20 < recent["daysToClose"] < 400:
+                raise ValueError(f"unlikely recent result {recent}")
             old3 = (prev or {}).get("singleFamily3Months")
             if not q3 or q3["sales"] < 10 or (old3 and abs(q3["median"] / old3["median"] - 1) > 0.35):
                 problems.append(f"{name} three month figure kept from last time, new result was {q3}")
                 q3 = old3
-            out["towns"][key] = {"name": name, "year": year, "month": month, "singleFamily3Months": q3}
+            out["towns"][key] = {"name": name, "year": year, "month": month, "recent": recent, "singleFamily3Months": q3}
         except Exception as e:
             problems.append(f"{name}: {e}")
     try:
