@@ -866,3 +866,13 @@ body:is(.listing,.listing-detail) #app .md-header :is(.logo,.logo-menu){height:5
 #app .md-house .mg-more{display:inline-block;text-transform:lowercase!important}
 #app .md-house .mg-more::first-letter{text-transform:uppercase}
 @media(min-width:768px){#app .md-house .main-title{margin-bottom:30px!important}}
+#app .agent-position{opacity:1!important}
+#app .md-sidebar .date,#app .blog-post .date{color:#666!important}
+@media(min-width:1180px){#app .md-header :is(.left-menu,.right-menu):not(:has(>.jpn))>:is(li,.more){animation:jp-late .01s linear 2.5s backwards}}
+@keyframes jp-late{from{visibility:hidden}}
+#app :is(.jp-hero,.md-nbr-info,.md-banner,.md-sell-banner,.md-evaluation-banner,.md-hero,.md-agent-contact,.blog-header,.md-content:where(.layout8,.layout6),:where(#jpt) .hero) :is(.appear-down,.appear-up,.appear-left,.appear-right){animation:none!important;transform:none!important;translate:none!important;opacity:1!important;transition:none!important}
+#app .house-price,#app .price-number{font-family:var(--serif)!important;font-weight:600!important}
+#app .status-text{font-family:var(--sans)!important;font-weight:500!important}
+#app :is(.schedule-title>span,.tab-header>.item){display:inline-block;text-transform:lowercase!important;letter-spacing:0!important;font:600 17px/1.4 var(--sans)!important}
+#app :is(.schedule-title>span,.tab-header>.item)::first-letter{text-transform:uppercase}
+#app .list-header span{text-transform:none!important}

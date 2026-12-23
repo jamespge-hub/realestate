@@ -118,8 +118,10 @@ function mark() {
   $$('link[rel*=icon]').forEach((e) => e.remove());
   const l = document.createElement('link'); l.rel = 'icon'; l.href = "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='16' fill='%23111'/><text x='16' y='20' font-family='Georgia' font-size='16' fill='%23fff' text-anchor='middle'>JP</text><path d='M10 23h12v2H10z' fill='%23C8102E'/></svg>"; document.head.append(l);
 }
+/* let people pinch to zoom on a phone, whenever Lofty turns it off again */
+const zoom = () => $$('meta[name=viewport]').forEach((v) => { if (/user-scalable|maximum-scale/.test(v.content)) v.content = 'width=device-width, initial-scale=1'; });
 async function start() {
-  mark();
+  mark(); zoom(); new MutationObserver(zoom).observe(document.head, { childList: true, subtree: true, attributes: true, attributeFilter: ['content'] });
   const home = $('.jh'), inner = path !== '/' && !home;
   if (home) import(BASE + 'home.js');
   if (inner && !$('main>.md-hero')) scene(first(), ...choose());
@@ -130,6 +132,6 @@ async function start() {
   new MutationObserver(() => { clearTimeout(wait); wait = setTimeout(tend, 250); }).observe($('main') || document.body, { childList: true, subtree: true });
   if (HTMLScriptElement.supports && HTMLScriptElement.supports('speculationrules')) { const s = document.createElement('script'); s.type = 'speculationrules'; s.textContent = JSON.stringify({ prefetch: [{ where: { and: [{ href_matches: '/*' }, { not: { href_matches: '/listing*' } }, { not: { href_matches: '/*\\?*' } }] }, eagerness: 'moderate' }] }); document.head.append(s); }
 }
-function phone() { const v = $('meta[name=viewport]'); if (v && /user-scalable|maximum-scale/.test(v.content)) v.content = 'width=device-width, initial-scale=1'; const c = $('#jp-mbar .c'); if (c && c.textContent !== 'Call 541.280.3400') c.textContent = 'Call 541.280.3400'; }
+function phone() { const c = $('#jp-mbar .c'); if (c && c.textContent !== 'Call 541.280.3400') c.textContent = 'Call 541.280.3400'; }
 start();
 export { scene, place, fit, scan, bar, load, ready, ending, calm, BASE, DATA, $, $$ };
