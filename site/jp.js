@@ -92,10 +92,10 @@ function ending() {
 /* the header takes the ink that reads best on whatever is under it */
 const KIND = [['.jp-peak', 'over'], ['.jp-view', 'over'], ['main>.md-hero', 'over'], ['[data-ground]', ''], ['.jp-dark,.jp-section:has(>.jp-faq),.md-testimonial,.md-footer,#jpt .jpt-faq,#jpf', 'dark']];
 let spots = [], tick = 0;
-function scan() { spots = []; const seen = new Set(); for (const [s, k] of KIND) $$(s).forEach((e) => { if (seen.has(e)) return; seen.add(e); spots.push([e, k || e.dataset.ground]); }); bar(); }
+function scan() { spots = []; const seen = new Set(); for (const [s, k] of KIND) $$(s).forEach((e) => { if (seen.has(e)) return; seen.add(e); spots.push([e, k]); }); bar(); }
 function bar() {
   tick = 0; const y = innerWidth < 1180 ? 52 : 86; let k = 'light', best = 1e9;
-  for (const [e, v] of spots) { const b = e.getBoundingClientRect(), t = b.top + (e.classList.contains('jp-peak') ? b.height * .24 : 0), h = b.bottom - t; if (t <= y && t + h > y && h < best) { best = h; k = v; } }
+  for (const [e, v] of spots) { const b = e.getBoundingClientRect(), t = b.top + (e.classList.contains('jp-peak') ? b.height * .24 : 0), h = b.bottom - t; if (t <= y && t + h > y && h < best) { best = h; k = v || e.dataset.ground; } }
   if (!spots.length && document.body.matches('.listing,.detail')) k = 'dark';
   if (root.dataset.bar !== k) root.dataset.bar = k;
 }
@@ -108,15 +108,16 @@ const ready = () => new Promise((go) => { const t0 = Date.now(), a = $('#app'); 
 const TOPS = '.md-nbr-info,.md-banner.standard,.md-banner.layout6,.md-sell-banner,.md-evaluation-banner,.md-content.layout8,.md-content.layout6,.md-agent-contact';
 const first = () => $('main .jp-hero,#jpt .hero') || $('main>:is(' + TOPS + ')') || $('.md-blog-article.blog-header');
 async function start() {
-  const inner = path !== '/';
+  const home = $('.jh'), inner = path !== '/' && !home;
+  if (home) import(BASE + 'home.js');
   if (inner && !$('main>.md-hero')) scene(first(), ...choose());
   scan();
   await ready();
-  const tend = () => { if (inner) ending(); if (now.host && !now.host.isConnected) { const h = first(); if (h) watch(h); } phone(); scan(); };
+  const tend = () => { if (inner || home) ending(); if (now.host && !now.host.isConnected) { const h = first(); if (h) watch(h); } phone(); scan(); };
   tend(); fit();
   new MutationObserver(() => { clearTimeout(wait); wait = setTimeout(tend, 250); }).observe($('main') || document.body, { childList: true, subtree: true });
   if (HTMLScriptElement.supports && HTMLScriptElement.supports('speculationrules')) { const s = document.createElement('script'); s.type = 'speculationrules'; s.textContent = JSON.stringify({ prefetch: [{ where: { and: [{ href_matches: '/*' }, { not: { href_matches: '/listing*' } }, { not: { href_matches: '/*\\?*' } }] }, eagerness: 'moderate' }] }); document.head.append(s); }
 }
 function phone() { const c = $('#jp-mbar .c'); if (c && c.textContent !== 'Call 541.280.3400') c.textContent = 'Call 541.280.3400'; }
 start();
-export { scene, place, fit, scan, load, ready, ending, calm, BASE, DATA, $, $$ };
+export { scene, place, fit, scan, bar, load, ready, ending, calm, BASE, DATA, $, $$ };
