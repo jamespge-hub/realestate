@@ -11,7 +11,7 @@ const PAGE = {
   '/relocate': 'arrive|Moving', '/moving-to-central-oregon': 'arrive|Move here', '/moving-away': 'arrive|Moving on', '/buying-from-out-of-state': 'arrive|From afar', '/flights-out-of-redmond-airport': 'arrive|RDM', '/move-plan': 'arrive|Move here', '/central-oregon-move-date-planner': 'arrive|Moving day',
   '/tools': 'lights|Tools', '/compare-towns': 'canyon|Compare', '/seller-net-proceeds-calculator': 'dusk|Proceeds', '/cash-to-close-calculator': 'canyon|Cash', '/check-an-address-central-oregon': 'lights|Address', '/central-oregon-utilities-by-town': 'lights|Power on', '/central-oregon-market-snapshot': 'lights|Market', '/central-oregon-home-sales': 'lights|Sold', '/market-report': 'lights|Market',
   '/first-time-home-buyers-bend': 'canyon|First home', '/buying-acreage-central-oregon': 'canyon|Acreage', '/wells-and-septic-central-oregon': 'canyon|Water', '/wildfire-and-home-insurance-central-oregon': 'sisters|Wildfire', '/central-oregon-real-estate-investing': 'canyon|Investing', '/buying-a-vacation-rental-in-bend-oregon': 'sunriver|Rentals',
-  '/about': 'crest|Hello', '/reviews': 'crest|Reviews', '/contact': 'crest|Call me', '/frequently-asked-questions': 'crest|Questions', '/blog': 'crest|Blog'
+  '/about': 'crest|Hello', '/reviews': 'sunriver|Reviews', '/contact': 'crest|Call me', '/frequently-asked-questions': 'crest|Questions', '/blog': 'crest|Blog'
 };
 const TOWNS = [['La Pine', 'lapine'], ['Sunriver', 'sunriver'], ['Prineville', 'prineville'], ['Madras', 'madras'], ['Sisters', 'sisters'], ['Redmond', 'redmond'], ['Bend', 'bend']];
 function choose() {
@@ -22,18 +22,20 @@ function choose() {
   return [t ? t[1] : 'crest', ''];
 }
 
-/* the view: sky, then the word, then the ground in front of it */
+/* the view: sky, then the word, then the ground in front of it. It sits behind the page and is as tall as the page top. */
 const pen = document.createElement('canvas').getContext('2d');
-let sky, now = {};
+let view, sky, now = {}, ro;
 function look(name, w, h) { const k = w / h < .8 ? 't' : 'w', d = DATA[name]; return d && { k, r: d[k], iw: k === 't' ? 900 : 2400, ih: k === 't' ? 1500 : 1200, u: BASE + 'sc/' + name + '-' + k + '-' }; }
 const load = (u) => { const i = new Image(); i.src = u; return i.decode().then(() => 1, () => 0); };
+const box = (h) => (h.matches('.md-banner.layout6,.md-content.layout6') ? $('.site-title', h) : h.matches('.md-agent-contact') ? $('.top-container', h) : h) || h;
+function fit() { if (!view || !now.host || !now.host.isConnected) return; const h = box(now.host).getBoundingClientRect().bottom + scrollY; if (h > 80 && Math.abs(h - (now.h || 0)) > .3) { now.h = h; view.style.height = h.toFixed(2) + 'px'; } place(); }
+function watch(host) { if (ro) ro.disconnect(); now.host = host; ro = new ResizeObserver(() => { fit(); bar(); }); ro.observe(box(host)); fit(); }
 async function scene(host, name, word) {
-  if (!host || !DATA[name] || sky) return;
-  host.classList.add('jp-sc');
-  sky = document.createElement('div'); sky.className = 'jp-sky'; sky.setAttribute('aria-hidden', 'true');
-  sky.innerHTML = '<i></i><i></i><b class="jp-word"></b><div class="jp-land"><i></i><i></i></div>';
+  if (!host || !DATA[name] || view) return;
+  view = document.createElement('div'); view.className = 'jp-view'; view.setAttribute('aria-hidden', 'true');
+  view.innerHTML = '<div class="jp-sky"><i></i><i></i><b class="jp-word"></b><div class="jp-land"><i></i><i></i></div></div>'; sky = view.firstChild;
   const W = $('.jp-word', sky); [...word].forEach((c, i) => { const s = document.createElement('span'); s.textContent = c; s.style.setProperty('--i', i); W.append(s); });
-  host.prepend(sky); now = { name, word, host };
+  now = { name, word }; document.body.prepend(view); watch(host); root.classList.add('jp-on');
   await document.fonts.load('600 80px myFont-CrimsonText-SemiBold').catch(() => 0);
   const L = place(); if (!L) return;
   const ok = await Promise.all([load(L.u + 'a.avif'), load(L.u + 'm.webp')]); if (!ok[0]) return;
@@ -60,16 +62,16 @@ function place() {
 function ending() {
   const foot = $('.md-footer'); if (!foot || $('.jp-end') || document.body.matches('.listing')) return;
   const shown = (e) => e && e.getBoundingClientRect().height > 30;
-  let e = $$('main .jp-dark').filter((x) => !x.closest('.jp-hero') && !x.matches('.jp-hero') && x.querySelector('a[href^="tel"]')).pop(), after = false;
+  let e = $$('main .jp-dark').filter((x) => !x.closest('.jp-hero') && !x.matches('.jp-hero') && x.querySelector('a[href^="tel"]') && !x.querySelector('blockquote,table,details')).pop(), after = false;
   if (e) { let m = e.closest('.md-custom-code') || e; for (let n = m.nextElementSibling; n && n !== foot; n = n.nextElementSibling) if (shown(n)) after = true; for (let n = e.parentElement; n && n !== m; n = n.parentElement) for (let s = n.nextElementSibling; s; s = s.nextElementSibling) if (shown(s)) after = true; for (let s = e.nextElementSibling; s; s = s.nextElementSibling) if (shown(s)) after = true; }
   const all = $$('main>*').filter((x) => x !== foot && shown(x)), last = all[all.length - 1];
   let own = '';
   if ((!e || after) && last && last.matches('.md-cta.layout15')) {
     const h = $('h2', last), t = $$('.site-subtitle p', last).filter((x) => x.textContent.trim()), b = $('.banner-button-v2 a', last);
-    if (h) { own = '<h2 class="jp-h2">' + h.innerHTML + '</h2>' + t.map((x) => '<p class="jp-lead">' + x.innerHTML + '</p>').join('') + '<div class="jp-btns"><a href="tel:+15412803400">541.280.3400</a><a href="sms:+15412803400">Text me</a>' + (b && b.getAttribute('href') ? '<a href="' + b.getAttribute('href') + '">' + b.textContent.trim() + '</a>' : '') + '<a href="/compare-towns">Compare Cities</a></div>'; last.style.setProperty('display', 'none', 'important'); }
+    if (h) { own = '<h2 class="jp-h2">' + h.innerHTML + '</h2>' + t.map((x) => '<p class="jp-lead">' + x.innerHTML + '</p>').join('') + '<div class="jp-btns"><a href="tel:+15412803400">541.280.3400</a><a href="sms:+15412803400">Text me</a>' + (b && b.getAttribute('href') ? '<a href="' + b.getAttribute('href') + '">' + b.textContent.trim() + '</a>' : '') + '<a href="/compare-towns">Compare Cities</a></div>'; }
   }
   if (!e || after) {
-    e = document.createElement('section'); e.className = 'jp jp-section jp-dark';
+    e = document.createElement('section'); e.className = 'jp jp-section jp-dark' + (own ? ' own' : '');
     e.innerHTML = own ? '<div class="jp-wrap">' + own + '</div>' : '<div class="jp-wrap"><h2 class="jp-h2">If you\u2019re thinking about a move, call or text me.</h2><div class="jp-btns"><a href="tel:+15412803400">541.280.3400</a><a href="sms:+15412803400">Text me</a><a href="/compare-towns">Compare Cities</a></div></div>';
     if (path === '/compare-towns') $('a[href="/compare-towns"]', e).remove();
     foot.before(e);
@@ -85,32 +87,33 @@ function ending() {
 }
 
 /* the header takes the ink that reads best on whatever is under it */
-const KIND = [['.jp-peak', 'over'], ['.jp-sc', 'over'], ['[data-ground]', ''], ['.jp-dark,.jp-section:has(>.jp-faq),.md-testimonial,.md-footer,#jpt .jpt-faq,#jpf', 'dark']];
+const KIND = [['.jp-peak', 'over'], ['.jp-view', 'over'], ['main>.md-hero', 'over'], ['[data-ground]', ''], ['.jp-dark,.jp-section:has(>.jp-faq),.md-testimonial,.md-footer,#jpt .jpt-faq,#jpf', 'dark']];
 let spots = [], tick = 0;
 function scan() { spots = []; const seen = new Set(); for (const [s, k] of KIND) $$(s).forEach((e) => { if (seen.has(e)) return; seen.add(e); spots.push([e, k || e.dataset.ground]); }); bar(); }
 function bar() {
   tick = 0; const y = innerWidth < 1180 ? 52 : 86; let k = 'light', best = 1e9;
-  for (const [e, v] of spots) { const b = e.getBoundingClientRect(), host = e.classList.contains('jp-sc'), t = b.top + (e.classList.contains('jp-peak') ? b.height * .24 : 0), h = host && sky ? sky.offsetHeight : b.bottom - t; if (t <= y && t + h > y && h < best) { best = h; k = v; } }
+  for (const [e, v] of spots) { const b = e.getBoundingClientRect(), t = b.top + (e.classList.contains('jp-peak') ? b.height * .24 : 0), h = b.bottom - t; if (t <= y && t + h > y && h < best) { best = h; k = v; } }
   if (!spots.length && document.body.matches('.listing,.detail')) k = 'dark';
   if (root.dataset.bar !== k) root.dataset.bar = k;
 }
 addEventListener('scroll', () => { if (!tick) tick = requestAnimationFrame(bar); }, { passive: true });
-let wait; addEventListener('resize', () => { place(); bar(); clearTimeout(wait); wait = setTimeout(() => { place(); scan(); }, 200); });
+let wait; addEventListener('resize', () => { fit(); bar(); clearTimeout(wait); wait = setTimeout(() => { fit(); scan(); }, 200); });
 
-/* Lofty's own page tops wait until its code has finished starting up */
-const ready = () => new Promise((go) => { const t0 = Date.now(), a = $('#app'); (function look() { if ((a && a.__vue_app__) || Date.now() - t0 > 6000) go(); else setTimeout(look, 60); })(); });
+/* anything added next to Lofty's own parts waits until every one of them has started */
+const up = (a) => { try { const k = a._vnode.component.subTree.children; return k.length && k.every((c) => !c.component || c.component.isMounted); } catch (e) { return 0; } };
+const ready = () => new Promise((go) => { const t0 = Date.now(), a = $('#app'); (function see() { const t = Date.now() - t0; if (up(a) || t > 9000 || (t > 5000 && a && a.__vue_app__)) go(); else setTimeout(see, 80); })(); });
 const TOPS = '.md-nbr-info,.md-banner.standard,.md-banner.layout6,.md-sell-banner,.md-evaluation-banner,.md-content.layout8,.md-content.layout6,.md-agent-contact';
+const first = () => $('main .jp-hero,#jpt .hero') || $('main>:is(' + TOPS + ')') || $('.md-blog-article.blog-header');
 async function start() {
-  const [name, word] = choose(), hero = $('main .jp-hero,#jpt .hero');
-  if (hero) scene(hero, name, word);
+  const inner = path !== '/';
+  if (inner && !$('main>.md-hero')) scene(first(), ...choose());
   scan();
   await ready();
-  const film = $('main>.md-hero'), first = $('main>:is(' + TOPS + ')') || $('.md-blog-article.blog-header');
-  if (path !== '/') { if (film) film.classList.add('jp-sc'); else if (!hero && first) scene(first, name, word); }
-  ending(); phone(); scan();
-  new MutationObserver(() => { clearTimeout(wait); wait = setTimeout(() => { phone(); scan(); }, 250); }).observe($('main') || document.body, { childList: true, subtree: true });
+  const tend = () => { if (inner) ending(); if (now.host && !now.host.isConnected) { const h = first(); if (h) watch(h); } phone(); scan(); };
+  tend(); fit();
+  new MutationObserver(() => { clearTimeout(wait); wait = setTimeout(tend, 250); }).observe($('main') || document.body, { childList: true, subtree: true });
   if (HTMLScriptElement.supports && HTMLScriptElement.supports('speculationrules')) { const s = document.createElement('script'); s.type = 'speculationrules'; s.textContent = JSON.stringify({ prefetch: [{ where: { and: [{ href_matches: '/*' }, { not: { href_matches: '/listing*' } }, { not: { href_matches: '/*\\?*' } }] }, eagerness: 'moderate' }] }); document.head.append(s); }
 }
 function phone() { const c = $('#jp-mbar .c'); if (c && c.textContent !== 'Call 541.280.3400') c.textContent = 'Call 541.280.3400'; }
 start();
-export { scene, place, scan, load, calm, BASE, $, $$ };
+export { scene, place, fit, scan, load, ready, ending, calm, BASE, DATA, $, $$ };

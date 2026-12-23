@@ -4,8 +4,6 @@
 :root{--serif:myFont-CrimsonText-SemiBold,"Crimson Text",Georgia,serif;--sans:JPI,myFont-Inter-Medium,Inter,system-ui,sans-serif;--pad:clamp(20px,4.5vw,64px);--gut:clamp(36px,6vw,112px);--night:#0a0e19;--coal:#0e0e0e;--red:#C8102E;--h1:clamp(40px,5.2vw,92px);--h2:clamp(32px,3.5vw,58px)}
 body{-webkit-font-smoothing:antialiased}
 ::selection{background:#111;color:#fff}
-
-/* ---------- moving between pages ---------- */
 @view-transition{navigation:auto}
 #app .md-header .header-container{view-transition-name:jp-head}
 ::view-transition-old(root){animation:jp-out .28s ease both}
@@ -13,8 +11,6 @@ body{-webkit-font-smoothing:antialiased}
 @keyframes jp-out{to{opacity:0}}
 @keyframes jp-in{from{opacity:0}}
 @media(prefers-reduced-motion:reduce){@view-transition{navigation:none}}
-
-/* ---------- header: name and number always in the ink that reads best ---------- */
 .md-header{background:none!important}
 #app .md-header .header-container{--hb:#0e0e0e;--hi:#fff;background:var(--hb)!important;transition:background-color .35s}
 #app .md-header .header-bg{background:none!important}
@@ -57,17 +53,16 @@ html:is([data-bar=light],[data-bar=sky]) #app .md-header .logo img,#app .md-head
 #app .md-header .logo::after{font-size:20px;line-height:26px;margin-left:9px;padding-left:11px}
 #app .md-header .menu-bar{background:var(--hi)!important}
 }
-
-/* phone bar */
 body #jp-mbar{background:var(--coal);padding:0 0 env(safe-area-inset-bottom);gap:1px}
 body #jp-mbar a{display:flex;align-items:center;justify-content:center;height:58px;padding:0;border:0;font:600 15px/1 var(--sans);white-space:nowrap}
 body #jp-mbar .c{flex:1.95;background:#fff;color:#111}
 body #jp-mbar .t{flex:.75;background:var(--coal);color:#fff}
 body #jp-mbar .m{flex:1.4;border:0;background:var(--coal);color:#fff;box-shadow:inset 1px 0 #444}
-
-/* ---------- page tops: a real Central Oregon view with a word behind the mountains ---------- */
-.jp-sc{position:relative!important;isolation:isolate;overflow:clip!important;background:var(--night)!important;color:#fff!important}
-.jp-sky{position:absolute;z-index:-1;left:0;right:0;top:0;height:100%;overflow:clip;pointer-events:none;opacity:0;transition:opacity 1.1s}
+html{background:#fff}
+:is(.jp-hero,.md-nbr-info,.md-banner,.md-sell-banner,.md-evaluation-banner,.md-hero,.md-agent-contact,.blog-header,.md-content:where(.layout8,.layout6),:where(#jpt) .hero){position:relative!important;background:var(--night);color:#fff!important}
+.jp-view{position:absolute;z-index:-1;left:0;right:0;top:0;overflow:clip;pointer-events:none;background:var(--night)}
+html.jp-on #app,html.jp-on #app :is(.jp-hero,.md-nbr-info,.md-banner,.md-sell-banner,.md-evaluation-banner,.md-hero,.md-agent-contact,.blog-header,.md-content:where(.layout8,.layout6),:where(#jpt) .hero),html.jp-on #app .md-custom-code:has(.jp-hero,#jpt .hero),html.jp-on #app .md-blog-article,html.jp-on #app #jpt,html.jp-on #app #jpt .hero{background:none!important}
+.jp-sky{position:absolute;inset:0;overflow:clip;opacity:0;transition:opacity 1.1s}
 .jp-sky.on{opacity:1}
 .jp-sky i{position:absolute;inset:0;background:var(--a) 50% 0/cover no-repeat}
 .jp-sky i+i{background-image:var(--b);opacity:0;transition:opacity 4.2s ease-in-out .3s}
@@ -84,11 +79,7 @@ body #jp-mbar .m{flex:1.4;border:0;background:var(--coal);color:#fff;box-shadow:
 @keyframes jp-lag{to{translate:0 16vh}}
 }}
 @media(prefers-reduced-motion:reduce){.jp-sky,.jp-sky i+i,.jp-word span{transition:none!important}}
-
-/* the view starts at the very top of the window, behind the clear header */
 main:has(#jpt .hero,.jp-hero,.jp-top,.md-banner,.md-hero,.md-sell-banner,.md-evaluation-banner,.md-content.layout8,.md-content.layout6,.md-agent-contact,.md-blog-article) .header-placeholder{display:none!important}
-
-/* the page's own words at the top */
 #app .jp .jp-hero,#app .jp-hero{display:flex;flex-direction:column;justify-content:flex-end;min-height:min(100svh,960px);padding:0!important;background:var(--night)}
 #app .jp-hero .jp-wrap{box-sizing:border-box;width:100%;max-width:none!important;margin:0!important;padding:clamp(330px,50svh,520px) var(--pad) clamp(44px,4.6vw,76px)!important}
 #app .jp-hero .jp-eyebrow,#app .jp .jp-hero .jp-eyebrow{font:600 16px/24px var(--sans);letter-spacing:0;text-transform:none;color:#fff;margin:0 0 14px}
@@ -102,17 +93,13 @@ main:has(#jpt .hero,.jp-hero,.jp-top,.md-banner,.md-hero,.md-sell-banner,.md-eva
 #app .jp-hero .jp-wrap>.jp-h1{grid-column:1;grid-row:2/span 8;margin:0}
 #app .jp-hero .jp-wrap>:last-child{margin-bottom:0}
 }
-
-/* buttons */
 #app .jp-btn,#app .jp .jp-btn{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:56px;padding:0 26px;border:0;background:#111;color:#fff!important;font:600 17px/1.2 var(--sans);letter-spacing:0;text-transform:none;text-decoration:none!important;transition:background-color .3s,color .3s,box-shadow .3s}
 #app .jp-btn:hover{opacity:1;background:#333}
-#app :is(.jp-dark,.jp-hero,.jp-sc) .jp-btn{background:#fff;color:#111!important}
-#app :is(.jp-dark,.jp-hero,.jp-sc) .jp-btn:hover{background:#d9d9d9}
-#app .jp-btn.jp-btn--ghost,#app :is(.jp-dark,.jp-hero,.jp-sc) .jp-btn.jp-btn--ghost{background:none;color:inherit!important;padding:0;margin:0 0 0 14px;box-shadow:inset 0 -2px var(--red);min-height:44px;align-self:center}
+#app :is(.jp-dark,.jp-hero,:is(.jp-hero,.md-nbr-info,.md-banner,.md-sell-banner,.md-evaluation-banner,.md-hero,.md-agent-contact,.blog-header,.md-content:where(.layout8,.layout6),:where(#jpt) .hero)) .jp-btn{background:#fff;color:#111!important}
+#app :is(.jp-dark,.jp-hero,:is(.jp-hero,.md-nbr-info,.md-banner,.md-sell-banner,.md-evaluation-banner,.md-hero,.md-agent-contact,.blog-header,.md-content:where(.layout8,.layout6),:where(#jpt) .hero)) .jp-btn:hover{background:#d9d9d9}
+#app .jp-btn.jp-btn--ghost,#app :is(.jp-dark,.jp-hero,:is(.jp-hero,.md-nbr-info,.md-banner,.md-sell-banner,.md-evaluation-banner,.md-hero,.md-agent-contact,.blog-header,.md-content:where(.layout8,.layout6),:where(#jpt) .hero)) .jp-btn.jp-btn--ghost{background:none;color:inherit!important;padding:0;margin:0 0 0 14px;box-shadow:inset 0 -2px var(--red);min-height:44px;align-self:center}
 #app .jp-btn.jp-btn--ghost:hover{box-shadow:inset 0 -44px var(--red);color:#fff!important}
 #app .jp-btns{display:flex;flex-wrap:wrap;gap:14px 14px;align-items:center}
-
-/* ---------- body of a page ---------- */
 #app .jp{color:#111;font-family:var(--sans);--jp-text:#111!important;--jp-ink:#0e0e0e;--jp-muted:#555;--jp-line:#cfcfcf}
 #app .jp-section{padding:clamp(76px,8.6vw,150px) var(--pad)}
 #app .jp-wrap,#app .jp-narrow{max-width:none}
@@ -132,12 +119,10 @@ main:has(#jpt .hero,.jp-hero,.jp-top,.md-banner,.md-hero,.md-sell-banner,.md-eva
 #app .jp-body>:first-child{margin-top:0}
 @media(min-width:1000px){#app .jp-body>.jp-eyebrow{grid-column:1/-1!important}}
 #app .jp-body iframe{display:block;width:100%;border:0;filter:grayscale(1) contrast(1.04)}
-/* the short answer reads like the first line of the page */
 #app .jp-answer{border:0;border-top:2px solid var(--red);background:none;padding:24px 0 0;margin:0 0 clamp(20px,3vw,48px)}
 #app .jp-answer .jp-eyebrow{color:#111;margin:0 0 14px}
 #app .jp-answer p:not(.jp-eyebrow){font:600 clamp(24px,2vw,35px)/1.24 var(--serif);letter-spacing:-.01em;margin:-5px 0 0}
 #app .jp-answer p:not(.jp-eyebrow)~p:not(.jp-eyebrow){font:500 clamp(17px,1.2vw,19px)/1.62 var(--sans);letter-spacing:0;margin-top:16px}
-/* tables */
 #app .jp-table-wrap{margin:0 0 22px}
 #app .jp-table{font-size:clamp(16px,1.1vw,18px);border-collapse:collapse}
 @media(max-width:767px){#app .jp .jp-table{min-width:0}#app .jp-table :is(th,td){padding-right:14px}}
@@ -157,8 +142,6 @@ main:has(#jpt .hero,.jp-hero,.jp-top,.md-banner,.md-hero,.md-sell-banner,.md-eva
 #app .jp-body>.jp-answer>.jp-eyebrow{grid-column:1;grid-row:1/span 9}
 }
 @media(max-width:999px){#app .jp-body>h2{margin:56px 0 18px;padding-top:20px;border-top:1px solid #111}}
-
-/* questions */
 #app .jp-section:has(>.jp-faq){background:var(--coal);color:#fff}
 #app .jp-section>.jp-faq>.jp-eyebrow{display:none}
 #app .jp-faq details{border:0;border-top:1px solid #4a4a4a;padding:0}
@@ -174,8 +157,6 @@ main:has(#jpt .hero,.jp-hero,.jp-top,.md-banner,.md-hero,.md-sell-banner,.md-eva
 #app .jp-faq>*{grid-column:2}
 #app .jp-faq>.jp-h2{grid-column:1;grid-row:1/span 60;position:sticky;top:124px}
 }
-
-/* lists of links read as big lines */
 #app .jp-related{display:block;margin:0}
 #app .jp-related a{display:block;border:0;border-top:1px solid #111;background:none;padding:26px 0 28px;color:inherit;text-decoration:none;transition:translate .55s cubic-bezier(.2,.8,.2,1),opacity .35s}
 #app .jp-related a:last-child{border-bottom:1px solid #111}
@@ -184,16 +165,12 @@ main:has(#jpt .hero,.jp-hero,.jp-top,.md-banner,.md-hero,.md-sell-banner,.md-eva
 #app .jp-related span{display:block;font:500 clamp(16px,1.15vw,18px)/1.5 var(--sans);color:#444}
 @media(hover:hover){#app .jp-related:hover a:not(:hover){opacity:.4}#app .jp-related a:hover{translate:16px}}
 @media(min-width:1000px){#app .jp-related a{display:grid;grid-template-columns:minmax(0,8fr) minmax(0,5fr);column-gap:var(--gut);align-items:baseline}#app .jp-related strong{margin:0}}
-
-/* who wrote it */
 #app .jp .jp-author-sec{padding:0 var(--pad) clamp(76px,8.6vw,150px)}
 #app .jp .jp-author{border:0;padding:0;gap:clamp(20px,2.4vw,40px);align-items:flex-start}
 #app .jp .jp-author img{width:clamp(96px,9vw,150px);height:auto;aspect-ratio:4/5;flex:none;border-radius:0!important;object-fit:cover}
 #app .jp .jp-author p{font-size:17px!important;line-height:1.6!important;max-width:44em}
 #app .jp .jp-author .jp-author-by{font:600 clamp(22px,1.8vw,30px)/1.2 var(--serif)!important}
 #app .jp .jp-author .jp-author-date{color:#555}
-
-/* ---------- the end of every page: morning at Mt. Bachelor and the number ---------- */
 #app .jp-end{position:relative;isolation:isolate;overflow:clip;background:linear-gradient(#fff 0,#d9ecf0 200px,#b4d7df 460px)!important;color:#111!important;padding:clamp(84px,7.4vw,128px) 0 0!important;text-align:center}
 #app .jp-end .jp-wrap{display:flex;flex-direction:column;align-items:center;padding:0 var(--pad)}
 #app .jp-end .jp-eyebrow{display:none}
@@ -207,8 +184,6 @@ main:has(#jpt .hero,.jp-hero,.jp-top,.md-banner,.md-hero,.md-sell-banner,.md-eva
 #app .jp-end .jp-next a{color:#fff!important;text-decoration:none!important;padding:11px 0;box-shadow:inset 0 -2px var(--red);background:none;min-height:0;margin:0}
 @media(max-width:820px){#app .jp-peak{height:118vw;max-height:620px;margin-top:-9vw;background-size:auto 128%;background-position:63% 0}#app .jp-num{font-size:18.6vw!important}}
 @supports(animation-timeline:view()){@media(prefers-reduced-motion:no-preference){.jp-num{transform-origin:50% 100%;animation:jp-num linear both;animation-timeline:view();animation-range:entry 0% cover 38%}@keyframes jp-num{from{scale:.55}}}}
-
-/* ---------- footer ---------- */
 #app .md-footer{background:var(--coal)!important}
 #app .md-footer .footer-container{box-sizing:border-box;max-width:none!important;width:100%!important;margin:0!important;padding:clamp(40px,4.6vw,76px) var(--pad) 36px!important;text-align:left!important}
 #app .md-footer .site-logo{text-align:left!important;margin:0 0 18px!important}
@@ -231,11 +206,7 @@ main:has(#jpt .hero,.jp-hero,.jp-top,.md-banner,.md-hero,.md-sell-banner,.md-eva
 #app .md-footer .detail.other-cont{align-items:flex-end!important}#app .md-footer .detail.other-cont>*{align-self:flex-end!important}#app .md-footer .detail.other-cont :is(.site-p,.site-p p){text-align:right!important}
 #app .md-footer :is(.bottom-content,.md-footer_notshare,.copyright,.download-closely){grid-column:1/-1}
 }
-
-/* chat button keeps clear of everything else */
 @media(max-width:1179px){body #chat-app.md-chatbox{transform:translateY(-62px)}}
-
-/* ---------- Lofty's own page tops, in the same shape ---------- */
 :root{--hh:min(100svh,960px)}
 #app :is(.md-banner,.md-hero,.md-sell-banner,.md-evaluation-banner) :is(.single-picture,.banner-mask,.media-shadow,.banner-video),#app .md-evaluation-banner .banner::after{display:none!important}
 #app :is(.md-banner.standard,.md-hero,.md-sell-banner,.md-evaluation-banner):not(.jp-keep){display:block;height:auto!important;min-height:0!important;padding:0!important;margin:0!important;background:var(--night)}
@@ -243,17 +214,14 @@ main:has(#jpt .hero,.jp-hero,.jp-top,.md-banner,.md-hero,.md-sell-banner,.md-eva
 #app :is(.md-banner.standard .title-container,.md-hero .media-content-v2,.md-sell-banner .media-content,.md-evaluation-banner .cover){position:static!important;transform:none!important;box-sizing:border-box;width:100%!important;max-width:none!important;height:auto!important;min-height:0!important;margin:0!important;padding:clamp(330px,50svh,520px) var(--pad) clamp(44px,4.6vw,76px)!important;text-align:left!important;align-items:stretch!important;justify-content:flex-end!important;background:none!important}
 #app :is(.md-banner,.md-hero,.md-sell-banner,.md-evaluation-banner,.md-content.layout8,.md-content.layout6,.md-agent-contact) h1,#app .md-blog-article .blog-header h1.title{font:600 var(--h1)/.96 var(--serif)!important;letter-spacing:-.026em!important;text-transform:none!important;text-align:left!important;color:#fff!important;max-width:15em;margin:0!important;padding:0!important;text-wrap:balance}
 #app .md-banner .line{display:none!important}
-#app .jp-sc.jp-sc :is(h1,.site-title,.text,.media-title,.title-section,.main-title)::before{display:block!important;font:600 16px/24px var(--sans)!important;letter-spacing:0!important;text-transform:none!important;color:#fff!important;opacity:1!important;background:none!important;margin:0 0 14px!important;padding:0!important}
+#app :is(.jp-hero,.md-nbr-info,.md-banner,.md-sell-banner,.md-evaluation-banner,.md-hero,.md-agent-contact,.blog-header,.md-content:where(.layout8,.layout6),:where(#jpt) .hero):is(.jp-hero,.md-nbr-info,.md-banner,.md-sell-banner,.md-evaluation-banner,.md-hero,.md-agent-contact,.blog-header,.md-content:where(.layout8,.layout6),:where(#jpt) .hero) :is(h1,.site-title,.text,.media-title,.title-section,.main-title)::before{display:block!important;font:600 16px/24px var(--sans)!important;letter-spacing:0!important;text-transform:none!important;color:#fff!important;opacity:1!important;background:none!important;margin:0 0 14px!important;padding:0!important}
 #app :is(.md-banner.standard,.md-hero) .sub-title{margin:22px 0 0!important}
-
-/* banner with two photos: the title takes the view, the words and photos sit below on white */
 #app .md-banner.layout6{height:auto!important;padding:0!important;margin:0!important}
 #app .md-banner.layout6 .banner-container{display:grid!important;grid-template-columns:minmax(0,5fr) minmax(0,8fr);width:100%!important;max-width:none!important;height:auto!important;padding:0!important;margin:0!important;gap:0!important;align-items:stretch!important;justify-items:stretch!important}
 #app .md-banner.layout6 .text-wrap{display:contents!important}
-#app .md-banner.layout6 .site-title h1,#app .jp-sc h1{color:#fff!important}
+#app .md-banner.layout6 .site-title h1,#app :is(.jp-hero,.md-nbr-info,.md-banner,.md-sell-banner,.md-evaluation-banner,.md-hero,.md-agent-contact,.blog-header,.md-content:where(.layout8,.layout6),:where(#jpt) .hero) h1{color:#fff!important}
 #app .md-banner.layout6 .site-title{grid-column:1/-1;grid-row:1;box-sizing:border-box;display:flex;flex-direction:column;justify-content:flex-end;min-height:var(--hh);margin:0!important;padding:clamp(330px,50svh,520px) var(--pad) clamp(44px,4.6vw,76px)!important;text-align:left!important}
-#app .md-banner.layout6.jp-sc{background:linear-gradient(var(--night) var(--hh),#fff var(--hh))!important}
-#app .md-banner.layout6.jp-sc>.jp-sky{height:var(--hh)}
+#app .md-banner.layout6{background:linear-gradient(var(--night) var(--hh),#fff var(--hh))!important}
 #app .md-banner.layout6 .image-wrap,#app .md-banner.layout6 .site-p{grid-row:2;box-sizing:border-box;align-self:stretch!important;background:#fff;margin:0!important;padding-top:clamp(76px,8.6vw,150px)!important;padding-bottom:clamp(40px,4vw,70px)!important}
 #app .md-banner.layout6 .image-wrap{position:relative!important;grid-column:1;display:flex;flex-direction:column;gap:4px;width:auto!important;height:auto!important;padding-left:var(--pad)!important;padding-right:0!important}
 #app .md-banner.layout6 .image-wrap .img-box{position:relative!important;inset:auto!important;transform:none!important;width:100%!important;height:auto!important;aspect-ratio:4/3;margin:0!important;border-radius:0!important;overflow:hidden}
@@ -263,15 +231,11 @@ main:has(#jpt .hero,.jp-hero,.jp-top,.md-banner,.md-hero,.md-sell-banner,.md-eva
 #app .md-banner.layout6 .site-p p{font:500 clamp(17px,1.2vw,19px)/1.62 var(--sans)!important;color:#111!important;max-width:44em}
 #app .md-banner.layout6 .site-p p:first-child,#app .md-banner.layout6 .site-p p:first-child *{font:600 clamp(24px,2vw,35px)/1.24 var(--serif)!important;letter-spacing:-.01em;margin:-5px 0 14px!important;max-width:28em}
 @media(max-width:999px){#app .md-banner.layout6 .banner-container{display:block!important}#app .md-banner.layout6 .image-wrap{padding:0 var(--pad) 60px!important}#app .md-banner.layout6 .site-p{padding:60px var(--pad) 36px!important}}
-
-/* title and subtitle blocks */
 #app .md-content.layout8{padding:0!important;margin:0!important;height:auto!important;min-height:0!important;background:var(--night)!important}
 #app .md-content.layout8 :is(.content-wrapper,.content-container){position:static!important;width:100%!important;max-width:none!important;height:auto!important;padding:0!important;margin:0!important;background:none!important}
 #app .md-content.layout8 .title-subtitle-section{box-sizing:border-box;display:flex!important;flex-direction:column;justify-content:flex-end;gap:22px;width:100%!important;max-width:none!important;min-height:var(--hh);margin:0!important;padding:clamp(330px,50svh,520px) var(--pad) clamp(44px,4.6vw,76px)!important;text-align:left!important}
 #app .md-content.layout8 .title-subtitle-section>*,#app .md-content.layout8 .title-subtitle-section :is(.site-title,.subtitle-text){width:auto!important;max-width:none!important;margin:0!important;padding:0!important;text-align:left!important}
 #app .md-content.layout8 .subtitle-text p{font:500 clamp(17px,1.25vw,20px)/1.55 var(--sans)!important;color:#fff!important;text-align:left!important;max-width:36em;margin:0!important}
-
-/* text beside an accordion */
 #app .md-content.layout1{padding:clamp(76px,8.6vw,150px) var(--pad)!important;margin:0!important;height:auto!important;background:#fff!important}
 #app .md-content.layout1 .content{display:grid!important;grid-template-columns:minmax(0,5fr) minmax(0,8fr);grid-template-rows:auto 1fr;column-gap:var(--gut);align-items:start!important;width:100%!important;max-width:none!important;margin:0!important;padding:0!important}
 #app .md-content.layout1 :is(.left-side,.warp){display:contents!important}
@@ -290,8 +254,6 @@ main:has(#jpt .hero,.jp-hero,.jp-top,.md-banner,.md-hero,.md-sell-banner,.md-eva
 #app .md-content.layout1 .desc p{font:500 clamp(17px,1.2vw,19px)/1.62 var(--sans)!important;color:#111!important;max-width:44em;margin:0 0 26px!important}
 @media(max-width:999px){#app .md-content.layout1 .content{display:block!important}#app .md-content.layout1 :is(.left-side,.warp){display:block!important}#app .md-content.layout1 .intro{margin:24px 0 28px!important}#app .md-content.layout1 .right-side,#app .md-content.layout1 .mobile-view{display:none!important}}
 #app>:not(.md-footer) .site-p a:not([class]),#app .md-content :is(.desc,.intro,.description) a:not([class]),#app .md-cta .site-subtitle a:not([class]){color:inherit!important;text-decoration:underline!important;text-decoration-color:var(--red)!important;text-decoration-thickness:2px!important;text-underline-offset:4px}
-
-/* forms */
 #app .md-form{padding:clamp(76px,8.6vw,150px) var(--pad)!important;margin:0!important;height:auto!important;background:#fff!important}
 #app .md-form :is(.md-form-container,.container-wrap){width:100%!important;max-width:none!important;margin:0!important;padding:0!important;border:0!important}
 #app .md-form .site-subtitle :is(p,h3),#app .md-form .site-subtitle{font:500 clamp(17px,1.25vw,20px)/1.55 var(--sans)!important;letter-spacing:0!important;text-transform:none!important;text-align:left!important;color:#111!important;margin:18px 0 0!important}
@@ -319,8 +281,6 @@ main:has(#jpt .hero,.jp-hero,.jp-top,.md-banner,.md-hero,.md-sell-banner,.md-eva
 #app .md-form .agent-detail{text-align:left!important;align-items:flex-start!important;padding:0!important;margin:0!important}
 #app .md-form .agent-detail .site-title{font:600 clamp(24px,1.9vw,32px)/1.2 var(--serif)!important;text-align:left!important;color:#111!important}
 #app .md-form .agent-detail p,#app .md-form .agent-detail p :is(a,span){font-family:var(--sans)!important;font-size:16px!important;line-height:1.6!important;color:#111!important;text-align:left!important;margin:0!important}
-
-/* two column closing block */
 #app .md-cta.layout15{padding:0!important;margin:0!important;background:#fff!important}
 #app .md-cta.layout15 .cta-container-wrapper{background:none!important;width:100%!important;padding:0!important;margin:0!important}
 #app .md-cta.layout15 .cta-container{display:grid!important;grid-template-columns:minmax(0,8fr) minmax(0,5fr);column-gap:var(--gut);align-items:end!important;width:100%!important;max-width:none!important;height:auto!important;margin:0!important;padding:clamp(40px,4vw,70px) var(--pad) clamp(76px,8.6vw,150px)!important}
@@ -332,17 +292,15 @@ main:has(#jpt .hero,.jp-hero,.jp-top,.md-banner,.md-hero,.md-sell-banner,.md-eva
 @media(max-width:999px){#app .md-cta.layout15 .cta-container{display:flex!important;flex-direction:column;gap:32px;align-items:stretch!important}}
 #app .mg-bg :is(.banner-button-v2,.banner-button) .btn-item.btn-item,#app :is(.banner-button-v2,.banner-button) .btn-item.btn-item{display:inline-flex!important;align-items:center;justify-content:center;width:auto!important;min-width:0!important;height:56px!important;padding:0 26px!important;border:0!important;border-radius:0!important;background:#111!important;color:#fff!important;font:600 17px/1.2 var(--sans)!important;letter-spacing:0!important;text-transform:none!important;box-shadow:none!important}
 #app :is(.banner-button-v2,.banner-button) .btn-item *{font:inherit!important;color:inherit!important;letter-spacing:0!important;text-transform:none!important}
-#app .jp-sc :is(.banner-button-v2,.banner-button) .btn-item.btn-item.btn-item{background:#fff!important;color:#111!important}
-#app .jp-sc :is(.banner-button-v2,.banner-button) .btn-item+.btn-item.btn-item.btn-item{background:none!important;color:#fff!important;padding:0!important;margin-left:14px!important;box-shadow:inset 0 -2px var(--red)!important;height:44px!important;align-self:center}
+#app :is(.jp-hero,.md-nbr-info,.md-banner,.md-sell-banner,.md-evaluation-banner,.md-hero,.md-agent-contact,.blog-header,.md-content:where(.layout8,.layout6),:where(#jpt) .hero) :is(.banner-button-v2,.banner-button) .btn-item.btn-item.btn-item{background:#fff!important;color:#111!important}
+#app :is(.jp-hero,.md-nbr-info,.md-banner,.md-sell-banner,.md-evaluation-banner,.md-hero,.md-agent-contact,.blog-header,.md-content:where(.layout8,.layout6),:where(#jpt) .hero) :is(.banner-button-v2,.banner-button) .btn-item+.btn-item.btn-item.btn-item{background:none!important;color:#fff!important;padding:0!important;margin-left:14px!important;box-shadow:inset 0 -2px var(--red)!important;height:44px!important;align-self:center}
 #app :is(.banner-button-v2,.banner-button){display:flex!important;flex-wrap:wrap;justify-content:flex-start!important;align-items:center;gap:14px;margin:28px 0 0!important}
 .lof-animate-init{opacity:1!important;transform:none!important}
-
 #app .md-evaluation-banner .evaluation-progress,#app .md-evaluation-banner .evaluation-progress>*{background:none!important}
 #app .md-evaluation-banner :is(.md-evaluation-steps-content,.md-evaluation-steps){background:none!important}
 #app .md-evaluation-banner .step{height:34px!important;width:auto!important}
 #app .md-evaluation-banner .step-icon{font-size:28px!important;line-height:34px!important}
 #app .md-evaluation-banner .step-description,#app .md-evaluation-banner .step-description *{font:500 13px/1.35 var(--sans)!important;color:#fff!important}
-/* tops with a box to fill in: title on the left, the box on the right */
 #app :is(.md-sell-banner,.md-evaluation-banner) .banner::before,#app :is(.md-sell-banner,.md-evaluation-banner) .banner::after,#app .md-hero .banner::before,#app .md-hero .banner::after{display:none!important}
 #app .md-sell-banner :is(.media-info,.title-text){display:contents!important}
 #app .md-sell-banner .media-subtitle,#app .md-evaluation-banner .description,#app .md-evaluation-banner .address-header{margin:0 0 6px!important;padding:0!important;width:auto!important;max-width:none!important;text-align:left!important}
@@ -365,8 +323,6 @@ main:has(#jpt .hero,.jp-hero,.jp-top,.md-banner,.md-hero,.md-sell-banner,.md-eva
 #app .md-sell-banner .media-content>*,#app .md-sell-banner .media-subtitle,#app .md-evaluation-banner .cover>*{grid-column:2}
 #app .md-sell-banner .media-title,#app .md-evaluation-banner .cover>.main-title{grid-column:1!important;grid-row:1/span 6;align-self:end!important}
 }
-
-/* a page top with its own film: the film fills the view, the words sit on a shaded ground */
 #app .md-hero.layout2 .banner{position:relative!important}
 #app .md-hero.layout2 .banner-video{display:block!important}
 #app .md-hero.layout2 .banner::after{content:""!important;display:block!important;position:absolute!important;inset:0!important;z-index:2!important;pointer-events:none;opacity:1!important;background:linear-gradient(rgba(10,14,25,.3),rgba(10,14,25,0) 34%,rgba(10,14,25,.78) 82%,rgba(10,14,25,.9))!important}
@@ -374,27 +330,20 @@ main:has(#jpt .hero,.jp-hero,.jp-top,.md-banner,.md-hero,.md-sell-banner,.md-eva
 #app .md-hero .media-info,#app .md-hero .title-text,#app .md-hero .media-info .site-title{width:auto!important;max-width:none!important;margin:0!important;padding:0!important;text-align:left!important}
 #app .md-hero .media-info .site-title+.site-title,#app .md-hero .media-info .site-title+.site-title *{font:500 clamp(17px,1.25vw,20px)/1.55 var(--sans)!important;color:#fff!important;max-width:44em}
 #app .md-hero .media-info .site-title+.site-title{margin-top:20px!important}
-
-/* questions page: title in the view, the list below it */
 #app .md-content.layout6{padding:0!important;margin:0!important;height:auto!important}
-#app .md-content.layout6.jp-sc{background:var(--night)!important}
-#app .md-content.layout6.jp-sc>.jp-sky{height:var(--hh)}
 #app .md-content.layout6 .content-container{width:100%!important;max-width:none!important;margin:0!important;padding:0!important}
-#app .md-content.layout6.jp-sc .site-title{box-sizing:border-box;display:flex!important;flex-direction:column;justify-content:flex-end;min-height:var(--hh);margin:0!important;padding:0 var(--pad) clamp(44px,4.6vw,76px)!important;text-align:left!important}
-#app .md-content.layout6 .list{width:auto!important;margin:0!important;padding:clamp(60px,6vw,110px) var(--pad) clamp(76px,8.6vw,150px)!important}
+#app .md-content.layout6 .site-title{box-sizing:border-box;display:flex!important;flex-direction:column;justify-content:flex-end;min-height:var(--hh);margin:0!important;padding:0 var(--pad) clamp(44px,4.6vw,76px)!important;text-align:left!important}
+#app .md-content.layout6 .list{background:var(--coal)!important;width:auto!important;margin:0!important;padding:clamp(60px,6vw,110px) var(--pad) clamp(76px,8.6vw,150px)!important}
 @media(min-width:1000px){#app .md-content.layout6 .list{padding-left:calc(var(--pad) + (100vw - 2*var(--pad) - var(--gut))*5/13 + var(--gut))!important}}
 #app .md-content.layout6 .item{margin:0!important;padding:0!important;border:0!important;border-top:1px solid #4a4a4a!important}
 #app .md-content.layout6 .item:last-child{border-bottom:1px solid #4a4a4a!important}
 #app .md-content.layout6 .column-info{padding:0!important;margin:0!important}
 #app .md-content.layout6 .column-question{display:flex!important;align-items:center;justify-content:space-between;gap:24px;padding:24px 0!important;margin:0!important;cursor:pointer}
 #app .md-content.layout6 .sub-title,#app .md-content.layout6 .sub-title *{font:600 clamp(23px,2vw,34px)/1.14 var(--serif)!important;letter-spacing:-.012em!important;color:inherit!important;margin:0!important}
-#app .md-content.layout6 .jp-sc .arrow,#app .md-content.layout6 .arrow{filter:invert(1)}
+#app .md-content.layout6 .arrow{filter:invert(1)}
 #app .md-content.layout6 .description p{font:500 clamp(17px,1.2vw,19px)/1.62 var(--sans)!important;color:#fff!important;max-width:44em;margin:0 0 24px!important}
-
-/* contact: the view, then the map */
 #app .md-agent-contact.layout4{height:auto!important;padding:0!important;margin:0!important}
 #app .md-agent-contact.layout4 .agent-contact-container{position:static!important;display:block!important;width:100%!important;max-width:none!important;height:auto!important;padding:0!important;margin:0!important}
-#app .md-agent-contact.layout4.jp-sc>.jp-sky{height:var(--hh)}
 #app .md-agent-contact.layout4 .top-container{position:static!important;transform:none!important;box-sizing:border-box;display:flex!important;flex-direction:column;justify-content:flex-end!important;align-items:stretch!important;width:100%!important;max-width:none!important;height:auto!important;min-height:var(--hh)!important;margin:0!important;padding:clamp(330px,50svh,520px) var(--pad) clamp(44px,4.6vw,76px)!important;background:none!important;pointer-events:auto}
 #app .md-agent-contact.layout4 :is(.top-content,.top-content-inner){position:static!important;width:auto!important;max-width:none!important;height:auto!important;margin:0!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;transform:none!important;opacity:1!important}
 #app .md-agent-contact.layout4 .top-content-inner :is(.line,.iconfont.icon-arrow_06_right){display:none!important}
@@ -403,8 +352,6 @@ main:has(#jpt .hero,.jp-hero,.jp-top,.md-banner,.md-hero,.md-sell-banner,.md-eva
 #app .md-agent-contact.layout4 .contact-wrap .contact,#app .md-agent-contact.layout4 .contact-wrap .contact *{justify-content:flex-start!important;text-align:left!important;font-family:var(--sans)!important;font-size:18px!important;line-height:1.7!important;color:#fff!important;margin:0!important;padding:0!important}
 #app .md-agent-contact.layout4 .contact-wrap .phone,#app .md-agent-contact.layout4 .contact-wrap .phone *{font:600 clamp(34px,3.5vw,58px)/1.1 var(--serif)!important;letter-spacing:-.02em!important;text-decoration:none!important}
 #app .md-agent-contact.layout4 .btm-container{position:relative!important;inset:auto!important;width:100%!important;height:clamp(420px,60vh,640px)!important;filter:grayscale(1) contrast(1.04)}
-
-/* two doors */
 #app .md-cta.layout14{padding:0!important;margin:0!important}
 #app .md-cta.layout14 .content{width:100%!important;max-width:none!important;margin:0!important;padding:4px 0 0!important;display:grid!important;grid-template-columns:1fr 1fr;gap:4px!important;background:#fff}
 #app .md-cta.layout14 .card{width:auto!important;height:auto!important;min-height:clamp(420px,44vw,760px)!important;margin:0!important;display:flex!important;align-items:flex-end!important;border-radius:0!important}
@@ -417,8 +364,6 @@ main:has(#jpt .hero,.jp-hero,.jp-top,.md-banner,.md-hero,.md-sell-banner,.md-eva
 #app .md-cta.layout14 .button{display:inline-flex!important;align-items:center;width:auto!important;height:56px!important;padding:0 26px!important;border:0!important;background:#fff!important}
 #app .md-cta.layout14 .button p{font:600 17px/1.2 var(--sans)!important;letter-spacing:0!important;text-transform:none!important;color:#111!important;margin:0!important}
 @media(max-width:767px){#app .md-cta.layout14 .content{grid-template-columns:1fr}}
-
-/* about */
 #app .md-team.layout10{padding:clamp(76px,8.6vw,150px) var(--pad)!important;margin:0!important;height:auto!important;background:#fff!important}
 #app .md-team.layout10 .layout10-container{width:100%!important;max-width:none!important;height:auto!important;margin:0!important;padding:0!important}
 #app .md-team.layout10 .agent-wrap{display:grid!important;grid-template-columns:minmax(0,5fr) minmax(0,8fr);column-gap:var(--gut);align-items:start!important;width:100%!important;max-width:none!important;height:auto!important;margin:0!important;padding:0!important}
@@ -436,8 +381,6 @@ main:has(#jpt .hero,.jp-hero,.jp-top,.md-banner,.md-hero,.md-sell-banner,.md-eva
 #app .md-team.layout10 .main-btm{margin:24px 0 0!important}
 #app .md-team.layout10 .book-appointment{display:inline-flex!important;align-items:center;justify-content:center;width:auto!important;height:56px!important;padding:0 26px!important;border:0!important;border-radius:0!important;background:#111!important;color:#fff!important;font:600 17px/1.2 var(--sans)!important;letter-spacing:0!important;text-transform:none!important}
 @media(max-width:999px){#app .md-team.layout10 .agent-wrap{display:flex!important;flex-direction:column;gap:32px}}
-
-/* the blog index: titles as big lines, no cover pictures */
 #app .md-blog-list{padding:clamp(76px,8.6vw,150px) var(--pad)!important;margin:0!important;background:#fff!important}
 #app .md-blog-list .info-container{width:100%!important;max-width:none!important;margin:0!important;padding:0!important;display:flex!important;flex-wrap:nowrap;gap:60px var(--gut)!important}
 @media(max-width:999px){#app .md-blog-list .info-container{flex-direction:column}#app .md-blog-list .right{flex:none!important}}
@@ -460,8 +403,6 @@ main:has(#jpt .hero,.jp-hero,.jp-top,.md-banner,.md-hero,.md-sell-banner,.md-eva
 #app :is(.md-blog-list,.md-blog-article) .module-wrapper{border:0!important;padding:0!important;margin:0 0 44px!important;background:none!important}
 #app :is(.md-blog-list,.md-blog-article) .module-wrapper-title{font:600 clamp(22px,1.6vw,26px)/1.2 var(--serif)!important;letter-spacing:-.01em!important;text-transform:none!important;color:#111!important;margin:0 0 10px!important;padding:0!important;text-align:left!important}
 #app :is(.md-blog-list,.md-blog-article) .right :is(a,li,.category-item,.name){font-family:var(--sans)!important;letter-spacing:0!important}
-
-/* a blog post */
 #app .md-blog-article{background:#fff!important}
 #app .md-blog-article.standard{padding:0!important;margin:0!important}
 #app .md-blog-article.standard>.info-container{width:100%!important;max-width:none!important;margin:0!important;padding:0!important}
@@ -490,8 +431,6 @@ main:has(#jpt .hero,.jp-hero,.jp-top,.md-banner,.md-hero,.md-sell-banner,.md-eva
 #app .md-blog-article--content :is(th,td){border:0!important;border-bottom:1px solid #cfcfcf!important;background:none!important;padding:15px 18px 15px 0!important;font:500 clamp(15.5px,1.1vw,18px)/1.45 var(--sans)!important;color:#111!important;text-align:left!important}
 #app .md-blog-article--content :is(th,tr:first-child td){font-weight:600!important}
 #app .md-blog-article--content img{border-radius:0!important}
-
-/* kind words */
 #app .md-testimonial.layout11{padding:0!important;margin:0!important;background:var(--coal)!important}
 #app .md-testimonial.layout11 .reviews-img-mask{display:none!important}
 #app .md-testimonial.layout11 .reviews-container{box-sizing:border-box;width:100%!important;max-width:none!important;height:auto!important;margin:0!important;padding:clamp(76px,8.6vw,150px) var(--pad)!important}
@@ -504,8 +443,6 @@ main:has(#jpt .hero,.jp-hero,.jp-top,.md-banner,.md-hero,.md-sell-banner,.md-eva
 #app .md-testimonial.layout11 .review-star{display:none!important}
 #app .md-testimonial.layout11 .comment-info{background:none!important;padding:26px 0 0!important;text-align:left!important;justify-content:flex-start!important;font:600 17px/1.4 var(--sans)!important;letter-spacing:0!important;text-transform:none!important;color:#fff!important}
 #app .md-testimonial.layout11 .comment-info *{font:inherit!important;letter-spacing:0!important;text-transform:none!important;color:#fff!important;text-align:left!important}
-
-/* homes for sale */
 #app .md-house.grid{background:#fff}
 #app .md-house.grid .mg-container{width:100%!important;max-width:none!important;padding:0 var(--pad)!important;margin:0!important;box-sizing:border-box}
 #app .md-house .main-title,#app .md-house .main-title *,#app .md-blog .mg-title .title,#app .md-blog .mg-title .title *{font:600 var(--h2)/1 var(--serif)!important;letter-spacing:-.022em!important;text-transform:none!important;color:#111!important;text-align:left!important}
@@ -513,8 +450,6 @@ main:has(#jpt .hero,.jp-hero,.jp-top,.md-banner,.md-hero,.md-sell-banner,.md-eva
 #app .house-grid-item .house-price,#app .house-grid-item .house-price *{font:600 clamp(28px,2.3vw,40px)/1.05 var(--serif)!important;letter-spacing:-.02em!important;color:#111!important}
 #app .md-house .mg-more,#app .md-blog .mg-more{font:600 17px/1.4 var(--sans)!important;letter-spacing:0!important;text-transform:none!important;color:#111!important;box-shadow:0 2px var(--red);text-decoration:none!important}
 #app .md-house .mg-more .iconfont,#app .md-blog .mg-more .iconfont{display:none!important}
-
-/* a town's homes for sale: the view first, then the map */
 #app section.jp-end{display:block!important}
 #app:has(>.md-nbr-info){display:flex;flex-direction:column}
 #app:has(>.md-nbr-info)>*{order:3;width:100%;box-sizing:border-box}
@@ -540,8 +475,6 @@ main:has(#jpt .hero,.jp-hero,.jp-top,.md-banner,.md-hero,.md-sell-banner,.md-eva
 #app .md-house .main-title .mg-title::first-letter{text-transform:uppercase}
 #app .md-nbr-form{padding:clamp(76px,8.6vw,150px) var(--pad)!important;margin:0!important;background:#fff!important}
 #app .md-nbr-form .mg-container{width:100%!important;max-width:none!important;margin:0!important;padding:0!important}
-
-/* ---------- Compare Cities ---------- */
 #app #jpt{background:#fff!important;--jps:var(--serif);width:auto;font-family:var(--sans);color:#111}
 #app #jpt>.wrap,#app #jpt :is(.jpt-faq,.cta)>.wrap{box-sizing:border-box;width:100%;max-width:none!important;margin:0!important;padding-left:var(--pad)!important;padding-right:var(--pad)!important}
 #app #jpt .hero{display:flex;flex-direction:column;justify-content:flex-end;min-height:var(--hh);padding:0!important;margin:0;background:var(--night)}
@@ -630,8 +563,6 @@ main:has(#jpt .hero,.jp-hero,.jp-top,.md-banner,.md-hero,.md-sell-banner,.md-eva
 #app #jpt .md-form.layout13 .submit-content{margin-top:12px!important}
 #app #jpt .md-form.layout13 button.submit{width:auto!important;min-width:260px;height:60px!important;border-radius:0!important;background:#111!important}
 #app #jpt .md-form.layout13 button.submit.submit-disabled{background:#d9d9d9!important;color:#444!important}
-
-/* ---------- blocks written before the shared page style ---------- */
 #app .md-custom-code>.mg-container:has(#jpsa,#jpf,#jpdp,#jpkr,#jpinv){width:100%!important;max-width:none!important;margin:0!important;padding:0!important}
 #app :is(#jpsa,#jpdp,#jpkr,#jpinv){box-sizing:border-box;width:100%!important;max-width:none!important;margin:0!important;padding:clamp(44px,4.4vw,80px) var(--pad)!important;background:#fff!important;color:#111!important;font-family:var(--sans)!important}
 #app #jpinv{padding-bottom:clamp(76px,8.6vw,150px)!important}
@@ -662,7 +593,6 @@ main:has(#jpt .hero,.jp-hero,.jp-top,.md-banner,.md-hero,.md-sell-banner,.md-eva
 #app #jpinv>h2:not(:first-child){margin-top:clamp(52px,5.4vw,92px)!important}
 #app #jpinv>h2:not(:first-child)+*{margin-top:calc(clamp(52px,5.4vw,92px) + 31px)!important}
 }
-/* the seven towns as a line of links into Compare Cities */
 #app #jpf{box-sizing:border-box;width:100%!important;max-width:none!important;margin:0!important;padding:clamp(76px,8.6vw,150px) var(--pad)!important;background:var(--coal)!important;border-radius:0!important;color:#fff!important;font-family:var(--sans)!important}
 #app #jpf .w{display:block!important;width:100%!important;max-width:none!important;margin:0!important;padding:0!important}
 #app #jpf .t{display:block!important;width:auto!important;max-width:none!important}
@@ -677,9 +607,7 @@ main:has(#jpt .hero,.jp-hero,.jp-top,.md-banner,.md-hero,.md-sell-banner,.md-eva
 #app #jpf .b span{font:500 16px/1.4 var(--sans)!important;color:#d6d6d6!important}
 @media(min-width:1000px){#app #jpf .t{display:grid!important;grid-template-columns:minmax(0,5fr) minmax(0,8fr);column-gap:var(--gut);align-items:start}#app #jpf .t>p:not(.e){grid-column:2;margin:6px 0 0!important}#app #jpf .c{grid-column:1/-1}}
 #app .jp-table tbody th{font:600 clamp(16px,1.1vw,18px)/1.45 var(--sans);color:#111;border-bottom-color:#cfcfcf}
-
-/* loose blocks inside a page */
-#app .jp-paper{background:#fff!important}
+#app .jp-paper:not(:has(>.jp-faq)){background:#fff!important}
 #app .jp-body>table{width:100%;max-width:none}
 #app .jp-body .jp-faq{display:block}
 #app .jp-body .jp-faq details{border-color:#111}#app .jp-body .jp-faq details:last-of-type{border-color:#111}
@@ -687,14 +615,12 @@ main:has(#jpt .hero,.jp-hero,.jp-top,.md-banner,.md-hero,.md-sell-banner,.md-eva
 #app .jp-body .jp-related strong{font-size:clamp(26px,2.3vw,38px)}
 #app .jp-related em{display:block;width:max-content;font:600 16px/1.4 var(--sans)!important;font-style:normal!important;color:#111!important;box-shadow:0 2px var(--red);margin:16px 0 4px!important}
 @media(min-width:1000px){#app .jp-related a em{grid-column:1}#app .jp-body .jp-related a{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
-#app .jp-body>div[style*="border-left"],#app .ca-dd{border:0!important;border-top:2px solid var(--red)!important;background:none!important;padding:18px 0 0!important;margin:10px 0 34px!important;max-width:48em}
+#app .jp div[style*="border-left"],#app .ca-dd{border:0!important;border-top:2px solid var(--red)!important;background:none!important;padding:18px 0 0!important;margin:10px 0 34px!important;max-width:48em}
 #app .custom-code-html-content>div[style*="max-width"]:not([class]):not([id]){box-sizing:border-box;max-width:none!important;width:100%;margin:0!important;padding:0 var(--pad) clamp(40px,4vw,70px)!important}
 #app .md-custom-code>.mg-container:has(>.custom-code-html-content>div[style*="max-width"]:not([class]):not([id])){width:100%!important;max-width:none!important;margin:0!important;padding:0!important}
 #app .custom-code-html-content>div[style*="max-width"]:not([class]):not([id])>h2{font:600 var(--h2)/1 var(--serif)!important;letter-spacing:-.022em!important;color:#111!important;text-align:left!important;margin:0 0 14px!important;padding:26px 0 0!important;border-top:1px solid #111}
 #app .custom-code-html-content>div[style*="max-width"]:not([class]):not([id])>p{font:500 clamp(17px,1.2vw,19px)/1.62 var(--sans)!important;color:#111!important;text-align:left!important;max-width:44em;margin:0 0 26px!important}
 #app .custom-code-html-content>div[style*="max-width"]:not([class]):not([id])>iframe{display:block;width:100%!important;height:clamp(420px,46vw,760px)!important;border:0!important;border-radius:0!important;filter:grayscale(1) contrast(1.04)}
-
-/* reviews */
 #app .jp-gr{background:#fff!important;padding:clamp(76px,8.6vw,150px) var(--pad) clamp(40px,4vw,70px)!important}
 #app .jp-gr .jp-wrap{padding:0!important}
 #app .jp-gr h2{font:600 var(--h2)/1 var(--serif)!important;letter-spacing:-.022em!important;color:#111!important;margin:0 0 16px!important}
@@ -720,8 +646,6 @@ main:has(#jpt .hero,.jp-hero,.jp-top,.md-banner,.md-hero,.md-sell-banner,.md-eva
 @media(max-width:767px){#app .md-testimonial.list-standard .comment-list{grid-template-columns:1fr!important}}
 #app .md-form.get-more-info-v4{background:#fff!important;margin:0!important;padding:clamp(40px,4vw,70px) var(--pad) clamp(76px,8.6vw,150px)!important}
 #app .md-form.get-more-info-v4 .form-container{width:100%!important;max-width:none!important;margin:0!important;padding:0!important}
-
-/* tools */
 #app .jpt-feat{background:var(--coal)!important;border:0!important;color:#fff!important;padding:clamp(30px,3.6vw,60px)!important}
 #app .jpt-feat :is(.jp-eyebrow,p){color:#fff!important}
 #app .jpt-feat .jp-h2{color:#fff!important;margin:0 0 12px!important}
@@ -775,3 +699,35 @@ main:has(#jpt .hero,.jp-hero,.jp-top,.md-banner,.md-hero,.md-sell-banner,.md-eva
 #app .ut-card{background:none!important;border-top:1px solid #111!important;box-shadow:none!important;padding:22px 0 26px!important;margin:0!important}
 #app .ut-card h3{font:600 clamp(30px,2.7vw,44px)/1 var(--serif)!important;letter-spacing:-.022em!important;margin:0 0 14px!important}
 #app .ut-pick button{border-radius:0;border-color:#111}
+#app .jp-faq>div[style*="border-left"] :is(p,a){color:inherit!important}
+main:has(>.jp-end.own)>.md-cta.layout15{display:none!important}
+#app .md-cta.layout14 .card{padding:0!important}
+#app .md-cta.layout14 .img-mask{background:linear-gradient(0deg,rgba(14,14,14,.94) 8%,rgba(14,14,14,.74) 44%,rgba(14,14,14,0) 84%)!important}
+@media(min-width:1000px){#app .jp-plan{grid-template-columns:minmax(0,1fr) minmax(280px,24vw)!important;column-gap:var(--gut)!important;padding-right:0!important}#app .jp-vid{max-width:none!important;margin:0!important}}
+#app .jp-plan .jp-eyebrow{display:none}
+#app .jp-vid-frame{border-radius:0!important;box-shadow:none!important}
+#app .jp-vid p{font:500 15px/1.5 var(--sans)!important;text-align:left!important}
+#app .jp-vid a{color:inherit;text-decoration:underline!important;text-decoration-color:var(--red)!important;text-decoration-thickness:2px!important;text-underline-offset:4px}
+#app .jp .jp-steps{margin:clamp(20px,2.4vw,40px) 0 0!important;border-bottom:1px solid #111}
+#app .jp .jp-steps>li{display:grid;grid-template-columns:clamp(44px,5vw,88px) minmax(0,1fr);border:0!important;border-top:1px solid #111!important;margin:0!important;padding:22px 0 26px!important}
+#app .jp .jp-steps>li:last-child{padding-bottom:26px!important}
+#app .jp .jp-steps>li::before{position:static;grid-row:1/span 2;width:auto;height:auto;background:none;border-radius:0;color:#111;font:600 clamp(28px,2.7vw,46px)/1 var(--serif);text-align:left}
+#app .jp .jp-steps h3{font:600 clamp(26px,2.3vw,40px)/1.06 var(--serif);letter-spacing:-.018em;margin:0 0 10px;color:#111}
+#app .jp .jp-steps p{font-size:clamp(17px,1.2vw,19px);line-height:1.6;max-width:42em}
+#app .jp-plan .jp-vid-tx{display:block;margin:0!important}
+#app .jp-plan .jp-vid-tx details{border:0!important;border-bottom:1px solid #111!important}
+#app .jp-plan .jp-vid-tx summary{font-size:clamp(20px,1.5vw,25px)}
+#app .jp .jp-mk-h{margin-top:clamp(60px,6.4vw,112px)!important}
+#app .jp-mk{column-gap:var(--gut)!important;row-gap:36px!important}
+#app .jp-mk>div{background:none!important;border:0!important;border-top:2px solid #111!important;border-radius:0!important;padding:20px 0 0!important}
+#app .jp-mk h3{font:600 clamp(22px,1.7vw,29px)/1.2 var(--serif)!important;letter-spacing:-.01em!important;text-transform:none!important;color:#111!important;margin:0 0 12px!important}
+#app .jp-mk ul{list-style:none!important;padding:0!important}
+#app .jp-mk li{font-size:clamp(17px,1.2vw,19px)!important;line-height:1.5!important;margin:0!important;padding:9px 0!important;border-top:1px solid #dcdcdc}
+#app .jp-mk li:first-child{border-top:0}
+#app .jp-case-grid{gap:clamp(40px,4vw,70px) var(--gut)!important;margin-top:clamp(34px,3.8vw,64px)!important}
+#app .jp-case{background:none!important;border:0!important;border-top:2px solid var(--red)!important;border-radius:0!important;padding:24px 0 0!important}
+#app .jp-case__tag{font:600 16px/1.4 var(--sans)!important;letter-spacing:0!important;text-transform:none!important;color:#d6d6d6!important;margin:0 0 14px!important}
+#app .jp-case__fact{font:600 clamp(26px,2.3vw,40px)/1.12 var(--serif)!important;letter-spacing:-.016em!important;color:#fff!important;margin:0 0 20px!important}
+#app .jp-case__quote{font:600 clamp(19px,1.4vw,24px)/1.45 var(--serif)!important;color:#fff!important;border:0!important;padding:0!important;margin:0 0 20px!important}
+#app .jp-case__who{font:500 16px/1.5 var(--sans)!important;letter-spacing:0!important;text-transform:none!important;color:#d6d6d6!important}
+#app .jp-case-cta{margin-top:clamp(34px,3.6vw,60px)!important}
