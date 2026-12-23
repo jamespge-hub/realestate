@@ -9,7 +9,7 @@
     "to": "2026-11",
     "sales": 2350,
     "median": 725000,
-    "daysToClose": 77
+    "daysToClose": 76
    },
    "month": {
     "from": "2026-11",
@@ -23,7 +23,7 @@
     "to": "2026-11",
     "sales": 478,
     "median": 778500,
-    "daysToClose": 90
+    "daysToClose": 88
    }
   },
   "redmond": {
@@ -33,21 +33,21 @@
     "to": "2026-11",
     "sales": 772,
     "median": 496750,
-    "daysToClose": 79
+    "daysToClose": 78
    },
    "month": {
     "from": "2026-11",
     "to": "2026-11",
     "sales": 48,
     "median": 465546,
-    "daysToClose": 97
+    "daysToClose": 96
    },
    "singleFamily3Months": {
     "from": "2026-09",
     "to": "2026-11",
     "sales": 150,
     "median": 530000,
-    "daysToClose": 85
+    "daysToClose": 84
    }
   },
   "sisters": {
@@ -57,14 +57,14 @@
     "to": "2026-11",
     "sales": 205,
     "median": 730000,
-    "daysToClose": 87
+    "daysToClose": 86
    },
    "month": {
     "from": "2026-11",
     "to": "2026-11",
     "sales": 13,
     "median": 799000,
-    "daysToClose": 135
+    "daysToClose": 134
    },
    "singleFamily3Months": {
     "from": "2026-09",
@@ -81,21 +81,21 @@
     "to": "2026-11",
     "sales": 287,
     "median": 385000,
-    "daysToClose": 106
+    "daysToClose": 105
    },
    "month": {
     "from": "2026-11",
     "to": "2026-11",
     "sales": 18,
     "median": 392010,
-    "daysToClose": 171
+    "daysToClose": 170
    },
    "singleFamily3Months": {
     "from": "2026-09",
     "to": "2026-11",
     "sales": 41,
     "median": 385000,
-    "daysToClose": 134
+    "daysToClose": 133
    }
   },
   "prineville": {
@@ -105,21 +105,21 @@
     "to": "2026-11",
     "sales": 316,
     "median": 437000,
-    "daysToClose": 113
+    "daysToClose": 112
    },
    "month": {
     "from": "2026-11",
     "to": "2026-11",
     "sales": 18,
     "median": 409950,
-    "daysToClose": 112
+    "daysToClose": 110
    },
    "singleFamily3Months": {
     "from": "2026-09",
     "to": "2026-11",
     "sales": 62,
     "median": 417500,
-    "daysToClose": 132
+    "daysToClose": 131
    }
   },
   "madras": {
@@ -129,21 +129,21 @@
     "to": "2026-11",
     "sales": 169,
     "median": 374950,
-    "daysToClose": 111
+    "daysToClose": 110
    },
    "month": {
     "from": "2026-11",
     "to": "2026-11",
     "sales": 16,
     "median": 357000,
-    "daysToClose": 88
+    "daysToClose": 86
    },
    "singleFamily3Months": {
     "from": "2026-09",
     "to": "2026-11",
     "sales": 33,
     "median": 395000,
-    "daysToClose": 127
+    "daysToClose": 126
    }
   },
   "sunriver": {
@@ -153,21 +153,21 @@
     "to": "2026-11",
     "sales": 129,
     "median": 825000,
-    "daysToClose": 90
+    "daysToClose": 89
    },
    "month": {
     "from": "2026-11",
     "to": "2026-11",
     "sales": 7,
     "median": 847000,
-    "daysToClose": 148
+    "daysToClose": 147
    },
    "singleFamily3Months": {
     "from": "2026-09",
     "to": "2026-11",
     "sales": 27,
     "median": 850000,
-    "daysToClose": 102
+    "daysToClose": 101
    }
   }
  },
