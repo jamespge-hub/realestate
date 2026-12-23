@@ -99,7 +99,7 @@ let wait; addEventListener('resize', () => { place(); bar(); clearTimeout(wait);
 
 /* Lofty's own page tops wait until its code has finished starting up */
 const ready = () => new Promise((go) => { const t0 = Date.now(), a = $('#app'); (function look() { if ((a && a.__vue_app__) || Date.now() - t0 > 6000) go(); else setTimeout(look, 60); })(); });
-const TOPS = '.md-banner.standard,.md-banner.layout6,.md-sell-banner,.md-evaluation-banner,.md-content.layout8,.md-content.layout6,.md-agent-contact';
+const TOPS = '.md-nbr-info,.md-banner.standard,.md-banner.layout6,.md-sell-banner,.md-evaluation-banner,.md-content.layout8,.md-content.layout6,.md-agent-contact';
 async function start() {
   const [name, word] = choose(), hero = $('main .jp-hero');
   if (hero) scene(hero, name, word);

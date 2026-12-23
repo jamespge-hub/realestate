@@ -442,13 +442,14 @@ main:has(.jp-hero,.jp-top,.md-banner,.md-hero,.md-sell-banner,.md-evaluation-ban
 #app .md-blog-list .info-container{width:100%!important;max-width:none!important;margin:0!important;padding:0!important;display:flex!important;flex-wrap:nowrap;gap:60px var(--gut)!important}
 @media(max-width:999px){#app .md-blog-list .info-container{flex-direction:column}#app .md-blog-list .right{flex:none!important}}
 #app .md-blog-list .left{flex:1 1 0!important;max-width:none!important;width:auto!important;min-width:0;margin:0!important;padding:0!important}
-#app .md-blog-list .right{flex:0 0 250px!important;max-width:none!important;width:auto!important;margin:0!important;padding:0!important}
+#app .md-blog-list .right{flex:0 0 250px!important;min-width:0!important;max-width:none!important;width:auto!important;margin:0!important;padding:0!important}
 #app .md-blog-list .blog-list{margin:0!important;padding:0!important;border-bottom:1px solid #111}
 #app .md-blog-list .blog-list>.item{position:relative;display:grid!important;grid-template-columns:minmax(0,8fr) minmax(0,5fr);column-gap:clamp(24px,3vw,56px);align-items:start;width:auto!important;margin:0!important;padding:30px 0 32px!important;border:0!important;border-top:1px solid #111!important;background:none!important;box-shadow:none!important;transition:opacity .35s,translate .55s cubic-bezier(.2,.8,.2,1)}
 #app .md-blog-list .blog-list>.item>a:first-child{display:none!important}
 #app .md-blog-list .blog-title{grid-column:1;grid-row:1/span 2;font:600 clamp(28px,2.7vw,46px)/1.04 var(--serif)!important;letter-spacing:-.02em!important;color:#111!important;margin:0!important;padding:0!important;height:auto!important;max-height:none!important;display:block!important;-webkit-line-clamp:none!important;overflow:visible!important;white-space:normal!important;text-wrap:balance}
 #app .md-blog-list .content{grid-column:2;font:500 16px/1.55 var(--sans)!important;color:#333!important;margin:4px 0 0!important;height:auto!important;max-height:none!important;display:-webkit-box!important;-webkit-box-orient:vertical;-webkit-line-clamp:3!important;overflow:hidden!important}
 #app .md-blog-list .info{grid-column:2;display:flex!important;justify-content:space-between;gap:16px;margin:14px 0 0!important;padding:0!important;border:0!important}
+#app .md-blog-list .info .more{white-space:nowrap}
 #app .md-blog-list .info :is(.time,.more,.more-text){font:500 14.5px/1.4 var(--sans)!important;letter-spacing:0!important;text-transform:none!important;color:#555!important}
 #app .md-blog-list .info .more{font-weight:600!important;color:#111!important}
 #app .md-blog-list .info .more .iconfont{display:none!important}
@@ -472,7 +473,7 @@ main:has(.jp-hero,.jp-top,.md-banner,.md-hero,.md-sell-banner,.md-evaluation-ban
 #app :is(.md-blog-list,.md-blog-article) .right :is(img,.img-box){display:none!important}
 #app .md-blog-article--container{box-sizing:border-box;width:100%!important;max-width:none!important;margin:0!important;padding:clamp(64px,7vw,120px) var(--pad) clamp(76px,8.6vw,150px)!important;display:flex!important;flex-wrap:nowrap;gap:60px var(--gut)!important;align-items:flex-start}
 #app .md-blog-article--wrap{flex:1 1 0!important;max-width:none!important;order:2;width:auto!important;min-width:0;margin:0!important;padding:0!important}
-#app .md-blog-article--container>.right{flex:0 0 clamp(230px,22vw,340px)!important;max-width:none!important;order:1;width:auto!important;margin:0!important;padding:0!important}
+#app .md-blog-article--container>.right{flex:0 0 clamp(230px,22vw,340px)!important;min-width:0!important;max-width:none!important;order:1;width:auto!important;margin:0!important;padding:0!important}
 @media(max-width:999px){#app .md-blog-article--container{display:block!important}#app .md-blog-article--container>.right{margin-top:60px!important}}
 #app .md-blog-article--content{max-width:48em;padding:0!important}
 #app .md-blog-article--content :is(p,li){font:500 clamp(17px,1.2vw,19px)/1.66 var(--sans)!important;color:#111!important}
@@ -512,3 +513,30 @@ main:has(.jp-hero,.jp-top,.md-banner,.md-hero,.md-sell-banner,.md-evaluation-ban
 #app .house-grid-item .house-price,#app .house-grid-item .house-price *{font:600 clamp(28px,2.3vw,40px)/1.05 var(--serif)!important;letter-spacing:-.02em!important;color:#111!important}
 #app .md-house .mg-more,#app .md-blog .mg-more{font:600 17px/1.4 var(--sans)!important;letter-spacing:0!important;text-transform:none!important;color:#111!important;box-shadow:0 2px var(--red);text-decoration:none!important}
 #app .md-house .mg-more .iconfont,#app .md-blog .mg-more .iconfont{display:none!important}
+
+/* a town's homes for sale: the view first, then the map */
+#app section.jp-end{display:block!important}
+#app:has(>.md-nbr-info){display:flex;flex-direction:column}
+#app:has(>.md-nbr-info)>*{order:3;width:100%;box-sizing:border-box}
+#app:has(>.md-nbr-info)>.md-header{order:0}
+#app:has(>.md-nbr-info)>.md-nbr-info{order:1}
+#app:has(>.md-nbr-info)>.md-map{order:2;filter:grayscale(1) contrast(1.04)}
+#app:has(>.md-nbr-info)>.jp-end{order:8}
+#app:has(>.md-nbr-info)>.md-footer{order:9}
+#app:has(>.md-nbr-info) .header-placeholder{display:none!important}
+#app .md-nbr-info{padding:0!important;margin:0!important;background:var(--night)}
+#app .md-nbr-info .mg-container{box-sizing:border-box;display:flex!important;flex-direction:column;justify-content:flex-end;gap:20px;width:100%!important;max-width:none!important;min-height:var(--hh);margin:0!important;padding:clamp(330px,50svh,520px) var(--pad) clamp(44px,4.6vw,76px)!important}
+#app .md-nbr-info :is(.wrap,.left-box){display:contents!important}
+#app .md-nbr-info .city-content{display:none!important}
+#app .md-nbr-info h1.city,#app .md-nbr-info h1.city *{font:600 var(--h1)/.96 var(--serif)!important;letter-spacing:-.026em!important;text-transform:none!important;color:#fff!important}
+#app .md-nbr-info h1.city{max-width:15em;margin:0!important;padding:0!important}
+#app .md-nbr-info h1.city::before{content:"Homes for sale in "}
+#app .md-nbr-info #jp-guide{margin:0!important}
+#app .md-nbr-info #jp-guide a{color:#fff!important;font:600 17px/1.4 var(--sans)!important;text-decoration:none!important;box-shadow:0 2px var(--red)}
+#app .md-nbr-info .city-dec,#app .md-nbr-info .city-dec p{margin:0!important;padding:0!important;border:0!important;background:none!important;color:#fff!important;font:500 clamp(17px,1.25vw,20px)/1.55 var(--sans)!important;max-width:36em}
+@media(min-width:1000px){#app .md-nbr-info .mg-container{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(320px,31%);column-gap:var(--gut);align-content:end!important;align-items:start}#app .md-nbr-info h1.city{grid-column:1;grid-row:1/span 4}#app .md-nbr-info :is(#jp-guide,.city-dec){grid-column:2}#app .md-nbr-info .city-dec{grid-row:1}}
+#app .md-house .main-title .mg-title{display:block;text-transform:lowercase!important}
+#app .md-house .main-title .mg-title *{text-transform:inherit!important}
+#app .md-house .main-title .mg-title::first-letter{text-transform:uppercase}
+#app .md-nbr-form{padding:clamp(76px,8.6vw,150px) var(--pad)!important;margin:0!important;background:#fff!important}
+#app .md-nbr-form .mg-container{width:100%!important;max-width:none!important;margin:0!important;padding:0!important}
