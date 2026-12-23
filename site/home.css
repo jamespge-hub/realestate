@@ -234,9 +234,6 @@
 #app .jf-says{max-width:15em;font-size:15px!important;line-height:22px!important}
 .jf-line{display:none}.jf-nav{gap:5px}.jf-nav button{font-size:0;border-top:2px solid rgba(255,255,255,.5)}.jf-nav button[aria-pressed=true]{border-top-color:var(--red)}
 .jg-photo::after{display:none}
-#app:has(.jh) .featured-area-div{flex-direction:column!important;height:920px!important}
-#app:has(.jh) .featured-area-item{width:100%!important;height:auto!important;min-height:0!important}
-#app:has(.jh) .featured-area-item .item-title,#app:has(.jh) .featured-area-item .item-title *{font-size:30px!important}
 #app .tb-l li{grid-template-columns:minmax(0,1fr) auto!important;row-gap:10px}#app .tb-l i{grid-column:1/-1;grid-row:2}
 #app .jp-links{grid-template-columns:1fr!important}
 }
@@ -261,3 +258,8 @@
 .jf-shade{background:linear-gradient(0deg,rgba(8,11,22,.92),rgba(8,11,22,.68) 140px,rgba(8,11,22,0) 290px),radial-gradient(ellipse 50% 100% at 0 100%,rgba(8,11,22,.84),rgba(8,11,22,.56) 46%,rgba(8,11,22,0)),radial-gradient(ellipse 50% 84% at 100% 100%,rgba(8,11,22,.84),rgba(8,11,22,.56) 46%,rgba(8,11,22,0))}
 }
 @media(min-width:1000px) and (max-width:1179px){.jh{--H:clamp(560px,calc(100svh - 58px),1400px)}}
+@media(max-width:999px){
+#app:has(.jh) .featured-area-div{flex-direction:column!important;height:920px!important}
+#app:has(.jh) .featured-area-item{width:100%!important;height:auto!important;min-height:0!important}
+#app:has(.jh) .featured-area-item .item-title,#app:has(.jh) .featured-area-item .item-title *{font-size:30px!important}
+}
