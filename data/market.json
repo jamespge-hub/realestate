@@ -9,7 +9,7 @@
     "to": "2026-11",
     "sales": 2350,
     "median": 725000,
-    "daysToClose": 76
+    "daysToClose": 77
    },
    "month": {
     "from": "2026-11",
@@ -23,7 +23,7 @@
     "to": "2026-11",
     "sales": 478,
     "median": 778500,
-    "daysToClose": 88
+    "daysToClose": 90
    }
   },
   "redmond": {
@@ -33,21 +33,21 @@
     "to": "2026-11",
     "sales": 772,
     "median": 496750,
-    "daysToClose": 78
+    "daysToClose": 79
    },
    "month": {
     "from": "2026-11",
     "to": "2026-11",
     "sales": 48,
     "median": 465546,
-    "daysToClose": 96
+    "daysToClose": 97
    },
    "singleFamily3Months": {
     "from": "2026-09",
     "to": "2026-11",
     "sales": 150,
     "median": 530000,
-    "daysToClose": 84
+    "daysToClose": 85
    }
   },
   "sisters": {
@@ -57,14 +57,14 @@
     "to": "2026-11",
     "sales": 205,
     "median": 730000,
-    "daysToClose": 86
+    "daysToClose": 87
    },
    "month": {
     "from": "2026-11",
     "to": "2026-11",
     "sales": 13,
     "median": 799000,
-    "daysToClose": 134
+    "daysToClose": 135
    },
    "singleFamily3Months": {
     "from": "2026-09",
@@ -74,30 +74,6 @@
     "daysToClose": 94
    }
   },
-  "sunriver": {
-   "name": "Sunriver",
-   "year": {
-    "from": "2026-01",
-    "to": "2026-11",
-    "sales": 150,
-    "median": 759500,
-    "daysToClose": 100
-   },
-   "month": {
-    "from": "2026-11",
-    "to": "2026-11",
-    "sales": 8,
-    "median": 781000,
-    "daysToClose": 150
-   },
-   "singleFamily3Months": {
-    "from": "2026-09",
-    "to": "2026-11",
-    "sales": 34,
-    "median": 782500,
-    "daysToClose": 130
-   }
-  },
   "lapine": {
    "name": "La Pine",
    "year": {
@@ -105,21 +81,21 @@
     "to": "2026-11",
     "sales": 287,
     "median": 385000,
-    "daysToClose": 105
+    "daysToClose": 106
    },
    "month": {
     "from": "2026-11",
     "to": "2026-11",
     "sales": 18,
     "median": 392010,
-    "daysToClose": 170
+    "daysToClose": 171
    },
    "singleFamily3Months": {
     "from": "2026-09",
     "to": "2026-11",
     "sales": 41,
     "median": 385000,
-    "daysToClose": 133
+    "daysToClose": 134
    }
   },
   "prineville": {
@@ -129,21 +105,21 @@
     "to": "2026-11",
     "sales": 316,
     "median": 437000,
-    "daysToClose": 112
+    "daysToClose": 113
    },
    "month": {
     "from": "2026-11",
     "to": "2026-11",
     "sales": 18,
     "median": 409950,
-    "daysToClose": 110
+    "daysToClose": 112
    },
    "singleFamily3Months": {
     "from": "2026-09",
     "to": "2026-11",
     "sales": 62,
     "median": 417500,
-    "daysToClose": 131
+    "daysToClose": 132
    }
   },
   "madras": {
@@ -153,21 +129,45 @@
     "to": "2026-11",
     "sales": 169,
     "median": 374950,
-    "daysToClose": 110
+    "daysToClose": 111
    },
    "month": {
     "from": "2026-11",
     "to": "2026-11",
     "sales": 16,
     "median": 357000,
-    "daysToClose": 86
+    "daysToClose": 88
    },
    "singleFamily3Months": {
     "from": "2026-09",
     "to": "2026-11",
     "sales": 33,
     "median": 395000,
-    "daysToClose": 126
+    "daysToClose": 127
+   }
+  },
+  "sunriver": {
+   "name": "Sunriver",
+   "year": {
+    "from": "2026-01",
+    "to": "2026-11",
+    "sales": 129,
+    "median": 825000,
+    "daysToClose": 90
+   },
+   "month": {
+    "from": "2026-11",
+    "to": "2026-11",
+    "sales": 7,
+    "median": 847000,
+    "daysToClose": 148
+   },
+   "singleFamily3Months": {
+    "from": "2026-09",
+    "to": "2026-11",
+    "sales": 27,
+    "median": 850000,
+    "daysToClose": 102
    }
   }
  },

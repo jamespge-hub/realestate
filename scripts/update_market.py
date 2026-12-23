@@ -33,6 +33,12 @@ def month_add(ym, n):
     return f"{i // 12}-{i % 12 + 1:02d}"
 
 
+def whole_home(x):
+    """False for a fractional ownership share, such as 1/10 of a Sunriver cabin sold for $36,000."""
+    sqft = float(x.get("sqft") or 0)
+    return not (sqft > 0 and x["soldPrice"] < 200000 and x["soldPrice"] / sqft < 60)
+
+
 def sold(town):
     seen, stale = {}, 0
     for page in range(1, 40):
@@ -52,7 +58,8 @@ def sold(town):
             break
         time.sleep(0.4)
     return [x for x in seen.values()
-            if HOME.search(x.get("propertyType") or "") and (x.get("soldPrice") or 0) > 10000 and x.get("soldDateStr")]
+            if HOME.search(x.get("propertyType") or "") and (x.get("soldPrice") or 0) > 10000 and x.get("soldDateStr")
+            and whole_home(x)]
 
 
 def summary(rows, a, b):
@@ -93,6 +100,10 @@ def main():
                 raise ValueError(f"median moved from {prev['year']['median']} to {year['median']}")
             if prev and prev["year"]["to"] == last and year["sales"] < prev["year"]["sales"] * 0.9:
                 raise ValueError(f"sales fell from {prev['year']['sales']} to {year['sales']}")
+            old3 = (prev or {}).get("singleFamily3Months")
+            if not q3 or q3["sales"] < 10 or (old3 and abs(q3["median"] / old3["median"] - 1) > 0.35):
+                problems.append(f"{name} three month figure kept from last time, new result was {q3}")
+                q3 = old3
             out["towns"][key] = {"name": name, "year": year, "month": month, "singleFamily3Months": q3}
         except Exception as e:
             problems.append(f"{name}: {e}")
