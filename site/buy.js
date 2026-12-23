@@ -10,7 +10,7 @@ const T = [['madras', 'Madras', 'Looking west at Mt. Jefferson', 375], ['prinevi
 const BOX = { madras: [644561, 4937940, 656561, 4949940], prineville: [668741, 4901863, 680741, 4913863], redmond: [641035, 4897872, 654035, 4910872], sisters: [611847, 4901518, 622847, 4912518], bend: [629038, 4872417, 644038, 4887417], sunriver: [620185, 4851786, 633185, 4864786], lapine: [613135, 4831054, 626135, 4844054] };
 const ROWS = { t: [['Where do you', 'want to', 'wake up?']], w: [['Where do you want', 'to wake up?']] };
 const HOLD = 5.4, ASK = 3.6;
-let F, state = 0, at = -1, tour = !calm, still = false, mine = false, held = 0, lap = 0, awake = false, wk = 0, was = 0, share = 0, raf = 0, redraw = false, avg = 17, tuned = 0, told, span = ['January through November 2026', 'Jan through Nov 2026'], away;
+let F, state = 0, at = -1, tour = !calm, still = false, mine = false, held = 0, lap = 0, awake = false, wk = 0, was = 0, share = 0, raf = 0, redraw = false, avg = 17, tuned = 0, told, lit = 0, span = ['January through November 2026', 'Jan through Nov 2026'], away;
 
 /* ---------- the words over the picture ---------- */
 const row = q('.jb-row'), hint = q('.jb-hint'), play = q('.jb-play'), see = q('.jb-see');
@@ -50,7 +50,7 @@ async function begin() {
     await document.fonts.load('600 80px myFont-CrimsonText-SemiBold').catch(() => 0);
     /* it can start before the sharp town pictures are in; they arrive while the question is still up */
     const all = F.load(), ready = new Promise((ok) => { const w = setInterval(() => { if (mineF.ready) { clearInterval(w); ok(); } }, 40); }); all.catch(() => 0); await Promise.race([all, ready]);
-    if (state === 1) { state = 2; was = 0; const k = at; F.t0 = performance.now() / 1000; setup(); F.draw(performance.now()); match(); sec.classList.add('on'); if (k >= 0) { at = -1; go(k, true); } else see01(row, 0); scan(); }
+    if (state === 1) { state = 2; was = 0; const k = at; lit = performance.now() + 1500; F.t0 = lit / 1000; setup(); F.draw(performance.now()); match(); sec.classList.add('on'); if (k >= 0) { at = -1; go(k, true); } else see01(row, 0); scan(); }
   } catch (e) { flat(); }
 }
 const setup = () => { F.opt.rows = tall.matches ? ROWS.t : ROWS.w; F.opt.top = parseFloat(getComputedStyle(sec).getPropertyValue('--top')) || 108; F.opt.clear = F.opt.top - 22; };
@@ -91,7 +91,7 @@ function start() {
     if (share > 0) { if (state === 0) begin(); if (!raf) { was = 0; raf = requestAnimationFrame(frame); } } else if (small) away = setTimeout(park, 15000);
     root.classList.toggle('jb-seen', share > .02);
   }, { threshold: [0, .03, .2, .35, .5, 1] }).observe(sec);
-  if (!calm && mq('(hover:hover)').matches) sec.addEventListener('pointermove', (e) => { if (!F) return; F.px = e.clientX / innerWidth * 2 - 1; F.py = (e.clientY / sec.offsetHeight) * 2 - 1; });
+  if (!calm && mq('(hover:hover)').matches) sec.addEventListener('pointermove', (e) => { if (!F || performance.now() < lit) return; F.px = e.clientX / innerWidth * 2 - 1; F.py = (e.clientY / sec.offsetHeight) * 2 - 1; });
   addEventListener('resize', () => { if (F) setup(); redraw = true; edge(); });
   addEventListener('scroll', edge, { passive: true }); edge();
   document.addEventListener('wheel', (e) => { const s = S(); if (s && s.contains(e.target) && !e.ctrlKey && high()) e.stopPropagation(); }, { capture: true, passive: true });

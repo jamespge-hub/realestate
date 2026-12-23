@@ -363,7 +363,7 @@ Flight.prototype = {
     if (this.auto) this.clock = mix(this.hr, 31.80 + (this.late || 0), this.wake || 0);
     var S = this.heaven(), asp = this.w / this.h, calm = this.opt.calm;
     this.sx += (this.px - this.sx) * (1 - Math.exp(-dt * 2.4)); this.sy += (this.py - this.sy) * (1 - Math.exp(-dt * 2.4));
-    var sway = calm ? 0 : Math.sin((T - (this.t0 || 0)) * .115), hd = c[3] + this.sx * 1.3 + sway * .8, ti = -Math.atan((1 - 2 * this.hor) * Math.tan(this.fv / 2)) / RAD + c[4] - this.sy * .7;
+    var sway = calm ? 0 : Math.sin(Math.max(0, T - (this.t0 || 0)) * .115), hd = c[3] + this.sx * 1.3 + sway * .8, ti = -Math.atan((1 - 2 * this.hor) * Math.tan(this.fv / 2)) / RAD + c[4] - this.sy * .7;
     var fv = this.fv;
     if (this.lh !== undefined && dt > 0) { var rate = (c[3] - this.lh) / dt; this.roll += (clamp(-rate * .10, -6, 6) - this.roll) * (1 - Math.exp(-dt * 2.2)); } this.lh = c[3];
     var F = [Math.sin(hd * RAD) * Math.cos(ti * RAD), Math.sin(ti * RAD), -Math.cos(hd * RAD) * Math.cos(ti * RAD)], R = unit(cross(F, [0, 1, 0])), U = cross(R, F), ro = (calm ? 0 : this.roll) * RAD, cr = Math.cos(ro), sr = Math.sin(ro);
