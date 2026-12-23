@@ -23,7 +23,8 @@ html:not(.jb-off) #app:has(.jb) .md-header .header-container::before{inset:0 0 -
 /* the question. It is set here at the size and place the flight will set it, so nothing jumps when the picture starts to move */
 #app .jb-ask{--em:min(10.37vw,calc((var(--H)*.43 - var(--top) + 3.4vw)/1.96));--base:calc(var(--H)*.43 + 3.4vw - .34*var(--em));position:absolute;left:0;right:0;bottom:calc(var(--H) - var(--base) - .16*var(--em));margin:0!important;padding:0 .028em 0 0!important;text-align:center!important;white-space:nowrap;font:600 var(--em)/.92 var(--serif)!important;letter-spacing:-.028em!important;color:#eceef3!important;transition:opacity .35s}
 #app .jb.on .jb-ask{opacity:0;transition-delay:1s}
-.jb-ask .t{display:none}
+/* the rows break here instead of with br tags: Lofty drops the space in front of those */
+.jb-ask .b::after{content:"\A";white-space:pre}
 
 /* price, homes and the hour */
 .jb-foot{position:absolute;left:var(--pad);right:var(--pad);bottom:8px}
@@ -71,7 +72,7 @@ html:not(.jb-off) #app:has(.jb) .md-header .header-container::before{inset:0 0 -
 }
 @media(orientation:portrait){
 .jb-still{object-position:50% 45%}
-.jb-ask .t{display:inline}.jb-ask .w{display:none}
+.jb-ask .b::after{content:none}.jb-ask :is(.a,.c)::after{content:"\A";white-space:pre}
 #app .jb-ask{--em:min(14.47vw,calc((var(--H)*.45 - var(--top) + 4.2vw)/2.88));--base:calc(var(--H)*.45 + 4.2vw - .34*var(--em))}
 }
 @media(max-width:767px){
@@ -96,5 +97,5 @@ html:not(.jb-off) #app:has(.jb) .md-header .header-container::before{inset:0 0 -
 /* phones: the Map button used to sit behind the call bar. It stands above it now, and waits until the flight is out of view */
 @media(max-width:767px){
 .listing #app .md-search .search-area{bottom:calc(76px + env(safe-area-inset-bottom))!important;transition:opacity .3s,visibility .3s}
-.jb-seen #app .md-search .search-area{opacity:0!important;visibility:hidden!important}
+:is(.jb-seen,html:not(.jb-off,.jp-ok)) #app .md-search .search-area{opacity:0!important;visibility:hidden!important}
 }
