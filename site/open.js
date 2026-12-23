@@ -228,7 +228,7 @@ function set(t) {
   const G = F.gold, S = F.S, low = t < CUT; let k = 30.2 + 1.5 * (1 - Math.pow(1 - d, 1.7)) + extra; if (d > .9) k += ease(.3, 2.4, t) * .02; k = low ? mix(k, Math.min(k, 29.9), ease(2.44, 2.70, t)) : 18.6; F.clock = k;
   const m = ease(2.36, 2.62, t) * (1 - ease(2.72, 3.02, t)), e = S ? S.e : -20, n = clamp((e + 7) / 7, 0, 1); F.sea.cov = low ? 1 : 0; F.sea.go = Math.abs(t - CUT); F.sea.warm = DAY ? .022 * ease(2.66, 2.86, t) : 0; F.sea.mist = S ? [0, 1, 2].map((i) => (S.zen[i] * 1.9 + S.hor[i] * .5) * .42 + S.sc[i] * .10 + S.mc[i] * .16 + S.glo[i] * .05).concat(m) : [0, 0, 0, 0];
   const by = ease(4.85, 5.35, t), kv = free && free.home ? ease(.4, 1, free.t) : 0, k1 = Math.max(ease(4.75, 5.2, t), kv), g = ease(2.5, 2.98, t), mm = Math.pow(n, .7);
-  F.near = 1 - .97 * Math.max(ease(4.5, 5.1, t), free && free.home ? ease(0, .8, free.t) : 0); F.bloom = low ? mix(.8, .5, n) : 1; F.expo = low ? mix(1.15, .42, mm) : 1 - Math.max(.52 * by, .46 * kv); F.sat = 0;
+  F.near = 1 - .97 * Math.max(ease(4.5, 5.1, t), free && free.home ? ease(0, .8, free.t) : 0); F.bloom = low ? mix(mix(.8, .28, n), .5, ease(1.9, 2.5, t)) : 1; F.expo = low ? mix(1.15, .42, mm) : 1 - Math.max(.52 * by, .46 * kv); F.sat = 0;
   /* black, silver and champagne */
   F.lux = [1, mix(mix(.55, .72, mm), .30, g), mix(mix(.13, .22, mm), .12, g), g];
   F.dip = low ? .08 : 0; if (F.word) F.word.up = low ? 1 : 0; F.street = low || !DAY ? 1 : .10; F.lamps = low || !DAY ? 1 : Math.pow(.10 + .42 * k1, 1.6); G.gain = low ? 0 : 1.1 + 1.7 * by; G.wave = [62, 87.3, 1 + 104 * Math.pow(clamp(lit, 0, 1), 1.7), 7];
