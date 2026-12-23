@@ -17,7 +17,7 @@ def look(name):
     snow=sm(.42,.72,l);f=G.sat(o,fs)*np.array([.93,1.,.94]);f=f*(.8+.2*sm(.05,.6,l))*lift;n=G.sat(o,.82)*np.array(warm);q=f*(1-snow)+n*snow;q=q**1.08*dark
     c=np.clip(S*(1-land)+q*land,0,1).astype(np.float32);return c,sky,v
 def save(im,f,q):
-    im=(np.clip(im+np.random.default_rng(3).normal(0,.0035,im.shape[:2])[...,None],0,1)*255+.5).astype(np.uint8);Image.fromarray(im).save(OUT+f,quality=q,speed=3,subsampling='4:2:0');print(f,im.shape[1],im.shape[0],os.path.getsize(OUT+f),flush=True)
+    im=(np.clip(im+np.random.default_rng(3).normal(0,.0035,im.shape[:2])[...,None],0,1)*255+.5).astype(np.uint8);Image.fromarray(im).save(OUT+f,quality=q,speed=1,subsampling='4:2:0');print(f,im.shape[1],im.shape[0],os.path.getsize(OUT+f),flush=True)
 def cut(c,sky,v,x0,w,up,wo):
     # sky carried on upward for `up` source rows, forest melting into the page's black at the bottom
     e=np.linspace(0,1,up)[:,None,None]**1.5;t=sky(np.arange(-up,0,dtype=np.float64)).reshape(up,1,3)*(v[:1].mean()*(1-e)+v[:1,x0:x0+w]*e);p=np.vstack([t.astype(np.float32),c[:,x0:x0+w]])
@@ -32,7 +32,7 @@ def poly(x0,w,n,eps):
             if d>m:m=d;k=i
         if m>e:rdp(a,k,e);rdp(k,b,e)
         else:keep.append(b)
-    rdp(0,n-1,eps);return 'polygon('+','.join('%.4g%% %.5g%%'%P[i] for i in keep)+',100% 100%,0 100%)',len(keep)
+    rdp(0,n-1,eps);return 'polygon('+','.join(('%.2f'%P[i][0]).rstrip('0').rstrip('.')+'% '+('%.2f'%P[i][1]).rstrip('0').rstrip('.')+'%' for i in keep)+',100% 100%,0 100%)',len(keep)
 def crop(c,x0,w,wo):
     p=c[TOP0:,x0:x0+w];return cv2.resize(p,(wo,round(p.shape[0]*wo/w)),interpolation=cv2.INTER_AREA)
 def stops(c,sky,v,x0,w,up=1500):
@@ -48,7 +48,7 @@ def stops(c,sky,v,x0,w,up=1500):
     return out
 if __name__=='__main__':
     n=sys.argv[1] if len(sys.argv)>1 else 'dusk';c,sky,v=look(n);sfx='' if n=='dusk' else 'd'
-    for wo,f,q in((1320,'ht',64),(880,'ht2',60),(1800,'ht3',58)):save(crop(c,1290,2300,wo),f+sfx+'.avif',q)
-    for wo,f,q in((2400,'hw',60),(1600,'hw2',58),(3456,'hw3',54)):save(crop(c,0,3840,wo),f+sfx+'.avif',q)
-    a,na=poly(1290,2300,1150,.045);b,nb=poly(0,3840,1920,.045);print('outline points',na,nb,len(a),len(b));open('poly_t.txt','w').write(a);open('poly_w.txt','w').write(b)
+    for wo,f,q in((1320,'ht',56),(880,'ht2',50),(750,'ht0',48),(1800,'ht3',52)):save(crop(c,1290,2300,wo),f+sfx+'.avif',q)
+    for wo,f,q in((2400,'hw',55),(1600,'hw2',52),(3456,'hw3',50)):save(crop(c,0,3840,wo),f+sfx+'.avif',q)
+    a,na=poly(1290,2300,1150,.075);b,nb=poly(0,3840,1920,.075);print('outline points',na,nb,len(a),len(b));open('poly_t.txt','w').write(a);open('poly_w.txt','w').write(b)
     T=stops(c,sky,v,1290,2300);U=stops(c,sky,v,0,3840);print(T);print(U);import json;json.dump({'t':T,'w':U},open('sky.json','w'))

@@ -12,6 +12,7 @@ def css():
     s='\n'.join(keep).replace(':has(.jh)',':has(.jo)').replace('@media(min-width:640px){.jh-dial,#app #askF','@media(min-width:640px){#app #askF').replace('@property --n{syntax:"<number>";inherits:true;initial-value:0}\n','')
     s=re.sub(r'@media\(hover:hover\)\{\}','',s)
     return re.sub(r'\n\s*\n+','\n',s)+open(O+'open.css').read()
-def page(base):return open(O+'open.html').read().replace('@@CSS@@',css()).replace('@@B@@',base)
+def lean(s):return re.sub(r'\n\s*\n+','\n',re.sub(r'/\*.*?\*/','',s,flags=re.S)).strip()  # the notes stay in the repo
+def page(base):return open(O+'open.html').read().replace('@@CSS@@',lean(css())).replace('@@B@@',base)
 if __name__=='__main__':
     b=f'https://cdn.jsdelivr.net/gh/jamespge-hub/realestate@{sys.argv[1]}/site/';h=page(b);open(O+'embed/front.html','w').write(h);print(len(h),'chars')
