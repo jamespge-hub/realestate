@@ -885,3 +885,11 @@ body:is(.listing,.listing-detail) #app .md-header :is(.logo,.logo-menu){height:5
 @media(max-width:767px){html:not(.jp-ok) #app .md-header .phone-wrapper{display:none!important}}
 @media(max-width:999px){#app .md-nbr-info h1.city{order:1}#app .md-nbr-info .city-dec{order:2}#app .md-nbr-info #jp-guide{order:3}}
 #app:has(.jh):not(:has(>.md-footer)) :is(.jg,.jf,.jf-note){display:none!important}
+.landing-page #app .md-pp-header::before{content:"";position:absolute;inset:0 0 -70px;z-index:-1;pointer-events:none;background:linear-gradient(rgba(8,11,22,.74),rgba(8,11,22,.5) 40%,rgba(8,11,22,0))}
+.landing-page #app .md-pp-header .logo{display:flex!important;align-items:center;width:auto!important;max-width:none!important;text-decoration:none!important}
+.landing-page #app .md-pp-header .logo::after{content:"James Page";font:24px/34px var(--serif);letter-spacing:-.01em;color:#fff;white-space:nowrap;border-left:2px solid var(--red);margin-left:12px;padding-left:15px}
+@media(min-width:1180px){.landing-page #app .md-pp-header::after{content:"541.280.3400";position:absolute;right:var(--pad);top:50%;translate:0 -50%;font:600 19px/1 var(--sans);color:#fff}}
+.landing-page #app main h2,.landing-page #app h2,.landing-page #app .info-form>.title{font:600 var(--h2)/1.06 var(--serif)!important;letter-spacing:-.022em!important;text-transform:lowercase!important}
+.landing-page #app h2::first-letter,.landing-page #app .info-form>.title::first-letter{text-transform:uppercase}
+.landing-page #app .info-price{font-family:var(--serif)!important;font-weight:600!important;letter-spacing:-.02em}
+.landing-page #app .info-address h1{font:600 clamp(30px,3.2vw,54px)/1.06 var(--serif)!important;letter-spacing:-.022em!important}
