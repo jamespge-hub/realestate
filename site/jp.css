@@ -816,8 +816,8 @@ body:is(.listing,.listing-detail) #app .md-header :is(.logo,.logo-menu){height:5
 .listing-detail #app #jp-lt a{border:0!important;border-top:1px solid #111!important;background:none!important;box-shadow:none!important;padding:18px 0 20px!important}
 .listing-detail #app #jp-lt b{font:600 clamp(20px,1.5vw,26px)/1.15 var(--serif)!important}
 .listing-detail #app #jp-lt span{font:500 15px/1.45 var(--sans)!important;color:#555!important}
-.listing-detail #app .detail-info-left :is(h2,h3).detail-title{font:600 clamp(30px,3vw,50px)/1.02 var(--serif)!important;letter-spacing:-.022em!important;text-transform:none!important;color:#111!important;height:auto!important}
-.listing-detail #app .detail-info-left p.detail-title{font:600 15px/1.4 var(--sans)!important;letter-spacing:0!important;text-transform:none!important;color:#555!important;height:auto!important}
+.listing-detail #app .detail-info-left .detail-title{font:600 clamp(30px,3vw,50px)/1.02 var(--serif)!important;letter-spacing:-.022em!important;text-transform:none!important;color:#111!important;height:auto!important}
+.listing-detail #app .detail-info-left .on-site .detail-title{font:600 15px/1.4 var(--sans)!important;letter-spacing:0!important;text-transform:none!important;color:#555!important;height:auto!important}
 .listing-detail #app .detail-info-left :is(.detail-content,.describe-content,.detail-describe) :is(p,span,div){letter-spacing:0!important}
 .listing-detail #app :is(.md-map,.md-property-history,.md-house-listing) .mg-title,.listing-detail #app :is(.md-map,.md-property-history,.md-house-listing) .mg-title *{font:600 clamp(30px,3vw,50px)/1.04 var(--serif)!important;letter-spacing:-.022em!important;text-transform:lowercase!important;text-align:left!important;color:#111!important;height:auto!important}
 .listing-detail #app :is(.md-map,.md-property-history,.md-house-listing) .mg-title{display:block;margin:0 0 18px!important}
@@ -840,3 +840,8 @@ body:is(.listing,.listing-detail) #app .md-header :is(.logo,.logo-menu){height:5
 .listing-detail #app .fixed-banner .banner-box{position:relative}
 .listing-detail #app .fixed-banner .banner-box::after{content:"James Page  \2003 541.280.3400";position:absolute;left:50%;top:50%;translate:-50% -50%;font:600 19px/1 var(--sans);color:#111;white-space:pre;pointer-events:none}
 }
+#app .md-form.get-more-info-v4 .info-agent::before,#app .md-form.get-more-info-v4 .info-agent::after,#app .md-form.get-more-info-v4 .agent-headshot::after,#app .md-form.get-more-info-v4 .agent-headshot *::after{display:none!important}
+.listing-detail #app .md-mid-banner,.listing-detail #app .md-mid-banner *{border-radius:0!important}
+.listing-detail #app :is(.md-map,.md-property-history,.md-house-listing){padding:0!important;margin:0 0 clamp(56px,6vw,104px)!important}
+.listing-detail #app .detail-info-header .price-number{white-space:nowrap}
+.listing-detail #app .detail-info-left .price-caculator{flex-wrap:wrap;gap:6px 18px}
