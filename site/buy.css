@@ -52,7 +52,7 @@ html:not(.jb-off) #app:has(.jb) .md-header .header-container::before{inset:0 0 -
 #app .jb-ctl summary::-webkit-details-marker{display:none}#app .jb-play[hidden]{display:none!important}
 #app .jb-ctl svg{display:block!important;width:20px;height:20px;fill:currentColor}
 #app .jb-play .b,#app .jb-play[aria-pressed=true] .a{display:none!important}#app .jb-play[aria-pressed=true] .b{display:block!important}
-.jb-about p{position:absolute;right:0;bottom:62px;z-index:2;box-sizing:border-box;width:min(480px,100%);margin:0!important;padding:22px 24px!important;background:#fff;color:#111!important;font:500 14.5px/1.55 var(--sans)!important;letter-spacing:0!important}
+.jb-about p{position:absolute;right:0;bottom:62px;z-index:2;box-sizing:border-box;width:min(480px,100%);max-height:calc(var(--H) - var(--nav) - var(--hh) - 40px);overflow:auto;margin:0!important;padding:22px 24px!important;background:#fff;color:#111!important;font:500 14.5px/1.55 var(--sans)!important;letter-spacing:0!important}
 .jb :is(a,button,summary):focus-visible{outline:2px solid #fff;outline-offset:3px}
 
 /* the search below: until it fills the window the wheel moves the page, after that it moves the list */
@@ -86,7 +86,7 @@ html:not(.jb-off) #app:has(.jb) .md-header .header-container::before{inset:0 0 -
 .jb-nav{grid-template-columns:repeat(4,minmax(0,1fr));column-gap:8px}
 #app .jb-nav :is(a,.jb-t){height:44px;font-size:16px!important;line-height:44px!important}
 .jb-ctl{justify-content:flex-end}#app .jb-ctl :is(button,summary){height:44px;width:40px}
-.jb-about p{bottom:98px;width:100%}
+.jb-about p{bottom:98px;width:100%;padding:18px 20px!important;font-size:14px!important;line-height:21px!important}
 }
 @media(max-width:767px) and (orientation:portrait){
 .jb-still{object-position:50% 42%}

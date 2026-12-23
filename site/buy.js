@@ -36,6 +36,7 @@ nav.forEach((b, k) => b.addEventListener('click', () => go(k, true)));
 q('.jb-go').addEventListener('click', () => { tour = false; mine = true; label(); fill(at, 1); wake(!awake); });
 play.addEventListener('click', () => { if (tour && !still) still = true; else { still = false; tour = true; held = 1e3; lap = 0; row.setAttribute('aria-live', 'off'); if (awake) wake(false); } label(); });
 if (calm) play.hidden = true;
+const about = q('.jb-about'); document.addEventListener('click', (e) => { if (!about.contains(e.target)) about.open = false; }); document.addEventListener('keydown', (e) => { if (e.key === 'Escape') about.open = false; });
 see01(row, 0); label();
 
 /* ---------- the flight ---------- */
