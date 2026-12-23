@@ -956,8 +956,9 @@ html:is([data-bar=dark],[data-bar=light]) #app .md-header .header-container{tran
 #app :is(.banner-button-v2,.banner-button)>.btn-item:first-child{margin-left:0!important}
 #app .md-testimonial.layout11 .review-slider-item{width:auto!important;margin-left:0!important;margin-right:0!important}
 #app .md-testimonial.layout11 :is(.comment,.comment-info){margin-left:0!important;padding-left:0!important}
-.pop :is(h1,h2,h3,.title):not(.share-pop *),.pop :is(h1,h2,h3):not(.share-pop *) *{font-family:var(--serif)!important}
-.sign-log :is(a,button,span,div,p,label,input){font-family:var(--sans)!important}
+.sign-log :is(h1,h2),.sign-log :is(h1,h2) *{font-family:var(--serif)!important}
+.sign-log :not(h1,h2,h1 *,h2 *,i,.iconfont){font-family:var(--sans)!important}.sign-log h3{font-size:14px!important;line-height:1.45!important;color:#555!important}
+.sign-log .privacy-link{color:#111!important;text-decoration:underline!important}
 #app :is(.virtual-tour,.virtual-tour *){color:#111!important}
 @media(max-width:1179px){
 html body.site{padding-bottom:calc(58px + env(safe-area-inset-bottom))!important}
@@ -981,7 +982,7 @@ html[data-win] #app>.md-header{z-index:1!important}
 .mksd-input-field input:focus{outline:0!important}.mksd-input:focus-within{border-color:#111!important}
 .mksd-input-field .placeholder-text{font-size:16px!important}
 .m-keyword-search-dashboard .clear{color:#111!important;font-weight:600!important;text-decoration:underline;text-decoration-color:var(--red);text-decoration-thickness:2px;text-underline-offset:5px}
-.pop.sign-log{top:62px!important;bottom:auto!important;max-height:calc(100dvh - 74px)!important}
+.pop.sign-log{top:calc(50% + 27px)!important;max-height:calc(100dvh - 74px)!important}
 .listing-detail #app :is(.md-detail-info,.listing-detail-banner){display:contents!important}
 .listing-detail #app .save-share-container{--w:clamp(84px,24.5vw,108px);position:sticky!important;top:0!important;z-index:250;background:var(--coal)!important}
 .listing-detail #app .save-share-container::before{content:"James Page";position:absolute;left:50%;top:0;translate:-50% 10px;opacity:0;pointer-events:none;white-space:nowrap;color:#fff;font:600 calc(var(--w)*.157)/45px var(--serif);letter-spacing:-.01em;padding-left:calc(var(--w) + 18px);background:url(https://cdn.lofty.com/image/fs/560122404876720/website/0/cmsbuild/h200_2026423_c14089d3a8b54ca7-png.webp) 0 50%/var(--w) calc(var(--w)*.2778) no-repeat,linear-gradient(var(--red),var(--red)) calc(var(--w) + 8px) 50%/2px 19px no-repeat;transition:opacity .25s,translate .35s cubic-bezier(.2,.8,.2,1)}
