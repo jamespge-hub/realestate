@@ -1,0 +1,215 @@
+{
+ "checked": "2026-12-22",
+ "through": "2026-11",
+ "towns": {
+  "bend": {
+   "name": "Bend",
+   "year": {
+    "from": "2026-01",
+    "to": "2026-11",
+    "sales": 2350,
+    "median": 725000,
+    "daysToClose": 77
+   },
+   "month": {
+    "from": "2026-11",
+    "to": "2026-11",
+    "sales": 136,
+    "median": 727000,
+    "daysToClose": 98
+   },
+   "singleFamily3Months": {
+    "from": "2026-09",
+    "to": "2026-11",
+    "sales": 478,
+    "median": 778500,
+    "daysToClose": 90
+   }
+  },
+  "redmond": {
+   "name": "Redmond",
+   "year": {
+    "from": "2026-01",
+    "to": "2026-11",
+    "sales": 772,
+    "median": 496750,
+    "daysToClose": 79
+   },
+   "month": {
+    "from": "2026-11",
+    "to": "2026-11",
+    "sales": 48,
+    "median": 465546,
+    "daysToClose": 97
+   },
+   "singleFamily3Months": {
+    "from": "2026-09",
+    "to": "2026-11",
+    "sales": 150,
+    "median": 530000,
+    "daysToClose": 85
+   }
+  },
+  "sisters": {
+   "name": "Sisters",
+   "year": {
+    "from": "2026-01",
+    "to": "2026-11",
+    "sales": 205,
+    "median": 730000,
+    "daysToClose": 87
+   },
+   "month": {
+    "from": "2026-11",
+    "to": "2026-11",
+    "sales": 13,
+    "median": 799000,
+    "daysToClose": 135
+   },
+   "singleFamily3Months": {
+    "from": "2026-09",
+    "to": "2026-11",
+    "sales": 46,
+    "median": 782500,
+    "daysToClose": 94
+   }
+  },
+  "sunriver": {
+   "name": "Sunriver",
+   "year": {
+    "from": "2026-01",
+    "to": "2026-11",
+    "sales": 150,
+    "median": 759500,
+    "daysToClose": 102
+   },
+   "month": {
+    "from": "2026-11",
+    "to": "2026-11",
+    "sales": 8,
+    "median": 781000,
+    "daysToClose": 152
+   },
+   "singleFamily3Months": {
+    "from": "2026-09",
+    "to": "2026-11",
+    "sales": 34,
+    "median": 782500,
+    "daysToClose": 132
+   }
+  },
+  "lapine": {
+   "name": "La Pine",
+   "year": {
+    "from": "2026-01",
+    "to": "2026-11",
+    "sales": 287,
+    "median": 385000,
+    "daysToClose": 106
+   },
+   "month": {
+    "from": "2026-11",
+    "to": "2026-11",
+    "sales": 18,
+    "median": 392010,
+    "daysToClose": 171
+   },
+   "singleFamily3Months": {
+    "from": "2026-09",
+    "to": "2026-11",
+    "sales": 41,
+    "median": 385000,
+    "daysToClose": 134
+   }
+  },
+  "prineville": {
+   "name": "Prineville",
+   "year": {
+    "from": "2026-01",
+    "to": "2026-11",
+    "sales": 316,
+    "median": 437000,
+    "daysToClose": 113
+   },
+   "month": {
+    "from": "2026-11",
+    "to": "2026-11",
+    "sales": 18,
+    "median": 409950,
+    "daysToClose": 112
+   },
+   "singleFamily3Months": {
+    "from": "2026-09",
+    "to": "2026-11",
+    "sales": 62,
+    "median": 417500,
+    "daysToClose": 132
+   }
+  },
+  "madras": {
+   "name": "Madras",
+   "year": {
+    "from": "2026-01",
+    "to": "2026-11",
+    "sales": 169,
+    "median": 374950,
+    "daysToClose": 111
+   },
+   "month": {
+    "from": "2026-11",
+    "to": "2026-11",
+    "sales": 16,
+    "median": 357000,
+    "daysToClose": 88
+   },
+   "singleFamily3Months": {
+    "from": "2026-09",
+    "to": "2026-11",
+    "sales": 33,
+    "median": 395000,
+    "daysToClose": 127
+   }
+  }
+ },
+ "hpi": [
+  {
+   "quarter": "2026-07-01",
+   "index": 551.58,
+   "change": -0.6
+  },
+  {
+   "quarter": "2026-04-01",
+   "index": 557.42,
+   "change": 0.6
+  },
+  {
+   "quarter": "2026-01-01",
+   "index": 550.63,
+   "change": 0.6
+  },
+  {
+   "quarter": "2025-10-01",
+   "index": 556.02,
+   "change": 2.1
+  },
+  {
+   "quarter": "2025-07-01",
+   "index": 554.87,
+   "change": 1.6
+  }
+ ],
+ "population": {
+  "deschutes": {
+   "year": 2025,
+   "value": 213072
+  },
+  "crook": {
+   "year": 2025,
+   "value": 27564
+  },
+  "jefferson": {
+   "year": 2025,
+   "value": 25740
+  }
+ }
+}

@@ -1,26 +1,32 @@
-name: Update mortgage rates
+name: Update website data
 on:
   schedule:
     - cron: "23 13 * * *"
     - cron: "41 18 * * 4"
   workflow_dispatch:
   push:
-    paths: ["scripts/**", ".github/workflows/update-rates.yml"]
+    paths: ["scripts/**", ".github/workflows/update-data.yml"]
 permissions:
   contents: write
-concurrency: update-rates
+concurrency: update-data
 jobs:
   update:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
-      - run: python3 scripts/update_rates.py
+      - name: Mortgage rates
+        run: python3 scripts/update_rates.py
+      - name: Market numbers
+        if: always()
+        run: python3 scripts/update_market.py
       - name: Save
+        if: always()
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/rates.json
-          git diff --cached --quiet || (git commit -m "Update rates" && git push)
+          git add data
+          git diff --cached --quiet || (git commit -m "Update website data" && git push)
       - name: Report problems
+        if: always()
         run: if [ -f problems.txt ]; then cat problems.txt; exit 1; fi
