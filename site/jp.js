@@ -36,7 +36,7 @@ async function scene(host, name, word) {
   view.innerHTML = '<div class="jp-sky"><i></i><i></i><b class="jp-word"></b><div class="jp-land"><i></i><i></i></div></div>'; sky = view.firstChild;
   const W = $('.jp-word', sky); [...word].forEach((c, i) => { const s = document.createElement('span'); s.textContent = c; s.style.setProperty('--i', i); W.append(s); });
   now = { name, word }; document.body.prepend(view); watch(host); root.classList.add('jp-on');
-  await document.fonts.load('600 80px myFont-CrimsonText-SemiBold').catch(() => 0);
+  await document.fonts.load('600 80px JPC').catch(() => 0);
   const L = place(); if (!L) return;
   const ok = await Promise.all([load(L.u + 'a.avif'), load(L.u + 'm.webp')]); if (!ok[0]) return;
   sky.classList.add('on');
@@ -53,7 +53,7 @@ function place() {
   const s = Math.max(w / L.iw, h / L.ih), low = Math.max(...L.r) / 1000 * L.ih * s, lift = Math.max(0, Math.min(h * .26, low + 30 - words()));
   sky.style.setProperty('--lift', -lift.toFixed(1) + 'px'); sky.style.setProperty('--g', Math.round((low - lift) / h * 100 - 4) + '%');
   const W = $('.jp-word', sky); if (!now.word) return L;
-  pen.font = '600 100px myFont-CrimsonText-SemiBold, "Crimson Text", Georgia, serif'; const m = pen.measureText(now.word), wide = m.width / 100 - .03 * now.word.length, asc = m.fontBoundingBoxAscent / 100, des = m.fontBoundingBoxDescent / 100;
+  pen.font = '600 100px JPC, "Crimson Text", Georgia, serif'; const m = pen.measureText(now.word), wide = m.width / 100 - .03 * now.word.length, asc = m.fontBoundingBoxAscent / 100, des = m.fontBoundingBoxDescent / 100;
   const ox = (w - L.iw * s) / 2, tall = L.k === 't', keep = tall ? .87 : .80, hid = tall ? .36 : .46, top = (w < 1180 ? 54 : 88) + (tall ? 22 : 26), n = L.r.length - 1;
   let em = keep * w / wide, base = 0;
   for (let t = 0; t < 4; t++) { const half = wide * em / 2; let hi = 1e9, sum = 0, c = 0; for (let i = 0; i <= n; i++) { const x = ox + i / n * L.iw * s; if (Math.abs(x - w / 2) > half) continue; const y = L.r[i] / 1000 * L.ih * s - lift; hi = Math.min(hi, y); sum += y; c++; } const dip = hid * (.42 + .58 * Math.min(1, (sum / c - hi) / (em * .12))); base = Math.max(hi + dip * em * .66, sum / c - em * .10); em = Math.min(keep * w / wide, (base - top) / .70); }

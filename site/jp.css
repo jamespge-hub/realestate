@@ -1,7 +1,14 @@
 /* jamespagerealtor.com: one look for every page. Loaded by the first line of Lofty > Settings > Tools > Custom Style & Script > Style. */
 @font-face{font-family:JPI;font-weight:400 500;font-display:swap;src:url(https://cdn.lofty.com/doc/fs/560122404876720/website/190557/cmsbuild/20261217/94921b45d0934085/InterMedium.woff2) format("woff2")}
 @font-face{font-family:JPI;font-weight:600 800;font-display:swap;src:url(https://cdn.lofty.com/doc/fs/560122404876720/website/190557/cmsbuild/20261217/0a02e66fd2f048ca/InterSemiBold.woff2) format("woff2")}
-:root{--serif:myFont-CrimsonText-SemiBold,"Crimson Text",Georgia,serif;--sans:JPI,myFont-Inter-Medium,Inter,system-ui,sans-serif;--pad:clamp(20px,4.5vw,64px);--gut:clamp(36px,6vw,112px);--night:#0a0e19;--coal:#0e0e0e;--red:#C8102E;--h1:clamp(40px,5.2vw,92px);--h2:clamp(32px,3.5vw,58px)}
+@font-face{font-family:JPC;font-weight:400 800;font-display:swap;src:url(https://cdn.lofty.com/doc/fs/560122404876720/website/190557/cmsbuild/20261217/1e4cbefc0d02423e/CrimsonTextSemiBold.woff2) format("woff2")}
+@font-face{font-family:JPCf;font-weight:400 800;src:local("Times New Roman Bold"),local("TimesNewRomanPS-BoldMT"),local("Liberation Serif Bold"),local("LiberationSerif-Bold");size-adjust:96.6%;ascent-override:98.3%;descent-override:36.3%;line-gap-override:0%}
+@font-face{font-family:JPCg;font-weight:400 800;src:local("Noto Serif Bold"),local("NotoSerif-Bold");size-adjust:80.8%;ascent-override:117.5%;descent-override:43.4%;line-gap-override:0%}
+@font-face{font-family:JPIf;font-weight:400 500;src:local("Arial"),local("ArialMT"),local("Liberation Sans"),local("LiberationSans");size-adjust:108.8%;ascent-override:89%;descent-override:22.2%;line-gap-override:0%}
+@font-face{font-family:JPIf;font-weight:600 800;src:local("Arial Bold"),local("Arial-BoldMT"),local("Liberation Sans Bold"),local("LiberationSans-Bold");size-adjust:101.5%;ascent-override:95.4%;descent-override:23.8%;line-gap-override:0%}
+@font-face{font-family:JPIg;font-weight:400 500;src:local("Roboto"),local("Roboto-Regular");size-adjust:108.2%;ascent-override:89.5%;descent-override:22.3%;line-gap-override:0%}
+@font-face{font-family:JPIg;font-weight:600 800;src:local("Roboto Bold"),local("Roboto-Bold");size-adjust:107.9%;ascent-override:89.8%;descent-override:22.4%;line-gap-override:0%}
+:root{--serif:JPC,JPCf,JPCg,Georgia,serif;--sans:JPI,JPIf,JPIg,system-ui,sans-serif;--pad:clamp(20px,4.5vw,64px);--gut:clamp(36px,6vw,112px);--night:#0a0e19;--coal:#0e0e0e;--red:#C8102E;--h1:clamp(40px,5.2vw,92px);--h2:clamp(32px,3.5vw,58px)}
 body{-webkit-font-smoothing:antialiased}
 ::selection{background:#111;color:#fff}
 @view-transition{navigation:auto}
