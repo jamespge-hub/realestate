@@ -2,19 +2,23 @@
 /* only used if the shared styles don't arrive. Never set --coal here: jp.js looks for it to know that they did */
 :where(:root){--serif:myFont-CrimsonText-SemiBold,Georgia,serif;--sans:myFont-Inter-Medium,system-ui,sans-serif;--pad:clamp(20px,4.5vw,64px);--red:#C8102E}
 /* a visitor who already picked a town or a price goes straight to the homes: .jb-off is set before the page is painted */
-.jb-off .jb,.jb-gone .jb{display:none!important}
-html:not(.jb-off) #app:has(.jb){display:flex;flex-direction:column}
-html:not(.jb-off) #app:has(.jb)>*{order:3;flex:none;width:100%;box-sizing:border-box}
-html:not(.jb-off) #app:has(.jb)>.md-content.layout4{order:2}
-#app .md-custom-code:has(.jb),#app .md-custom-code:has(.jb)>.mg-container,#app .md-custom-code:has(.jb)>.mg-container>.custom-code-html-content{display:contents!important}
+:is(.jb-off,.jb-gone) #app .md-custom-code:has(.jb){display:none!important}
+#app .md-custom-code:has(.jb){margin:0!important;padding:0!important;background:none!important}
+#app .md-custom-code:has(.jb) :is(.mg-container,.custom-code-html-content){width:100%!important;max-width:none!important;margin:0!important;padding:0!important;overflow:visible!important}
+/* the flight goes above the title bar and under the see-through header. Lofty's editor has no .site, so there it sits between the title bar and the search, where its block can be picked and edited */
+.site{--hh:88px}
+html:not(.jb-off) .site #app:has(.jb){display:flex;flex-direction:column}
+html:not(.jb-off) .site #app:has(.jb)>*{order:3;flex:none;width:100%;box-sizing:border-box}
+html:not(.jb-off) .site #app:has(.jb)>.md-content.layout4{order:2}
+html:not(.jb-off) .site #app>.md-custom-code:has(.jb){order:1;margin:calc(-1*var(--hh)) 0 0!important}
+html:not(.jb-off) .site #app:has(.jb)>.md-header{order:0}
 /* the header stands on the picture, see-through, and on anything wider than a phone it stays while the homes scroll */
-html:not(.jb-off) #app:has(.jb)>.md-header{order:0}
-html:not([data-bar],.jb-off) #app:has(.jb) .md-header .header-container{--hb:rgba(14,14,14,0)}
-html:not([data-bar],.jb-off) #app:has(.jb) .md-header .header-container::before{opacity:1}
-html:not(.jb-off) #app:has(.jb) .md-header .header-container::before{inset:0 0 -34px;background:linear-gradient(rgba(8,11,22,.62),rgba(8,11,22,.5) 36%,rgba(8,11,22,.24) 68%,rgba(8,11,22,.06) 88%,rgba(8,11,22,0))}
-@media(min-width:768px){html:not(.jb-off) #app:has(.jb) .md-header .header-container{position:fixed!important;top:0!important;left:0!important;right:0!important;width:100%!important}}
+html:not([data-bar],.jb-off) .site #app:has(.jb) .md-header .header-container{--hb:rgba(14,14,14,0)}
+html:not([data-bar],.jb-off) .site #app:has(.jb) .md-header .header-container::before{opacity:1}
+html:not(.jb-off) .site #app:has(.jb) .md-header .header-container::before{inset:0 0 -34px;background:linear-gradient(rgba(8,11,22,.62),rgba(8,11,22,.5) 36%,rgba(8,11,22,.24) 68%,rgba(8,11,22,.06) 88%,rgba(8,11,22,0))}
+@media(min-width:768px){html:not(.jb-off) .site #app:has(.jb) .md-header .header-container{position:fixed!important;top:0!important;left:0!important;right:0!important;width:100%!important}}
 
-.jb{--H:clamp(540px,calc(100svh - 167px),1100px);--top:108px;--nav:50px;--hh:88px;order:1!important;position:relative;height:var(--H);margin:calc(-1*var(--hh)) 0 0!important;overflow:hidden;overflow:clip;isolation:isolate;background:linear-gradient(#2c2f57,#6a4d63 24%,#a86a55 38%,#b8774f 43%,#3a2f41 44%,#1a1830);color:#fff}
+.jb{--H:clamp(540px,calc(100svh - 167px),1100px);--top:108px;--nav:50px;position:relative;height:var(--H);margin:0;overflow:hidden;overflow:clip;isolation:isolate;background:linear-gradient(#2c2f57,#6a4d63 24%,#a86a55 38%,#b8774f 43%,#3a2f41 44%,#1a1830);color:#fff}
 .jb-still{position:absolute;left:0;top:0;width:100%!important;height:100%!important;max-width:none!important;object-fit:cover;object-position:50% 43%}
 .jb-view{position:absolute;left:0;top:0;width:100%;height:100%;display:block;opacity:0;transition:opacity 1s}
 .jb.on .jb-view{opacity:1}
@@ -53,7 +57,7 @@ html:not(.jb-off) #app:has(.jb) .md-header .header-container::before{inset:0 0 -
 #app .jb-ctl summary::-webkit-details-marker{display:none}#app .jb-play[hidden]{display:none!important}
 #app .jb-ctl svg{display:block!important;width:20px;height:20px;fill:currentColor}
 #app .jb-play .b,#app .jb-play[aria-pressed=true] .a{display:none!important}#app .jb-play[aria-pressed=true] .b{display:block!important}
-.jb-about p{position:absolute;right:0;bottom:62px;z-index:2;box-sizing:border-box;width:min(480px,100%);max-height:calc(var(--H) - var(--nav) - var(--hh) - 40px);overflow:auto;margin:0!important;padding:22px 24px!important;background:#fff;color:#111!important;font:500 14.5px/1.55 var(--sans)!important;letter-spacing:0!important}
+.jb-about p{position:absolute;right:0;bottom:62px;z-index:2;box-sizing:border-box;width:min(480px,100%);max-height:calc(var(--H) - var(--nav) - var(--hh,88px) - 40px);overflow:auto;margin:0!important;padding:22px 24px!important;background:#fff;color:#111!important;font:500 14.5px/1.55 var(--sans)!important;letter-spacing:0!important}
 .jb :is(a,button,summary):focus-visible{outline:2px solid #fff;outline-offset:3px}
 
 /* the search below: until it fills the window the wheel moves the page, after that it moves the list */
@@ -76,7 +80,7 @@ html:not(.jb-off) #app:has(.jb) .md-header .header-container::before{inset:0 0 -
 #app .jb-ask{--em:min(14.47vw,calc((var(--H)*.45 - var(--top) + 4.2vw)/2.88));--base:calc(var(--H)*.45 + 4.2vw - .34*var(--em))}
 }
 @media(max-width:767px){
-.jb{--H:clamp(470px,calc(100svh - 110px - env(safe-area-inset-bottom)),900px);--nav:88px;--hh:54px;--top:78px}
+.jb{--H:clamp(470px,calc(100svh - 110px - env(safe-area-inset-bottom)),900px);--nav:88px;--top:78px}.site{--hh:54px}
 .jb-foot{bottom:4px}
 .jb-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 24px;align-items:center;min-height:0;padding-bottom:14px}
 .jb-price{grid-area:1/1}.jb-hour{grid-area:1/2;align-self:end}.jb-says{grid-area:2/1/3/3}.jb-see{grid-area:3/1}.jb-go{grid-area:3/2}
