@@ -776,3 +776,17 @@ main:has(>.jp-end.own)>.md-cta.layout15{display:none!important}
 #app .md-header .menu-wrap .submenu .menu-item{height:auto!important;margin:0!important;padding:0!important}
 #app .md-header .menu-wrap .submenu .menu-item>a{height:auto!important;margin:0!important;padding:11px 0!important;font:600 18px/1.3 var(--sans)!important;letter-spacing:0!important;text-transform:none!important;color:#e6e6e6!important}
 }
+#app .md-content.layout8::before,#app .md-content.layout8::after{display:none!important}
+#app .ca-f input::placeholder{font:inherit!important;color:#8a8a8a!important;opacity:1}
+#app .jp-hero .jp-btn--ghost{width:max-content}
+@media(max-width:999px){
+#app .md-agent-contact.layout4 .top-inner{display:block!important;text-align:left!important}
+#app .md-agent-contact.layout4 .contact-wrap{margin:22px 0 0!important;text-align:left!important}
+#app .md-agent-contact.layout4 .contact-wrap .contact{display:flex!important;align-items:flex-start!important;justify-content:flex-start!important;width:auto!important}
+#app .md-team.layout10 .agent-position,#app .md-team.layout10 .agent-position *{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;height:auto!important}
+#app .md-evaluation-banner .cover>.main-title,#app .md-sell-banner .media-title{margin:0 0 16px!important}
+}
+@media(max-width:1179px){
+body:is(.listing,.detail) #app .md-header .animation-container{height:54px!important;padding-top:0!important;padding-bottom:0!important;align-items:center}
+body:is(.listing,.detail) #app .md-header :is(.logo,.logo-menu){height:54px!important}
+}
