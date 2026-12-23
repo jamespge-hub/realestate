@@ -5,6 +5,8 @@ var VX = 1.9, TW = 1000, TH = 1224, CELL = 0.125, N = 32, NX = 31, NZ = 38, RAD 
 var LAT = 44.06 * RAD, GRID = 1.15 * RAD; // map grid north sits a little east of true north here
 function mix(a, b, t) { return a + (b - a) * t; }
 function clamp(x, a, b) { return x < a ? a : x > b ? b : x; }
+// a breath between the heavy steps, so taps and scrolling are never held up
+function rest() { return new Promise(function (go) { setTimeout(go, 0); }); }
 function smooth(a, b, x) { x = clamp((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); }
 
 /* sky and light colours, keyed to how high the sun is */
@@ -173,33 +175,33 @@ Flight.prototype = {
     function pic(u) { return get(u).then(function (r) { return r.blob(); }).then(function (b) { return createImageBitmap(b, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }); }); }
     var need = [pic(f.height), pic(f.maps), pic(f.region), get(f.night).then(function (r) { return r.json(); }), pic(f.water), pic(f.crest), pic(f.moon)];
     return Promise.all(need).then(function (r) {
-      me.build(r[0], r[1], r[2], r[3], r[4], r[5], r[6]); me.ready = true;
+      return me.build(r[0], r[1], r[2], r[3], r[4], r[5], r[6]); }).then(function () { me.ready = true;
       // the sharp town pictures stream in after the first frame can already draw
       return Promise.all(f.towns.map(function (t, i) { return pic(t.src).then(function (bm) { return bm.width === 1024 ? bm : createImageBitmap(bm, { resizeWidth: 1024, resizeHeight: 1024, resizeQuality: 'high', premultiplyAlpha: 'none', colorSpaceConversion: 'none' }); }).then(function (bm) { me.inset(bm, i); }); }));
     });
   },
   read: function (bm) { var c = document.createElement('canvas'); c.width = bm.width; c.height = bm.height; var g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(bm, 0, 0); return g.getImageData(0, 0, bm.width, bm.height).data; },
   tex: function (target, wrap, min, mag, an) { var gl = this.gl, t = gl.createTexture(); gl.bindTexture(target, t); gl.texParameteri(target, gl.TEXTURE_WRAP_S, wrap); gl.texParameteri(target, gl.TEXTURE_WRAP_T, wrap); gl.texParameteri(target, gl.TEXTURE_MIN_FILTER, min); gl.texParameteri(target, gl.TEXTURE_MAG_FILTER, mag); if (an && this.aniso) gl.texParameterf(target, this.aniso.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(an, gl.getParameter(this.aniso.MAX_TEXTURE_MAX_ANISOTROPY_EXT))); return t; },
-  build: function (bh, bm, bs, nt, bw, bc, bf) {
+  build: async function (bh, bm, bs, nt, bw, bc, bf) {
     var gl = this.gl, i, j, k, px = this.read(bh), n = TW * TH, H = this.H = new Float32Array(n);
     for (i = 0; i < n; i++) { var hi = px[i * 4], lo = px[i * 4 + 1]; H[i] = ((hi * 256 + (hi & 1 ? 255 - lo : lo)) / 2 + 300) / 1000; }
     var T2 = gl.TEXTURE_2D, C = gl.CLAMP_TO_EDGE;
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
     this.tH = this.tex(T2, C, gl.NEAREST, gl.NEAREST); gl.texImage2D(T2, 0, gl.R32F, TW, TH, 0, gl.RED, gl.FLOAT, H);
-    this.tN = this.slopes(H, TW, TH, CELL);
+    await rest(); this.tN = this.slopes(H, TW, TH, CELL); await rest();
     // the Cascade crest again, three times sharper
     var cp = this.read(bc), CW = bc.width, CH = bc.height, HC = new Float32Array(CW * CH), CC = CELL / 3; for (i = 0; i < HC.length; i++) { hi = cp[i * 4]; lo = cp[i * 4 + 1]; HC[i] = (hi * 256 + (hi & 1 ? 255 - lo : lo) + 300) / 1000; }
-    this.tHc = this.tex(T2, C, gl.NEAREST, gl.NEAREST); gl.texImage2D(T2, 0, gl.R32F, CW, CH, 0, gl.RED, gl.FLOAT, HC); this.tNc = this.slopes(HC, CW, CH, CC);
+    this.tHc = this.tex(T2, C, gl.NEAREST, gl.NEAREST); gl.texImage2D(T2, 0, gl.R32F, CW, CH, 0, gl.RED, gl.FLOAT, HC); await rest(); this.tNc = this.slopes(HC, CW, CH, CC); await rest();
     this.grids = [{ h: this.tH, n: this.tN, gr: [CELL / 2, CELL / 2, CELL], nu: [1 / 125, 1 / 153, 0, 0] }, { h: this.tHc, n: this.tNc, gr: [16 + CELL / 2, 16 + CELL / 2, CC], nu: [1 / (CW * CC), 1 / (CH * CC), (.5 - (16 + CELL / 2) / CC) / CW, (.5 - (16 + CELL / 2) / CC) / CH] }];
-    var mp = this.read(bm), M = new Uint8Array(n * 4); for (k = 0; k < 4; k++) for (i = 0; i < n; i++) M[i * 4 + k] = mp[(k * n + i) * 4];
+    var mp = this.read(bm), M = new Uint8Array(n * 4); for (k = 0; k < 4; k++) for (i = 0; i < n; i++) M[i * 4 + k] = mp[(k * n + i) * 4]; await rest();
     this.tM = this.tex(T2, C, gl.LINEAR_MIPMAP_LINEAR, gl.LINEAR, 8); gl.texImage2D(T2, 0, gl.RGBA8, TW, TH, 0, gl.RGBA, gl.UNSIGNED_BYTE, M); gl.generateMipmap(T2);
-    this.tS = this.tex(T2, C, gl.LINEAR_MIPMAP_LINEAR, gl.LINEAR, 8); gl.texImage2D(T2, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, bs); gl.generateMipmap(T2);
+    this.tS = this.tex(T2, C, gl.LINEAR_MIPMAP_LINEAR, gl.LINEAR, 8); gl.texImage2D(T2, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, bs); gl.generateMipmap(T2); await rest();
     var TA = gl.TEXTURE_2D_ARRAY, wl = Math.log2(1024) + 1;
     this.tI = this.tex(TA, C, gl.LINEAR_MIPMAP_LINEAR, gl.LINEAR, 8); gl.texStorage3D(TA, wl, gl.RGBA8, 1024, 1024, 7);
     var wd = this.read(bw), WW = new Uint8Array(512 * 512 * 7); for (i = 0; i < WW.length; i++) WW[i] = wd[i * 4];
     this.tW = this.tex(TA, C, gl.LINEAR_MIPMAP_LINEAR, gl.LINEAR, 4); gl.texImage3D(TA, 0, gl.R8, 512, 512, 7, 0, gl.RED, gl.UNSIGNED_BYTE, WW); gl.generateMipmap(TA);
     this.tF = this.tex(T2, C, gl.LINEAR_MIPMAP_LINEAR, gl.LINEAR); gl.texImage2D(T2, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, bf); gl.generateMipmap(T2);
-    this.IB = new Float32Array(28); this.have = [0, 0, 0, 0, 0, 0, 0]; var me = this;
+    await rest(); this.IB = new Float32Array(28); this.have = [0, 0, 0, 0, 0, 0, 0]; var me = this;
     this.files.towns.forEach(function (t, q) { var b = t.box; me.IB[q * 4] = b[0] / 1000 - E0; me.IB[q * 4 + 1] = N1 - b[3] / 1000; me.IB[q * 4 + 2] = 1000 / (b[2] - b[0]); });
     // ground tiles: height range and how much each coarser version would be off
     this.tiles = [];
@@ -210,8 +212,9 @@ Flight.prototype = {
       for (k = 0; k < 7; k++) { var bx = me.IB[k * 4], bz = me.IB[k * 4 + 1], sz = 1 / me.IB[k * 4 + 2]; if (x1 > bx && x0 < bx + sz && z1 > bz && z0 < bz + sz) lay = k; }
       me.tiles.push({ g: g, ox: ox, oz: oz, x0: x0, x1: x1, z0: z0, z1: z1, lo: (lo2 - .4) * VX, hi: hi2 * VX, er: er, lay: lay });
     };
-    for (var tz = 0; tz < NZ; tz++) for (var tx = 0; tx < NX; tx++) if (tx < 4 || tx > 9 || tz < 4 || tz > 25) tile(0, H, TW, tx * N, tz * N, CELL / 2, CELL / 2, CELL);
-    for (tz = 0; tz < (CH - 1) / N; tz++) for (tx = 0; tx < (CW - 1) / N; tx++) tile(1, HC, CW, tx * N, tz * N, 16 + CELL / 2, 16 + CELL / 2, CC);
+    for (var tz = 0; tz < NZ; tz++) for (var tx = 0; tx < NX; tx++) { if (tx < 4 || tx > 9 || tz < 4 || tz > 25) tile(0, H, TW, tx * N, tz * N, CELL / 2, CELL / 2, CELL); if (tx === NX - 1 && tz % 6 === 5) await rest(); }
+    for (tz = 0; tz < (CH - 1) / N; tz++) { for (tx = 0; tx < (CW - 1) / N; tx++) tile(1, HC, CW, tx * N, tz * N, 16 + CELL / 2, 16 + CELL / 2, CC); if (tz % 12 === 11) await rest(); }
+    await rest();
     var room = this.tiles.length; this.lods = [0, 1, 2, 3, 4, 5, 6, 7].map(function (LL) {
       var L = LL & 3, s = 1 << L, m = N / s, vtx = [], idx = [], id = function (a, b) { return b * (m + 1) + a; };
       for (j = 0; j <= m; j++) for (i = 0; i <= m; i++) vtx.push(i * s, j * s, 0);
@@ -223,10 +226,10 @@ Flight.prototype = {
       var inst = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, inst); gl.bufferData(gl.ARRAY_BUFFER, room * 16, gl.DYNAMIC_DRAW); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 4, gl.FLOAT, false, 0, 0); gl.vertexAttribDivisor(1, 1); gl.bindVertexArray(null);
       return { vao: vao, inst: inst, count: idx.length, data: new Float32Array(room * 4), n: 0, g: LL >> 2 };
     });
-    // lights along the real streets
+    await rest(); // lights along the real streets
     var B = bytes(nt.lights), P = [], Z = [], x = 0, z = 0, seed = 11, rnd = function () { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
     for (i = 0; i < B.length;) { if (B[i] === 128) { x = B[i + 1] | B[i + 2] << 8; z = B[i + 3] | B[i + 4] << 8; i += 5; } else { x += B[i] << 24 >> 24; z += B[i + 1] << 24 >> 24; i += 2; } var q = B[i++], X = x / 100, Zz = z / 100; P.push(X, this.ground(X, Zz) * VX + .034, Zz, (q & 63) / 25); Z.push(rnd(), rnd(), q >> 6, 0); }
-    this.nl = P.length / 4; this.vl = this.points(P, Z);
+    this.nl = P.length / 4; this.vl = this.points(P, Z); await rest();
     this.routes = nt.routes.map(function (r) { var a = [], L = [0]; for (var i = 0; i < r.length; i += 2) { a.push([r[i] / 100, r[i + 1] / 100]); if (i) L.push(L[L.length - 1] + Math.hypot(r[i] - r[i - 2], r[i + 1] - r[i - 1]) / 100); } return { a: a, L: L, len: L[L.length - 1] }; });
     var tot = 0; this.routes.forEach(function (r) { tot += r.len; }); this.cars = [];
     for (i = 0; i < 620; i++) { var u2 = rnd() * tot, ri = 0; while (u2 > this.routes[ri].len) { u2 -= this.routes[ri].len; ri++; } this.cars.push({ r: ri, s: u2, d: rnd() < .5 ? 1 : -1, v: .075 + rnd() * .05, b: .7 + rnd() * .7, k: 0 }); }
@@ -234,8 +237,10 @@ Flight.prototype = {
     var ST = bytes(nt.stars), sp = [], sb = []; for (i = 0; i < ST.length; i += 6) { var ra = (ST[i] | ST[i + 1] << 8) / 65535 * 2 * Math.PI, de = (ST[i + 2] | ST[i + 3] << 8) / 65535 * Math.PI - Math.PI / 2; sp.push(Math.cos(de) * Math.cos(ra), Math.cos(de) * Math.sin(ra), Math.sin(de), ST[i + 4] / 32 - 1.6); sb.push(ST[i + 5] / 100 - .4); }
     this.ns = sb.length; this.vs = gl.createVertexArray(); gl.bindVertexArray(this.vs); [[sp, 4], [sb, 1]].forEach(function (d, i) { var b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(d[0]), gl.STATIC_DRAW); gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, d[1], gl.FLOAT, false, 0, 0); }); gl.bindVertexArray(null);
     this.eph = nt.eph; this.none = gl.createVertexArray();
-    this.P = { terrain: this.prog(VS_TERRAIN, FS_TERRAIN), sky: this.prog(VS_FULL, FS_SKY), light: this.prog(VS_LIGHT, FS_LIGHT), car: this.prog(VS_CAR, FS_LIGHT), star: this.prog(VS_STAR, FS_STAR), down: this.prog(VS_FULL, FS_DOWN), up: this.prog(VS_FULL, FS_UP), out: this.prog(VS_FULL, FS_OUT), word: this.prog(VS_WORD, FS_WORD) };
-    this.letters();
+    var sh = { terrain: [VS_TERRAIN, FS_TERRAIN], sky: [VS_FULL, FS_SKY], light: [VS_LIGHT, FS_LIGHT], car: [VS_CAR, FS_LIGHT], star: [VS_STAR, FS_STAR], down: [VS_FULL, FS_DOWN], up: [VS_FULL, FS_UP], out: [VS_FULL, FS_OUT], word: [VS_WORD, FS_WORD] }, pg = {};
+    for (var nm in sh) { await rest(); pg[nm] = this.prog(sh[nm][0], sh[nm][1]); }
+    this.P = pg; await rest();
+    this.letters(); await rest();
     this.path = [INTRO].concat(SHOTS, [OUTRO]).map(function (s) { return [s.e - E0 - Math.sin(s.a * RAD) * s.d, s.g * VX + s.d * Math.tan(s.u * RAD), N1 - s.n + Math.cos(s.a * RAD) * s.d, s.a, 0]; });
   },
   // every letter the sky needs, drawn once from the page's own typeface
@@ -256,7 +261,7 @@ Flight.prototype = {
   // set the words for this window: how big, how high, and where the moon has to be
   compose: function () {
     var G = this.G, z = G.z, cw = this.cw, ch = this.ch, tall = cw / ch < .8, top = this.opt.top || 122, hor = this.hor * ch, lift = 0, pix = this.pixc, track = -.028, A = [], B = [], T = [], me = this;
-    var lines = tall ? ['Where do you', 'want to', 'wake up?'] : ['Where do you want', 'to wake up?'], names = ['Madras', 'Prineville', 'Redmond', 'Sisters', 'Bend', 'Sunr\u0131ver', 'La Pine'];
+    var sets = this.opt.rows || [tall ? ['Where do you', 'want to', 'wake up?'] : ['Where do you want', 'to wake up?']], names = ['Madras', 'Prineville', 'Redmond', 'Sisters', 'Bend', 'Sunr\u0131ver', 'La Pine'];
     function wide(s) { var w = 0; for (var i = 0; i < s.length; i++) w += (i + 1 < s.length ? G.adv(s[i] + s[i + 1]) - G.adv(s[i + 1]) + track : G.adv(s[i])); return w; }
     function put(rows, em, lead) {
       var from = A.length / 4, n = 0, tot = rows.join('').length, spot = null;
@@ -273,17 +278,18 @@ Flight.prototype = {
       T.push({ from: from, count: A.length / 4 - from, em: em, spot: spot, drop: lift - floor + (rows.length - 1) * lead * em + em * .8 + pix * .02 });
     }
     var k = tall ? .87 : .80, hid = tall ? .36 : .46, floor = 0;
-    function set(rows, i, lead) {
+    function set(rows, i, lead, dry) {
       var sky = me.skyline(i), w = Math.max.apply(null, rows.map(wide)), em = k * cw / w, n = rows.length - 1;
-      for (var t = 0; t < 3; t++) { var half = w * em / 2, up = -1e9, sum = 0, c = 0; floor = 1e9; sky.forEach(function (q) { if (Math.abs(q[0]) > half) return; up = Math.max(up, q[1]); floor = Math.min(floor, q[1]); sum += q[1]; c++; }); lift = n ? up + em * .34 : Math.min(up - hid * em * .66, sum / c + em * .10); em = Math.min(k * cw / w, (hor - top - lift) / (.70 + n * lead)); }
-      put(rows, em, lead);
+      for (var t = 0; t < 3; t++) { var half = w * em / 2, up = -1e9, sum = 0, c = 0; floor = 1e9; sky.forEach(function (q) { if (Math.abs(q[0]) > half) return; up = Math.max(up, q[1]); floor = Math.min(floor, q[1]); sum += q[1]; c++; }); lift = i === 0 ? up + em * .34 : Math.min(up - hid * em * .66, sum / c + em * .10); em = Math.min(k * cw / w, (hor - top - lift) / (.70 + n * lead)); }
+      if (!dry) put(rows, em, lead); return em;
     }
-    set(lines, 0, .92); names.forEach(function (s, i) { set([s], i + 1, 1); });
+    var ask = sets[0], big = 0; if (sets.length > 1) sets.forEach(function (r) { var e = set(r, 0, .92, true); if (e > big) { big = e; ask = r; } });
+    this.ask = { rows: ask, em: set(ask, 0, .92), base: hor - lift }; names.forEach(function (s, i) { set([s], i + 1, 1); });
     this.words = T; var gl = this.gl; if (!this.wv) this.wv = this.points(A, B); else [A, B].forEach(function (d, i) { gl.bindBuffer(gl.ARRAY_BUFFER, me.wv.b[i]); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(d), gl.STATIC_DRAW); });
     // the hour when tonight's real moon stands exactly where the i needs its dot
     var s5 = T[6].spot, want = Math.atan(s5.y / pix) / RAD, E = this.eph, lo = 5.6, hi = 7.35; for (var i = 0; i < 26; i++) { var m = (lo + hi) / 2, f = (m - E[0][0]) / .5, a = f | 0, alt = mix(E[a][4], E[a + 1][4], f - a); if (alt > want) lo = m; else hi = m; }
     var f2 = (lo - E[0][0]) / .5, a2 = f2 | 0, az = mix(E[a2][3], E[a2 + 1][3], f2 - a2) - GRID / RAD, turn = az - Math.atan(s5.x / pix) / RAD;
-    this.hours = [16.98, 17.42, 18.9, 20.6, 22.6, 25.2, lo + 24, 31.65, 31.97]; this.path[6][3] = turn; this.moonR = s5.r * 1.22 / pix; this.dot = s5;
+    this.hours = [this.opt.dusk || 16.98, 17.42, 18.9, 20.6, 22.6, 25.2, lo + 24, 31.65, 31.97]; this.path[6][3] = turn; this.moonR = s5.r * 1.22 / pix; this.dot = s5;
   },
   hourAt: function (p) { var q = clamp(p + 1, 0, this.hours.length - 1), i = Math.min(this.hours.length - 2, q | 0); return mix(this.hours[i], this.hours[i + 1], q - i); },
   // steepness east and south, with hand made smaller copies so far ground does not shimmer
@@ -325,6 +331,19 @@ Flight.prototype = {
     var leg = Math.hypot(c[0] - b[0], c[2] - b[2]), s = Math.sin(Math.PI * t); o[1] += s * s * leg * .055; o[4] = -s * s * Math.min(2.6, leg * .055);
     var g = this.ground(o[0], o[2]) * VX + .9; if (o[1] < g) o[1] = g; return o;
   },
+  // fly to a stop by itself: along the curve to a neighbour, straight across to any other
+  fly: function (to, secs) {
+    var c = this.now || this.spline(this.p), b = this.path[to + 1], leg = Math.hypot(b[0] - c[0], b[2] - c[2]);
+    this.hop = { t: 0, d: secs || clamp(2.6 + leg / 30, 3.2, 5.6), a: c.slice(), b: b, leg: leg, by: Math.abs(to - this.p) < 1.01, pa: this.p, pb: to, ha: this.hr === undefined ? this.hourAt(this.p) : this.hr, hb: this.hourAt(to) };
+  },
+  where2: function (dt) {
+    var h = this.hop, c, me = this; if (!h) { this.hr = this.hourAt(this.p); return this.spline(this.p); }
+    h.t = this.opt.calm ? 1 : Math.min(1, h.t + dt / h.d); var t = h.t, e = t * t * t * (t * (t * 6 - 15) + 10), s = Math.sin(Math.PI * e);
+    if (t >= 1) { this.p = h.pb; this.hop = null; this.hr = h.hb; return this.spline(this.p); }
+    if (h.by) { this.p = mix(h.pa, h.pb, e); this.hr = this.hourAt(this.p); return this.spline(this.p); }
+    this.p = t < .5 ? mix(h.pa, Math.floor(h.pa) + .5, smooth(0, .40, t)) : h.pb + (h.pb > h.pa ? -.5 : .5) * (1 - smooth(.56, 1, t)); this.hr = mix(h.ha, h.hb, e);
+    c = h.a.map(function (v, i) { return mix(v, h.b[i], e); }); c[1] += s * s * h.leg * .050; c[4] -= s * s * Math.min(2.6, h.leg * .05); return c;
+  },
   heaven: function () {
     var E = this.eph, h = clamp(this.clock - 24, E[0][0], E[E.length - 1][0] - .001), f = (h - E[0][0]) / .5, i = f | 0, t = f - i, a = E[i], b = E[i + 1], sw = function (k) { var d = b[k] - a[k]; if (d > 180) d -= 360; if (d < -180) d += 360; return a[k] + d * t; };
     var S = this.S = { e: mix(a[2], b[2], t), sun: aim(sw(1), mix(a[2], b[2], t)), ma: mix(a[4], b[4], t), moon: aim(sw(3), mix(a[4], b[4], t)), lst: sw(6) * RAD };
@@ -340,10 +359,11 @@ Flight.prototype = {
   bind: function (n, target, t, loc) { var gl = this.gl; gl.activeTexture(gl.TEXTURE0 + n); gl.bindTexture(target, t); gl.uniform1i(loc, n); },
   draw: function (now) {
     if (!this.ready) return; this.resize(); var gl = this.gl, me = this, i, T = now / 1000, dt = clamp(T - (this.lt === undefined ? T : this.lt), 0, .1); this.lt = T;
-    if (this.auto) this.clock = mix(this.hourAt(this.p), 31.80 + (this.late || 0), this.wake || 0);
-    var S = this.heaven(), c = this.spline(this.p), asp = this.w / this.h, calm = this.opt.calm;
+    var c = this.where2(dt), g0; if (this.soft && this.now && !this.opt.calm) { g0 = 1 - Math.exp(-dt * 8); c = c.map(function (v, k) { return mix(me.now[k], v, g0); }); g0 = this.ground(c[0], c[2]) * VX + .9; if (c[1] < g0) c[1] = g0; } this.now = c;
+    if (this.auto) this.clock = mix(this.hr, 31.80 + (this.late || 0), this.wake || 0);
+    var S = this.heaven(), asp = this.w / this.h, calm = this.opt.calm;
     this.sx += (this.px - this.sx) * (1 - Math.exp(-dt * 2.4)); this.sy += (this.py - this.sy) * (1 - Math.exp(-dt * 2.4));
-    var sway = calm ? 0 : Math.sin(T * .115), hd = c[3] + this.sx * 1.3 + sway * .8, ti = -Math.atan((1 - 2 * this.hor) * Math.tan(this.fv / 2)) / RAD + c[4] - this.sy * .7;
+    var sway = calm ? 0 : Math.sin((T - (this.t0 || 0)) * .115), hd = c[3] + this.sx * 1.3 + sway * .8, ti = -Math.atan((1 - 2 * this.hor) * Math.tan(this.fv / 2)) / RAD + c[4] - this.sy * .7;
     var fv = this.fv;
     if (this.lh !== undefined && dt > 0) { var rate = (c[3] - this.lh) / dt; this.roll += (clamp(-rate * .10, -6, 6) - this.roll) * (1 - Math.exp(-dt * 2.2)); } this.lh = c[3];
     var F = [Math.sin(hd * RAD) * Math.cos(ti * RAD), Math.sin(ti * RAD), -Math.cos(hd * RAD) * Math.cos(ti * RAD)], R = unit(cross(F, [0, 1, 0])), U = cross(R, F), ro = (calm ? 0 : this.roll) * RAD, cr = Math.cos(ro), sr = Math.sin(ro);

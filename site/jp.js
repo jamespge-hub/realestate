@@ -114,7 +114,7 @@ function scan() { spots = []; const seen = new Set(); for (const [s, k] of KIND)
 function bar() {
   tick = 0; const wide = innerWidth >= 1180, y = wide ? 86 : innerWidth < 768 && document.body.matches('.listing,.listing-detail') ? 50 : 68; let k = 'light', best = 1e9, on;
   for (const s of spots) { const [e, v] = s, b = e.getBoundingClientRect(), t = b.top + (e.classList.contains('jp-peak') ? b.height * .24 : 0), h = b.bottom - t; if (t <= y && t + h > y && h < best) { best = h; k = v || e.dataset.ground; on = s; } }
-  if (on && /over|sky/.test(k)) { const [e, , w] = on, room = e.matches('.jf') && $('.jf-room', e); if ((w && w.isConnected && w.getBoundingClientRect().top < y + 6) || rise(e) < (wide ? 62 : 48) || (room && room.getBoundingClientRect().top < -4)) k = 'dark'; }
+  if (on && /over|sky/.test(k)) { const [e, , w] = on, room = e.matches('.jf') ? $('.jf-room', e) : e.matches('.jb') && innerWidth > 767 && e; if ((w && w.isConnected && w.getBoundingClientRect().top < y + 6) || rise(e) < (wide ? 62 : 48) || (room && room.getBoundingClientRect().top < -4)) k = 'dark'; }
   if (!spots.length && document.body.matches('.listing,.detail')) k = 'dark';
   if (root.dataset.bar !== k) root.dataset.bar = k;
 }
@@ -142,7 +142,7 @@ function menu() {
 async function start() {
   menu(); mark(); zoom(); new MutationObserver(zoom).observe(document.head, { childList: true, subtree: true, attributes: true, attributeFilter: ['content'] });
   const home = $('.jh'), inner = path !== '/' && !home;
-  if (home) bring('home.js');
+  if (home) bring('home.js'); if ($('.jb')) bring('buy.js');
   if (inner && !$('main>.md-hero')) scene(first(), ...choose());
   scan();
   await ready();

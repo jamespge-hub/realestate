@@ -1,0 +1,18 @@
+<!-- James Page Buy page: the night flight above the home search. Look: site/buy.css. Motion: site/buy.js (loaded by site/jp.js). -->
+<style onload="if(location.pathname=='/listing')new URLSearchParams(location.search).forEach(function(v,k){/^(utm_|mc_|_|gclid|gbraid|wbraid|fbclid|msclkid)/.test(k)||document.documentElement.classList.add('jb-off')})">@@CSS@@</style>
+<section class="jb" data-ground="over" aria-labelledby="jb-h">
+<picture><source media="(max-width:767px) and (orientation:portrait)" srcset="@@B@@home/bt.avif"><source media="(orientation:portrait)" srcset="@@B@@home/bs.avif"><img class="jb-still" src="@@B@@home/bw.avif" alt="Central Oregon at dusk, looking west to Mt. Jefferson and Three Fingered Jack" width="2000" height="952" fetchpriority="high"></picture>
+<canvas class="jb-view" aria-hidden="true"></canvas>
+<span class="jb-shade" aria-hidden="true"></span>
+<h2 id="jb-h" class="jb-ask">Where do you <br class="t">want <br class="w">to <br class="t">wake up?</h2>
+<div class="jb-foot">
+<p class="jb-hint">Pick a town and fly there.</p>
+<div class="jb-row" style="visibility:hidden">
+<p class="jb-price"></p><p class="jb-says"></p><a class="jb-see" href="@@madras@@">See homes in Madras</a>
+<div class="jb-hour"><p class="jb-clock"></p><p class="jb-look"></p></div><button class="jb-go" type="button">Wake up here</button>
+</div>
+<div class="jb-nav" role="group" aria-label="Pick a town">@@TOWNS@@
+<div class="jb-ctl"><button class="jb-play" type="button" aria-pressed="false" aria-label="Play the flight"><svg class="a" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 2.5v15l12-7.5z"/></svg><svg class="b" viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 3h3.6v14H4.5zM11.9 3h3.6v14h-3.6z"/></svg></button>
+<details class="jb-about"><summary aria-label="About this flight"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm0 1.8a7.2 7.2 0 1 1 0 14.4 7.2 7.2 0 0 1 0-14.4zM9.1 8.6v6h1.8v-6zm0-3.2v1.9h1.8V5.400z"/></svg></summary><p>@@NOTE@@</p></details></div></div>
+</div>
+</section>

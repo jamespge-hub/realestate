@@ -1,0 +1,98 @@
+/* ---------- Buy page: the night flight above the home search ---------- */
+/* only used if the shared styles don't arrive. Never set --coal here: jp.js looks for it to know that they did */
+:where(:root){--serif:myFont-CrimsonText-SemiBold,Georgia,serif;--sans:myFont-Inter-Medium,system-ui,sans-serif;--pad:clamp(20px,4.5vw,64px);--red:#C8102E}
+/* a visitor who already picked a town or a price goes straight to the homes: .jb-off is set before the page is painted */
+.jb-off .jb,.jb-gone .jb{display:none!important}
+html:not(.jb-off) #app:has(.jb){display:flex;flex-direction:column}
+html:not(.jb-off) #app:has(.jb)>*{order:3;flex:none;width:100%;box-sizing:border-box}
+html:not(.jb-off) #app:has(.jb)>.md-content.layout4{order:2}
+#app .md-custom-code:has(.jb),#app .md-custom-code:has(.jb)>.mg-container,#app .md-custom-code:has(.jb)>.mg-container>.custom-code-html-content{display:contents!important}
+/* the header stands on the picture, see-through, and on anything wider than a phone it stays while the homes scroll */
+html:not(.jb-off) #app:has(.jb)>.md-header{order:0;height:0!important;min-height:0!important}
+html:not(.jb-off) #app:has(.jb) .md-header .header-placeholder{display:none!important}
+html:not([data-bar],.jb-off) #app:has(.jb) .md-header .header-container{--hb:rgba(14,14,14,0)}
+html:not([data-bar],.jb-off) #app:has(.jb) .md-header .header-container::before{opacity:1}
+html:not(.jb-off) #app:has(.jb) .md-header .header-container::before{inset:0 0 -34px;background:linear-gradient(rgba(8,11,22,.62),rgba(8,11,22,.5) 36%,rgba(8,11,22,.24) 68%,rgba(8,11,22,.06) 88%,rgba(8,11,22,0))}
+@media(min-width:768px){html:not(.jb-off) #app:has(.jb) .md-header .header-container{position:fixed!important;top:0!important;left:0!important;right:0!important;width:100%!important}}
+
+.jb{--H:clamp(540px,calc(100svh - 167px),1100px);--top:108px;--nav:50px;order:1!important;position:relative;height:var(--H);margin:0;overflow:hidden;overflow:clip;isolation:isolate;background:linear-gradient(#2c2f57,#6a4d63 24%,#a86a55 38%,#b8774f 43%,#3a2f41 44%,#1a1830);color:#fff}
+.jb-still{position:absolute;left:0;top:0;width:100%!important;height:100%!important;max-width:none!important;object-fit:cover;object-position:50% 43%}
+.jb-view{position:absolute;left:0;top:0;width:100%;height:100%;display:block;opacity:0;transition:opacity 1s}
+.jb.on .jb-view{opacity:1}
+.jb-shade{position:absolute;left:0;right:0;bottom:0;height:300px;max-height:58%;pointer-events:none;background:linear-gradient(0deg,rgba(8,11,22,.86),rgba(8,11,22,.66) 24%,rgba(8,11,22,.3) 56%,rgba(8,11,22,0))}
+
+/* the question. It is set here at the size and place the flight will set it, so nothing jumps when the picture starts to move */
+#app .jb-ask{--em:min(10.37vw,calc((var(--H)*.43 - var(--top) + 3.4vw)/1.96));--base:calc(var(--H)*.43 + 3.4vw - .34*var(--em));position:absolute;left:0;right:0;bottom:calc(var(--H) - var(--base) - .16*var(--em));margin:0!important;padding:0 0 0 .028em!important;text-align:center!important;white-space:nowrap;font:600 var(--em)/.92 var(--serif)!important;letter-spacing:-.028em!important;color:#eceef3!important;transition:opacity .35s}
+.jb.on .jb-ask{opacity:0;transition-delay:1s}
+.jb-ask .t{display:none}
+
+/* price, homes and the hour */
+.jb-foot{position:absolute;left:var(--pad);right:var(--pad);bottom:8px}
+#app .jb-hint{position:absolute;left:0;right:0;bottom:calc(var(--nav) + 20px);margin:0!important;padding:0!important;font:600 clamp(18px,1.4vw,22px)/1.3 var(--sans)!important;color:#fff!important}
+.jb-row{display:flex;align-items:center;gap:14px clamp(18px,1.9vw,34px);min-height:72px;padding-bottom:18px}
+#app .jb-price{margin:0!important;font:600 clamp(58px,5vw,88px)/.8 var(--serif)!important;letter-spacing:-.03em!important;color:#fff!important;white-space:nowrap}
+#app .jb-says{margin:0!important;max-width:17em;font:500 16px/22px var(--sans)!important;color:#fff!important}
+#app .jb-says .s{display:none}
+#app .jb-see{display:flex;align-items:center;justify-content:center;flex:none;box-sizing:border-box;min-height:56px;padding:0 26px!important;background:#fff!important;color:#111!important;font:600 17px/1.2 var(--sans)!important;letter-spacing:0!important;text-decoration:none!important;white-space:nowrap;transition:background-color .3s,color .3s}
+#app .jb-see:hover{background:#0e0e0e!important;color:#fff!important}
+.jb-hour{margin-left:auto;text-align:right}
+#app .jb-clock{margin:0!important;font:600 clamp(21px,1.6vw,26px)/1.2 var(--sans)!important;font-variant-numeric:tabular-nums;white-space:nowrap;color:#fff!important}
+#app .jb-look{margin:1px 0 0!important;font:500 15px/21px var(--sans)!important;white-space:nowrap;color:#fff!important}
+#app .jb-go{flex:none;min-height:44px;padding:0 0 3px;border:0;border-radius:0;background:none;box-shadow:inset 0 -2px var(--red);color:#fff;font:600 17px/1.2 var(--sans);white-space:nowrap;cursor:pointer}
+#app .jb-go:hover{box-shadow:inset 0 -44px var(--red)}
+.jb:not(.on) :is(.jb-hour,.jb-go){display:none!important}
+
+/* the seven answers. The line over each one fills while the flight waits there */
+.jb-nav{display:grid;grid-template-columns:repeat(7,minmax(0,1fr)) auto;align-items:start}
+#app .jb-nav :is(a,.jb-t){position:relative;display:block;box-sizing:border-box;width:100%;height:50px;margin:0;padding:0!important;border:0;border-radius:0;background:none;color:#fff!important;font:600 clamp(17px,1.25vw,20px)/50px var(--sans)!important;letter-spacing:0!important;text-align:left;text-decoration:none!important;text-transform:none!important;white-space:nowrap;cursor:pointer}
+.jb-nav :is(a,.jb-t)::before,.jb-t i{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:rgba(255,255,255,.4)}
+.jb-t i{background:var(--red);transform:scaleX(var(--f,0));transform-origin:0 50%}
+.jb-t:is(:hover,[aria-pressed=true])::before{background:#fff}
+.jb-ctl{display:flex}
+#app .jb-ctl :is(button,summary){display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:44px;height:50px;margin:0;padding:0;border:0;border-radius:0;background:none;color:#fff;cursor:pointer;list-style:none}
+#app .jb-ctl summary::-webkit-details-marker{display:none}#app .jb-play[hidden]{display:none!important}
+#app .jb-ctl svg{display:block!important;width:20px;height:20px;fill:currentColor}
+#app .jb-play .b,#app .jb-play[aria-pressed=true] .a{display:none!important}#app .jb-play[aria-pressed=true] .b{display:block!important}
+.jb-about p{position:absolute;right:0;bottom:62px;z-index:2;box-sizing:border-box;width:min(480px,100%);margin:0!important;padding:22px 24px!important;background:#fff;color:#111!important;font:500 14.5px/1.55 var(--sans)!important;letter-spacing:0!important}
+.jb :is(a,button,summary):focus-visible{outline:2px solid #fff;outline-offset:3px}
+
+/* the search below: until it fills the window the wheel moves the page, after that it moves the list */
+.jb-high .md-search .search-result-drawer{overflow-y:hidden!important}
+.md-search .search-result-drawer{scrollbar-gutter:stable}
+
+@media(min-width:1180px) and (max-width:1380px){#app .jb-look{display:none}}
+/* tablets: the call bar is along the bottom, so everything stands above it */
+@media(max-width:1179px){
+.jb{--H:clamp(520px,calc(100svh - 224px),1100px);--top:78px}
+#app .jb-look{display:none}
+}
+@media(min-width:768px) and (max-width:999px){
+.jb-row{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;gap:16px 26px;align-items:center}
+.jb-price{grid-area:1/1}.jb-says{grid-area:1/2/2/4}.jb-hour{grid-area:1/4}.jb-see{grid-area:2/1/3/3;justify-self:start}.jb-go{grid-area:2/3;justify-self:start}
+}
+@media(orientation:portrait){
+.jb-still{object-position:50% 45%}
+.jb-ask .t{display:inline}.jb-ask .w{display:none}
+#app .jb-ask{--em:min(14.47vw,calc((var(--H)*.45 - var(--top) + 4.2vw)/2.88));--base:calc(var(--H)*.45 + 4.2vw - .34*var(--em))}
+}
+@media(max-width:767px){
+.jb{--H:clamp(470px,calc(100svh - 110px - env(safe-area-inset-bottom)),900px);--nav:88px}
+.jb-foot{bottom:4px}
+.jb-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 24px;align-items:center;min-height:0;padding-bottom:14px}
+.jb-price{grid-area:1/1}.jb-hour{grid-area:1/2;align-self:end}.jb-says{grid-area:2/1/3/3}.jb-see{grid-area:3/1}.jb-go{grid-area:3/2}
+#app .jb-price{font-size:58px!important}
+#app .jb-clock{font-size:20px!important}
+#app .jb-says{max-width:none;margin:2px 0 4px!important;font-size:15px!important;line-height:21px!important}#app .jb-says .l{display:none}#app .jb-says .s{display:inline}
+#app .jb-see{min-height:52px;padding:0 18px!important}
+.jb-nav{grid-template-columns:repeat(4,minmax(0,1fr));column-gap:8px}
+#app .jb-nav :is(a,.jb-t){height:44px;font-size:16px!important;line-height:44px!important}
+.jb-ctl{justify-content:flex-end}#app .jb-ctl :is(button,summary){height:44px;width:40px}
+.jb-about p{bottom:98px;width:100%}
+}
+@media(max-width:767px) and (orientation:portrait){
+.jb-still{object-position:50% 42%}
+#app .jb-ask{--em:min(15.74vw,calc((var(--H)*.42 - var(--top) + 8vw)/2.88));--base:calc(var(--H)*.42 + 6.6vw - .34*var(--em))}
+}
+@media(prefers-reduced-motion:reduce){.jb-view,#app .jb-ask{transition:none}}
+/* phones: the Map button stands above the call bar, and stays out of the flight's way */
+@media(max-width:1179px){.listing #app .md-search .search-area{transition:opacity .3s,visibility .3s}}
