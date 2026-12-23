@@ -41,7 +41,7 @@
 #app .ask-f{display:flex!important;border:0!important;border-bottom:2px solid #fff!important;border-radius:0!important;background:none!important;box-shadow:none!important;overflow:visible!important}
 #app #askI{box-shadow:none!important;flex:1;min-width:0;height:60px!important;padding:0!important;border:0!important;border-radius:0!important;outline-offset:6px;background:none!important;color:#fff!important;font:500 19px/1.4 var(--sans)!important}
 #app #askI::placeholder{font:inherit!important;color:#e0e0e0!important;opacity:1}
-@media(min-width:1000px){.jh-dial,#app #askF{margin-right:64px!important}}
+@media(min-width:640px){.jh-dial,#app #askF{margin-right:64px!important}}
 #app .ask-f button{height:60px!important;width:auto!important;margin:0!important;padding:0 0 0 22px!important;border:0!important;border-radius:0!important;background:none!important;color:#fff!important;font:600 18px/60px var(--sans)!important;letter-spacing:0!important;text-transform:none!important}
 #app .ask-q{display:flex!important;flex-wrap:wrap;gap:4px 34px!important;margin:clamp(76px,6vw,104px) 0 0!important;padding:0!important;list-style:none!important}
 #app .ask-q li{margin:0!important;padding:0!important}
@@ -253,3 +253,10 @@
 @media(min-width:561px){.jf-wake{margin-right:92px}}
 @media(min-aspect-ratio:8/5){.jf-still{object-position:50% 0!important}}
 #app #askA .ask-q{margin:2px 0 0!important}#app #askA .ask-q button{color:#111!important}
+
+/* wide tablets still have the call bar along the bottom, so everything sits above it */
+@media(min-width:821px) and (max-width:1179px){
+.jf-foot{bottom:calc(68px + env(safe-area-inset-bottom))}#app .jf-hint{bottom:calc(112px + env(safe-area-inset-bottom))}.jg-info{bottom:calc(86px + env(safe-area-inset-bottom))}
+.jf-shade{background:linear-gradient(0deg,rgba(8,11,22,.92),rgba(8,11,22,.68) 140px,rgba(8,11,22,0) 290px),radial-gradient(ellipse 50% 100% at 0 100%,rgba(8,11,22,.84),rgba(8,11,22,.56) 46%,rgba(8,11,22,0)),radial-gradient(ellipse 50% 84% at 100% 100%,rgba(8,11,22,.84),rgba(8,11,22,.56) 46%,rgba(8,11,22,0))}
+}
+@media(min-width:1000px) and (max-width:1179px){.jh{--H:clamp(560px,calc(100svh - 58px),1400px)}}

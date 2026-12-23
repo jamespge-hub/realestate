@@ -869,6 +869,7 @@ body:is(.listing,.listing-detail) #app .md-header :is(.logo,.logo-menu){height:5
 #app .md-header :is(.left-menu>.menu-item>a,.phone-container,.phone-container *,.phone-wrapper *){color:var(--hi)!important;font-family:var(--sans)!important;font-weight:600!important;letter-spacing:0!important;text-transform:none!important}
 #app .md-header .phone-container .des{font-size:17px!important;white-space:nowrap}
 #app .md-header .left-menu>.menu-item>a{font-size:15px!important}
+#app .md-header .right-menu>.menu-item{display:none!important}
 }
 #app .md-house .mg-more{display:inline-block;text-transform:lowercase!important}
 #app .md-house .mg-more::first-letter{text-transform:uppercase}
