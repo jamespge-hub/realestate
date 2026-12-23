@@ -19,10 +19,13 @@ body{-webkit-font-smoothing:antialiased}
 @keyframes jp-in{from{opacity:0}}
 @media(prefers-reduced-motion:reduce){@view-transition{navigation:none}}
 .md-header{background:none!important}
+html[style*=overflow]>body{overflow:visible!important;overflow:clip visible!important}
 @media(max-width:1179px){
 #app>.md-header.sticky{position:sticky!important;top:0!important;z-index:300}
 #app>.md-header.sticky .header-container{position:absolute!important;top:0!important;left:0!important;right:0!important;width:100%!important}
 #app>.md-header.sticky .menu-wrap.show{position:absolute!important}
+#app .md-header .menu-icon-inner{position:relative!important;left:auto!important;right:auto!important;top:auto!important}#app .md-header .menu-icon-inner::after{content:"";position:absolute;inset:-14px}
+#app .md-header .logo-menu{pointer-events:none}#app .md-header .logo-menu .logo{pointer-events:auto}
 }
 #app .md-header .header-container{--hb:#0e0e0e;--hi:#fff;background:var(--hb)!important;transition:background-color .35s}
 #app .md-header .header-bg{background:none!important}
@@ -470,6 +473,7 @@ main:has(#jpt .hero,.jp-hero,.jp-top,.md-banner,.md-hero,.md-sell-banner,.md-eva
 #app .house-grid-item .house-price,#app .house-grid-item .house-price *{font:600 clamp(28px,2.3vw,40px)/1.05 var(--serif)!important;letter-spacing:-.02em!important;color:#111!important}
 #app .md-house .mg-more,#app .md-blog .mg-more{font:600 17px/1.4 var(--sans)!important;letter-spacing:0!important;text-transform:none!important;color:#111!important;box-shadow:0 2px var(--red);text-decoration:none!important}
 #app .md-house .mg-more .iconfont,#app .md-blog .mg-more .iconfont{display:none!important}
+#app .house-price{word-spacing:-.2em}
 #app section.jp-end{display:block!important}
 #app:has(>.md-nbr-info){display:flex;flex-direction:column}
 #app:has(>.md-nbr-info)>*{order:3;width:100%;box-sizing:border-box}

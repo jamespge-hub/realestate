@@ -70,14 +70,14 @@ dial.addEventListener('input', () => { held = true; d = dial.value / 100; sec.st
 const layers = [], five = () => !!SHOT[kind()].hz && !thin && !calm; let risen = false, ready5 = false; sec.style.setProperty('--d', '0');
 function layer(name, at, slow) {
   const p = $('picture', q('.jo-stage')).cloneNode(true), i = $('img', p), l = { p, i, at, ok: false }; $$('source', p).forEach((s, n) => { if (at < 1 && n) s.remove(); else s.srcset = s.srcset.replace(/\/on-/g, '/' + name + '-'); });
-  i.className = 'jo-still jo-dawn' + (at < 1 ? ' jo-mid' : '') + (slow ? '' : ' set'); i.removeAttribute('fetchpriority'); i.style.opacity = 0; i.src = at < 1 ? 'data:image/gif;base64,R0lGODlhAQABAAAAACw=' : i.src.replace('/on-', '/' + name + '-'); layers.push(l); layers.sort((a, b) => a.at - b.at); q('.jo-view').before(...layers.map((x) => x.p));
+  i.className = 'jo-still jo-dawn' + (at < 1 ? ' jo-mid' : '') + (slow ? '' : ' set'); i.removeAttribute('fetchpriority'); i.style.opacity = 0; if (at < 1) i.removeAttribute('srcset'); else i.srcset = i.srcset.replace(/\/on-/g, '/' + name + '-'); i.src = at < 1 ? 'data:image/gif;base64,R0lGODlhAQABAAAAACw=' : i.src.replace('/on-', '/' + name + '-'); layers.push(l); layers.sort((a, b) => a.at - b.at); q('.jo-view').before(...layers.map((x) => x.p));
   return new Promise((ok) => { const done = () => (i.decode ? i.decode() : Promise.resolve()).catch(() => 0).then(() => { l.ok = i.naturalWidth > 1; requestAnimationFrame(() => { shine(); ok(l); }); }); if (i.complete && i.naturalWidth) done(); else { i.onload = done; i.addEventListener('error', () => { if (i.dataset.again) ok(l); retry(i); }); } });
 }
 function shine() { let from = 0; const up = SHOT[kind()].hz; layers.forEach((l) => { if (!l.ok || (l.at < 1 && !up)) return; l.i.style.opacity = clamp((d - from) / (l.at - from), 0, 1).toFixed(3); from = l.at; }); }
 function dawnStill(now) { const l = layers.find((x) => x.at === 1); if (!l) layer('od', 1, !now && !calm); else if (now) l.i.classList.add('set'); else if (!calm) { l.i.classList.remove('set'); shine(); } }
 /* the search in the first view hands its words to the one that already answers them further down */
 q('.jo-ask').addEventListener('submit', (e) => { const f = $('#askF'), i = $('#askI'), v = q('#jo-q').value.trim(); if (!f || !i) return; e.preventDefault(); if (!v) { q('#jo-q').focus(); return; } i.value = v; i.dispatchEvent(new Event('input', { bubbles: true })); f.requestSubmit(); $('.ask').scrollIntoView({ block: 'start' }); });
-const retry = (t) => { if (t.dataset.again || !/jsdelivr/.test(t.currentSrc || t.src)) return; t.dataset.again = 1; $$('source', t.parentNode).forEach((s) => { s.srcset = s.srcset.split(', ').map(spare).join(', '); }); t.src = spare(t.src); };
+const retry = (t) => { if (t.dataset.again || !/jsdelivr/.test(t.currentSrc || t.src)) return; t.dataset.again = 1; [t, ...$$('source', t.parentNode)].forEach((s) => { if (s.srcset) s.srcset = s.srcset.split(', ').map(spare).join(', '); }); t.src = spare(t.src); };
 $$('.jo-still', sec).forEach((t) => { t.addEventListener('error', () => retry(t)); if (t.complete && !t.naturalWidth) retry(t); });
 
 function speak(k) {
@@ -228,7 +228,7 @@ async function begin() {
   try {
     if (!able()) throw 0;
     warm(); await bring('flight.js'); await bring('skies.js'); const K = window.CentralOregonFlight;
-    F = new K(c, { ...FILES, towns: BOX.map((b) => ({ src: GEO + S0 + b[0] + '.avif', box: [b[1], b[2], b[1] + b[3] * 1000, b[2] + b[3] * 1000] })) }, Object.assign({ pixels: small ? (apple ? 1350000 : 950000) : 4200000, samples: small ? 2 : 4, shift: true, frame: (w, h) => { const S = SHOT[kind()]; if (S.hz) { const s = w / S.w; return { f: s * S.f, h: (rise() + S.hz * s) / h }; } return { f: Math.max(w / S.w, h / S.h) * S.f, h: S.y }; } }, self.JO_OPT));
+    F = new K(c, { ...FILES, towns: BOX.map((b) => ({ src: GEO + S0 + b[0] + '.avif', box: [b[1], b[2], b[1] + b[3] * 1000, b[2] + b[3] * 1000] })) }, Object.assign({ pixels: small ? (apple ? 1350000 : 950000) : 4200000, samples: small ? 2 : 4, shift: true, hold: touch, frame: (w, h) => { const S = SHOT[kind()]; if (S.hz) { const s = w / S.w; return { f: s * S.f, h: (rise() + S.hz * s) / h }; } return { f: Math.max(w / S.w, h / S.h) * S.f, h: S.y }; } }, self.JO_OPT));
     /* a computer starts at half of what it may draw and climbs from there while it holds 60 pictures a second */
     if (!small && !self.JO_OPT) F.scale = .71;
     F.auto = false; F.show = 99; const me = F; c.addEventListener('webglcontextlost', (e) => { e.preventDefault(); if (F !== me) return; if (document.hidden) { state = 5; F.ready = false; } else if (state === 2) flat(); });
@@ -316,9 +316,9 @@ ask.addEventListener('click', (e) => { if (!html.classList.contains('jo-tall') |
 /* on a phone the picture gives its memory back once the visitor is well into the page, and is there again when they return */
 let away = 0;
 function park() { if (state !== 2 || near) return; const c = q('.jo-view'), n = c.cloneNode(false); state = 4; F.kill(); F = null; n.style.opacity = ''; c.replaceWith(n); }
-new IntersectionObserver((l) => { const n = l[l.length - 1]; near = n.isIntersecting; clearTimeout(away); if (!near && n.boundingClientRect.bottom <= 0 && state === 2) { if (free) { free = null; close(); } u = END; v = 0; lit = 1; there = 1; } if (near) { if (state === 4) restart(); wake(); } else if (small) away = setTimeout(park, 20000); }).observe(sec);
+new IntersectionObserver((l) => { const n = l[l.length - 1]; near = n.isIntersecting; clearTimeout(away); if (!near && n.boundingClientRect.bottom <= 90 && state === 2) { if (free) { free = null; close(); } u = END; v = 0; lit = 1; there = 1; } if (near) { if (state === 4) restart(); wake(); } else if (small) away = setTimeout(park, 20000); }, { rootMargin: '-73px 0px 0px 0px' }).observe(sec);
 async function restart() { state = 1; try { if (!window.CentralOregonFlight) throw 0; first = 0; dawn = 1; extra = 0; group = null; around = ''; put = null; tags = []; kept.forEach((l) => l.forEach((h) => { h.i = undefined; if (h.b) { h.b.remove(); h.b = null; } })); taken.clear(); await begin(); } catch (e) { flat(); } }
 /* phones may drop the picture while another app is open; it is drawn again when the visitor comes back */
-document.addEventListener('visibilitychange', () => { if (!document.hidden && state === 5) { const c = q('.jo-view'), n = c.cloneNode(false); n.style.opacity = ''; c.replaceWith(n); F = null; restart(); } });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && state === 2) { fresh++; wake(); } if (!document.hidden && state === 5) { const c = q('.jo-view'), n = c.cloneNode(false); n.style.opacity = ''; c.replaceWith(n); F = null; restart(); } });
 if (!able()) { clearTimeout(wait); flat(); }
 else { const start = () => setTimeout(begin, 60); if (document.readyState === 'complete' || !small) start(); else { let on = 0; const go = () => { if (!on) { on = 1; start(); } }; addEventListener('load', go); addEventListener('touchstart', go, { passive: true, once: true }); setTimeout(go, 2500); } }

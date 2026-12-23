@@ -4,6 +4,8 @@
 #app:has(.jo) .ask{margin:0!important;padding-top:clamp(40px,5vw,84px)!important;background:#0e0e0e!important}
 #app:has(.jo) #askF label{max-width:11em;font:600 clamp(30px,3.6vw,58px)/1.06 var(--serif)!important;letter-spacing:-.022em!important;text-wrap:balance}
 #app:has(.jo) .ask-q{margin-top:clamp(26px,3.6vw,56px)!important}
+/* the field being typed in turns its line red; a box around it would cut into the heading */
+#app .ask-f:focus-within{outline:0!important}#app #askI:focus-visible{outline:0!important}#app .ask-f:has(>#askI:focus){border-bottom-color:var(--red)!important;box-shadow:0 1px var(--red)!important}
 @media(min-width:1001px){#app:has(.jo) #askF{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,640px);column-gap:var(--gut);align-items:end}}
 .jo{--deep:9,10,13;position:relative;background:#0b0c0f;color:#fff}
 html.jo-tall .jo{height:310vh;height:310lvh}

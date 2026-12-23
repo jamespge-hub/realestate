@@ -168,7 +168,7 @@ function Flight(canvas, files, opt) {
   opt = opt || {};
   this.canvas = canvas; this.files = files; this.opt = opt;
   this.p = 0; this.clock = 20; this.px = 0; this.py = 0; this.sx = 0; this.sy = 0; this.roll = 0; this.white = 0; this.ready = false; this.scale = 1; this.slow = 0; this.count = 0;
-  var gl = this.gl = canvas.getContext('webgl2', { antialias: false, alpha: false, depth: false, stencil: false, powerPreference: 'high-performance', preserveDrawingBuffer: !!opt.keep });
+  var gl = this.gl = canvas.getContext('webgl2', { antialias: false, alpha: false, depth: false, stencil: false, powerPreference: 'high-performance', preserveDrawingBuffer: !!(opt.keep  || this.opt.hold)});
   if (!gl) throw new Error('no webgl2');
   this.hdr = !!(gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float'));
   gl.getExtension('OES_texture_float_linear');
