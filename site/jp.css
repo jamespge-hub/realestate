@@ -18,7 +18,7 @@ body{-webkit-font-smoothing:antialiased}
 .md-header{background:none!important}
 .md-header .header-container{--hb:#0e0e0e;--hi:#fff;background:var(--hb)!important;transition:background-color .35s}
 .md-header .header-bg{background:none!important}
-.md-header .header-container::before{content:"";position:absolute;inset:0 0 -36px;z-index:-1;pointer-events:none;background:linear-gradient(rgba(8,11,22,.74),rgba(8,11,22,.5) 56%,rgba(8,11,22,0));opacity:0;transition:opacity .35s}
+.md-header .header-container::before{content:"";position:absolute;inset:0 0 -84px;z-index:-1;pointer-events:none;background:linear-gradient(rgba(8,11,22,.66),rgba(8,11,22,.5) 30%,rgba(8,11,22,.2) 66%,rgba(8,11,22,0));opacity:0;transition:opacity .35s}
 html[data-bar=over] .md-header .header-container{--hb:rgba(14,14,14,0)}
 html[data-bar=over] .md-header .header-container::before{opacity:1}
 html[data-bar=sky] .md-header .header-container{--hb:rgba(255,255,255,0);--hi:#111}
@@ -38,6 +38,7 @@ html:is([data-bar=light],[data-bar=sky]) .md-header .logo img,.md-header .header
 .md-header .jpn{margin:0!important}
 .md-header .jpn>div>a{font:600 15px/88px var(--sans)!important;letter-spacing:0!important;padding:0 clamp(10px,1vw,16px)!important;color:var(--hi)!important;white-space:nowrap}
 .md-header .jpn>:hover>a{box-shadow:inset 0 -3px var(--red)}
+.md-header .phone-wrapper,.md-header .phone-container{width:auto!important;padding:0!important;margin-right:0!important}
 .md-header .phone-wrapper{margin-left:clamp(14px,1.8vw,34px)}
 .md-header .phone-container .des{font:600 19px/1 var(--sans)!important;letter-spacing:0!important;color:var(--hi)!important;white-space:nowrap}
 .md-header .phone-wrapper .iconfont{display:none!important}
@@ -229,3 +230,36 @@ body .md-footer :is(.bottom-content,.md-footer_notshare,.copyright,.download-clo
 
 /* chat button keeps clear of everything else */
 @media(max-width:1179px){body #chat-app.md-chatbox{transform:translateY(-62px)}}
+
+/* ---------- Lofty's own page tops, in the same shape ---------- */
+:root{--hh:min(100svh,960px)}
+body :is(.md-banner,.md-hero,.md-sell-banner,.md-evaluation-banner) :is(.single-picture,.banner-mask,.media-shadow,.banner-video),body .md-evaluation-banner .banner::after{display:none!important}
+body :is(.md-banner.standard,.md-hero,.md-sell-banner,.md-evaluation-banner):not(.jp-keep){display:block;height:auto!important;min-height:0!important;padding:0!important;margin:0!important;background:var(--night)}
+body :is(.md-banner.standard,.md-hero,.md-sell-banner,.md-evaluation-banner) .banner{position:static!important;display:flex!important;flex-direction:column;justify-content:flex-end;width:100%!important;height:auto!important;min-height:var(--hh)!important;padding:0!important;margin:0!important;background:none!important;overflow:visible!important}
+body :is(.md-banner.standard .title-container,.md-hero .media-content-v2,.md-sell-banner .media-content,.md-evaluation-banner .cover){position:static!important;transform:none!important;box-sizing:border-box;width:100%!important;max-width:none!important;height:auto!important;min-height:0!important;margin:0!important;padding:clamp(330px,50svh,520px) var(--pad) clamp(44px,4.6vw,76px)!important;text-align:left!important;align-items:stretch!important;justify-content:flex-end!important;background:none!important}
+body :is(.md-banner,.md-hero,.md-sell-banner,.md-evaluation-banner,.md-content.layout8,.md-content.layout6,.md-agent-contact) h1,body .md-blog-article .blog-header h1.title{font:600 var(--h1)/.96 var(--serif)!important;letter-spacing:-.026em!important;text-transform:none!important;text-align:left!important;color:#fff!important;max-width:15em;margin:0!important;padding:0!important;text-wrap:balance}
+body .md-banner .line{display:none!important}
+body :is(.md-banner.standard,.md-hero) .sub-title{margin:22px 0 0!important}
+
+/* banner with two photos: the title takes the view, the words and photos sit below on white */
+body .md-banner.layout6{height:auto!important;padding:0!important;margin:0!important}
+body .md-banner.layout6 .banner-container{display:grid!important;grid-template-columns:minmax(0,5fr) minmax(0,8fr);width:100%!important;max-width:none!important;height:auto!important;padding:0!important;margin:0!important;gap:0!important}
+body .md-banner.layout6 .text-wrap{display:contents!important}
+body .md-banner.layout6 .site-title{grid-column:1/-1;grid-row:1;box-sizing:border-box;display:flex;flex-direction:column;justify-content:flex-end;min-height:var(--hh);margin:0!important;padding:clamp(330px,50svh,520px) var(--pad) clamp(44px,4.6vw,76px)!important;text-align:left!important}
+body .md-banner.layout6.jp-sc>.jp-sky{height:var(--hh)}
+body .md-banner.layout6 .image-wrap,body .md-banner.layout6 .site-p{grid-row:2;box-sizing:border-box;background:#fff;margin:0!important;padding-top:clamp(76px,8.6vw,150px)!important;padding-bottom:clamp(40px,4vw,70px)!important}
+body .md-banner.layout6 .image-wrap{position:relative!important;grid-column:1;display:flex;flex-direction:column;gap:4px;width:auto!important;height:auto!important;padding-left:var(--pad)!important;padding-right:0!important}
+body .md-banner.layout6 .image-wrap .img-box{position:relative!important;inset:auto!important;transform:none!important;width:100%!important;height:auto!important;aspect-ratio:4/3;margin:0!important;border-radius:0!important;overflow:hidden}
+body .md-banner.layout6 .image-wrap .img-box *{border-radius:0!important}
+body .md-banner.layout6 .image-wrap .img-box img{position:absolute!important;inset:0;width:100%!important;height:100%!important;object-fit:cover!important}
+body .md-banner.layout6 .site-p{grid-column:2;width:auto!important;max-width:none!important;padding-left:var(--gut)!important;padding-right:var(--pad)!important;color:#111!important;text-align:left!important}
+body .md-banner.layout6 .site-p p{font:500 clamp(17px,1.2vw,19px)/1.62 var(--sans)!important;color:#111!important;max-width:44em}
+body .md-banner.layout6 .site-p p:first-child{font:600 clamp(24px,2vw,35px)/1.24 var(--serif)!important;letter-spacing:-.01em;margin:-5px 0 14px!important;max-width:28em}
+@media(max-width:999px){body .md-banner.layout6 .banner-container{display:block!important}body .md-banner.layout6 .image-wrap{padding:0 var(--pad) 60px!important}body .md-banner.layout6 .site-p{padding:60px var(--pad) 36px!important}}
+
+/* title and subtitle blocks */
+body .md-content.layout8{padding:0!important;margin:0!important;height:auto!important;min-height:0!important;background:var(--night)!important}
+body .md-content.layout8 :is(.content-wrapper,.content-container){position:static!important;width:100%!important;max-width:none!important;height:auto!important;padding:0!important;margin:0!important;background:none!important}
+body .md-content.layout8 .title-subtitle-section{box-sizing:border-box;display:flex!important;flex-direction:column;justify-content:flex-end;gap:22px;width:100%!important;max-width:none!important;min-height:var(--hh);margin:0!important;padding:clamp(330px,50svh,520px) var(--pad) clamp(44px,4.6vw,76px)!important;text-align:left!important}
+body .md-content.layout8 .title-subtitle-section>*{width:auto!important;max-width:none!important;margin:0!important;padding:0!important}
+body .md-content.layout8 .subtitle-text p{font:500 clamp(17px,1.25vw,20px)/1.55 var(--sans)!important;color:#fff!important;text-align:left!important;max-width:36em;margin:0!important}
