@@ -125,7 +125,7 @@ let look2 = 0;
 function give() {
   const n = $('#jp-mbar'); if (!n || innerWidth > 1179) { root.removeAttribute('data-win'); clearInterval(look2); look2 = 0; return; }
   let e = document.elementsFromPoint(innerWidth / 2, innerHeight - 20).find((x) => !n.contains(x)), on = false;
-  for (; e && e !== document.body; e = e.parentElement) if (getComputedStyle(e).position === 'fixed') { on = e.offsetHeight > innerHeight * .45 && !e.matches('.comp-media-pop,.menu-wrap'); break; }
+  for (; e && e !== document.body; e = e.parentElement) { if (e.matches('.comp-media-pop,.menu-wrap')) { on = false; break; } if (!on && e.offsetHeight > innerHeight * .45 && getComputedStyle(e).position === 'fixed') on = true; }
   if (on !== root.hasAttribute('data-win')) root.toggleAttribute('data-win', on);
   if (on && !look2) look2 = setInterval(give, 350); if (!on && look2) { clearInterval(look2); look2 = 0; }
 }
