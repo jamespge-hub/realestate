@@ -1,0 +1,135 @@
+/* jamespagerealtor.com: the parts of the shared look that need a script. Loaded by Lofty > Settings > Tools > Custom Style & Script > Script. */
+const BASE = new URL('.', import.meta.url).href, $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => [...(r || document).querySelectorAll(s)];
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, root = document.documentElement, path = location.pathname.replace(/\/+$/, '') || '/';
+const DATA = /*RIDGES*/{"madras":{"w":[428,438,450,452,463,464,468,456,453,460,456,452,447,443,427,411,416,433,439,448,443,438,432,432,431,428,430,432,428,428,434,434,428,419,408,388,355,352,376,398,418,437,424,422,430,429,435,440,443,444,443,444,449,436,417,417,434,452,455,455,458],"t":[431,429,428,428,425,420,418,411,413,420,423,425,429,428,426,426,424,421,421,421,421,420,419,420,421,423,421,419,419,421,423,423,422,421,417,415,412,408,401,392,384,386,394,401,407,413,417,425,419,417,416,419,421,420,421,423,425,425,426,427,427]},"prineville":{"w":[473,476,473,463,468,470,475,468,466,472,468,462,456,462,460,448,448,423,422,438,448,450,452,443,433,433,418,419,424,404,404,436,433,408,411,408,428,445,451,455,462,460,459,448,454,457,458,470,461,444,444,465,478,479,476,477,462,458,476,479,475],"t":[436,435,432,434,436,436,431,429,430,426,417,416,420,426,429,429,429,429,430,427,426,422,422,418,415,415,423,418,411,408,410,420,425,425,419,410,411,409,409,418,425,427,429,431,432,435,435,435,434,434,428,428,433,435,433,435,438,441,436,433,429]},"redmond":{"w":[477,474,468,464,457,457,466,463,448,447,438,413,412,428,448,452,450,452,442,439,428,431,412,407,421,431,410,388,387,418,434,427,402,392,391,391,416,437,443,452,455,462,466,466,462,456,445,454,467,457,462,472,478,463,450,439,454,470,484,485,483],"t":[417,411,411,417,425,428,430,430,429,431,430,427,425,425,420,419,422,417,411,409,411,420,421,417,411,403,400,400,413,420,422,422,418,412,403,403,405,401,403,411,420,425,425,429,430,431,433,435,437,437,437,435,437,435,431,427,430,435,439,434,433]},"sisters":{"w":[408,395,387,382,392,377,354,351,363,377,368,365,362,361,359,349,338,329,325,350,365,369,376,388,374,361,327,300,288,288,320,351,373,362,345,320,288,287,277,282,302,334,366,366,372,386,393,396,399,403,413,418,412,410,421,409,395,378,362,366,387],"t":[389,390,388,387,387,387,383,382,377,373,373,371,379,386,389,390,393,394,400,402,397,394,391,383,371,362,359,354,353,359,372,381,387,394,393,388,383,378,370,359,353,355,352,348,351,357,364,375,385,393,390,390,394,399,401,403,404,405,405,407,407]},"bend":{"w":[496,499,489,487,497,484,488,493,492,481,484,482,481,482,488,477,469,476,466,448,422,422,440,458,456,469,474,474,477,477,481,472,466,460,448,438,423,421,418,396,395,428,452,455,446,412,405,422,404,404,433,456,467,474,479,483,492,496,498,497,500],"t":[447,444,444,444,446,447,445,441,438,439,441,439,435,429,419,416,416,423,431,434,432,432,439,439,441,441,443,442,442,442,444,443,439,437,438,434,429,428,425,417,417,416,419,413,405,404,407,420,427,431,432,433,429,419,409,408,416,417,410,408,411]},"sunriver":{"w":[470,473,480,487,492,492,479,479,477,479,482,477,470,460,454,451,460,465,472,476,476,475,468,464,453,442,433,440,427,402,375,370,383,409,424,444,452,448,434,417,417,398,367,358,365,389,383,374,375,394,376,376,419,421,425,436,442,442,456,458,453],"t":[437,434,433,431,429,434,437,437,439,441,441,444,441,441,437,437,437,435,431,427,424,422,422,425,421,416,407,398,392,392,397,405,411,416,421,427,431,429,428,426,422,417,413,413,410,403,393,387,387,392,407,399,399,398,394,395,403,404,396,395,401]},"lapine":{"w":[493,479,480,488,488,485,488,485,484,482,484,476,472,477,486,486,481,472,472,470,466,469,456,456,449,455,442,427,395,388,397,406,402,411,409,419,426,432,435,438,442,447,439,455,463,464,466,467,468,469,482,489,490,492,504,507,506,503,505,513,522],"t":[443,440,440,442,443,447,448,446,444,443,439,440,441,439,437,437,439,435,432,432,429,429,433,430,426,420,415,405,400,400,405,411,407,407,419,411,411,412,418,418,421,421,422,423,424,425,427,428,429,425,432,435,436,436,436,437,437,438,439,439,439]},"dusk":{"w":[496,499,489,487,497,484,488,493,492,481,484,482,481,482,488,477,469,476,466,448,422,422,440,458,456,469,474,474,477,477,481,472,466,460,448,438,423,421,418,396,395,428,452,455,446,412,405,422,404,404,433,456,467,474,479,483,492,496,498,497,500],"t":[447,444,444,444,446,447,445,441,438,439,441,439,435,429,419,416,416,423,431,434,432,432,439,439,441,441,443,442,442,442,444,443,439,437,438,434,429,428,425,417,417,416,419,413,405,404,407,420,427,431,432,433,429,419,409,408,416,417,410,408,411]},"arrive":{"w":[587,584,578,577,575,576,576,572,572,572,565,560,572,577,578,575,573,572,568,565,562,561,557,556,552,554,555,558,558,562,566,567,563,560,561,562,563,563,563,563,563,562,563,563,563,562,561,559,558,558,559,559,560,559,561,562,563,562,563,562,560],"t":[481,483,487,488,489,489,490,487,487,487,487,485,485,483,483,482,481,480,479,479,477,477,478,478,479,479,480,480,481,483,484,485,484,483,481,481,481,481,482,483,483,483,483,483,482,482,482,482,482,482,482,482,482,482,482,481,481,479,479,479,481]},"lights":{"w":[568,575,587,588,588,588,592,593,595,600,602,604,607,609,610,610,611,610,610,610,610,610,610,610,611,606,602,603,610,612,612,611,610,610,610,610,608,606,603,603,606,605,602,602,602,603,602,602,598,597,594,594,592,592,598,597,593,595,598,598,600],"t":[501,502,503,504,504,504,504,504,505,504,504,504,504,504,504,504,504,504,504,504,504,505,503,501,500,501,503,504,505,505,505,504,505,505,504,505,505,504,504,503,503,502,501,501,501,501,505,501,501,501,500,501,501,501,501,500,500,500,499,498,498]},"crest":{"w":[579,579,563,552,558,561,558,548,542,530,524,498,473,446,436,454,432,410,379,354,349,348,372,420,456,473,497,503,508,512,502,474,439,407,379,382,416,421,431,412,388,380,388,425,471,498,500,516,532,534,533,531,532,548,537,538,537,535,530,530,545],"t":[459,450,443,435,427,423,429,431,423,418,411,402,391,385,384,381,382,391,405,417,428,437,441,448,455,454,455,459,459,458,455,449,439,429,419,409,397,396,401,412,416,416,422,419,415,405,400,397,397,406,417,431,445,451,453,454,459,466,469,471,469]},"canyon":{"w":[450,448,445,445,448,450,454,465,472,473,478,477,481,482,486,488,491,492,492,488,485,485,481,477,472,468,464,464,465,462,460,458,452,452,448,436,428,412,418,433,430,422,422,409,403,416,425,428,412,388,381,399,424,411,382,379,383,408,426,433,442],"t":[442,443,444,444,444,447,447,448,449,449,449,449,449,447,448,446,446,444,443,442,440,439,438,436,436,437,436,437,435,435,434,433,433,430,430,431,429,426,423,421,417,412,412,420,423,421,420,418,417,416,412,409,407,413,417,419,422,419,415,405,401]}}/*END*/;
+
+/* which view and which word each page opens with */
+const PAGE = {
+  '/living-in-bend-oregon': 'bend|Bend', '/living-in-redmond-oregon': 'redmond|Redmond', '/living-in-sisters-oregon': 'sisters|Sisters', '/living-in-sunriver-oregon': 'sunriver|Sunriver', '/living-in-la-pine-oregon': 'lapine|La Pine', '/living-in-prineville-oregon': 'prineville|Prineville', '/living-in-madras-oregon': 'madras|Madras', '/living-in-tumalo-oregon': 'redmond|Tumalo',
+  '/bend-neighborhoods': 'bend|Bend', '/summit-west-bend-oregon': 'bend|Summit West', '/old-farm-district-bend-oregon': 'bend|Old Farm', '/redmond-oregon-home-value': 'redmond|Worth',
+  '/sell': 'dusk|Sell', '/evaluation': 'dusk|Worth', '/selling-options': 'dusk|Options', '/buying-and-selling-at-the-same-time': 'dusk|Both', '/selling-an-inherited-home-oregon': 'dusk|Inherited', '/relaunch-expired-listing': 'dusk|Relaunch', '/relaunch-plan': 'dusk|Relaunch', '/pricing-plan': 'dusk|Pricing',
+  '/relocate': 'arrive|Moving', '/moving-to-central-oregon': 'arrive|Move here', '/moving-away': 'arrive|Moving on', '/buying-from-out-of-state': 'arrive|From afar', '/flights-out-of-redmond-airport': 'arrive|RDM', '/move-plan': 'arrive|Move here', '/central-oregon-move-date-planner': 'arrive|Moving day',
+  '/tools': 'lights|Tools', '/compare-towns': 'canyon|Compare', '/seller-net-proceeds-calculator': 'dusk|Proceeds', '/cash-to-close-calculator': 'canyon|Cash', '/check-an-address-central-oregon': 'lights|Address', '/central-oregon-utilities-by-town': 'lights|Power on', '/central-oregon-market-snapshot': 'lights|Market', '/central-oregon-home-sales': 'lights|Sold', '/market-report': 'lights|Market',
+  '/first-time-home-buyers-bend': 'canyon|First home', '/buying-acreage-central-oregon': 'canyon|Acreage', '/wells-and-septic-central-oregon': 'canyon|Water', '/wildfire-and-home-insurance-central-oregon': 'sisters|Wildfire', '/central-oregon-real-estate-investing': 'canyon|Investing', '/buying-a-vacation-rental-in-bend-oregon': 'sunriver|Rentals',
+  '/about': 'crest|Hello', '/reviews': 'sunriver|Reviews', '/contact': 'crest|Call me', '/frequently-asked-questions': 'crest|Questions', '/blog': 'crest|Blog'
+};
+const TOWNS = [['La Pine', 'lapine'], ['Sunriver', 'sunriver'], ['Prineville', 'prineville'], ['Madras', 'madras'], ['Sisters', 'sisters'], ['Redmond', 'redmond'], ['Bend', 'bend']];
+function choose() {
+  if (PAGE[path]) return PAGE[path].split('|');
+  const h = ($('h1') || {}).textContent || document.title, t = TOWNS.find((t) => h.includes(t[0]) || path.endsWith('/' + t[0].toLowerCase().replace(' ', '-')));
+  if (/^\/neighborhood\//.test(path) && t) return [t[1], t[0]];
+  if (/^\/blog\//.test(path)) return [t ? t[1] : 'crest', t ? t[0] : 'Blog'];
+  return [t ? t[1] : 'crest', ''];
+}
+
+/* the view: sky, then the word, then the ground in front of it. It sits behind the page and is as tall as the page top. */
+const pen = document.createElement('canvas').getContext('2d');
+let view, sky, now = {}, ro;
+function look(name, w, h) { const k = w / h < .8 ? 't' : 'w', d = DATA[name]; return d && { k, r: d[k], iw: k === 't' ? 900 : 2400, ih: k === 't' ? 1500 : 1200, u: BASE + 'sc/' + name + '-' + k + '-' }; }
+const load = (u) => { const i = new Image(); i.src = u; return i.decode().then(() => 1, () => 0); };
+const box = (h) => (h.matches('.md-banner.layout6,.md-content.layout6') ? $('.site-title', h) : h.matches('.md-agent-contact') ? $('.top-container', h) : h) || h;
+function fit() { if (!view || !now.host || !now.host.isConnected) return; const h = box(now.host).getBoundingClientRect().bottom + scrollY; if (h > 80 && Math.abs(h - (now.h || 0)) > .3) { now.h = h; view.style.height = h.toFixed(2) + 'px'; } place(); }
+function watch(host) { if (ro) ro.disconnect(); now.host = host; ro = new ResizeObserver(() => { fit(); bar(); }); ro.observe(box(host)); fit(); }
+async function scene(host, name, word) {
+  if (!host || !DATA[name] || view) return;
+  view = document.createElement('div'); view.className = 'jp-view'; view.setAttribute('aria-hidden', 'true');
+  view.innerHTML = '<div class="jp-sky"><i></i><i></i><b class="jp-word"></b><div class="jp-land"><i></i><i></i></div></div>'; sky = view.firstChild;
+  const W = $('.jp-word', sky); [...word].forEach((c, i) => { const s = document.createElement('span'); s.textContent = c; s.style.setProperty('--i', i); W.append(s); });
+  now = { name, word }; document.body.prepend(view); watch(host); root.classList.add('jp-on');
+  await document.fonts.load('600 80px myFont-CrimsonText-SemiBold').catch(() => 0);
+  const L = place(); if (!L) return;
+  const ok = await Promise.all([load(L.u + 'a.avif'), load(L.u + 'm.webp')]); if (!ok[0]) return;
+  sky.classList.add('on');
+  if (navigator.connection && navigator.connection.saveData) { sky.style.setProperty('--b', 'none'); sky.classList.add('up'); return; }
+  await load(L.u + 'b.avif'); requestAnimationFrame(() => requestAnimationFrame(() => sky.classList.add('up')));
+}
+/* where the page's own words start, so the ground is always behind them */
+function words() { let t = 1e9; if (now.host) $$('h1,h2,p,a,input,.sub-title,.jp-eyebrow', box(now.host)).forEach((e) => { const b = e.getBoundingClientRect(); if (b.height > 4 && b.width > 4) t = Math.min(t, b.top + scrollY); }); return t; }
+/* size the word for this window and stand it just behind the ridge */
+function place() {
+  if (!sky || !sky.isConnected) return;
+  const w = sky.clientWidth, h = sky.clientHeight, L = look(now.name, w, h); if (!L || !w || !h) return;
+  if (now.u !== L.u) { now.u = L.u; for (const k of ['a', 'b']) sky.style.setProperty('--' + k, 'url(' + L.u + k + '.avif)'); sky.style.setProperty('--m', 'url(' + L.u + 'm.webp)'); }
+  const s = Math.max(w / L.iw, h / L.ih), low = Math.max(...L.r) / 1000 * L.ih * s, lift = Math.max(0, Math.min(h * .26, low + 30 - words()));
+  sky.style.setProperty('--lift', -lift.toFixed(1) + 'px'); sky.style.setProperty('--g', Math.round((low - lift) / h * 100 - 4) + '%');
+  const W = $('.jp-word', sky); if (!now.word) return L;
+  pen.font = '600 100px myFont-CrimsonText-SemiBold, "Crimson Text", Georgia, serif'; const m = pen.measureText(now.word), wide = m.width / 100 - .03 * now.word.length, asc = m.fontBoundingBoxAscent / 100, des = m.fontBoundingBoxDescent / 100;
+  const ox = (w - L.iw * s) / 2, tall = L.k === 't', keep = tall ? .87 : .80, hid = tall ? .36 : .46, top = (w < 1180 ? 54 : 88) + (tall ? 22 : 26), n = L.r.length - 1;
+  let em = keep * w / wide, base = 0;
+  for (let t = 0; t < 4; t++) { const half = wide * em / 2; let hi = 1e9, sum = 0, c = 0; for (let i = 0; i <= n; i++) { const x = ox + i / n * L.iw * s; if (Math.abs(x - w / 2) > half) continue; const y = L.r[i] / 1000 * L.ih * s - lift; hi = Math.min(hi, y); sum += y; c++; } const dip = hid * (.42 + .58 * Math.min(1, (sum / c - hi) / (em * .12))); base = Math.max(hi + dip * em * .66, sum / c - em * .10); em = Math.min(keep * w / wide, (base - top) / .70); }
+  W.style.fontSize = em.toFixed(1) + 'px'; W.style.left = (w / 2 - wide * em / 2).toFixed(1) + 'px'; W.style.top = (base - ((1 - asc - des) / 2 + asc) * em).toFixed(1) + 'px';
+  return L;
+}
+
+/* the last thing on every page: the number, in the open sky above Mt. Bachelor */
+function ending() {
+  const foot = $('.md-footer'); if (!foot || $('.jp-end') || document.body.matches('.listing')) return;
+  const shown = (e) => e && e.getBoundingClientRect().height > 30;
+  let e = $$('main .jp-dark').filter((x) => !x.closest('.jp-hero') && !x.matches('.jp-hero') && x.querySelector('a[href^="tel"]') && !x.querySelector('blockquote,table,details')).pop(), after = false;
+  if (e) { let m = e.closest('.md-custom-code') || e; for (let n = m.nextElementSibling; n && n !== foot; n = n.nextElementSibling) if (shown(n)) after = true; for (let n = e.parentElement; n && n !== m; n = n.parentElement) for (let s = n.nextElementSibling; s; s = s.nextElementSibling) if (shown(s)) after = true; for (let s = e.nextElementSibling; s; s = s.nextElementSibling) if (shown(s)) after = true; }
+  const all = $$('main>*').filter((x) => x !== foot && shown(x)), last = all[all.length - 1];
+  let own = '';
+  if ((!e || after) && last && last.matches('.md-cta.layout15')) {
+    const h = $('h2', last), t = $$('.site-subtitle p', last).filter((x) => x.textContent.trim()), b = $('.banner-button-v2 a', last);
+    if (h) { own = '<h2 class="jp-h2">' + h.innerHTML + '</h2>' + t.map((x) => '<p class="jp-lead">' + x.innerHTML + '</p>').join('') + '<div class="jp-btns"><a href="tel:+15412803400">541.280.3400</a><a href="sms:+15412803400">Text me</a>' + (b && b.getAttribute('href') ? '<a href="' + b.getAttribute('href') + '">' + b.textContent.trim() + '</a>' : '') + '<a href="/compare-towns">Compare Cities</a></div>'; }
+  }
+  if (!e || after) {
+    e = document.createElement('section'); e.className = 'jp jp-section jp-dark' + (own ? ' own' : '');
+    e.innerHTML = own ? '<div class="jp-wrap">' + own + '</div>' : '<div class="jp-wrap"><h2 class="jp-h2">If you\u2019re thinking about a move, call or text me.</h2><div class="jp-btns"><a href="tel:+15412803400">541.280.3400</a><a href="sms:+15412803400">Text me</a><a href="/compare-towns">Compare Cities</a></div></div>';
+    if (path === '/compare-towns') $('a[href="/compare-towns"]', e).remove();
+    foot.before(e);
+  }
+  const tel = $$('a[href^="tel"]', e).pop(), row = tel.closest('.jp-btns,.jp-cta__btns') || tel.parentElement, wrap = $('.jp-wrap', e) || e, next = document.createElement('div');
+  $$('.jp-cta__bg,.jp-cta__cap', e).forEach((x) => x.remove());
+  tel.className = 'jp-num'; tel.textContent = '541.280.3400'; tel.setAttribute('aria-label', 'Call 541.280.3400');
+  next.className = 'jp-next'; $$('a', row).filter((a) => a !== tel).forEach((a) => { a.className = ''; next.append(a); });
+  if (!$('a[href^="sms"]', next)) { const t = document.createElement('a'); t.href = 'sms:+15412803400'; t.textContent = 'Text me'; next.prepend(t); }
+  const peak = document.createElement('span'); peak.className = 'jp-peak'; peak.setAttribute('aria-hidden', 'true');
+  row.remove(); wrap.after(tel, peak, next); e.classList.add('jp-end');
+  new IntersectionObserver((q, o) => { if (q.some((x) => x.isIntersecting)) { peak.style.setProperty('--peak', 'url(' + BASE + 'img/bachelor.avif)'); o.disconnect(); } }, { rootMargin: '1200px' }).observe(e);
+}
+
+/* the header takes the ink that reads best on whatever is under it */
+const KIND = [['.jp-peak', 'over'], ['.jp-view', 'over'], ['main>.md-hero', 'over'], ['[data-ground]', ''], ['.jp-dark:not(.jp-end),.jp-section:has(>.jp-faq),.md-testimonial,.md-footer,#jpt .jpt-faq,#jpf', 'dark']];
+let spots = [], tick = 0;
+/* a see-through header only while nothing readable has reached it: from the first words of a section on, it is solid */
+const topmost = (s, r) => { let t = 1e9, m; if (r) $$(s, r).forEach((x) => { const b = x.getBoundingClientRect(); if (b.height > 4 && b.width > 4 && b.top < t) { t = b.top; m = x; } }); return m; };
+const TEXT = 'h1,h2,h3,p,a,label,input,.sub-title,.jp-eyebrow';
+const lead = (e) => e.matches('.jp-view') ? now.host && topmost(TEXT, box(now.host)) : e.matches('.jp-peak') ? topmost('a', $('.jp-next', e.parentElement)) : e.matches('.jh,.md-hero,.st') ? topmost(TEXT, e) : null;
+const rise = (e) => { const g = $('.jp-word,.jh-word', e), b = g && g.getBoundingClientRect(); return b && b.height ? b.top + b.height * (g.matches('.jp-word') ? .1 : -.11) : 1e9; };
+function scan() { spots = []; const seen = new Set(); for (const [s, k] of KIND) $$(s).forEach((e) => { if (seen.has(e)) return; seen.add(e); spots.push([e, k, lead(e)]); }); bar(); }
+function bar() {
+  tick = 0; const wide = innerWidth >= 1180, y = wide ? 86 : document.body.matches('.listing,.listing-detail') ? 50 : 68; let k = 'light', best = 1e9, on;
+  for (const s of spots) { const [e, v] = s, b = e.getBoundingClientRect(), t = b.top + (e.classList.contains('jp-peak') ? b.height * .24 : 0), h = b.bottom - t; if (t <= y && t + h > y && h < best) { best = h; k = v || e.dataset.ground; on = s; } }
+  if (on && /over|sky/.test(k)) { const [e, , w] = on, room = e.matches('.jf') && $('.jf-room', e); if ((w && w.isConnected && w.getBoundingClientRect().top < y + 6) || rise(e) < (wide ? 62 : 48) || (room && room.getBoundingClientRect().top < -4)) k = 'dark'; }
+  if (!spots.length && document.body.matches('.listing,.detail')) k = 'dark';
+  if (root.dataset.bar !== k) root.dataset.bar = k;
+}
+addEventListener('scroll', () => { if (!tick) tick = requestAnimationFrame(bar); }, { passive: true });
+let wait; addEventListener('resize', () => { fit(); bar(); clearTimeout(wait); wait = setTimeout(() => { fit(); scan(); }, 200); });
+
+/* anything added next to Lofty's own parts waits until every one of them has started */
+const up = (a) => { try { const k = a._vnode.component.subTree.children; return k.length && k.every((c) => !c.component || c.component.isMounted); } catch (e) { return 0; } };
+const ready = () => new Promise((go) => { const t0 = Date.now(), a = $('#app'); (function see() { const t = Date.now() - t0; if (up(a) || t > 9000 || (t > 5000 && a && a.__vue_app__)) go(); else setTimeout(see, 80); })(); });
+const TOPS = '.md-nbr-info,.md-banner.standard,.md-banner.layout6,.md-sell-banner,.md-evaluation-banner,.md-content.layout8,.md-content.layout6,.md-agent-contact';
+const first = () => $('main .jp-hero,#jpt .hero') || $('main>:is(' + TOPS + ')') || $('.md-blog-article.blog-header');
+/* the JP mark in the browser tab */
+function mark() {
+  $$('link[rel*=icon]').forEach((e) => e.remove());
+  const l = document.createElement('link'); l.rel = 'icon'; l.href = "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='16' fill='%23111'/><text x='16' y='20' font-family='Georgia' font-size='16' fill='%23fff' text-anchor='middle'>JP</text><path d='M10 23h12v2H10z' fill='%23C8102E'/></svg>"; document.head.append(l);
+}
+async function start() {
+  mark();
+  const home = $('.jh'), inner = path !== '/' && !home;
+  if (home) import(BASE + 'home.js');
+  if (inner && !$('main>.md-hero')) scene(first(), ...choose());
+  scan();
+  await ready();
+  const tend = () => { if (inner || home) ending(); if (now.host && !now.host.isConnected) { const h = first(); if (h) watch(h); } phone(); scan(); };
+  tend(); fit();
+  new MutationObserver(() => { clearTimeout(wait); wait = setTimeout(tend, 250); }).observe($('main') || document.body, { childList: true, subtree: true });
+  if (HTMLScriptElement.supports && HTMLScriptElement.supports('speculationrules')) { const s = document.createElement('script'); s.type = 'speculationrules'; s.textContent = JSON.stringify({ prefetch: [{ where: { and: [{ href_matches: '/*' }, { not: { href_matches: '/listing*' } }, { not: { href_matches: '/*\\?*' } }] }, eagerness: 'moderate' }] }); document.head.append(s); }
+}
+function phone() { const v = $('meta[name=viewport]'); if (v && /user-scalable|maximum-scale/.test(v.content)) v.content = 'width=device-width, initial-scale=1'; const c = $('#jp-mbar .c'); if (c && c.textContent !== 'Call 541.280.3400') c.textContent = 'Call 541.280.3400'; }
+start();
+export { scene, place, fit, scan, bar, load, ready, ending, calm, BASE, DATA, $, $$ };
