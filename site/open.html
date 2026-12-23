@@ -1,6 +1,6 @@
-<!-- James Page homepage opening: Bend above the clouds, every home for sale as a light, then through a window into one of them. Look: site/open.css. Motion: site/open.js (loaded by site/jp.js). -->
-<style>@@CSS@@</style>
-<link rel="preload" as="fetch" href="@@B@@home/geo/height.webp" crossorigin fetchpriority="low" media="(min-width:821px)"><link rel="preload" as="fetch" href="@@B@@home/geo/crest.webp" crossorigin fetchpriority="low" media="(min-width:821px)"><link rel="preload" as="fetch" href="@@B@@home/geo/region.avif" crossorigin fetchpriority="low" media="(min-width:821px)"><link rel="preload" as="fetch" href="@@B@@home/geo/maps.avif" crossorigin fetchpriority="low" media="(min-width:821px)"><link rel="preload" as="fetch" href="@@B@@home/geo/night.json" crossorigin fetchpriority="low" media="(min-width:821px)"><link rel="preload" as="fetch" href="@@B@@home/geo/sis.avif" crossorigin fetchpriority="low" media="(min-width:821px)"><link rel="preload" as="fetch" href="@@B@@home/geo/water.webp" crossorigin fetchpriority="low" media="(min-width:821px)"><link rel="preload" as="fetch" href="@@B@@home/geo/moon.webp" crossorigin fetchpriority="low" media="(min-width:821px)">
+<!-- James Page homepage opening: Central Oregon above the clouds, every home for sale as a light, then into one of them. Look: site/open.css. Motion: site/open.js (loaded by site/jp.js). -->
+<!-- starts the downloads for the flight right away and gives it its height, on devices that can run it -->
+<style onload="(function(){var n=navigator.connection||{},m=matchMedia,s=m('(max-width:820px)').matches;if(window.JPF||m('(prefers-reduced-motion:reduce)').matches||n.saveData||/2g|3g/.test(n.effectiveType||'')||(navigator.deviceMemory&&navigator.deviceMemory<3))return;var c=document.createElement('canvas').getContext('webgl2',{failIfMajorPerformanceCaveat:true}),x=c&&c.getExtension('WEBGL_debug_renderer_info');if(!c||x&&/swiftshader|llvmpipe|software|basic render/i.test(c.getParameter(x.UNMASKED_RENDERER_WEBGL)))return;x=c.getExtension('WEBGL_lose_context');if(x)x.loseContext();document.documentElement.classList.add('jo-tall');var b='@@B@@',g=b+'home/geo/',z=g+(s?'s/':''),k=window.JPF={};setTimeout(function(){['jp.js','home.js','open.js','flight.js','skies.js'].forEach(function(f){fetch(b+f).catch(function(){})});[g+'height.webp',z+'maps.avif',z+'region.avif',g+'night.json',g+'water.webp',g+'crest.webp',g+'moon.webp',z+'sis.avif'].forEach(function(f){k[f]=fetch(f,{priority:'low'});k[f].catch(function(){})})},s?450:150);setTimeout(function(){if(!window.JOK&&scrollY<innerHeight/2)document.documentElement.classList.remove('jo-tall')},15000)})()">@@CSS@@</style>
 <section class="jo" data-ground="over" aria-labelledby="jo-h">
 <div class="jo-room">
 <div class="jo-stage" aria-hidden="true">
@@ -8,18 +8,19 @@
 <canvas class="jo-view"></canvas>
 </div>
 <span class="jo-shade" aria-hidden="true"></span>
-<div class="jo-text">
-<div><h1 id="jo-h">Bend and Central Oregon real estate, answered.</h1><p>I make it easier to move in Central Oregon.</p><p class="jo-cue" aria-hidden="true"><i></i>Scroll to fly down to the homes for sale.</p></div>
-<div class="jo-side"><label class="jo-dial"><span>Night</span><input class="jo-time" type="range" min="0" max="100" value="0" aria-label="Time of day, from night to sunrise"><span>Sunrise</span></label>
-<form class="jo-ask" action="/listing"><label for="jo-q">Find a home or ask me a question</label><div><input id="jo-q" type="text" placeholder="Bend under $700K" autocomplete="off" enterkeyhint="search"><button type="submit">Search</button></div></form></div>
-</div>
+<div class="jo-spot" aria-hidden="true"><i></i><b>See this home</b></div>
 <div class="jo-tags"></div>
 <div class="jo-lights" aria-labelledby="jo-n" role="region">
-<div class="jo-say"><p class="jo-count" aria-hidden="true"></p><h2 id="jo-n"></h2><p class="jo-tip">Tap a light to look inside.</p></div>
+<div class="jo-say"><p class="jo-count" aria-hidden="true"></p><h2 id="jo-n"></h2><div class="jo-tip"></div></div>
 <div class="jo-nav" role="group" aria-label="Fly to a town"></div>
 </div>
 <div class="jo-card" role="dialog" aria-label="Home for sale" hidden></div>
 <div class="jo-home"><div class="jo-photo"></div><span class="jo-ring" aria-hidden="true"></span><div class="jo-info"><h2>For sale right now</h2><p class="jo-price"></p><p class="jo-facts"></p></div></div>
+</div>
+<div class="jo-text">
+<div><h1 id="jo-h">Bend and Central Oregon real estate, answered.</h1><p>I make it easier to move in Central Oregon.</p><a class="jo-fly" href="/listing">See the homes for sale</a></div>
+<div class="jo-side"><label class="jo-dial"><span>Night</span><input class="jo-time" type="range" min="0" max="100" value="0" aria-label="Time of day, from night to sunrise"><span>Sunrise</span></label>
+<form class="jo-ask" action="/listing"><label for="jo-q">Find a home or ask me a question</label><div><input id="jo-q" type="text" placeholder="Bend under $700K" autocomplete="off" enterkeyhint="search"><button type="submit">Search</button></div></form></div>
 </div>
 </section>
 <details class="jo-note" data-ground="dark"><summary>About this flight</summary><p>The ground is real elevation and aerial photography from the U.S. Geological Survey, with mountains drawn 1.9 times their height. Each gold light is one house, townhome, condo, manufactured home or multifamily property listed as active in Oregon Data Share on the date shown, placed within about a third of a mile of the real one. Listing data is deemed reliable but not guaranteed. The stars and the moon follow the sky over Bend on the night of December 22, 2026. The clouds, the snow and the letters are illustrated.</p></details>

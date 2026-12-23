@@ -62,31 +62,31 @@ var FS_CLOUD = function (sky, steps) { return HEAD + sky + [
 /* lay the clouds over the picture; a tap that belongs to another distance counts for less, so ridges stay clean */
 var FS_LAY = HEAD + 'in vec2 uv;uniform sampler2D uA,uD;uniform vec2 uS;uniform float uZn,uZf;out vec4 o;float dz(vec2 p){float z=texture(uD,p).r*2.-1.;return 1./(2.*uZn*uZf/((uZf+uZn)-z*(uZf-uZn)));}void main(){float z=dz(uv);vec4 c=texture(uA,uv)*.5;float w=.5;vec2 k[4];k[0]=vec2(1.2,.4);k[1]=vec2(-1.2,-.4);k[2]=vec2(-.4,1.2);k[3]=vec2(.4,-1.2);for(int i=0;i<4;i++){vec2 p=uv+uS*k[i];float g=.24*exp(-abs(dz(p)-z)/max(z,.004)*9.);c+=texture(uA,p)*g;w+=g;}o=c/w;}';
 
-/* the four letters: a cut block with a chamfered edge, traced through its own distance picture */
+/* the four letters: a cut block with polished, rounded faces, traced through its own distance picture. The faces mirror the sky and the sea of clouds */
 var VS_BLOCK = HEAD + 'layout(location=0) in vec3 a;uniform mat4 uVP;uniform vec3 uLo,uLx,uLz,uHa;out vec3 lp;void main(){lp=vec3(a.x*uHa.x,(a.y*.5+.5)*uHa.y,a.z*uHa.z);vec3 w=uLo+uLx*lp.x+vec3(0,1,0)*lp.y+uLz*lp.z;gl_Position=uVP*vec4(w,1.);}';
 var FS_BLOCK = function (sky) { return HEAD + sky + [
-'in vec3 lp;out vec4 o;uniform sampler2D uT;uniform mat4 uVP;uniform vec3 uCam,uLo,uLx,uLz,uHa,uSunC,uAmb,uMoonC,uFl;uniform vec4 uTx;uniform float uKm,uBe,uPx,uHaze,uUp;',
+'in vec3 lp;out vec4 o;uniform sampler2D uT,uC;uniform mat4 uVP;uniform vec3 uCam,uLo,uLx,uLz,uHa,uSunC,uAmb,uMoonC,uFl;uniform vec4 uTx;uniform float uKm,uDn,uBe,uRo,uPx,uHaze,uUp,uSea,uDrift;',
 'float a2(vec2 p){return textureLod(uT,p*uTx.xy+uTx.zw,0.).r*uKm;}',
-'vec3 env(vec3 r){float y=.5*(r.y+sqrt(r.y*r.y+.018));vec3 s=sky(normalize(vec3(r.x,y,r.z)));return mix(uFl,s,smoothstep(-.42,.20,r.y));}',
+'vec3 env(vec3 r,vec3 W,float far){float y=.5*(r.y+sqrt(r.y*r.y+.004));vec3 s=sky(normalize(vec3(r.x,y,r.z)));float k=smoothstep(.03,-.05,r.y);if(k<.004)return s;float t=max(W.y-uSea,.06)/max(-r.y,.02);vec2 q=W.xz+r.xz*t+uDrift*vec2(.011,.004);float n=textureLod(uC,q/96.,clamp(log2(t*.8+1.),0.,6.)).r,m=textureLod(uC,q/21.,clamp(log2(t*3.6+1.),0.,7.)).b;vec3 c=uFl*mix(max(.34+1.05*n+.5*(m-.55),.12),.95,far);c=mix(c,s*.85+uFl*.12,1.-exp(-t*.011));return mix(s,c,k);}',
 'void main(){vec3 rc=vec3(dot(uCam-uLo,uLx),uCam.y-uLo.y,dot(uCam-uLo,uLz)),rd=normalize(lp-rc),iv=1./rd,ta=(vec3(-uHa.x,0.,-uHa.z)-rc)*iv,tb=(vec3(uHa.x,uHa.y,uHa.z)-rc)*iv,mn=min(ta,tb),mx=max(ta,tb);',
 ' float t=max(max(mn.x,mn.y),max(mn.z,0.)),te=min(mx.x,min(mx.y,mx.z)),best=1e3,bt=t,hd=uHa.z-.001;bool hit=false;',
 ' for(int i=0;i<56;i++){vec3 p=rc+rd*t;float a=a2(p.xy),z=abs(p.z)-hd,d=max(max(a,z),(a+z+uBe)*.7071);float r=d/(t*uPx);if(r<best){best=r;bt=t;}if(r<.12){hit=true;break;}t+=max(d*.94,t*uPx*.35);if(t>te)break;}',
 ' float cv=hit?1.:clamp(.62-best*.75,0.,1.);if(cv<.01)discard;t=bt;vec3 p=rc+rd*t;float e=uKm*2.6,a=a2(p.xy),z=abs(p.z)-hd;',
 ' vec2 g=vec2(a2(p.xy+vec2(e,0))-a2(p.xy-vec2(e,0)),a2(p.xy+vec2(0,e))-a2(p.xy-vec2(0,e)));g/=max(length(g),1e-5);float sz=sign(p.z),w=max(t*uPx*1.4,uBe*.05);',
-' float b=(a+z+uBe)*.7071,fr=smoothstep(-w,w,z-max(a,b)),sd=smoothstep(-w,w,a-max(z,b));vec3 ln=normalize(vec3(g,sz)*.7071*(1.-fr)*(1.-sd)+vec3(0,0,sz)*fr+vec3(g,0.)*sd+1e-5);',
-' vec3 N=uLx*ln.x+vec3(0,1,0)*ln.y+uLz*ln.z,V=uLx*rd.x+vec3(0,1,0)*rd.y+uLz*rd.z,W=uCam+V*t,R=reflect(V,N);float nv=max(dot(-V,N),0.),F=.66+.34*pow(1.-nv,4.);',
-' vec3 L=normalize(vec3(uSun.x,max(uSun.y,.01),uSun.z));float sd2=max(dot(N,L),0.);vec3 c=env(R)*F*.74*vec3(1.,.97,.95)+uAmb*.16*(.6+.4*N.y);',
-' c+=uSunC*vec3(1.05,1.05,.8)*(sd2*.95+pow(sd2,6.)*.8+pow(max(dot(R,L),0.),26.)*1.2)*smoothstep(-2.2,.4,uSunE);c+=uMoonC*(max(dot(N,uMoon),0.)*1.1+pow(max(dot(R,uMoon),0.),14.)*1.0);',
-' float D=length(W-uCam),fog=1.-exp(-D*uHaze);vec3 fd=normalize(vec3(V.x,.018,V.z));float low=exp(-max(p.y,0.)/(uHa.y*.16))*.34;c=mix(c,sky(fd)*.62+uHor*.26,clamp(fog*.7+low,0.,.85));',
+' float b=(a+z+uBe)*.7071,fr=smoothstep(-w,w,z-max(a,b)),sd=smoothstep(-w,w,a-max(z,b));float s=clamp(-a/uRo,0.,1.),la=(1.-s)*.985;vec3 ln=normalize(mix(vec3(g*la,sz*sqrt(1.-la*la)),vec3(g,0.),sd)+1e-5);',
+' vec3 N=uLx*ln.x+vec3(0,1,0)*ln.y+uLz*ln.z,V=uLx*rd.x+vec3(0,1,0)*rd.y+uLz*rd.z,W=uCam+V*t,R=reflect(V,N);float nv=max(dot(-V,N),0.),F=.80+.20*pow(1.-nv,4.);',
+' vec3 L=normalize(vec3(uSun.x,max(uSun.y,.01),uSun.z));float sd2=max(dot(N,L),0.);vec3 c=env(R,W,smoothstep(9.,27.,t))*F*vec3(1.,.985,.97);float lu=dot(c,vec3(.3,.5,.2)),dy=smoothstep(-7.,-1.,uSunE);c=mix(vec3(lu)*mix(vec3(.96,1.,1.06),vec3(.86,1.,1.14),dy),c,mix(.22,.07,dy));c*=mix(mix(.62,4.4,smoothstep(.03,.17,lu)),mix(.55,2.4,smoothstep(.10,.42,lu)),dy);',
+' c+=uSunC*vec3(1.,1.5,1.25)*(sd2*sd2*.05+pow(max(dot(R,L),0.),40.)*.8+pow(max(dot(R,L),0.),240.)*4.)*smoothstep(-2.2,.4,uSunE);c+=uMoonC*(max(dot(N,uMoon),0.)*.62+pow(max(dot(R,uMoon),0.),14.)*1.2+pow(max(dot(R,uMoon),0.),120.)*3.);',
+' float D=length(W-uCam),fog=1.-exp(-D*uHaze);vec3 fd=normalize(vec3(V.x,.018,V.z));float low=exp(-max(p.y-uDn,0.)/(uKm*36.))*.30;vec3 hz=sky(fd)*.62+uHor*.26;c=mix(c,mix(vec3(dot(hz,vec3(.3,.5,.2)))*vec3(.92,1.,1.1),hz,.25),clamp(fog*.10+low*.8,0.,.85));',
 ' cv*=uUp;vec4 q=uVP*vec4(W,1.);gl_FragDepth=cv>.5?clamp(q.z/q.w*.5+.5,0.,1.):1.;o=vec4(c*cv,cv);}'].join('\n'); };
 
 /* homes for sale: one gold light each */
 var VS_GOLD = HEAD + [
 'layout(location=0) in vec4 a;layout(location=1) in vec4 b;uniform mat4 uVP;uniform vec3 uCam;uniform vec4 uWave,uPick;uniform float uK,uT,uGain;out vec3 col;',
-'void main(){vec3 p=a.xyz;vec2 q=p.xz-uCam.xz;p.y-=dot(q,q)/12742.*VX;gl_Position=uVP*vec4(p,1.);float d=gl_Position.w;',
+'void main(){vec3 p=a.xyz;vec2 q=p.xz-uCam.xz;p.y-=dot(q,q)/12742.*VX;p.y-=.040*(1.-smoothstep(.7,3.6,length(p-uCam)));gl_Position=uVP*vec4(p,1.);float d=gl_Position.w,dd=d<3.4?3.4*pow(max(d,.2)/3.4,.42):d;',
 ' float on=clamp((uWave.z-length(p.xz-uWave.xy)-b.x*uWave.w)/1.1,0.,1.),pop=1.+2.6*exp(-pow((on-.45)/.22,2.));on=smoothstep(0.,.5,on);',
 ' float pk=uPick.w*step(distance(a.xz,uPick.xy),.0005);',
-' float r=uK/max(d,.25)*(1.25+1.6*pk),s=clamp(r,2.3,64.),e=min(1.,(r*r)/(s*s)+.10);float tw=1.+.10*sin(uT*(1.2+b.y*2.6)+b.x*40.);',
+' float r=uK/max(dd,.25)*(1.25+1.1*pk),s=clamp(r,2.3,64.),e=min(1.,(r*r)/(s*s)+.10);float tw=1.+.10*sin(uT*(1.2+b.y*2.6)+b.x*40.);',
 ' col=mix(vec3(1.,.66,.26),vec3(1.,.80,.48),b.z)*e*tw*on*pop*uGain*(1.+1.4*pk)*exp(-d*.0045);gl_PointSize=on<.01?0.:s*2.4;}'].join('\n');
 var FS_GOLD = HEAD + 'in vec3 col;out vec4 o;void main(){vec2 q=gl_PointCoord*2.-1.;float r=dot(q,q);if(r>1.)discard;float g=exp(-r*26.)*5.2+exp(-r*5.)*.55*(1.-r)+exp(-r*1.8)*.07*(1.-r);o=vec4(col*g,0.);}';
 
@@ -99,7 +99,7 @@ P.airUp = async function (o) {
   // baked in strips, so the page never waits for it
   for (var y = 0; y < b * b; y++) { gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, T2, t, 0); gl.viewport(0, 0, n, n); gl.enable(gl.SCISSOR_TEST); gl.scissor((y % b) * n / b, (y / b | 0) * n / b, n / b, n / b); gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND); gl.useProgram(bake.p); gl.bindVertexArray(this.none); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.disable(gl.SCISSOR_TEST); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.flush(); await rest(); }
   gl.deleteFramebuffer(f); gl.bindTexture(T2, t); gl.generateMipmap(T2); await rest();
-  await this.shade(); this.block(o.word || 'Bend'); await rest();
+  await this.shade(); await this.block(o.word || 'Central Oregon'); await rest();
   this.Q.cloud = this.prog(FULL, FS_CLOUD(SKY, o.steps)); await rest(); this.Q.lay = this.prog(FULL, FS_LAY); await rest();
   this.Q.block = this.prog(VS_BLOCK, FS_BLOCK(SKY)); await rest(); this.Q.gold = this.prog(VS_GOLD, FS_GOLD); this.gold = { n: 0, gain: 0, wave: [0, 0, 0, 0], pick: [0, 0, 0, 0] };
 };
@@ -109,22 +109,21 @@ P.shade = async function () {
   for (j = 0; j < h; j++) { for (i = 0; i < w; i++) { var x = x0 + (i + .5) * c, z = z0 + (j + .5) * c, m = -4; for (r = .4; r < 60; r *= 1.055) { var X = x + sx * r, Z = z + sz * r; if (X > 124 || Z > 152) break; var q = Math.atan((this.ground(X, Z) - yc - r * r / 12742) * VX / r) / RAD; if (q > m) m = q; } A[j * w + i] = clamp((m + 4) / 20 * 255, 0, 255); } if (j % 40 === 39) await rest(); }
   this.tZ = this.tex(gl.TEXTURE_2D, gl.CLAMP_TO_EDGE, gl.LINEAR, gl.LINEAR); gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, w, h, 0, gl.RED, gl.UNSIGNED_BYTE, A); this.zb = [x0, z0, 1 / (w * c), 1 / (h * c)];
 };
-/* distance to the outline of the letters, from the page's own typeface */
-P.block = function (word) {
-  var gl = this.gl, z = 360, m = 44, c = document.createElement('canvas'), g = c.getContext('2d', { willReadFrequently: true }), f = '600 ' + z + 'px myFont-CrimsonText-SemiBold, "Crimson Text", Georgia, serif', i, j;
-  g.font = f; var tr = -.02 * z, x = 0, at = word.split('').map(function (h, k) { var o = x; x += (k + 1 < word.length ? g.measureText(h + word[k + 1]).width - g.measureText(word[k + 1]).width + tr : g.measureText(h).width); return o; }), b = g.measureText(word), up = Math.ceil(b.actualBoundingBoxAscent), dn = Math.ceil(b.actualBoundingBoxDescent), w = Math.ceil(x) + m * 2, h = up + dn + m * 2;
-  c.width = w; c.height = h; g.font = f; g.fillStyle = '#fff'; word.split('').forEach(function (s, k) { g.fillText(s, m + at[k], m + up); });
+/* distance to the outline of the letters, from the page's own typeface. Lines are split at \n; y counts up from the last line's base */
+P.block = async function (words) {
+  var gl = this.gl, z = 272, m = 40, lead = Math.round(z * .80), c = document.createElement('canvas'), g = c.getContext('2d', { willReadFrequently: true }), f = '600 ' + z + 'px myFont-CrimsonText-SemiBold, "Crimson Text", Georgia, serif', i, j, L = words.split('\n');
+  g.font = f; var tr = -.015 * z, W = 0, rows = L.map(function (t) { var x = 0, at = t.split('').map(function (h, k) { var o = x; x += (k + 1 < t.length ? g.measureText(h + t[k + 1]).width - g.measureText(t[k + 1]).width + tr : g.measureText(h).width); return o; }); W = Math.max(W, x); return { t: t, at: at, x: x }; });
+  var a0 = g.measureText(L[0]), a1 = g.measureText(L[L.length - 1]), up = Math.ceil(a0.actualBoundingBoxAscent), dn = Math.ceil(a1.actualBoundingBoxDescent), w = Math.ceil(W) + m * 2, base = m + up + lead * (L.length - 1), h = base + dn + m, gate = null;
+  c.width = w; c.height = h; g.font = f; g.fillStyle = '#fff'; rows.forEach(function (r, n) { var y = m + up + lead * n, x0 = (w - r.x) / 2; r.t.split('').forEach(function (s, k) { g.fillText(s, x0 + r.at[k], y); if (s === 'O') { var b = g.measureText('O'); gate = [(x0 + r.at[k] + (b.actualBoundingBoxRight - b.actualBoundingBoxLeft) / 2 - w / 2) / z, (base - y + b.actualBoundingBoxAscent * .5) / z]; } }); });
   var px = g.getImageData(0, 0, w, h).data, n = w * h, O = new Float64Array(n), I = new Float64Array(n), big = 1e12; for (i = 0; i < n; i++) { var a = px[i * 4 + 3] / 255; O[i] = a === 1 ? 0 : a === 0 ? big : Math.pow(Math.max(0, .5 - a), 2); I[i] = a === 1 ? big : a === 0 ? 0 : Math.pow(Math.max(0, a - .5), 2); }
-  var L = Math.max(w, h), F = new Float64Array(L), V = new Uint16Array(L), Z = new Float64Array(L + 1), line = function (d, o, s, n) { var k = 0, q, r; V[0] = 0; Z[0] = -big; Z[1] = big; for (q = 0; q < n; q++) F[q] = d[o + q * s]; for (q = 1; q < n; q++) { var u; do { r = V[k]; u = (F[q] - F[r] + q * q - r * r) / (q - r) / 2; } while (u <= Z[k] && --k > -1); k++; V[k] = q; Z[k] = u; Z[k + 1] = big; } for (q = 0, k = 0; q < n; q++) { while (Z[k + 1] < q) k++; r = V[k]; d[o + q * s] = F[r] + (q - r) * (q - r); } };
-  [O, I].forEach(function (d) { for (i = 0; i < w; i++) line(d, i, w, h); for (j = 0; j < h; j++) line(d, j * w, 1, w); });
-  var S = new Float32Array(n); for (i = 0; i < n; i++) S[i] = Math.sqrt(O[i]) - Math.sqrt(I[i]);
+  var M = Math.max(w, h), F = new Float64Array(M), V = new Uint16Array(M), Z = new Float64Array(M + 1), line = function (d, o, s, n) { var k = 0, q, r; V[0] = 0; Z[0] = -big; Z[1] = big; for (q = 0; q < n; q++) F[q] = d[o + q * s]; for (q = 1; q < n; q++) { var u; do { r = V[k]; u = (F[q] - F[r] + q * q - r * r) / (q - r) / 2; } while (u <= Z[k] && --k > -1); k++; V[k] = q; Z[k] = u; Z[k + 1] = big; } for (q = 0, k = 0; q < n; q++) { while (Z[k + 1] < q) k++; r = V[k]; d[o + q * s] = F[r] + (q - r) * (q - r); } };
+  for (var e = 0; e < 2; e++) { var d = e ? I : O; await rest(); for (i = 0; i < w; i++) line(d, i, w, h); await rest(); for (j = 0; j < h; j++) line(d, j * w, 1, w); }
+  await rest(); var S = new Float32Array(n); for (i = 0; i < n; i++) S[i] = Math.sqrt(O[i]) - Math.sqrt(I[i]);
   var S2 = new Float32Array(n), kr = [.06, .24, .4, .24, .06]; [[1, S, S2], [w, S2, S]].forEach(function (d) { for (j = 2; j < h - 2; j++) for (i = 2; i < w - 2; i++) { var a = 0, o = j * w + i; for (var q = -2; q < 3; q++) a += d[1][o + q * d[0]] * kr[q + 2]; d[2][o] = a; } });
-  this.tB = this.tex(gl.TEXTURE_2D, gl.CLAMP_TO_EDGE, gl.LINEAR, gl.LINEAR); gl.texImage2D(gl.TEXTURE_2D, 0, gl.R16F, w, h, 0, gl.RED, gl.FLOAT, S);
-  // wide and high in ems; the word stands on y = 0
-  this.B = { w: w, h: h, z: z, m: m, wide: Math.ceil(x) / z, high: up / z, base: m + up, gate: 0 };
-  // the middle of the arch of the n, in ems from the middle of the word: the way through
-  var ni = word.indexOf('n'); if (ni >= 0) { var ry = m + up - Math.round(z * .14), top = 0; for (i = m + Math.round(at[ni]) + 20; i < m + Math.round(at[ni + 1] || x) - 20; i++) if (S[ry * w + i] > top) { top = S[ry * w + i]; this.B.gate = (i - w / 2) / z; } }
-  var q = [], face = [[0, 1, 2, 2, 1, 3], [4, 6, 5, 5, 6, 7], [0, 2, 4, 4, 2, 6], [1, 5, 3, 3, 5, 7], [0, 4, 1, 1, 4, 5], [2, 3, 6, 6, 3, 7]]; face.forEach(function (s) { s.forEach(function (v) { q.push(v & 1 ? 1 : -1, v & 2 ? 1 : -1, v & 4 ? 1 : -1); }); });
+  if (this.tB) gl.deleteTexture(this.tB); this.tB = this.tex(gl.TEXTURE_2D, gl.CLAMP_TO_EDGE, gl.LINEAR, gl.LINEAR); gl.texImage2D(gl.TEXTURE_2D, 0, gl.R16F, w, h, 0, gl.RED, gl.FLOAT, S);
+  // sizes in ems; gate is the middle of the O, the way through: right of the middle, and up from the line
+  this.B = { w: w, h: h, z: z, wide: W / z, base: base + dn + 2, dn: dn + 2, gate: gate || [0, .3], say: words };
+  if (this.vB) return; var q = [], face = [[0, 1, 2, 2, 1, 3], [4, 6, 5, 5, 6, 7], [0, 2, 4, 4, 2, 6], [1, 5, 3, 3, 5, 7], [0, 4, 1, 1, 4, 5], [2, 3, 6, 6, 3, 7]]; face.forEach(function (s) { s.forEach(function (v) { q.push(v & 1 ? 1 : -1, v & 2 ? 1 : -1, v & 4 ? 1 : -1); }); });
   this.vB = gl.createVertexArray(); gl.bindVertexArray(this.vB); var bf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(q), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0); gl.bindVertexArray(null);
 };
 /* stand the word at a place (scene km), so many km to the em, turned to face a heading */
@@ -138,11 +137,11 @@ P.settle = function (i, x, z) { var g = this.gold, gl = this.gl, q = [x, this.gr
 P.addLights = function (x) {
   var gl = this.gl, T2 = gl.TEXTURE_2D, S = x.S, w = this.word, B = this.B, p, u, me = this; if (!this.Q) return;
   if (w && w.up > .003 && this.Q.block) {
-    var dx = w.x - x.cam[0], dz = w.z - x.cam[2], k = w.em / B.z, hw = (B.w / 2 - 4) * k, hh = (B.base - 4) * k, dep = w.em * .085, lo = [w.x, w.y - (dx * dx + dz * dz) / 12742 * VX, w.z];
+    var dx = w.x - x.cam[0], dz = w.z - x.cam[2], k = w.em / B.z, hw = (B.w / 2 - 4) * k, hh = (B.base - 4) * k, dep = w.em * .085, lo = [w.x, w.y - B.dn * k - (dx * dx + dz * dz) / 12742 * VX, w.z];
     p = this.Q.block; u = p.u; gl.useProgram(p.p); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.depthMask(true); gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.ONE, gl.ONE_MINUS_SRC_ALPHA, gl.ZERO, gl.ONE); gl.enable(gl.CULL_FACE); gl.cullFace(gl.FRONT);
     this.skyU(u); gl.uniformMatrix4fv(u.uVP, false, x.VP); this.set3(u.uCam, x.cam); this.set3(u.uLo, lo); this.set3(u.uLx, w.lx); this.set3(u.uLz, w.lz); this.set3(u.uHa, [hw, hh, dep]); this.set3(u.uSunC, S.sc); this.set3(u.uAmb, S.amb); this.set3(u.uMoonC, S.mc);
-    var d = S.day; this.set3(u.uFl, [0, 1, 2].map(function (i) { return (S.zen[i] * 1.4 + S.hor[i] * .5 + S.ant[i] * .7) * .55 + S.sc[i] * .10; }));
-    gl.uniform4f(u.uTx, 1 / (k * B.w), -1 / (k * B.h), .5, B.base / B.h); gl.uniform1f(u.uKm, k); gl.uniform1f(u.uBe, w.em * .030); gl.uniform1f(u.uPx, x.ty * 2 / this.h); gl.uniform1f(u.uHaze, .0040); gl.uniform1f(u.uUp, w.up); this.bind(0, T2, this.tB, u.uT);
+    var d = S.day; this.set3(u.uFl, [0, 1, 2].map(function (i) { return (S.zen[i] * 1.4 + S.hor[i] * .5 + S.ant[i] * .7) * .55 + S.sc[i] * .32 + S.mc[i] * .55; })); gl.uniform1f(u.uRo, w.em * .052); gl.uniform1f(u.uSea, (this.sea.bot * .45 + this.sea.top * .55) * VX); gl.uniform1f(u.uDrift, x.T || 0); this.bind(1, T2, this.tC, u.uC);
+    gl.uniform4f(u.uTx, 1 / (k * B.w), -1 / (k * B.h), .5, B.base / B.h); gl.uniform1f(u.uKm, k); gl.uniform1f(u.uDn, B.dn * k); gl.uniform1f(u.uBe, w.em * .030); gl.uniform1f(u.uPx, x.ty * 2 / this.h); gl.uniform1f(u.uHaze, .0040); gl.uniform1f(u.uUp, w.up); this.bind(0, T2, this.tB, u.uT);
     gl.bindVertexArray(this.vB); gl.drawArrays(gl.TRIANGLES, 0, 36); gl.disable(gl.CULL_FACE); gl.depthMask(false); gl.blendFuncSeparate(gl.ONE, gl.ONE, gl.ZERO, gl.ONE);
   }
   var g = this.gold; if (g && g.n && g.gain > .003) {
