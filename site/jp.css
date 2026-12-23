@@ -960,7 +960,7 @@ html:is([data-bar=dark],[data-bar=light]) #app .md-header .header-container{tran
 .sign-log :is(a,button,span,div,p,label,input){font-family:var(--sans)!important}
 #app :is(.virtual-tour,.virtual-tour *){color:#111!important}
 @media(max-width:1179px){
-body{padding-bottom:calc(58px + env(safe-area-inset-bottom))!important}
+html body.site{padding-bottom:calc(58px + env(safe-area-inset-bottom))!important}
 .detail-bottom-menu{visibility:hidden!important}
 body #jp-mbar{transition:translate .3s cubic-bezier(.2,.8,.2,1),visibility 0s}
 html[data-win] body #jp-mbar{translate:0 101%;visibility:hidden;transition:translate .25s ease-in,visibility 0s .25s}
@@ -977,6 +977,7 @@ html[data-win] #app>.md-header{z-index:1!important}
 .search-result-house-grid .house-price{font-size:28px!important;line-height:32px!important}
 .search-result-house-grid :is(.house-detail,.house-basic,.house-address,.house-info){height:auto!important}
 .search-result-house-grid :is(.vertical-line,.house-address a,.house-detail a,.house-provided){font-size:15px!important;line-height:1.45!important}
+.filter-button strong{display:inline-block;min-width:18px;margin-left:5px;border-radius:9px;background:#111;color:#fff;font:600 11px/18px var(--sans)!important;text-align:center}
 .mksd-input-field input:focus{outline:0!important}.mksd-input:focus-within{border-color:#111!important}
 .mksd-input-field .placeholder-text{font-size:16px!important}
 .m-keyword-search-dashboard .clear{color:#111!important;font-weight:600!important;text-decoration:underline;text-decoration-color:var(--red);text-decoration-thickness:2px;text-underline-offset:5px}

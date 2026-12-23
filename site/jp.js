@@ -129,7 +129,11 @@ function give() {
   if (on !== root.hasAttribute('data-win')) root.toggleAttribute('data-win', on);
   if (on && !look2) look2 = setInterval(give, 350); if (!on && look2) { clearInterval(look2); look2 = 0; }
 }
-addEventListener('click', () => { for (const t of [40, 400, 1200]) setTimeout(give, t); }, true);
+addEventListener('click', (ev) => {
+  for (const t of [40, 400, 1200]) setTimeout(give, t);
+  /* new filters on a phone: the homes start at the first one */
+  if (innerWidth < 768 && ev.target.closest && ev.target.closest('.more-list-footer .more-search')) setTimeout(() => { const s = $('.md-search'); if (!s || s.matches('.map')) return; const at = s.getBoundingClientRect().top + scrollY - 54; if (scrollY > at + 8) scrollTo({ top: at, behavior: 'instant' }); }, 450);
+}, true);
 /* a field under 16 pixels makes an iPhone zoom the whole page in, so it grows to 16 the moment it is touched */
 addEventListener('touchstart', (e) => { const f = e.target.closest && e.target.closest('input,select,textarea'); if (f && !/checkbox|radio|range|submit|button/.test(f.type) && parseFloat(getComputedStyle(f).fontSize) < 16) f.style.setProperty('font-size', '16px', 'important'); }, { capture: true, passive: true });
 /* real apostrophes in the page's own words (never in a home's MLS text), and blog previews without the words of their first heading */
