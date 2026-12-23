@@ -2,7 +2,7 @@
 import { $, $$, calm, BASE, scan, bring, spare } from './jp.js';
 const sec = $('.jo'), q = (s) => $(s, sec), room = q('.jo-room'), net = navigator.connection || {}, mm = (s) => matchMedia(s);
 const small = mm('(max-width:820px)').matches, touch = mm('(hover:none)').matches, thin = net.saveData || /2g|3g/.test(net.effectiveType || '') || (navigator.deviceMemory && navigator.deviceMemory < 3);
-const RAD = Math.PI / 180, E0 = 573, N1 = 4967, VX = 1.9, END = 6.4;
+const RAD = Math.PI / 180, E0 = 573, N1 = 4967, VX = 1.9, END = 6.4, CUT = 2.74;
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x)), mix = (a, b, t) => a + (b - a) * t, ease = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * t * (t * (t * 6 - 15) + 10); };
 const see01 = (el, o) => { const s = el.style; s.opacity = o; s.visibility = o < .02 ? 'hidden' : 'visible'; };
 
@@ -54,7 +54,7 @@ $$('.jo-still', sec).forEach((t) => { t.addEventListener('error', () => retry(t)
 
 function speak(k) {
   if (!DAY) { num.textContent = ''; says.textContent = 'Central Oregon at night'; tip.textContent = ''; return; }
-  const on = new Date(DAY.checked + 'T12:00:00').toLocaleDateString('en-US', { month: 'long', day: 'numeric' }), t = TOWN[k], n = t ? DAY.towns[t[0]] : DAY.homes; num.dataset.n = n;
+  const on = new Date(DAY.checked + 'T12:00:00').toLocaleDateString('en-US', { month: 'long', day: 'numeric' }).replace(' ', '\u00a0'), t = TOWN[k], n = t ? DAY.towns[t[0]] : DAY.homes; num.dataset.n = n;
   says.textContent = ''; const sr = document.createElement('span'); sr.style.cssText = 'position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)'; sr.textContent = n.toLocaleString('en-US') + ' '; says.append(sr, t ? 'homes are for sale in ' + t[1] + ' as of ' + on + '.' : 'homes are for sale in Deschutes, Crook and Jefferson counties as of ' + on + '. Every gold light is one of them.');
   if (t) { tip.innerHTML = '<a href="/neighborhood/' + t[3] + '">See homes in ' + t[1] + '</a>'; } else tip.textContent = (touch ? 'Tap' : 'Click') + ' a light to look inside.';
 }
@@ -69,8 +69,8 @@ function plan() {
   const S = SHOT[kind()], W = S.word, a = W.face * RAD, g = F.B.gate * W.em, A = [W.e + Math.cos(a) * g, W.n - Math.sin(a) * g], at = (km, h, p) => [A[0] + Math.sin(a) * km, A[1] + Math.cos(a) * km, h, W.face, p];
   const G = [597.8, 4886.75], hd = Math.atan2(A[0] - G[0], A[1] - G[1]) / RAD, V = S.see, b = V[3] * RAD, back = (km) => [V[0] - Math.sin(b) * km, V[1] - Math.cos(b) * km], c = S.cam;
   F.stand(W.e - E0, N1 - W.n, 1.95 * VX, W.em, W.face);
-  P = { S, down: track([[0, ...c], [.5, c[0] + .75, c[1] - .33, c[2] + .01, c[3], c[4]], [1.22, ...G, 3.0, hd + 1, -1.6], [1.72, mix(G[0], A[0], .40), mix(G[1], A[1], .40) + .3, 2.88, hd, -.4], [2.18, ...at(-5, 2.8, .4)], [2.34, ...at(0, 2.73, -1.6)], [2.58, ...at(6, 2.44, -8)], [2.82, ...at(10.5, 2.08, -13)]]),
-    over: track([[2.82, ...back(11), V[2] + 1.05, V[3] - 5, V[4] - 17], [3.35, ...back(2.3), V[2] + .16, V[3] - 1, V[4] - 2.4], [3.75, ...V], [4.5, ...back(-.7), V[2] - .03, V[3] + .8, V[4]]]) };
+  P = { S, down: track([[0, ...c], [.5, c[0] + .75, c[1] - .33, c[2] + .01, c[3], c[4]], [1.22, ...G, 3.0, hd + 1, -1.6], [1.72, mix(G[0], A[0], .40), mix(G[1], A[1], .40) + .3, 2.88, hd, -.4], [2.18, ...at(-5, 2.8, .4)], [2.34, ...at(0, 2.73, -1.6)], [2.54, ...at(5.4, 2.46, -8)], [CUT, ...at(9.4, 2.12, -13)]]),
+    over: track([[CUT, ...back(11), V[2] + 1.05, V[3] - 4, V[4] - 6.5], [3.30, ...back(2.3), V[2] + .16, V[3] - 1, V[4] - 1.3], [3.72, ...V], [4.5, ...back(-.7), V[2] - .03, V[3] + .8, V[4]]]) };
 }
 /* fly at a home: the distance shrinks by the same share every moment, so the approach never feels sudden */
 function toward(c, h, s, end) {
@@ -86,7 +86,7 @@ function settle(h, n) {
 }
 const place = (h) => { h.g = F.ground(h.e - E0, N1 - h.n); return h; };
 function camera(t, dt) {
-  let c = t < 2.82 ? P.down(t) : P.over(Math.min(t, 4.5)); if (t > 4.5 && mine) c = toward(c, mine, clamp((t - 4.5) / .95, 0, 1), P.S.in);
+  let c = t < CUT ? P.down(t) : P.over(Math.min(t, 4.5)); if (t > 4.5 && mine) c = toward(c, mine, clamp((t - 4.5) / .95, 0, 1), P.S.in);
   if (free) {
     free.t = calm ? 1 : Math.min(1, free.t + dt / free.d); const s = ease(0, 1, free.t); const to = free.to || c;
     if (free.home && free.home.to) { const h = free.home, w = 1 - Math.exp(-dt * 3); h.e = mix(h.e, h.to[0], w); h.n = mix(h.n, h.to[1], w); place(h); }
@@ -121,7 +121,7 @@ function nearest(x, y, r) {
   return hit;
 }
 const open2 = (i) => { const l = LIT[i], k = DAY.cell / 1000, e = l[0] + E0, n = N1 - l[1]; look({ e, n }, async () => { const a = geo(l[2] * k + E0, N1 - l[3] * k), b = geo((l[2] + 1) * k + E0, N1 - (l[3] + 1) * k), m = .0006, all = await find({ mapSearch: true, rect: [a[0] + m, a[1] - m, b[0] - m, b[1] + m].map((v) => v.toFixed(5)).join() }); if (!all.length) return null; all.forEach((h) => place(h)); const inside = all.filter((h) => Math.floor((h.e - E0) / k) === l[2] && Math.floor((N1 - h.n) / k) === l[3]).sort((x, y) => x.id - y.id); const got = inside[l[4]]; if (got && !taken.has(i)) { taken.add(i); l[0] = got.e - E0; l[1] = N1 - got.n; F.settle(i, l[0], l[1]); got.i = i; } return got || all.sort((x, y) => Math.hypot(x.e - e, x.n - n) - Math.hypot(y.e - e, y.n - n))[0]; }); };
-const live = () => state === 2 && u > 3.2 && u < 4.7 && lit > .5 && DAY;
+const live = () => state === 2 && u > 3.1 && u < 4.7 && lit > .5 && DAY;
 const xy = (e) => { const r = q('.jo-view').getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
 let down0 = null;
 q('.jo-stage').addEventListener('pointerdown', (e) => { down0 = [e.clientX, e.clientY]; });
@@ -145,7 +145,7 @@ function label(o) {
 
 /* ---------- the live picture ---------- */
 const flat = () => { state = 3; sec.classList.remove('on'); if (F) F.ready = false; see01(lights, 0); see01(tagBox, 0); see01(home, 0); see01(text, 1); see01(shade, 1); if (!held) { dawnStill(); setD(1); } };
-const wait = setTimeout(() => { if (state < 2 && !held) { dawnStill(); setTimeout(() => { if (state < 2) setD(1); }, calm ? 0 : 5000); } }, 4200);
+const wait = setTimeout(() => { if (state < 2 && !held) { dawnStill(); setTimeout(() => { if (state < 2) setD(1); }, calm ? 0 : 5000); } }, 6500);
 async function begin() {
   state = 1; let c = q('.jo-view');
   try {
@@ -169,8 +169,8 @@ function enter(h) {
 }
 /* everything about one moment, by how many screens have been scrolled */
 function set(t) {
-  const G = F.gold, S = F.S, low = t < 2.82; let k = 30.2 + 1.5 * (1 - Math.pow(1 - d, 1.7)) + extra; if (d > .9) k += ease(.3, 2.4, t) * .08; k = low ? mix(k, Math.min(k, 29.9), ease(2.52, 2.80, t)) : 18.6; F.clock = k;
-  const m = ease(2.50, 2.75, t) * (1 - ease(2.86, 3.26, t)), e = S ? S.e : -20, n = clamp((e + 7) / 7, 0, 1); F.sea.cov = low ? 1 : 0; F.sea.go = Math.abs(t - 2.82); F.sea.mist = S ? [0, 1, 2].map((i) => (S.zen[i] * 1.9 + S.hor[i] * .5) * .42 + S.sc[i] * .10 + S.mc[i] * .16 + S.glo[i] * .05).concat(m) : [0, 0, 0, 0];
+  const G = F.gold, S = F.S, low = t < CUT; let k = 30.2 + 1.5 * (1 - Math.pow(1 - d, 1.7)) + extra; if (d > .9) k += ease(.3, 2.4, t) * .08; k = low ? mix(k, Math.min(k, 29.9), ease(2.44, 2.70, t)) : 18.6; F.clock = k;
+  const m = ease(2.36, 2.62, t) * (1 - ease(2.72, 3.02, t)), e = S ? S.e : -20, n = clamp((e + 7) / 7, 0, 1); F.sea.cov = low ? 1 : 0; F.sea.go = Math.abs(t - CUT); F.sea.warm = DAY ? .13 * ease(2.58, 2.84, t) : 0; F.sea.mist = S ? [0, 1, 2].map((i) => (S.zen[i] * 1.9 + S.hor[i] * .5) * .42 + S.sc[i] * .10 + S.mc[i] * .16 + S.glo[i] * .05).concat(m) : [0, 0, 0, 0];
   const by = ease(4.85, 5.35, t); F.near = 1 - .97 * Math.max(ease(4.5, 5.1, t), free && free.home ? ease(0, .8, free.t) : 0); F.expo = low ? mix(1, .82 - .10 * ease(1.2, 2.4, t), n) : 1 - .52 * by; F.sat = .13; F.dip = low ? .08 : 0; if (F.word) F.word.up = low ? 1 : 0; F.street = low ? 1 : DAY ? .10 : 1; G.gain = low ? 0 : 1.1 + 1.7 * by; G.wave = [62, 87.3, 1 + 104 * Math.pow(clamp(lit, 0, 1), 1.7), 7];
   const l = light; G.pick[3] = l && free && free.home ? 1 : 0;
 }
@@ -188,13 +188,13 @@ function frame(now) {
 function paint(now, dt, gap) {
   const kk = kind(); if (kk !== kindWas) { kindWas = kk; plan(); }
   if (!held && dawn < 1 && now - first > 500) { dawn = d >= 1 ? 1 : Math.min(1, dawn + dt / 8); setD(Math.max(d, ease(0, 1, dawn))); } if (d >= 1 && !held) extra = Math.min(.14, extra + dt * .0016);
-  if (u > 1.4) price(); if (u > 3.02) lit = Math.min(1, lit + dt / 3.6); else if (u < 2.9) lit = 0;
+  if (u > 1.4) price(); if (u > 2.78) lit = Math.min(1, lit + dt / 3.6); else if (u < 2.72) lit = 0;
   if (free && !(free.done && !free.home) && Math.abs(u - free.u) > .2) leave();
-  if (free && (u < 2.9 || u > 4.75)) { free = null; close(true); if (town >= 0) { town = -1; press(); speak(-1); } }
+  if (free && (u < 2.84 || u > 4.75)) { free = null; close(true); if (town >= 0) { town = -1; press(); speak(-1); } }
   set(u); const t = u, r = ease(5.22, 5.86, t), open = !!(mine && mine.price);
   if (r < 1 || !open) F.draw(now);
   if (gap && gap < 200) { avg = avg * .94 + gap * .06; tuned = tuned || now; if (now - tuned > 1500) pace(now); }
-  see01(text, 1 - ease(.06, .40, t)); const L = ease(3.24, 3.60, t) * (1 - ease(4.42, 4.66, t)), full = card.hidden || !small ? 1 : 0; see01(lights, L * full); see01(tagBox, L * ease(.55, .85, lit) * (town < 0 && !(free && free.home) ? 1 : 0)); see01(shade, Math.max(1 - ease(.1, .6, t), L * .9)); label(+tagBox.style.opacity);
+  see01(text, 1 - ease(.06, .40, t)); const L = ease(3.16, 3.52, t) * (1 - ease(4.42, 4.66, t)), full = card.hidden || !small ? 1 : 0; see01(lights, L * full); see01(tagBox, L * ease(.55, .85, lit) * (town < 0 && !(free && free.home) ? 1 : 0)); see01(shade, Math.max(1 - ease(.1, .6, t), L * .9)); label(+tagBox.style.opacity);
   if (DAY) { const n = +num.dataset.n, s = Math.round(n * (town < 0 ? ease(0, .92, lit) : 1)).toLocaleString('en-US'); if (s !== told) { told = s; num.textContent = s; } }
   /* the light becomes a window, the window becomes the room */
   if (open && t > 5.0) { const W = F.cw, H = F.ch, p = F.where(mine.e * 1000, mine.n * 1000, mine.g * 1000, .05) || { x: W / 2, y: H / 2 }, R = Math.hypot(Math.max(p.x, W - p.x), Math.max(p.y, H - p.y)) + 4, s = home.style; if (r < 1) { s.setProperty('--x', p.x.toFixed(1) + 'px'); s.setProperty('--y', p.y.toFixed(1) + 'px'); } s.setProperty('--r', (r < 1 ? R * r * r : R * 1.6).toFixed(1) + 'px'); s.setProperty('--f', (1 - ease(5.36, 5.62, t)).toFixed(3)); s.setProperty('--g', (ease(5.20, 5.34, t) * (1 - ease(5.62, 5.86, t))).toFixed(3)); see01(home, 1); inside(t, W, H); } else see01(home, 0);

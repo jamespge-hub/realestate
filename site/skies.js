@@ -22,7 +22,7 @@ var FS_NOISE = HEAD + [
 ' o=vec4(clamp(h,0.,1.),clamp(low,0.,1.),clamp(c2*.55+c3*.32+c4*.13,0.,1.),clamp(c3*.6+c4*.4,0.,1.));}'].join('\n');
 
 var FS_CLOUD = function (sky, steps) { return HEAD + sky + [
-'in vec2 uv;layout(location=0) out vec4 o0;uniform sampler2D uC,uD,uZ,uM;uniform vec3 uCam,uF,uR,uU,uSunC,uAmb,uMoonC;uniform vec4 uZB;uniform vec2 uTan;uniform vec4 uMist;uniform float uPx,uTop,uBot,uCov,uT,uZn,uZf,uFog,uKey,uFill,uTex,uCity,uDim,uGo;',
+'in vec2 uv;layout(location=0) out vec4 o0;uniform sampler2D uC,uD,uZ,uM;uniform vec3 uCam,uF,uR,uU,uSunC,uAmb,uMoonC;uniform vec4 uZB;uniform vec2 uTan;uniform vec4 uMist;uniform float uPx,uTop,uBot,uCov,uT,uZn,uZf,uFog,uKey,uFill,uTex,uCity,uDim,uGo,uWarm,uFr;',
 'float ign(vec2 p){return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715))));}',
 'float alt(vec3 p){vec2 q=p.xz-uCam.xz;return p.y+dot(q,q)/12742.*VX;}',
 /* how high the cloud tops stand over one spot */
@@ -41,7 +41,7 @@ var FS_CLOUD = function (sky, steps) { return HEAD + sky + [
 ' vec3 L=normalize(vec3(uSun.x,max(uSun.y,.02),uSun.z));vec2 Lh=normalize(uSun.xz);float rs=L.y/length(L.xz),mu=dot(n,normalize(uSun));',
 ' float hg=.62+.38*mu*mu+.85*pow(max(mu,0.),5.)+1.5*pow(max(mu,0.),60.);',
 ' vec3 fd=normalize(vec3(v.x,.018,v.z));vec3 haze=sky(fd)*.70+uHor*.24;vec3 back=sky(normalize(vec3(-Lh.x,.16,-Lh.y))),front=(uGlo*.34+uAnt*.5)*uFill*smoothstep(-10.,-1.,uSunE),dome=uZen*1.9+uHor*.42+back*.42;',
-' float g1=ign(gl_FragCoord.xy),g2=.62+.76*fract(g1*7.31+.37);float T=1.,t=t0+max(.03,t0*.010)*g1,dt;vec3 col=vec3(0.);',
+' float g1=fract(ign(gl_FragCoord.xy)+uFr*.61803),g2=.62+.76*fract(g1*7.31+.37);float T=1.,t=t0+max(.03,t0*.010)*g1,dt;vec3 col=vec3(0.);',
 ' for(int i=0;i<'+steps+';i++){if(t>t1||T<.015)break;vec3 p=uCam+v*t;float h=alt(p),l=max(log2(max(t*vl*uPx/uTex,1e-3)),0.),nr=exp(-t*vl*.045),am=.36*nr,sf=mix(.24,.085,nr);',
 '  float pf=nr>.02?puff(p.xz,h,max(l-3.7,0.)):.5;float H=top(p.xz,l)+(pf-.55)*am;float gap=h-H;dt=max(.028,t*.0105);',
 '  if(gap>sf*.4){float sl=max(-(v.y+2.*k*t),.02);t+=max(dt*.6,min((gap-sf*.3)*.5/sl,.05+t*.04)*g2);continue;}',
@@ -58,7 +58,7 @@ var FS_CLOUD = function (sky, steps) { return HEAD + sky + [
 ' if(T>.02&&t<t1){float hm=uCam.y-mix(uBot,uTop,.52),dm=B*B-4.*A*hm,tm=(hm>0.&&dm>0.&&B<0.)?2.*hm/(-B+sqrt(dm)):t1;tm=clamp(tm,t,t1);float fg=1.-exp(-tm*vl*uFog);vec3 c=uSunC*vec3(1.,1.12,.86)*hg*uKey*.20*smoothstep(-.4,1.2,uSunE)+dome*uFill*.62+uAmb*.08+uMoonC*.34;col+=mix(c,haze,fg)*T;T=0.;}',
 ' if(T<.02){col/=1.-T;T=0.;}o=vec4(col,T);}',
 /* inside the cloud: a veil that closes and opens in wisps */
-'void main(){vec4 c=vec4(0.,0.,0.,1.);if(uCov>.002&&uMist.w<.999)clouds(c);if(uMist.w>.001){vec2 q=uv*2.-1.;vec3 n=normalize(uF+uR*q.x*uTan.x+uU*q.y*uTan.y);vec2 s=vec2(q.x*uTan.x,q.y*uTan.y)/(.22+uGo*.16);float w=textureLod(uC,s*.055+vec2(.21,.63)+uT*.0011,1.5).r*.6+textureLod(uC,s*.16+vec2(.71,.13)-uT*.0017,2.).r*.4;float m=smoothstep(0.,1.,clamp(uMist.w*1.9-w*.9,0.,1.));c.rgb=mix(c.rgb,uMist.rgb*(.86+.28*w),m);c.a*=1.-m;}o0=c;}'].join('\n'); };
+'void main(){vec4 c=vec4(0.,0.,0.,1.);if(uCov>.002&&uMist.w<.999)clouds(c);if(uMist.w>.001){vec2 q=uv*2.-1.;vec3 n=normalize(uF+uR*q.x*uTan.x+uU*q.y*uTan.y);vec2 s=vec2(q.x*uTan.x,q.y*uTan.y)/(.22+uGo*.16);float w=textureLod(uC,s*.055+vec2(.21,.63)+uT*.0011,1.5).r*.6+textureLod(uC,s*.16+vec2(.71,.13)-uT*.0017,2.).r*.4;float m=smoothstep(0.,1.,clamp(uMist.w*1.9-w*.9,0.,1.));vec3 mc=uMist.rgb*(.52+.96*w)+vec3(1.,.55,.21)*uWarm*exp(-(q.x*q.x*1.1+(q.y+.02)*(q.y+.02)*1.9))*(.35+1.3*w);c.rgb=mix(c.rgb,mc,m);c.a*=1.-m;}o0=c;}'].join('\n'); };
 /* lay the clouds over the picture; a tap that belongs to another distance counts for less, so ridges stay clean */
 var FS_LAY = HEAD + 'in vec2 uv;uniform sampler2D uA,uD;uniform vec2 uS;uniform float uZn,uZf;out vec4 o;float dz(vec2 p){float z=texture(uD,p).r*2.-1.;return 1./(2.*uZn*uZf/((uZf+uZn)-z*(uZf-uZn)));}void main(){float z=dz(uv);vec4 c=texture(uA,uv)*.5;float w=.5;vec2 k[4];k[0]=vec2(1.2,.4);k[1]=vec2(-1.2,-.4);k[2]=vec2(-.4,1.2);k[3]=vec2(.4,-1.2);for(int i=0;i<4;i++){vec2 p=uv+uS*k[i];float g=.24*exp(-abs(dz(p)-z)/max(z,.004)*9.);c+=texture(uA,p)*g;w+=g;}o=c/w;}';
 
@@ -162,7 +162,7 @@ P.addAir = function (x) {
   gl.bindFramebuffer(gl.FRAMEBUFFER, this.fc.f); gl.viewport(0, 0, this.fc.w, this.fc.h); gl.disable(gl.BLEND); gl.disable(gl.DEPTH_TEST);
   var p = this.Q.cloud, u = p.u; gl.useProgram(p.p); gl.bindVertexArray(this.none); this.skyU(u); this.bind(0, T2, this.tC, u.uC); this.bind(1, T2, this.fd.t, u.uD); this.bind(2, T2, this.tZ, u.uZ); this.bind(3, T2, this.tM, u.uM);
   this.set3(u.uCam, x.cam); this.set3(u.uF, x.F); this.set3(u.uR, x.R); this.set3(u.uU, x.U); this.set3(u.uSunC, S.sc); this.set3(u.uAmb, S.amb); this.set3(u.uMoonC, S.mc); gl.uniform4fv(u.uZB, this.zb);
-  gl.uniform2f(u.uTan, x.tx, x.ty); gl.uniform1f(u.uPx, x.ty * 2 / this.fc.h); gl.uniform1f(u.uTex, SPAN / this.air.size); gl.uniform1f(u.uTop, s.top * VX); gl.uniform1f(u.uBot, s.bot * VX); gl.uniform1f(u.uCov, s.cov); gl.uniform1f(u.uT, Math.max(0, x.T - (this.t0 || 0))); gl.uniform1f(u.uZn, x.zn); gl.uniform1f(u.uZf, x.zf); gl.uniform1f(u.uFog, s.fog); gl.uniform1f(u.uKey, s.key); gl.uniform1f(u.uFill, s.fill); gl.uniform1f(u.uCity, S.city); gl.uniform1f(u.uDim, s.dim); gl.uniform4fv(u.uMist, ms); gl.uniform1f(u.uGo, s.go || 0);
+  gl.uniform2f(u.uTan, x.tx, x.ty); gl.uniform1f(u.uPx, x.ty * 2 / this.fc.h); gl.uniform1f(u.uTex, SPAN / this.air.size); gl.uniform1f(u.uTop, s.top * VX); gl.uniform1f(u.uBot, s.bot * VX); gl.uniform1f(u.uCov, s.cov); gl.uniform1f(u.uT, Math.max(0, x.T - (this.t0 || 0))); gl.uniform1f(u.uZn, x.zn); gl.uniform1f(u.uZf, x.zf); gl.uniform1f(u.uFog, s.fog); gl.uniform1f(u.uKey, s.key); gl.uniform1f(u.uFill, s.fill); gl.uniform1f(u.uCity, S.city); gl.uniform1f(u.uDim, s.dim); gl.uniform4fv(u.uMist, ms); gl.uniform1f(u.uGo, s.go || 0); gl.uniform1f(u.uWarm, s.warm || 0); this.fr = ((this.fr || 0) + 1) % 64; gl.uniform1f(u.uFr, x.T > (this.t0 || 0) && !this.opt.keep ? this.fr : 0);
   gl.drawArrays(gl.TRIANGLES, 0, 3);
   gl.bindFramebuffer(gl.FRAMEBUFFER, this.fa.f); gl.viewport(0, 0, this.w, this.h); gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.ONE, gl.SRC_ALPHA, gl.ZERO, gl.ONE);
   p = this.Q.lay; u = p.u; gl.useProgram(p.p); this.bind(0, T2, this.fc.t, u.uA); this.bind(1, T2, this.fd.t, u.uD); gl.uniform2f(u.uS, 1 / this.fc.w, 1 / this.fc.h); gl.uniform1f(u.uZn, x.zn); gl.uniform1f(u.uZf, x.zf); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.disable(gl.BLEND);
