@@ -882,5 +882,6 @@ body:is(.listing,.listing-detail) #app .md-header :is(.logo,.logo-menu){height:5
 @media(min-width:1000px){#app .md-nbr-info:not(:has(#jp-guide)) .mg-container{padding-bottom:calc(clamp(44px,4.6vw,76px) + 24px)!important}}
 @media(max-width:440px){#app .md-nbr-info:not(:has(#jp-guide)) .mg-container{padding-bottom:calc(clamp(44px,4.6vw,76px) + 68px)!important}}
 @media(max-width:1179px){html:not(.jp-ok) #app .md-header :is(.left-menu,.right-menu)>li{position:absolute!important;visibility:hidden!important}}
+@media(max-width:767px){html:not(.jp-ok) #app .md-header .phone-wrapper{display:none!important}}
 @media(max-width:999px){#app .md-nbr-info h1.city{order:1}#app .md-nbr-info .city-dec{order:2}#app .md-nbr-info #jp-guide{order:3}}
 #app:has(.jh):not(:has(>.md-footer)) :is(.jg,.jf,.jf-note){display:none!important}
