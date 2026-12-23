@@ -248,3 +248,5 @@
 #app .md-testimonial.layout11 .comment{margin:0 0 26px!important;padding:0!important}
 #app .md-testimonial.layout11 .comment-info{margin:0!important;padding:0!important}
 #app .md-testimonial.layout11 .review-subtitle,#app .md-testimonial.layout11 .review-subtitle *{color:#d6d6d6!important}
+
+@media(min-width:561px) and (max-width:1179px){.jf-wake{margin-right:92px}}

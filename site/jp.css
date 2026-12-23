@@ -863,3 +863,6 @@ body:is(.listing,.listing-detail) #app .md-header :is(.logo,.logo-menu){height:5
 #app .md-header .phone-container .des{font-size:17px!important;white-space:nowrap}
 #app .md-header .left-menu>.menu-item>a{font-size:15px!important}
 }
+#app .md-house .mg-more{display:inline-block;text-transform:lowercase!important}
+#app .md-house .mg-more::first-letter{text-transform:uppercase}
+@media(min-width:768px) and (max-width:1179px){#app .md-house .main-title{margin-bottom:26px!important}}
