@@ -113,7 +113,13 @@ const up = (a) => { try { const k = a._vnode.component.subTree.children; return 
 const ready = () => new Promise((go) => { const t0 = Date.now(), a = $('#app'); (function see() { const t = Date.now() - t0; if (up(a) || t > 9000 || (t > 5000 && a && a.__vue_app__)) go(); else setTimeout(see, 80); })(); });
 const TOPS = '.md-nbr-info,.md-banner.standard,.md-banner.layout6,.md-sell-banner,.md-evaluation-banner,.md-content.layout8,.md-content.layout6,.md-agent-contact';
 const first = () => $('main .jp-hero,#jpt .hero') || $('main>:is(' + TOPS + ')') || $('.md-blog-article.blog-header');
+/* the JP mark in the browser tab */
+function mark() {
+  $$('link[rel*=icon]').forEach((e) => e.remove());
+  const l = document.createElement('link'); l.rel = 'icon'; l.href = "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='16' fill='%23111'/><text x='16' y='20' font-family='Georgia' font-size='16' fill='%23fff' text-anchor='middle'>JP</text><path d='M10 23h12v2H10z' fill='%23C8102E'/></svg>"; document.head.append(l);
+}
 async function start() {
+  mark();
   const home = $('.jh'), inner = path !== '/' && !home;
   if (home) import(BASE + 'home.js');
   if (inner && !$('main>.md-hero')) scene(first(), ...choose());
