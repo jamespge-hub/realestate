@@ -209,7 +209,7 @@ async function begin() {
     F.auto = false; F.show = 99; const me = F; c.addEventListener('webglcontextlost', (e) => { e.preventDefault(); if (F !== me) return; if (document.hidden) { state = 5; F.ready = false; } else if (state === 2) flat(); });
     await document.fonts.load('600 80px myFont-CrimsonText-SemiBold').catch(() => 0);
     const all = F.load(), ready = new Promise((ok) => { const w = setInterval(() => { if (me.ready) { clearInterval(w); ok(); } }, 40); }); all.catch(() => 0); await Promise.race([all, ready]);
-    const fine = F.pic(F.files.fine).catch(() => 0); said = SHOT[kind()].say; await F.airUp(Object.assign({ word: said, size: small ? 1024 : 2048, steps: small ? 36 : 56, half: small ? 2.5 : 2.25 }, self.JO_AIR)); const bm = await fine; if (bm) F.finer(bm, 588, 4894, 22, 28); await today; F.homes(LIT); buttons(); speak(-1);
+    const fine = F.pic(F.files.fine).catch(() => 0); said = SHOT[kind()].say; await F.airUp(Object.assign({ word: said, size: small ? 1024 : 2048, steps: small ? 36 : 56, half: small ? 2.8 : 3 }, self.JO_AIR)); const bm = await fine; if (bm) F.finer(bm, 588, 4894, 22, 28); await today; F.homes(LIT); buttons(); speak(-1);
     find({ pageSize: 1 }).then((l) => { if (l[0]) enter(l[0]); }).catch(() => 0);
     /* one frame behind the still picture first, so the hand over is not where the work happens */
     plan(); F.cam0 = 0; F.view = (dt) => eng(last = camera(u, dt)); if (day2) d = 1; was = 0; set(u); F.draw(performance.now()); set(u);
@@ -234,15 +234,15 @@ function set(t) {
   F.dip = low ? .08 : 0; if (F.word) F.word.up = low ? 1 : 0; F.street = low || !DAY ? 1 : .10; F.lamps = low || !DAY ? 1 : Math.pow(.10 + .42 * k1, 1.6); G.gain = low ? 0 : 1.1 + 1.7 * by; G.wave = [62, 87.3, 1 + 104 * Math.pow(clamp(lit, 0, 1), 1.7), 7];
   const l = light, vis = l && free && free.home ? 1 : 0, g0 = vis ? l : mine, k0 = vis ? ease(.35, 1, free.t) : ease(4.7, 5.3, t); G.pick[3] = vis; F.glow = g0 && !low ? [g0.e - E0, N1 - g0.n, .05, k0 * 1.5] : [0, 0, 1, 0];
 }
-/* a phone that can't keep up gets a smaller picture; one that has only been told to save power keeps its sharpness */
-let slow = 0, sharp = 1, saving = false;
+/* a device that can't keep up gets a smaller picture; one that has only been told to save power keeps its sharpness */
+let slow = 0, sharp = 1, most = 1, saving = false;
 function pace(now) {
-  if (slow) { if (avg > slow * .88) { F.scale = sharp; saving = true; } slow = 0; tuned = now; }
+  if (slow) { if (avg > slow * .88) { F.scale = sharp; saving = true; } else most = Math.min(most, sharp * .92); slow = 0; tuned = now; }
   else if (avg > (saving ? 50 : 25) && F.scale > .5) { slow = avg; sharp = F.scale; F.scale *= .8; tuned = now; }
-  else if (avg < 12.5 && F.scale < 1 && now - tuned > 6000) { F.scale = Math.min(1, F.scale * 1.1); tuned = now; }
+  else if (avg < 18 && F.scale * 1.1 <= most && now - tuned > 5000 && now - busy > 500) { F.scale *= 1.1; tuned = now; }
 }
-/* while nobody is scrolling or pointing, 60 pictures a second are plenty on a 120 hertz screen */
-let busy = 0, moved = 0; ['pointermove', 'pointerdown', 'keydown', 'scroll'].forEach((e) => addEventListener(e, () => { busy = performance.now(); if (e === 'scroll') moved = busy; }, { passive: true }));
+/* 60 pictures a second are plenty on a 120 hertz screen, and 30 on a phone that nobody has touched for a while */
+let busy = 0, moved = 0; ['pointermove', 'pointerdown', 'touchmove', 'keydown', 'scroll'].forEach((e) => addEventListener(e, () => { busy = performance.now(); if (e === 'scroll') moved = busy; }, { passive: true }));
 /* one nudge of the scroll starts the flight; it takes its own time, slower where there is something to see, and a little faster when the visitor keeps scrolling */
 let v = 0, there = 0, stay = null, kindWas = kind(), said = '';
 const FAST = [[0, .8], [.6, 1.1], [1.2, .92], [1.6, .60], [2.26, .52], [2.42, .85], [2.7, 1.05], [3.3, .85], [3.95, .75], [4.6, .8], [5.3, .62], [6.4, .8]], pacing = (t) => { let i = 0; while (i < FAST.length - 2 && t > FAST[i + 1][0]) i++; const a = FAST[i], b = FAST[i + 1]; return mix(a[1], b[1], clamp((t - a[0]) / (b[0] - a[0]), 0, 1)); };
@@ -252,7 +252,7 @@ function fly(s, dt, now) {
   v += (want - v) * (1 - Math.exp(-dt * 5)); u += v * dt; if (Math.abs(far) < .002 && Math.abs(v) < .02) { u = go; v = 0; } else busy = now;
 }
 function frame(now) {
-  raf = near && state === 2 ? requestAnimationFrame(frame) : 0; if (now - busy > 1600 && dawn >= 1 && now - (was || 0) < 12.5) return; const gap = now - (was || now), dt = Math.min(.1, gap / 1000); was = now; if (state !== 2 || !F.ready || !first) return;
+  raf = near && state === 2 ? requestAnimationFrame(frame) : 0; if (now - (was || 0) < (small && dawn >= 1 && now - busy > 7000 ? 30 : 10)) return; const gap = now - (was || now), dt = Math.min(.1, gap / 1000); was = now; if (state !== 2 || !F.ready || !first) return;
   fly(clamp(-sec.getBoundingClientRect().top / room.clientHeight, 0, 3), dt, now); if (free && free.t < 1 || lit > 0 && lit < 1) busy = now; paint(now, dt, gap);
 }
 function paint(now, dt, gap) {
@@ -263,7 +263,7 @@ function paint(now, dt, gap) {
   laid(now); if (F.tQ && F.qk < 1) F.qk = Math.min(1, F.qk + dt / .9); if (mine && !free && u > 2.9 && u < 5.4) streets(mine, P.S.see);
   set(u); const t = u, r = ease(5.22, 5.86, t), open = !!(mine && mine.price);
   if (r < 1 || !open) F.draw(now);
-  if (gap && gap < 200) { avg = avg * .94 + gap * .06; tuned = tuned || now; if (now - tuned > 1500) pace(now); }
+  if (gap && gap < 200) { avg = avg * .94 + gap * .06; tuned = tuned || now + 2500; if (now - tuned > 1500) pace(now); }
   see01(text, 1 - ease(.04, .34, t)); const L = ease(3.3, 3.62, t) * (1 - ease(4.2, 4.5, t)), inn = !card.hidden, S = L * (inn && small ? 0 : 1), T = L * ease(.5, .8, lit) * (free && free.home ? 0 : 1); see01(lights, S); see01(tagBox, T); if (T < .5) see01(spot, 0); see01(shade, Math.max(1 - ease(.1, .6, t), L * .9)); if (!(free && free.t < 1)) label(T); if (T > .9) ping(now);
   if (DAY) { const n = +num.dataset.n, s = Math.round(n * (town < 0 ? ease(0, .92, lit) : 1)).toLocaleString('en-US'); if (s !== told) { told = s; num.textContent = s; } }
   /* the light becomes a window, the window becomes the room */
