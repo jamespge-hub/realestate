@@ -846,3 +846,7 @@ body:is(.listing,.listing-detail) #app .md-header :is(.logo,.logo-menu){height:5
 .listing-detail #app :is(.md-map,.md-property-history,.md-house-listing){padding:0!important;margin:0 0 clamp(56px,6vw,104px)!important}
 .listing-detail #app .detail-info-header .price-number{white-space:nowrap}
 .listing-detail #app .detail-info-left .price-caculator{flex-wrap:wrap;gap:6px 18px}
+#app :is(.md-blog-list,.md-blog-article) .right .num{color:#595959!important}
+#app :is(.md-form,.md-nbr-form) :is(.disclaimer-content,.disclaimer-content p,.party-consent p){color:#555!important}
+#app :is(.md-form,.md-nbr-form) .disclaimer-content a{color:#111!important;text-decoration:underline!important}
+#app .house-status .status-text{color:#444!important}
