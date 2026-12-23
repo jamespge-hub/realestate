@@ -17,13 +17,16 @@ FIRST = "2026-01"  # the sold feed is complete from this month on
 
 
 def get(url, headers=None):
-    for attempt in range(3):
+    for wait in (5, 30, 90, 0):  # the site sometimes answers with a blank page for a short while
         try:
             with urllib.request.urlopen(urllib.request.Request(url, headers=headers or {}), timeout=40) as r:
-                return r.read().decode("utf-8-sig")
+                body = r.read().decode("utf-8-sig")
+            if not body.strip():
+                raise ValueError("blank reply")
+            return body
         except Exception as e:
             err = e
-            time.sleep(4 * (attempt + 1))
+            time.sleep(wait)
     raise err
 
 
@@ -86,8 +89,11 @@ def main():
     old = json.loads(OUT.read_text()) if OUT.exists() else {}
     out = {"checked": now.date().isoformat(), "through": last, "towns": dict(old.get("towns", {})),
            "hpi": old.get("hpi"), "population": dict(old.get("population", {}))}
-    problems = []
+    problems, missed = [], []
     for key, name in TOWNS.items():
+        if len(missed) > 1 and len(missed) == list(TOWNS).index(key):
+            missed.append(f"{name}: skipped, the site is not answering")
+            continue
         try:
             rows = sold(name)
             year = summary(rows, max(FIRST, month_add(last, -11)), last)
@@ -109,7 +115,14 @@ def main():
                 q3 = old3
             out["towns"][key] = {"name": name, "year": year, "month": month, "recent": recent, "singleFamily3Months": q3}
         except Exception as e:
-            problems.append(f"{name}: {e}")
+            missed.append(f"{name}: {e}")
+    if missed:
+        # The date on the pages only moves when every town was refreshed. One bad day is normal, three is not.
+        out["checked"] = old.get("checked", out["checked"])
+        out["through"] = old.get("through", last)
+        print("Kept the last good numbers:", missed)
+        if (now.date() - dt.date.fromisoformat(out["checked"])).days >= 3:
+            problems += missed
     try:
         h = fred("ATNHPIUS13460Q", 9)
         if len(h) < 9 or not 200 < h[-1][1] < 2000:
