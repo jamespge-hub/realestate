@@ -760,3 +760,19 @@ main:has(>.jp-end.own)>.md-cta.layout15{display:none!important}
 #app #jpt table tr{border-bottom:1px solid #cfcfcf!important;padding:13px 0!important}
 #app #jpt table thead tr{border-bottom-color:#111!important}
 }
+@media(max-width:1179px){
+#app .md-header:has(.menu-wrap.show) .logo-menu{position:relative;z-index:10000}
+#app .md-header:has(.menu-wrap.show) .header-container{--hi:#fff!important}
+#app .md-header:has(.menu-wrap.show) .logo img{filter:none!important}
+#app .md-header .menu-wrap .nav-bg{display:none!important}
+#app .md-header .menu-wrap .nav-container{box-sizing:border-box;display:block!important;width:100%!important;max-width:none!important;background:var(--coal)!important;padding:86px var(--pad) 100px!important;overflow-y:auto!important}
+#app .md-header .menu-wrap .head-menu{display:block!important;width:100%!important;height:auto!important;margin:0!important;padding:0!important}
+#app .md-header .menu-wrap .head-menu>.menu-item{display:block!important;width:100%!important;height:auto!important;margin:0!important;padding:0!important;border-top:1px solid #444}
+#app .md-header .menu-wrap .head-menu>.menu-item:last-child{border-bottom:1px solid #444}
+#app .md-header .menu-wrap .head-menu>.menu-item>a{display:flex!important;align-items:center;justify-content:space-between;width:100%!important;height:auto!important;margin:0!important;padding:12px 0 15px!important;line-height:1!important;color:#fff!important}
+#app .md-header .menu-wrap .menu-text{height:auto!important;font:600 clamp(33px,9.4vw,50px)/1.04 var(--serif)!important;letter-spacing:-.022em!important;text-transform:none!important;color:#fff!important}
+#app .md-header .menu-wrap .head-menu>.menu-item>a>.icon-arrow_04_down{font-size:15px!important;color:#fff!important;height:auto!important;line-height:1!important;margin:0 4px 0 0!important}
+#app .md-header .menu-wrap .submenu{position:static!important;width:100%!important;height:auto!important;max-height:none!important;margin:0!important;padding:0 0 18px!important;background:none!important}
+#app .md-header .menu-wrap .submenu .menu-item{height:auto!important;margin:0!important;padding:0!important}
+#app .md-header .menu-wrap .submenu .menu-item>a{height:auto!important;margin:0!important;padding:11px 0!important;font:600 18px/1.3 var(--sans)!important;letter-spacing:0!important;text-transform:none!important;color:#e6e6e6!important}
+}
