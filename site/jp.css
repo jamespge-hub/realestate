@@ -472,7 +472,8 @@ main:has(#jpt .hero,.jp-hero,.jp-top,.md-banner,.md-hero,.md-sell-banner,.md-eva
 #app .md-nbr-info #jp-guide a{color:#fff!important;font:600 17px/1.4 var(--sans)!important;text-decoration:none!important;box-shadow:0 2px var(--red)}
 #app .md-nbr-info .city-dec,#app .md-nbr-info .city-dec p{margin:0!important;padding:0!important;border:0!important;background:none!important;color:#fff!important;font:500 clamp(17px,1.25vw,20px)/1.55 var(--sans)!important;max-width:36em}
 @media(min-width:1000px){#app .md-nbr-info .mg-container{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(320px,31%);column-gap:var(--gut);align-content:end!important;align-items:start}#app .md-nbr-info h1.city{grid-column:1;grid-row:1/span 4}#app .md-nbr-info :is(#jp-guide,.city-dec){grid-column:2}#app .md-nbr-info .city-dec{grid-row:1}}
-#app .md-house .main-title .mg-title{display:block;text-transform:lowercase!important}
+#app .md-house .main-title .mg-title{display:block}
+.neighborhood #app .md-house .main-title .mg-title{text-transform:lowercase!important}
 #app .md-house .main-title .mg-title *{text-transform:inherit!important}
 #app .md-house .main-title .mg-title::first-letter{text-transform:uppercase}
 #app .md-nbr-form{padding:clamp(76px,8.6vw,150px) var(--pad)!important;margin:0!important;background:#fff!important}
