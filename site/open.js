@@ -176,11 +176,14 @@ async function near3(k) {
     if (group !== k) return; tags = kept.get(k).map((h) => { settle(place(h)); if (!h.b) { const b = document.createElement('button'), s = document.createElement('span'); b.type = 'button'; b.className = 'jo-tag'; s.textContent = h.price; b.append(s, document.createElement('i')); b.setAttribute('aria-label', 'See the home at ' + h.addr + ', ' + h.price); b.style.display = 'none'; b.addEventListener('click', () => look(h)); tagBox.append(b); h.b = b; } return { h, b: h.b, on: false }; });
   } catch (e) { kept.delete(k); group = null; }
 }
+/* how much of the top the site's own bar covers (72 pixels on a phone, 88 on a computer), measured, so nothing that has to be read ends up under it */
+let roofed = 0, roofH = 0;
+function roof() { const now = performance.now(); if (!roofH || now - roofed > 500) { roofed = now; const e = document.querySelector('.md-header .header-container'), b = e && e.getBoundingClientRect(); roofH = b && b.top < 2 && b.bottom > 40 && b.bottom < 140 ? Math.round(b.bottom) : innerWidth < 1180 ? 72 : 88; } return roofH; }
 let rects = { at: 0 };
 function label(o) {
   if (o < .02 || !tags.length) return; const now = performance.now(), W = F.cw, wide = W > 1000, cw = wide ? 142 : 108, ch = wide ? 126 : 100, L = wide ? [104, 52, 138, 74, 120, 60] : W > 600 ? [80, 128, 56, 104] : [74, 30, 104];
   if (now - rects.at > 250) rects = { at: now, said: q('.jo-say').getBoundingClientRect(), nav: nav.getBoundingClientRect(), off: room.getBoundingClientRect() };
-  const { said, off } = rects, top = (innerWidth < 1180 ? 54 : 88) + 10, foot = rects.nav.top - off.top - 14, st = said.top - off.top, sr = said.right - off.left + 16, B = W / L.length, taken = [];
+  const { said, off } = rects, top = roof() + 10, foot = rects.nav.top - off.top - 14, st = said.top - off.top, sr = said.right - off.left + 16, B = W / L.length, taken = [];
   const at = (t, k, slack) => { const p = F.where(t.h.e * 1000, t.h.n * 1000, t.h.g * 1000, .05); if (!p || p.hid || !p.on) return null; const x = clamp(p.x - cw * .5, 10, W - cw - 10), y = p.y - L[k] - ch; return p.x > B * k + 8 - slack && p.x < B * (k + 1) - 8 + slack && y > top - slack && p.y < foot + slack && !(x < sr && p.y > st - 6 + slack) ? [x, y, p.x - x] : null; };
   L.forEach((len, k) => { let t = tags.find((t) => t.on === k + 1), g = t && at(t, k, 26); if (!g) { if (t) { t.on = false; t.b.style.display = 'none'; } t = tags.find((t) => !t.on && !been.has(t.h.i) && (g = at(t, k, 0)) && !taken.some((q) => Math.abs(q[0] - g[0]) < cw + 8 && Math.abs(q[1] - g[1]) < ch + 6)); if (t) { t.on = k + 1; if (!t.b.firstChild.src) t.b.prepend(photo(t.h, wide ? 320 : 260)); t.b.style.display = ''; t.b.style.setProperty('--k', k); } }
     if (t && g) { taken.push(g); const s = t.b.style; s.transform = 'translate(' + g[0].toFixed(1) + 'px,' + g[1].toFixed(1) + 'px)'; s.setProperty('--l', len + 'px'); s.setProperty('--x', g[2].toFixed(1) + 'px'); } });
@@ -221,7 +224,7 @@ async function begin() {
 }
 /* the home at the end: his own listing when he has one, otherwise the first on the list */
 function enter(h) {
-  mine = settle(place(h)); pic.textContent = ''; const im = photo(h, 1200); im.addEventListener('load', () => wake()); pic.append(im); q('.jo-price').textContent = h.price; home.style.setProperty('--n', h.price.length); const f = q('.jo-facts'); f.textContent = ''; [h.addr, h.facts, h.by].filter(Boolean).forEach((t) => f.append(t, document.createElement('br'))); const a = document.createElement('a'); a.href = h.url; a.textContent = 'See this home'; f.append(a, logo());
+  mine = settle(place(h)); pic.textContent = ''; const im = photo(h, 1200); im.addEventListener('load', () => wake()); pic.append(im); q('.jo-price').textContent = h.price; home.style.setProperty('--n', h.price.length); const f = q('.jo-facts'); f.textContent = ''; [h.addr, h.facts, h.by].filter(Boolean).forEach((t) => f.append(t, document.createElement('br'))); const a = document.createElement('a'); a.href = h.url; a.textContent = 'See this home'; f.append(a, logo()); besideW = 0;
 }
 /* everything about one moment of the flight */
 function set(t) {
@@ -269,8 +272,11 @@ function paint(now, dt, gap) {
   /* the light becomes a window, the window becomes the room */
   if (open && t > 5.0) { const W = F.cw, H = F.ch, p = F.where(mine.e * 1000, mine.n * 1000, mine.g * 1000, .012) || { x: W / 2, y: H / 2 }, R = Math.hypot(Math.max(p.x, W - p.x), Math.max(p.y, H - p.y)) + 4, s = home.style; if (r < 1) { s.setProperty('--x', p.x.toFixed(1) + 'px'); s.setProperty('--y', p.y.toFixed(1) + 'px'); } s.setProperty('--r', (r < 1 ? R * r * r : R * 1.6).toFixed(1) + 'px'); s.setProperty('--f', (1 - ease(5.36, 5.62, t)).toFixed(3)); s.setProperty('--g', (ease(5.20, 5.34, t) * (1 - ease(5.62, 5.86, t))).toFixed(3)); see01(home, 1); inside(t, W, H); } else see01(home, 0);
 }
+/* how far across the address and the brokerage reach, so the photo stays clear of them */
+let besideW = 0, besideX = 0;
+function beside(W) { if (besideW !== W) { besideW = W; besideX = q('.jo-facts').getBoundingClientRect().right - room.getBoundingClientRect().left + 24; } return besideX; }
 /* once inside, the photo settles into a frame of its own shape, so nothing in it is cut off (MLS photos carry labels such as "Digitally Altered" in a corner) */
-function inside(t, W, H) { const im = pic.firstElementChild, ar = im && im.naturalWidth ? im.naturalWidth / im.naturalHeight : 1.5, e = ease(5.90, 6.34, t), top = innerWidth < 1180 ? 54 : 88, fw = W <= 820 || H > W ? W : Math.min(W * .74, (H - top) * ar), fh = fw / ar, s = im && im.style, m = (a, b) => mix(a, b, e).toFixed(1) + 'px'; if (!s) return; s.setProperty('left', m(0, W - fw)); s.setProperty('top', m(0, top)); s.setProperty('width', m(W, fw), 'important'); s.setProperty('height', m(H, fh), 'important'); s.scale = (1.16 - .16 * ease(5.2, 6.3, t)).toFixed(4); home.style.setProperty('--pt', (top + fh).toFixed(0) + 'px'); home.style.setProperty('--in', ease(6.0, 6.36, t).toFixed(3)); }
+function inside(t, W, H) { const im = pic.firstElementChild, ar = im && im.naturalWidth ? im.naturalWidth / im.naturalHeight : 1.5, e = ease(5.90, 6.34, t), top = roof(), fw = H > W * .8 ? W : Math.min(W * .74, (H - top) * ar, W - beside(W)), fh = fw / ar, s = im && im.style, m = (a, b) => mix(a, b, e).toFixed(1) + 'px'; if (!s) return; s.setProperty('left', m(0, W - fw)); s.setProperty('top', m(0, top)); s.setProperty('width', m(W, fw), 'important'); s.setProperty('height', m(H, fh), 'important'); s.scale = (1.16 - .16 * ease(5.2, 6.3, t)).toFixed(4); home.style.setProperty('--pt', (top + fh).toFixed(0) + 'px'); home.style.setProperty('--in', ease(6.0, 6.36, t).toFixed(3)); }
 const wake = () => { if (!raf && near && state === 2) { was = 0; raf = requestAnimationFrame(frame); } };
 /* the button in the first view: down to the homes */
 ask.addEventListener('click', (e) => { if (!html.classList.contains('jo-tall') || state > 2) return; e.preventDefault(); scrollTo({ top: scrollY + sec.getBoundingClientRect().top + room.clientHeight * .62, behavior: calm ? 'instant' : 'smooth' }); });
