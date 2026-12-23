@@ -1,6 +1,7 @@
 /* ---------- the opening: Bend above the clouds ---------- */
-#app .jo{order:1}#app .jo-note{order:8}
-#app:has(.jo) .ask{margin:0!important;padding-top:clamp(64px,7vw,120px)!important;background:#0e0e0e!important}
+/* a wrapper with a box, so the block can be picked in Lofty's editor */
+#app .md-custom-code:has(.jo),#app .md-custom-code:has(.jo)>.mg-container,#app .md-custom-code:has(.jo)>.mg-container>.custom-code-html-content{display:block!important;overflow:visible!important}#app .md-custom-code:has(.jo){order:1}
+#app:has(.jo) .ask{margin:0!important;padding-top:clamp(40px,5vw,84px)!important;background:#0e0e0e!important}
 .jo{--deep:11,15,28;position:relative;background:#0b0f1c;color:#fff}
 .jo.on{height:calc(100svh*var(--n,7.4))}
 .jo-room{position:sticky;top:0;height:100svh;min-height:560px;overflow:clip;isolation:isolate;background:linear-gradient(#0f1830,#1a2747 47%,#46536f 48.5%,#2c3954 62%,#273450)}
@@ -15,19 +16,26 @@
 .jo.hot .jo-view{cursor:pointer}
 .jo-shade{position:absolute;left:0;right:0;bottom:0;height:58%;background:linear-gradient(0deg,rgba(var(--deep),.66) 0,rgba(var(--deep),.40) 28%,rgba(var(--deep),.13) 64%,rgba(var(--deep),0));pointer-events:none}
 
-.jo-text{position:absolute;left:var(--pad);right:var(--pad);bottom:clamp(26px,4.6vh,48px);display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,440px);column-gap:var(--gut);align-items:end}
+.jo-text{position:absolute;left:var(--pad);right:var(--pad);bottom:clamp(26px,4.6vh,48px);display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,520px);column-gap:var(--gut);align-items:end}
 #app .jo-text h1{margin:0!important;max-width:12.5em;font:600 clamp(38px,4vw,70px)/1 var(--serif)!important;letter-spacing:-.022em!important;color:#fff!important;text-wrap:balance}
 #app .jo-text p{margin:16px 0 0!important;padding:0!important;font:500 clamp(17px,1.25vw,20px)/1.4 var(--sans)!important;letter-spacing:0!important;color:#fff!important}
-#app .jo-find{display:inline-flex;align-items:center;height:56px;margin:26px 0 0;padding:0 30px;background:#fff;color:#111!important;font:600 17px/1 var(--sans)!important;text-decoration:none!important;transition:background-color .3s,color .3s}
-#app .jo-find:hover{background:#0e0e0e;color:#fff!important}
 .jo-dial{display:flex;align-items:center;gap:16px;margin:0;font:600 16px/24px var(--sans);color:#fff}
 #app .jo-time{-webkit-appearance:none;appearance:none;flex:1;min-width:0;width:auto;height:44px;margin:0;padding:0;border:0;border-radius:0;box-shadow:none;background:none;cursor:grab}
 #app .jo-time:focus:not(:focus-visible){outline:0}
 .jo-time::-webkit-slider-runnable-track{height:2px;background:#fff}.jo-time::-moz-range-track{height:2px;background:#fff}
 .jo-time::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-12px;border:0;border-radius:50%;background:color-mix(in srgb,#ffb35c calc(var(--d,0)*100%),#dfe6ff);box-shadow:0 0 26px 6px color-mix(in srgb,#ff8a3d calc(var(--d,0)*100%),#9db4ff)}
 .jo-time::-moz-range-thumb{width:26px;height:26px;border:0;border-radius:50%;background:color-mix(in srgb,#ffb35c calc(var(--d,0)*100%),#dfe6ff)}
-#app .jo-cue{margin:6px 0 0!important;font-weight:600!important;opacity:0;transition:opacity .8s}
-.jo.on #app .jo-cue,#app .jo.on .jo-cue{opacity:1}
+#app .jo-text p.jo-cue{display:flex;align-items:center;gap:14px;margin:26px 0 0!important;font:600 16px/24px var(--sans)!important;opacity:0;transition:opacity .8s}
+#app .jo.on p.jo-cue{opacity:1}
+.jo-cue i{flex:none;width:2px;height:44px;background:rgba(255,255,255,.3);overflow:hidden}
+.jo-cue i::before{content:"";display:block;width:2px;height:22px;background:#fff;animation:jo-drop 2.2s cubic-bezier(.6,0,.3,1) infinite}
+@keyframes jo-drop{from{transform:translateY(-22px)}to{transform:translateY(46px)}}
+.jo-ask{margin:16px 0 0}
+#app .jo-ask label{display:block;margin:0!important;font:600 17px/24px var(--sans)!important;letter-spacing:0!important;color:#fff!important}
+.jo-ask div{display:flex;border-bottom:2px solid #fff}
+#app .jo-ask input{flex:1;min-width:0;height:56px!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;outline-offset:6px;background:none!important;color:#fff!important;font:500 19px/1.4 var(--sans)!important}
+#app .jo-ask input::placeholder{font:inherit!important;color:#e6e6ea!important;opacity:1}
+#app .jo-ask button{height:56px!important;width:auto!important;margin:0!important;padding:0 0 0 22px!important;border:0!important;border-radius:0!important;background:none!important;color:#fff!important;font:600 18px/56px var(--sans)!important;letter-spacing:0!important;text-transform:none!important;cursor:pointer}
 
 /* every light is a home for sale */
 .jo-lights{position:absolute;left:var(--pad);right:var(--pad);bottom:clamp(12px,2.2vh,24px);opacity:0;visibility:hidden;pointer-events:none}
@@ -73,16 +81,16 @@
 #app .jo-facts{margin:clamp(20px,2vw,32px) 0 0!important;font:500 17px/27px var(--sans)!important;color:#fff!important}
 #app .jo-facts a{display:inline-block;margin-top:8px;padding:8px 0;font-weight:600;color:#fff!important;text-decoration:none!important;box-shadow:inset 0 -2px var(--red)}
 
-.jo-note{margin:0;padding:0 var(--pad) clamp(56px,6vw,96px);background:#fff;color:#555;font:500 14.5px/1.55 var(--sans)}
-.jo-note summary{display:inline-block;padding:10px 0;font-weight:600;color:#111;cursor:pointer}
-#app .jo-note p{max-width:76em;margin:4px 0 0!important;font:inherit!important;color:#555!important}
+.jo-note{margin:0;padding:18px var(--pad) 0;background:#0e0e0e;color:#cfcfcf;font:500 14.5px/1.55 var(--sans)}
+.jo-note summary{display:inline-block;padding:10px 0;font-weight:600;color:#fff;cursor:pointer}.jo-note summary::before{content:"+";display:inline-block;width:18px}.jo-note[open] summary::before{content:"\2212"}.jo-note summary::-webkit-details-marker{display:none}
+#app .jo-note p{max-width:76em;margin:4px 0 0!important;font:inherit!important;color:#cfcfcf!important}
 
 @media(max-width:1179px){.jo-text{bottom:84px}.jo-side{margin-right:78px}.jo-lights{bottom:70px}.jo-info{bottom:92px}.jo-card{bottom:158px}.jo-nav::after{content:"";flex:none;width:70px}}
 @media(max-width:1000px){.jo-text{grid-template-columns:minmax(0,1fr);row-gap:20px}.jo-side{display:flex;flex-direction:column}}
 @media(max-width:767px){
 .jo-text{bottom:78px;row-gap:12px}#app .jo-text h1{font-size:clamp(33px,9.4vw,40px)!important}#app .jo-text p{margin-top:10px!important;font-size:16px!important}
-#app .jo-find{height:50px;margin-top:16px;padding:0 24px;font-size:16px!important}
-#app .jo-cue{display:none}
+#app .jo-text p.jo-cue{display:none}
+.jo-ask{margin-top:2px}#app .jo-ask :is(input,button){height:48px!important;line-height:48px!important}#app .jo-ask input{font-size:17px!important}#app .jo-ask label{font-size:16px!important}
 .jo-shade{height:70%}
 .jo-lights{bottom:64px}.jo-nav{margin-top:12px;margin-right:calc(var(--pad)*-1);padding-right:var(--pad)}
 #app .jo-say h2{font-size:20px!important;margin-top:12px!important}#app .jo-tip{font-size:16px!important;line-height:24px!important;margin-top:6px!important}
@@ -90,4 +98,7 @@
 #app .jo-card p{font-size:15px!important;line-height:22px!important}#app .jo-card p.n{font-size:29px!important;margin-bottom:6px!important}#app .jo-card p.b{font-size:13px!important;line-height:18px!important}#app .jo-card a{margin-top:8px;font-size:16px!important}
 .jo-info{bottom:84px}.jo-tag{font-size:15px}
 }
-@media(prefers-reduced-motion:reduce){.jo-dawn{transition:none}}
+/* short phones, such as an iPhone with Safari's bars showing */
+@media(max-width:767px) and (max-height:710px){.jo-text{bottom:70px;row-gap:6px}#app .jo-text h1{font-size:31px!important}#app .jo-text p{margin-top:8px!important}.jo-lights{bottom:58px}#app .jo-count{font-size:62px!important}}
+@media(max-width:767px) and (max-height:620px){.jo-dial{display:none}}
+@media(prefers-reduced-motion:reduce){.jo-dawn{transition:none}.jo-cue i::before{animation:none}}

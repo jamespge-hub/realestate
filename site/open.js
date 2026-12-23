@@ -49,6 +49,8 @@ dial.addEventListener('input', () => { held = true; d = dial.value / 100; room.s
 /* until the live picture is there, and on devices that can't draw it, the sunrise is a second photo over the first */
 let day2;
 function dawnStill(now) { if (!day2) { const p = $('picture', q('.jo-stage')).cloneNode(true); $$('source', p).forEach((s) => { s.srcset = s.srcset.replace('/on-', '/od-'); }); const i = $('img', p); i.className = 'jo-still jo-dawn' + (now || calm ? ' set' : ''); i.removeAttribute('fetchpriority'); i.src = i.src.replace('/on-', '/od-'); q('.jo-view').before(p); day2 = i; } const up = () => requestAnimationFrame(() => requestAnimationFrame(() => day2.classList.add('up'))); if (day2.complete) up(); else day2.onload = up; if (now) day2.classList.add('set'); }
+/* the search in the first view hands its words to the one that already answers them further down */
+q('.jo-ask').addEventListener('submit', (e) => { const f = $('#askF'), i = $('#askI'), v = q('#jo-q').value.trim(); if (!f || !i) return; e.preventDefault(); if (!v) { q('#jo-q').focus(); return; } i.value = v; i.dispatchEvent(new Event('input', { bubbles: true })); f.requestSubmit(); $('.ask').scrollIntoView({ block: 'start' }); });
 const retry = (t) => { if (t.dataset.again || !/jsdelivr/.test(t.currentSrc || t.src)) return; t.dataset.again = 1; $$('source', t.parentNode).forEach((s) => { s.srcset = spare(s.srcset); }); t.src = spare(t.src); };
 $$('.jo-still', sec).forEach((t) => { t.addEventListener('error', () => retry(t)); if (t.complete && !t.naturalWidth) retry(t); });
 
