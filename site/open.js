@@ -221,7 +221,7 @@ async function begin() {
 }
 /* the home at the end: his own listing when he has one, otherwise the first on the list */
 function enter(h) {
-  mine = settle(place(h)); pic.textContent = ''; pic.append(photo(h, 1200)); q('.jo-price').textContent = h.price; const f = q('.jo-facts'); f.textContent = ''; [h.addr, h.facts, h.by].filter(Boolean).forEach((t) => f.append(t, document.createElement('br'))); const a = document.createElement('a'); a.href = h.url; a.textContent = 'See this home'; f.append(a, logo());
+  mine = settle(place(h)); pic.textContent = ''; const im = photo(h, 1200); im.addEventListener('load', () => wake()); pic.append(im); q('.jo-price').textContent = h.price; home.style.setProperty('--n', h.price.length); const f = q('.jo-facts'); f.textContent = ''; [h.addr, h.facts, h.by].filter(Boolean).forEach((t) => f.append(t, document.createElement('br'))); const a = document.createElement('a'); a.href = h.url; a.textContent = 'See this home'; f.append(a, logo());
 }
 /* everything about one moment of the flight */
 function set(t) {
@@ -269,8 +269,8 @@ function paint(now, dt, gap) {
   /* the light becomes a window, the window becomes the room */
   if (open && t > 5.0) { const W = F.cw, H = F.ch, p = F.where(mine.e * 1000, mine.n * 1000, mine.g * 1000, .012) || { x: W / 2, y: H / 2 }, R = Math.hypot(Math.max(p.x, W - p.x), Math.max(p.y, H - p.y)) + 4, s = home.style; if (r < 1) { s.setProperty('--x', p.x.toFixed(1) + 'px'); s.setProperty('--y', p.y.toFixed(1) + 'px'); } s.setProperty('--r', (r < 1 ? R * r * r : R * 1.6).toFixed(1) + 'px'); s.setProperty('--f', (1 - ease(5.36, 5.62, t)).toFixed(3)); s.setProperty('--g', (ease(5.20, 5.34, t) * (1 - ease(5.62, 5.86, t))).toFixed(3)); see01(home, 1); inside(t, W, H); } else see01(home, 0);
 }
-/* once inside, the photo settles into its own full frame so nothing in it is cut off */
-function inside(t, W, H) { const e = ease(5.90, 6.34, t), top = innerWidth < 1180 ? 54 : 88, fw = W <= 820 || H > W ? W : Math.min(W * .74, (H - top) * 1.5), fh = fw / 1.5, s = pic.firstElementChild && pic.firstElementChild.style, m = (a, b) => mix(a, b, e).toFixed(1) + 'px'; if (!s) return; s.setProperty('left', m(0, W - fw)); s.setProperty('top', m(0, top)); s.setProperty('width', m(W, fw), 'important'); s.setProperty('height', m(H, fh), 'important'); s.scale = (1.16 - .16 * ease(5.2, 6.3, t)).toFixed(4); home.style.setProperty('--in', ease(6.0, 6.36, t).toFixed(3)); }
+/* once inside, the photo settles into a frame of its own shape, so nothing in it is cut off (MLS photos carry labels such as "Digitally Altered" in a corner) */
+function inside(t, W, H) { const im = pic.firstElementChild, ar = im && im.naturalWidth ? im.naturalWidth / im.naturalHeight : 1.5, e = ease(5.90, 6.34, t), top = innerWidth < 1180 ? 54 : 88, fw = W <= 820 || H > W ? W : Math.min(W * .74, (H - top) * ar), fh = fw / ar, s = im && im.style, m = (a, b) => mix(a, b, e).toFixed(1) + 'px'; if (!s) return; s.setProperty('left', m(0, W - fw)); s.setProperty('top', m(0, top)); s.setProperty('width', m(W, fw), 'important'); s.setProperty('height', m(H, fh), 'important'); s.scale = (1.16 - .16 * ease(5.2, 6.3, t)).toFixed(4); home.style.setProperty('--pt', (top + fh).toFixed(0) + 'px'); home.style.setProperty('--in', ease(6.0, 6.36, t).toFixed(3)); }
 const wake = () => { if (!raf && near && state === 2) { was = 0; raf = requestAnimationFrame(frame); } };
 /* the button in the first view: down to the homes */
 ask.addEventListener('click', (e) => { if (!html.classList.contains('jo-tall') || state > 2) return; e.preventDefault(); scrollTo({ top: scrollY + sec.getBoundingClientRect().top + room.clientHeight * .62, behavior: calm ? 'instant' : 'smooth' }); });
