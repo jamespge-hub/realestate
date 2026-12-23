@@ -23,7 +23,7 @@ html:not(.jb-off) #app:has(.jb) .md-header .header-container::before{inset:0 0 -
 
 /* the question. It is set here at the size and place the flight will set it, so nothing jumps when the picture starts to move */
 #app .jb-ask{--em:min(10.37vw,calc((var(--H)*.43 - var(--top) + 3.4vw)/1.96));--base:calc(var(--H)*.43 + 3.4vw - .34*var(--em));position:absolute;left:0;right:0;bottom:calc(var(--H) - var(--base) - .16*var(--em));margin:0!important;padding:0 0 0 .028em!important;text-align:center!important;white-space:nowrap;font:600 var(--em)/.92 var(--serif)!important;letter-spacing:-.028em!important;color:#eceef3!important;transition:opacity .35s}
-.jb.on .jb-ask{opacity:0;transition-delay:1s}
+#app .jb.on .jb-ask{opacity:0;transition-delay:1s}
 .jb-ask .t{display:none}
 
 /* price, homes and the hour */
