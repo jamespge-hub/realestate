@@ -108,9 +108,10 @@ main:has(#jpt .hero,.jp-hero,.jp-top,.md-banner,.md-hero,.md-sell-banner,.md-eva
 #app .jp-btn:hover{opacity:1;background:#333}
 #app :is(.jp-dark,.jp-hero,:is(.jp-hero,.md-nbr-info,.md-banner,.md-sell-banner,.md-evaluation-banner,.md-hero,.md-agent-contact,.blog-header,.md-content:where(.layout8,.layout6),:where(#jpt) .hero)) .jp-btn{background:#fff;color:#111!important}
 #app :is(.jp-dark,.jp-hero,:is(.jp-hero,.md-nbr-info,.md-banner,.md-sell-banner,.md-evaluation-banner,.md-hero,.md-agent-contact,.blog-header,.md-content:where(.layout8,.layout6),:where(#jpt) .hero)) .jp-btn:hover{background:#d9d9d9}
-#app .jp-btn.jp-btn--ghost,#app :is(.jp-dark,.jp-hero,:is(.jp-hero,.md-nbr-info,.md-banner,.md-sell-banner,.md-evaluation-banner,.md-hero,.md-agent-contact,.blog-header,.md-content:where(.layout8,.layout6),:where(#jpt) .hero)) .jp-btn.jp-btn--ghost{background:none;color:inherit!important;padding:0;margin:0 0 0 14px;box-shadow:inset 0 -2px var(--red);min-height:44px;align-self:center}
+#app .jp-btn.jp-btn--ghost,#app :is(.jp-dark,.jp-hero,:is(.jp-hero,.md-nbr-info,.md-banner,.md-sell-banner,.md-evaluation-banner,.md-hero,.md-agent-contact,.blog-header,.md-content:where(.layout8,.layout6),:where(#jpt) .hero)) .jp-btn.jp-btn--ghost{background:none;color:inherit!important;padding:0;margin:0;box-shadow:inset 0 -2px var(--red);min-height:44px;align-self:center}
 #app .jp-btn.jp-btn--ghost:hover{box-shadow:inset 0 -44px var(--red);color:#fff!important}
-#app .jp-btns{display:flex;flex-wrap:wrap;gap:14px 14px;align-items:center}
+#app .jp-btns{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:center}
+#app .jp-hero .jp-wrap>.jp-btn:not(.jp-btn--ghost){margin-right:28px}
 #app .jp{color:#111;font-family:var(--sans);--jp-text:#111!important;--jp-ink:#0e0e0e;--jp-muted:#555;--jp-line:#cfcfcf}
 #app .jp-section{padding:clamp(76px,8.6vw,150px) var(--pad)}
 #app .jp-wrap,#app .jp-narrow{max-width:none}
