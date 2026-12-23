@@ -251,6 +251,7 @@ body .md-banner.layout6 .banner-container{display:grid!important;grid-template-c
 body .md-banner.layout6 .text-wrap{display:contents!important}
 body .md-banner.layout6 .site-title h1,body .jp-sc h1{color:#fff!important}
 body .md-banner.layout6 .site-title{grid-column:1/-1;grid-row:1;box-sizing:border-box;display:flex;flex-direction:column;justify-content:flex-end;min-height:var(--hh);margin:0!important;padding:clamp(330px,50svh,520px) var(--pad) clamp(44px,4.6vw,76px)!important;text-align:left!important}
+body .md-banner.layout6.jp-sc{background:linear-gradient(var(--night) var(--hh),#fff var(--hh))!important}
 body .md-banner.layout6.jp-sc>.jp-sky{height:var(--hh)}
 body .md-banner.layout6 .image-wrap,body .md-banner.layout6 .site-p{grid-row:2;box-sizing:border-box;align-self:stretch!important;background:#fff;margin:0!important;padding-top:clamp(76px,8.6vw,150px)!important;padding-bottom:clamp(40px,4vw,70px)!important}
 body .md-banner.layout6 .image-wrap{position:relative!important;grid-column:1;display:flex;flex-direction:column;gap:4px;width:auto!important;height:auto!important;padding-left:var(--pad)!important;padding-right:0!important}
@@ -259,7 +260,7 @@ body .md-banner.layout6 .image-wrap .img-box *{border-radius:0!important}
 body .md-banner.layout6 .image-wrap .img-box img{position:absolute!important;inset:0;width:100%!important;height:100%!important;object-fit:cover!important}
 body .md-banner.layout6 .site-p{grid-column:2;width:auto!important;max-width:none!important;padding-left:var(--gut)!important;padding-right:var(--pad)!important;color:#111!important;text-align:left!important}
 body .md-banner.layout6 .site-p p{font:500 clamp(17px,1.2vw,19px)/1.62 var(--sans)!important;color:#111!important;max-width:44em}
-body .md-banner.layout6 .site-p p:first-child{font:600 clamp(24px,2vw,35px)/1.24 var(--serif)!important;letter-spacing:-.01em;margin:-5px 0 14px!important;max-width:28em}
+body .md-banner.layout6 .site-p p:first-child,body .md-banner.layout6 .site-p p:first-child *{font:600 clamp(24px,2vw,35px)/1.24 var(--serif)!important;letter-spacing:-.01em;margin:-5px 0 14px!important;max-width:28em}
 @media(max-width:999px){body .md-banner.layout6 .banner-container{display:block!important}body .md-banner.layout6 .image-wrap{padding:0 var(--pad) 60px!important}body .md-banner.layout6 .site-p{padding:60px var(--pad) 36px!important}}
 
 /* title and subtitle blocks */
@@ -287,7 +288,7 @@ body .md-content.layout1 .item-title,body .md-content.layout1 .item-title p{font
 body .md-content.layout1 .title-wrap .iconfont{color:var(--red)!important;font-size:18px!important}
 body .md-content.layout1 .desc p{font:500 clamp(17px,1.2vw,19px)/1.62 var(--sans)!important;color:#111!important;max-width:44em;margin:0 0 26px!important}
 @media(max-width:999px){body .md-content.layout1 .content{display:block!important}body .md-content.layout1 :is(.left-side,.warp){display:block!important}body .md-content.layout1 .intro{margin:24px 0 28px!important}body .md-content.layout1 .right-side,body .md-content.layout1 .mobile-view{display:none!important}}
-body .site-p a:not([class]),body .md-content :is(.desc,.intro,.description) a:not([class]),body .md-cta .site-subtitle a:not([class]){color:inherit!important;text-decoration:underline!important;text-decoration-color:var(--red)!important;text-decoration-thickness:2px!important;text-underline-offset:4px}
+body main>:not(.md-footer) .site-p a:not([class]),body .md-content :is(.desc,.intro,.description) a:not([class]),body .md-cta .site-subtitle a:not([class]){color:inherit!important;text-decoration:underline!important;text-decoration-color:var(--red)!important;text-decoration-thickness:2px!important;text-underline-offset:4px}
 
 /* forms */
 body .md-form{padding:clamp(76px,8.6vw,150px) var(--pad)!important;margin:0!important;height:auto!important;background:#fff!important}
@@ -328,9 +329,9 @@ body .md-cta.layout15 .img-content img{width:100%!important;height:100%!importan
 body .md-cta.layout15 .site-subtitle{margin:22px 0 0!important}
 body .md-cta.layout15 .site-subtitle p{font:500 clamp(17px,1.2vw,19px)/1.62 var(--sans)!important;color:#111!important;max-width:42em}
 @media(max-width:999px){body .md-cta.layout15 .cta-container{display:flex!important;flex-direction:column;gap:32px;align-items:stretch!important}}
-body main :is(.banner-button-v2,.banner-button) .btn-item{display:inline-flex!important;align-items:center;justify-content:center;width:auto!important;min-width:0!important;height:56px!important;padding:0 26px!important;border:0!important;border-radius:0!important;background:#111!important;color:#fff!important;font:600 17px/1.2 var(--sans)!important;letter-spacing:0!important;text-transform:none!important;box-shadow:none!important}
+body main .mg-bg :is(.banner-button-v2,.banner-button) .btn-item.btn-item,body main :is(.banner-button-v2,.banner-button) .btn-item.btn-item{display:inline-flex!important;align-items:center;justify-content:center;width:auto!important;min-width:0!important;height:56px!important;padding:0 26px!important;border:0!important;border-radius:0!important;background:#111!important;color:#fff!important;font:600 17px/1.2 var(--sans)!important;letter-spacing:0!important;text-transform:none!important;box-shadow:none!important}
 body main :is(.banner-button-v2,.banner-button) .btn-item *{font:inherit!important;color:inherit!important;letter-spacing:0!important;text-transform:none!important}
-body main .jp-sc :is(.banner-button-v2,.banner-button) .btn-item{background:#fff!important;color:#111!important}
-body main .jp-sc :is(.banner-button-v2,.banner-button) .btn-item+.btn-item{background:none!important;color:#fff!important;padding:0!important;margin-left:14px!important;box-shadow:inset 0 -2px var(--red)!important;height:44px!important;align-self:center}
+body main .jp-sc :is(.banner-button-v2,.banner-button) .btn-item.btn-item.btn-item{background:#fff!important;color:#111!important}
+body main .jp-sc :is(.banner-button-v2,.banner-button) .btn-item+.btn-item.btn-item.btn-item{background:none!important;color:#fff!important;padding:0!important;margin-left:14px!important;box-shadow:inset 0 -2px var(--red)!important;height:44px!important;align-self:center}
 body main :is(.banner-button-v2,.banner-button){display:flex!important;flex-wrap:wrap;justify-content:flex-start!important;align-items:center;gap:14px;margin:28px 0 0!important}
 .lof-animate-init{opacity:1!important;transform:none!important}

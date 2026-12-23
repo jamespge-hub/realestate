@@ -51,7 +51,7 @@ function place() {
   pen.font = '600 100px myFont-CrimsonText-SemiBold, "Crimson Text", Georgia, serif'; const m = pen.measureText(now.word), wide = m.width / 100 - .03 * now.word.length, asc = m.fontBoundingBoxAscent / 100, des = m.fontBoundingBoxDescent / 100;
   const s = Math.max(w / L.iw, h / L.ih), ox = (w - L.iw * s) / 2, tall = L.k === 't', keep = tall ? .87 : .80, hid = tall ? .36 : .46, top = (w < 1180 ? 54 : 88) + (tall ? 22 : 26), n = L.r.length - 1;
   let em = keep * w / wide, base = 0;
-  for (let t = 0; t < 4; t++) { const half = wide * em / 2; let hi = 1e9, sum = 0, c = 0; for (let i = 0; i <= n; i++) { const x = ox + i / n * L.iw * s; if (Math.abs(x - w / 2) > half) continue; const y = L.r[i] / 1000 * L.ih * s; hi = Math.min(hi, y); sum += y; c++; } base = Math.max(hi + hid * em * .66, sum / c - em * .10); em = Math.min(keep * w / wide, (base - top) / .70); }
+  for (let t = 0; t < 4; t++) { const half = wide * em / 2; let hi = 1e9, sum = 0, c = 0; for (let i = 0; i <= n; i++) { const x = ox + i / n * L.iw * s; if (Math.abs(x - w / 2) > half) continue; const y = L.r[i] / 1000 * L.ih * s; hi = Math.min(hi, y); sum += y; c++; } const dip = hid * (.42 + .58 * Math.min(1, (sum / c - hi) / (em * .12))); base = Math.max(hi + dip * em * .66, sum / c - em * .10); em = Math.min(keep * w / wide, (base - top) / .70); }
   W.style.fontSize = em.toFixed(1) + 'px'; W.style.left = (w / 2 - wide * em / 2).toFixed(1) + 'px'; W.style.top = (base - ((1 - asc - des) / 2 + asc) * em).toFixed(1) + 'px';
   return L;
 }
@@ -62,9 +62,15 @@ function ending() {
   const shown = (e) => e && e.getBoundingClientRect().height > 30;
   let e = $$('main .jp-dark').filter((x) => !x.closest('.jp-hero') && !x.matches('.jp-hero') && x.querySelector('a[href^="tel"]')).pop(), after = false;
   if (e) { let m = e.closest('.md-custom-code') || e; for (let n = m.nextElementSibling; n && n !== foot; n = n.nextElementSibling) if (shown(n)) after = true; for (let n = e.parentElement; n && n !== m; n = n.parentElement) for (let s = n.nextElementSibling; s; s = s.nextElementSibling) if (shown(s)) after = true; for (let s = e.nextElementSibling; s; s = s.nextElementSibling) if (shown(s)) after = true; }
+  const all = $$('main>*').filter((x) => x !== foot && shown(x)), last = all[all.length - 1];
+  let own = '';
+  if ((!e || after) && last && last.matches('.md-cta.layout15')) {
+    const h = $('h2', last), t = $$('.site-subtitle p', last).filter((x) => x.textContent.trim()), b = $('.banner-button-v2 a', last);
+    if (h) { own = '<h2 class="jp-h2">' + h.innerHTML + '</h2>' + t.map((x) => '<p class="jp-lead">' + x.innerHTML + '</p>').join('') + '<div class="jp-btns"><a href="tel:+15412803400">541.280.3400</a><a href="sms:+15412803400">Text me</a>' + (b && b.getAttribute('href') ? '<a href="' + b.getAttribute('href') + '">' + b.textContent.trim() + '</a>' : '') + '<a href="/compare-towns">Compare Cities</a></div>'; last.style.setProperty('display', 'none', 'important'); }
+  }
   if (!e || after) {
     e = document.createElement('section'); e.className = 'jp jp-section jp-dark';
-    e.innerHTML = '<div class="jp-wrap"><h2 class="jp-h2">If you\u2019re thinking about a move, call or text me.</h2><div class="jp-btns"><a href="tel:+15412803400">541.280.3400</a><a href="sms:+15412803400">Text me</a><a href="/compare-towns">Compare Cities</a></div></div>';
+    e.innerHTML = own ? '<div class="jp-wrap">' + own + '</div>' : '<div class="jp-wrap"><h2 class="jp-h2">If you\u2019re thinking about a move, call or text me.</h2><div class="jp-btns"><a href="tel:+15412803400">541.280.3400</a><a href="sms:+15412803400">Text me</a><a href="/compare-towns">Compare Cities</a></div></div>';
     if (path === '/compare-towns') $('a[href="/compare-towns"]', e).remove();
     foot.before(e);
   }
