@@ -898,3 +898,14 @@ body:is(.listing,.listing-detail) #app .md-header :is(.logo,.logo-menu){height:5
 .landing-page #app h2::first-letter,.landing-page #app .info-form>.title::first-letter{text-transform:uppercase}
 .landing-page #app .info-price{font-family:var(--serif)!important;font-weight:600!important;letter-spacing:-.02em}
 .landing-page #app .info-address h1{font:600 clamp(30px,3.2vw,54px)/1.06 var(--serif)!important;letter-spacing:-.022em!important}
+.landing-page #app .md-pp-header .head-account{align-items:center!important;height:80px!important}
+.landing-page #app .md-form .info-box{gap:36px;align-items:center}
+.landing-page #app .md-form .info-box .agent-detail{background:none!important}
+.landing-page #app .md-form .info-form{box-sizing:border-box;padding:clamp(28px,4vw,64px)!important;background:#0e0e0e!important;color:#fff!important}
+.landing-page #app .md-form .info-form :is(h2,p,span,label,a,div,input,textarea){color:#fff!important}
+.landing-page #app .md-form .info-form a{text-decoration:underline!important}
+.landing-page #app .md-form .info-form :is(input:not([type=checkbox]),textarea){border-bottom-color:#fff!important;caret-color:#fff}
+.landing-page #app .md-form .info-form .label-top,.landing-page #app .md-form .info-form :is(input,textarea)::placeholder{color:#d6d6d6!important}
+.landing-page #app .md-form .info-form .submit{background:#fff!important;color:#111!important;font:600 16px/1.2 var(--sans)!important;letter-spacing:0!important;text-transform:lowercase!important}
+.landing-page #app .md-form .info-form .submit::first-letter{text-transform:uppercase}
+@media(max-width:767px){.landing-page #app .md-form .info-box{gap:20px}}
