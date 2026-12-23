@@ -130,6 +130,6 @@ async function start() {
   new MutationObserver(() => { clearTimeout(wait); wait = setTimeout(tend, 250); }).observe($('main') || document.body, { childList: true, subtree: true });
   if (HTMLScriptElement.supports && HTMLScriptElement.supports('speculationrules')) { const s = document.createElement('script'); s.type = 'speculationrules'; s.textContent = JSON.stringify({ prefetch: [{ where: { and: [{ href_matches: '/*' }, { not: { href_matches: '/listing*' } }, { not: { href_matches: '/*\\?*' } }] }, eagerness: 'moderate' }] }); document.head.append(s); }
 }
-function phone() { const c = $('#jp-mbar .c'); if (c && c.textContent !== 'Call 541.280.3400') c.textContent = 'Call 541.280.3400'; }
+function phone() { const v = $('meta[name=viewport]'); if (v && /user-scalable|maximum-scale/.test(v.content)) v.content = 'width=device-width, initial-scale=1'; const c = $('#jp-mbar .c'); if (c && c.textContent !== 'Call 541.280.3400') c.textContent = 'Call 541.280.3400'; }
 start();
 export { scene, place, fit, scan, bar, load, ready, ending, calm, BASE, DATA, $, $$ };
