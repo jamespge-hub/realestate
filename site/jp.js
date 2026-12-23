@@ -43,17 +43,20 @@ async function scene(host, name, word) {
   if (navigator.connection && navigator.connection.saveData) { sky.style.setProperty('--b', 'none'); sky.classList.add('up'); return; }
   await load(L.u + 'b.avif'); requestAnimationFrame(() => requestAnimationFrame(() => sky.classList.add('up')));
 }
+/* where the page's own words start, so the ground is always behind them */
+function words() { let t = 1e9; if (now.host) $$('h1,h2,p,a,input,.sub-title,.jp-eyebrow', box(now.host)).forEach((e) => { const b = e.getBoundingClientRect(); if (b.height > 4 && b.width > 4) t = Math.min(t, b.top + scrollY); }); return t; }
 /* size the word for this window and stand it just behind the ridge */
 function place() {
   if (!sky || !sky.isConnected) return;
   const w = sky.clientWidth, h = sky.clientHeight, L = look(now.name, w, h); if (!L || !w || !h) return;
   if (now.u !== L.u) { now.u = L.u; for (const k of ['a', 'b']) sky.style.setProperty('--' + k, 'url(' + L.u + k + '.avif)'); sky.style.setProperty('--m', 'url(' + L.u + 'm.webp)'); }
-  sky.style.setProperty('--g', Math.round((Math.max(...L.r) / 1000 * L.ih * Math.max(w / L.iw, h / L.ih)) / h * 100 - 4) + '%');
+  const s = Math.max(w / L.iw, h / L.ih), low = Math.max(...L.r) / 1000 * L.ih * s, lift = Math.max(0, Math.min(h * .26, low + 30 - words()));
+  sky.style.setProperty('--lift', -lift.toFixed(1) + 'px'); sky.style.setProperty('--g', Math.round((low - lift) / h * 100 - 4) + '%');
   const W = $('.jp-word', sky); if (!now.word) return L;
   pen.font = '600 100px myFont-CrimsonText-SemiBold, "Crimson Text", Georgia, serif'; const m = pen.measureText(now.word), wide = m.width / 100 - .03 * now.word.length, asc = m.fontBoundingBoxAscent / 100, des = m.fontBoundingBoxDescent / 100;
-  const s = Math.max(w / L.iw, h / L.ih), ox = (w - L.iw * s) / 2, tall = L.k === 't', keep = tall ? .87 : .80, hid = tall ? .36 : .46, top = (w < 1180 ? 54 : 88) + (tall ? 22 : 26), n = L.r.length - 1;
+  const ox = (w - L.iw * s) / 2, tall = L.k === 't', keep = tall ? .87 : .80, hid = tall ? .36 : .46, top = (w < 1180 ? 54 : 88) + (tall ? 22 : 26), n = L.r.length - 1;
   let em = keep * w / wide, base = 0;
-  for (let t = 0; t < 4; t++) { const half = wide * em / 2; let hi = 1e9, sum = 0, c = 0; for (let i = 0; i <= n; i++) { const x = ox + i / n * L.iw * s; if (Math.abs(x - w / 2) > half) continue; const y = L.r[i] / 1000 * L.ih * s; hi = Math.min(hi, y); sum += y; c++; } const dip = hid * (.42 + .58 * Math.min(1, (sum / c - hi) / (em * .12))); base = Math.max(hi + dip * em * .66, sum / c - em * .10); em = Math.min(keep * w / wide, (base - top) / .70); }
+  for (let t = 0; t < 4; t++) { const half = wide * em / 2; let hi = 1e9, sum = 0, c = 0; for (let i = 0; i <= n; i++) { const x = ox + i / n * L.iw * s; if (Math.abs(x - w / 2) > half) continue; const y = L.r[i] / 1000 * L.ih * s - lift; hi = Math.min(hi, y); sum += y; c++; } const dip = hid * (.42 + .58 * Math.min(1, (sum / c - hi) / (em * .12))); base = Math.max(hi + dip * em * .66, sum / c - em * .10); em = Math.min(keep * w / wide, (base - top) / .70); }
   W.style.fontSize = em.toFixed(1) + 'px'; W.style.left = (w / 2 - wide * em / 2).toFixed(1) + 'px'; W.style.top = (base - ((1 - asc - des) / 2 + asc) * em).toFixed(1) + 'px';
   return L;
 }
