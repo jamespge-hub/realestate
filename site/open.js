@@ -12,9 +12,9 @@ const see01 = (el, o) => { const s = el.style; s.opacity = o; s.visibility = o <
 const SHOT = {
   w: { say: 'Central Oregon', w: 2400, h: 1260, f: 2861, y: .48, cam: [585.8, 4897, 3.42, 119.3, -1], word: { e: 630.01, n: 4872.18, h: 2.30, em: 6.1, face: 119.3 }, see: [641, 4869, 2.5, 331, -7], in: [.42, .25], at: [.60, .30] },
   m: { say: 'Central\nOregon', w: 1500, h: 1700, f: 1905, y: .44, cam: [585.8, 4897, 3.42, 134.0, -1], word: { e: 622.29, n: 4861.80, h: 2.30, em: 9.6, face: 134.0 }, see: [642.6, 4866.2, 2.9, 331.5, -8], in: [.46, .27], at: [.62, .33] },
-  t: { say: 'Central\nOregon', w: 900, h: 1800, f: 1802, y: .45, cam: [585.8, 4897, 3.42, 131.0, -1], word: { e: 624.09, n: 4863.77, h: 2.30, em: 7.1, face: 131.0 }, see: [646, 4860.5, 3.5, 332, -10], in: [.46, .29], at: [.60, .36] }
+  t: { say: 'Central\nOregon', w: 900, h: 2200, hz: 810, f: 1802, y: .45, cam: [585.8, 4897, 3.42, 131.0, -1], word: { e: 624.09, n: 4863.77, h: 2.30, em: 7.1, face: 131.0 }, see: [646, 4860.5, 3.5, 332, -10], in: [.46, .29], at: [.60, .36] }
 };
-const kind = () => mm('(max-aspect-ratio:13/20)').matches ? 't' : mm('(max-aspect-ratio:31/20)').matches ? 'm' : 'w';
+const kind = () => mm('(max-width:600px) and (orientation:portrait),(max-aspect-ratio:13/20)').matches ? 't' : mm('(max-aspect-ratio:31/20)').matches ? 'm' : 'w';
 /* a smooth line through [time, ...values] */
 const track = (K) => {
   const n = K.length, M = K.map((k, i) => { if (!i || i === n - 1) return k.map(() => 0); const a = K[i - 1], b = K[i + 1]; return k.map((v, j) => (b[j] - a[j]) / (b[0] - a[0])); });
@@ -55,15 +55,29 @@ const today = fetch('https://raw.githubusercontent.com/jamespge-hub/realestate/m
 /* ---------- the words over the picture ---------- */
 const text = q('.jo-text'), dial = q('.jo-time'), shade = q('.jo-shade'), lights = q('.jo-lights'), num = q('.jo-count'), says = q('#jo-n'), tip = q('.jo-tip'), nav = q('.jo-nav'), tagBox = q('.jo-tags'), card = q('.jo-card'), home = q('.jo-home'), pic = q('.jo-photo'), spot = q('.jo-spot'), tap = touch ? 'Tap' : 'Click';
 let F, P, state = 0, u = 0, d = 0, held = false, dawn = 0, extra = 0, raf = 0, near = true, was = 0, lit = 0, free = null, town = -1, hot = -1, told = '', avg = 17, tuned = 0, first = 0, light = null;
+/* on an upright phone the picture hangs from the words, so their real height has to be known. The live picture then stands exactly where the photo does */
+const first1 = q('.jo-still'), rise = () => first1.getBoundingClientRect().top - room.getBoundingClientRect().top;
+function words() { if (!SHOT[kind()].hz) return; const h = text.firstElementChild.getBoundingClientRect().height; if (h > 80) { sec.style.setProperty('--words', h.toFixed(1) + 'px'); if (F) F.lay = ''; } }
+/* some visitors get Lofty's cookie notice above the call bar. Whatever has to be tapped stands clear of it until it is answered */
+let ck = 0; function notice() { const e = document.querySelector('.cookie-authority'), b = e && e.getBoundingClientRect(), H = innerHeight, h = b && innerWidth < 1180 && H >= 640 && b.height > 30 && b.height < H * .45 && b.top > H * .4 && b.top < H ? Math.max(0, Math.round(H - b.top - 58)) : 0; if (h !== ck) { ck = h; sec.style.setProperty('--ck', h + 'px'); sec.classList.toggle('ck', h > 0); words(); } }
+setInterval(() => { if (near && !document.hidden) notice(); }, 700);
+words(); if (document.fonts) document.fonts.ready.then(words); addEventListener('resize', words);
+q('.jo-find').addEventListener('click', (e) => { const i = $('#askI'), a = $('.ask'); if (!i || !a) return; e.preventDefault(); scrollTo({ top: a.getBoundingClientRect().top + scrollY - roof(), behavior: 'instant' }); i.focus({ preventScroll: true }); });
 see01(lights, 0); see01(tagBox, 0); see01(home, 0);
-const setD = (v) => { d = clamp(v, 0, 1); sec.style.setProperty('--d', d.toFixed(3)); if (document.activeElement !== dial || !held) dial.value = Math.round(d * 100); };
-dial.addEventListener('input', () => { held = true; d = dial.value / 100; sec.style.setProperty('--d', d.toFixed(3)); if (state === 3 || !F) dawnStill(true); });
-/* until the live picture is there, and on devices that can't draw it, the sunrise is a second photo over the first */
-let day2;
-function dawnStill(now) { if (!day2) { const p = $('picture', q('.jo-stage')).cloneNode(true); $$('source', p).forEach((s) => { s.srcset = s.srcset.replace('/on-', '/od-'); }); const i = $('img', p); i.className = 'jo-still jo-dawn' + (now || calm ? ' set' : ''); i.removeAttribute('fetchpriority'); i.src = i.src.replace('/on-', '/od-'); q('.jo-view').before(p); day2 = i; } const up = () => requestAnimationFrame(() => requestAnimationFrame(() => day2.classList.add('up'))); if (day2.complete) up(); else day2.onload = up; if (now) day2.classList.add('set'); }
+const setD = (v) => { d = clamp(v, 0, 1); sec.style.setProperty('--d', d.toFixed(3)); shine(); if (document.activeElement !== dial || !held) dial.value = Math.round(d * 100); };
+dial.addEventListener('input', () => { held = true; d = dial.value / 100; sec.style.setProperty('--d', d.toFixed(3)); if (state === 3 || !F) dawnStill(true); shine(); });
+/* the sunrise in photos, laid over the first one. A phone held upright gets three more in between, each as sharp as its screen, so the light really climbs; other screens get the one at the end, for when the live picture isn't there */
+const layers = [], five = () => !!SHOT[kind()].hz && !thin && !calm; let risen = false, ready5 = false; sec.style.setProperty('--d', '0');
+function layer(name, at, slow) {
+  const p = $('picture', q('.jo-stage')).cloneNode(true), i = $('img', p), l = { p, i, at, ok: false }; $$('source', p).forEach((s, n) => { if (at < 1 && n) s.remove(); else s.srcset = s.srcset.replace(/\/on-/g, '/' + name + '-'); });
+  i.className = 'jo-still jo-dawn' + (at < 1 ? ' jo-mid' : '') + (slow ? '' : ' set'); i.removeAttribute('fetchpriority'); i.style.opacity = 0; i.src = at < 1 ? 'data:image/gif;base64,R0lGODlhAQABAAAAACw=' : i.src.replace('/on-', '/' + name + '-'); layers.push(l); layers.sort((a, b) => a.at - b.at); q('.jo-view').before(...layers.map((x) => x.p));
+  return new Promise((ok) => { const done = () => (i.decode ? i.decode() : Promise.resolve()).catch(() => 0).then(() => { l.ok = i.naturalWidth > 1; requestAnimationFrame(() => { shine(); ok(l); }); }); if (i.complete && i.naturalWidth) done(); else { i.onload = done; i.addEventListener('error', () => { if (i.dataset.again) ok(l); retry(i); }); } });
+}
+function shine() { let from = 0; const up = SHOT[kind()].hz; layers.forEach((l) => { if (!l.ok || (l.at < 1 && !up)) return; l.i.style.opacity = clamp((d - from) / (l.at - from), 0, 1).toFixed(3); from = l.at; }); }
+function dawnStill(now) { const l = layers.find((x) => x.at === 1); if (!l) layer('od', 1, !now && !calm); else if (now) l.i.classList.add('set'); else if (!calm) { l.i.classList.remove('set'); shine(); } }
 /* the search in the first view hands its words to the one that already answers them further down */
 q('.jo-ask').addEventListener('submit', (e) => { const f = $('#askF'), i = $('#askI'), v = q('#jo-q').value.trim(); if (!f || !i) return; e.preventDefault(); if (!v) { q('#jo-q').focus(); return; } i.value = v; i.dispatchEvent(new Event('input', { bubbles: true })); f.requestSubmit(); $('.ask').scrollIntoView({ block: 'start' }); });
-const retry = (t) => { if (t.dataset.again || !/jsdelivr/.test(t.currentSrc || t.src)) return; t.dataset.again = 1; $$('source', t.parentNode).forEach((s) => { s.srcset = spare(s.srcset); }); t.src = spare(t.src); };
+const retry = (t) => { if (t.dataset.again || !/jsdelivr/.test(t.currentSrc || t.src)) return; t.dataset.again = 1; $$('source', t.parentNode).forEach((s) => { s.srcset = s.srcset.split(', ').map(spare).join(', '); }); t.src = spare(t.src); };
 $$('.jo-still', sec).forEach((t) => { t.addEventListener('error', () => retry(t)); if (t.complete && !t.naturalWidth) retry(t); });
 
 function speak(k) {
@@ -199,8 +213,14 @@ function ping(now) {
 const html = document.documentElement, TRAVEL = 2.1, HOMES = 3.95;
 /* the section is tall while the flight can run. When it can't, it goes back to one screen without moving what the visitor is looking at */
 function tall(on) { if (html.classList.contains('jo-tall') === on) return; const t = sec.getBoundingClientRect(), a = t.height; html.classList.toggle('jo-tall', on); const b = sec.getBoundingClientRect().height, y = scrollY, top = y + t.top; if (!on && y > top + 4) scrollTo({ top: y >= top + a - innerHeight * .6 ? y + b - a : top, behavior: 'instant' }); else if (on && y > top + b - innerHeight * 1.2 && t.bottom < innerHeight * .75) scrollTo({ top: y + b - a, behavior: 'instant' }); }
-const flat = () => { state = 3; sec.classList.remove('on', 'in'); card.hidden = true; if (F) F.ready = false; tall(false); [lights, tagBox, home, spot].forEach((e) => see01(e, 0)); see01(text, 1); see01(shade, 1); if (!held) { dawnStill(); setD(1); } };
-const wait = setTimeout(() => { if (state < 2 && !held) { dawnStill(); setTimeout(() => { if (state < 2) setD(1); }, calm ? 0 : 5000); } }, 6500);
+const flat = () => { state = 3; sec.classList.remove('on', 'in'); card.hidden = true; if (F) F.ready = false; tall(false); [lights, tagBox, home, spot].forEach((e) => see01(e, 0)); see01(text, 1); see01(shade, 1); if (!held && !(five() && (ready5 || !layers.length || dawn > 0))) { dawnStill(); setD(1); } };
+/* on an upright phone the photos are the first view, so they come as soon as the page has settled, and the sun is on its way before the flight has even arrived */
+let rose = 0, early = 0;
+function sun(now, dt) { if (held || dawn >= 1 || !(five() ? ready5 && now - rose > 700 || state === 2 && u > .02 : state === 2 && now - first > 500)) return; dawn = d >= 1 ? 1 : Math.min(1, dawn + dt / (u > .02 ? 2.6 : 8)); setD(Math.max(d, ease(0, 1, dawn))); if (dawn >= 1) setTimeout(() => layers.filter((l) => l.at < 1).forEach((l) => { l.p.remove(); layers.splice(layers.indexOf(l), 1); }), 400); }
+function dawning(now) { if (held || dawn >= 1) return; if (!raf) sun(now, Math.min(.1, (now - (early || now)) / 1000)); early = now; requestAnimationFrame(dawning); }
+function photosFirst() { if (!five() || layers.length || held) return; const all = Promise.all([['o1', .25], ['o2', .5], ['o3', .75]].map((l) => layer(...l))), end = layer('od', 1); end.then((l) => { if (!l.ok) return; Promise.race([all, new Promise((ok) => setTimeout(ok, 3000))]).then(() => { layers.filter((x) => !x.ok).forEach((x) => { x.p.remove(); }); for (let i = layers.length; i--;) if (!layers[i].ok) layers.splice(i, 1); ready5 = true; rose = performance.now(); shine(); requestAnimationFrame(dawning); wake(); }); }); }
+if (document.readyState === 'complete') setTimeout(photosFirst, 100); else { addEventListener('load', () => setTimeout(photosFirst, 100)); setTimeout(photosFirst, 2500); }
+const wait = setTimeout(() => { if (state < 2 && !held && !five()) { dawnStill(); setTimeout(() => { if (state < 2) { risen = true; setD(1); } }, calm ? 0 : 5000); } }, 6500);
 /* how long one picture takes on this device: far too long means it keeps the still picture. Anything in between is settled by pace(), from real frames */
 async function gauge() { const g = F.gl, b = new Uint8Array(4); let best = 1e9; for (let i = 0; i < 4; i++) { const t = performance.now(); F.draw(t); g.bindFramebuffer(g.FRAMEBUFFER, null); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, b); if (i) best = Math.min(best, performance.now() - t); await new Promise((ok) => setTimeout(ok, 0)); } return best; }
 async function begin() {
@@ -208,14 +228,16 @@ async function begin() {
   try {
     if (!able()) throw 0;
     warm(); await bring('flight.js'); await bring('skies.js'); const K = window.CentralOregonFlight;
-    F = new K(c, { ...FILES, towns: BOX.map((b) => ({ src: GEO + S0 + b[0] + '.avif', box: [b[1], b[2], b[1] + b[3] * 1000, b[2] + b[3] * 1000] })) }, Object.assign({ pixels: small ? (apple ? 1350000 : 950000) : 2100000, samples: small ? 2 : 4, frame: (w, h) => { const S = SHOT[kind()]; return { f: Math.max(w / S.w, h / S.h) * S.f, h: S.y }; } }, self.JO_OPT));
+    F = new K(c, { ...FILES, towns: BOX.map((b) => ({ src: GEO + S0 + b[0] + '.avif', box: [b[1], b[2], b[1] + b[3] * 1000, b[2] + b[3] * 1000] })) }, Object.assign({ pixels: small ? (apple ? 1350000 : 950000) : 4200000, samples: small ? 2 : 4, shift: true, frame: (w, h) => { const S = SHOT[kind()]; if (S.hz) { const s = w / S.w; return { f: s * S.f, h: (rise() + S.hz * s) / h }; } return { f: Math.max(w / S.w, h / S.h) * S.f, h: S.y }; } }, self.JO_OPT));
+    /* a computer starts at half of what it may draw and climbs from there while it holds 60 pictures a second */
+    if (!small && !self.JO_OPT) F.scale = .71;
     F.auto = false; F.show = 99; const me = F; c.addEventListener('webglcontextlost', (e) => { e.preventDefault(); if (F !== me) return; if (document.hidden) { state = 5; F.ready = false; } else if (state === 2) flat(); });
     await document.fonts.load('600 80px myFont-CrimsonText-SemiBold').catch(() => 0);
-    const all = F.load(), ready = new Promise((ok) => { const w = setInterval(() => { if (me.ready) { clearInterval(w); ok(); } }, 40); }); all.catch(() => 0); await Promise.race([all, ready]);
+    const all = F.load(), ready = new Promise((ok) => { const w = setInterval(() => { if (me.ready) { clearInterval(w); ok(); } }, 40); }); all.then(() => { fresh++; }).catch(() => 0); await Promise.race([all, ready]);
     const fine = F.pic(F.files.fine).catch(() => 0); said = SHOT[kind()].say; await F.airUp(Object.assign({ word: said, size: small ? 1024 : 2048, steps: small ? 36 : 56, half: small ? 2.8 : 3 }, self.JO_AIR)); const bm = await fine; if (bm) F.finer(bm, 588, 4894, 22, 28); await today; F.homes(LIT); buttons(); speak(-1);
     find({ pageSize: 1 }).then((l) => { if (l[0]) enter(l[0]); }).catch(() => 0);
     /* one frame behind the still picture first, so the hand over is not where the work happens */
-    plan(); F.cam0 = 0; F.view = (dt) => eng(last = camera(u, dt)); if (day2) d = 1; was = 0; set(u); F.draw(performance.now()); set(u);
+    plan(); F.cam0 = 0; F.view = (dt) => eng(last = camera(u, dt)); if (risen) d = 1; was = 0; set(u); F.draw(performance.now()); set(u);
     if (!self.JO_OPT && await gauge() > 150) throw 0;
     await new Promise((ok) => requestAnimationFrame(ok)); if (state !== 1) return; state = 2; clearTimeout(wait);
     const at = () => { if (state !== 2 || first) return; const r = sec.getBoundingClientRect(); if (!html.classList.contains('jo-tall') && r.bottom < innerHeight * .4) return; if (-r.top > room.clientHeight * 1.24) { u = END; lit = 1; there = 1; } first = performance.now(); F.t0 = first / 1000 + .6; tall(true); sec.classList.add('on'); scan(); removeEventListener('scroll', at); }; at(); if (!first) addEventListener('scroll', at, { passive: true }); wake();
@@ -238,7 +260,7 @@ function set(t) {
   const l = light, vis = l && free && free.home ? 1 : 0, g0 = vis ? l : mine, k0 = vis ? ease(.35, 1, free.t) : ease(4.7, 5.3, t); G.pick[3] = vis; F.glow = g0 && !low ? [g0.e - E0, N1 - g0.n, .05, k0 * 1.5] : [0, 0, 1, 0];
 }
 /* a device that can't keep up gets a smaller picture; one that has only been told to save power keeps its sharpness */
-let slow = 0, sharp = 1, most = 1, saving = false;
+let slow = 0, sharp = 1, most = 1, saving = false, sized = '', fresh = 0, dWas = -1;
 function pace(now) {
   if (slow) { if (avg > slow * .88) { F.scale = sharp; saving = true; } else most = Math.min(most, sharp * .92); slow = 0; tuned = now; }
   else if (avg > (saving ? 50 : 25) && F.scale > .5) { slow = avg; sharp = F.scale; F.scale *= .8; tuned = now; }
@@ -247,12 +269,20 @@ function pace(now) {
 /* 60 pictures a second are plenty on a 120 hertz screen, and 30 on a phone that nobody has touched for a while */
 let busy = 0, moved = 0; ['pointermove', 'pointerdown', 'touchmove', 'keydown', 'scroll'].forEach((e) => addEventListener(e, () => { busy = performance.now(); if (e === 'scroll') moved = busy; }, { passive: true }));
 /* one nudge of the scroll starts the flight; it takes its own time, slower where there is something to see, and a little faster when the visitor keeps scrolling */
-let v = 0, there = 0, stay = null, kindWas = kind(), said = '';
+let v = 0, aim = 0, there = 0, stay = null, kindWas = kind(), said = '';
 const FAST = [[0, .8], [.6, 1.1], [1.2, .92], [1.6, .60], [2.26, .52], [2.42, .85], [2.7, 1.05], [3.3, .85], [3.95, .75], [4.6, .8], [5.3, .62], [6.4, .8]], pacing = (t) => { let i = 0; while (i < FAST.length - 2 && t > FAST[i + 1][0]) i++; const a = FAST[i], b = FAST[i + 1]; return mix(a[1], b[1], clamp((t - a[0]) / (b[0] - a[0]), 0, 1)); };
 function fly(s, dt, now) {
   if (u > HOMES - .12) there = there || now; else if (u < 3) there = 0;
-  let go = stay !== null ? stay : s < .08 ? 0 : s < 1.24 || !there || (now - there < 2600 && moved < there + 300) ? HOMES : END; if (free && go !== HOMES) { leave(1); go = HOMES; } const far = go - u, top = far < 0 ? 2.3 : pacing(u) * (1 + .9 * clamp((s - .35) / 1.2, 0, 1)), want = clamp(far * 3, -top, top);
+  let go = aim = stay !== null ? stay : s < .08 ? 0 : s < 1.24 || !there || (now - there < 2600 && moved < there + 300) ? HOMES : END; if (free && go !== HOMES) { leave(1); go = aim = HOMES; } const far = go - u, top = far < 0 ? 2.3 : pacing(u) * (1 + .9 * clamp((s - .35) / 1.2, 0, 1)), want = clamp(far * 3, -top, top);
   v += (want - v) * (1 - Math.exp(-dt * 5)); u += v * dt; if (Math.abs(far) < .002 && Math.abs(v) < .02) { u = go; v = 0; } else busy = now;
+}
+/* standing still. At the start an upright phone shows its photos and nothing is drawn at all. Anywhere else on a touch screen the picture is drawn once at the screen's own sharpness and then left alone, which is kinder to the battery too. Its clock stops meanwhile, so nothing jumps when it moves again */
+const FULL = small ? (apple ? 3500000 : 2300000) : 5200000; let settled = 0, crisp = 0, kept2 = null;
+const photos = () => !F.opt.keep && ready5 && u === 0 && v === 0 && !!SHOT[kind()].hz;
+function soften(now) { settled = 0; if (!crisp) return; F.t0 += (now - crisp) / 1000; crisp = 0; F.opt.pixels = kept2.p; F.opt.samples = kept2.s; F.scale = kept2.k; }
+function sharpen(now, moves) {
+  if (moves || !touch || F.opt.keep) { soften(now); return false; } if (crisp) return true; settled = settled || now; if (now - settled < 260) return false;
+  kept2 = { p: F.opt.pixels, s: F.opt.samples, k: F.scale }; F.opt.pixels = Math.max(FULL, F.opt.pixels); F.opt.samples = Math.min(2, F.opt.samples); F.scale = 1; crisp = now; F.draw(now); return true;
 }
 function frame(now) {
   raf = near && state === 2 ? requestAnimationFrame(frame) : 0; if (now - (was || 0) < (small && dawn >= 1 && now - busy > 7000 ? 30 : 10)) return; const gap = now - (was || now), dt = Math.min(.1, gap / 1000); was = now; if (state !== 2 || !F.ready || !first) return;
@@ -260,13 +290,15 @@ function frame(now) {
 }
 function paint(now, dt, gap) {
   const kk = kind(); if (kk !== kindWas) { kindWas = kk; if (SHOT[kk].say !== said) { said = SHOT[kk].say; F.block(said).then(plan); } plan(); }
-  if (!held && dawn < 1 && now - first > 500) { dawn = d >= 1 ? 1 : Math.min(1, dawn + dt / (u > .02 ? 2.6 : 8)); setD(Math.max(d, ease(0, 1, dawn))); } if (d >= 1 && !held) extra = Math.min(.05, extra + dt * .001);
+  sun(now, dt); if (d >= 1 && !held && !touch) extra = Math.min(.05, extra + dt * .001);
   if (u > 1.4 && group === null) near3(-1); if (u > 2.78) lit = Math.min(1, lit + dt / 2.6); else if (u < 2.72) lit = 0;
   if (free && (u < 3.4 || u > 4.3)) { if (free.home || !free.done) { free = null; close(); back = null; if (town >= 0) { town = -1; press(); speak(-1); near3(-1); } } }
   laid(now); if (F.tQ && F.qk < 1) F.qk = Math.min(1, F.qk + dt / .9); if (mine && !free && u > 2.9 && u < 5.4) streets(mine, P.S.see);
   set(u); const t = u, r = ease(5.22, 5.86, t), open = !!(mine && mine.price);
-  if (r < 1 || !open) F.draw(now);
-  if (gap && gap < 200) { avg = avg * .94 + gap * .06; tuned = tuned || now + 2500; if (now - tuned > 1500) pace(now); }
+  const rests = photos(), size = F.canvas.clientWidth + 'x' + F.canvas.clientHeight + 'x' + fresh, moves = u !== aim || v !== 0 || d !== dWas || !!(free && free.t < 1) || lit > 0 && lit < 1 || !!(F.tQ && F.qk < 1) || !!put || size !== sized; sized = size; dWas = d;
+  sec.classList.toggle('go', !rests);
+  if (rests) { soften(now); F.t0 = now / 1000; } else if (r >= 1 && open) soften(now); else if (!sharpen(now, moves)) F.draw(now);
+  if (!crisp && !rests && gap && gap < 200) { avg = avg * .94 + gap * .06; tuned = tuned || now + 2500; if (now - tuned > 1500) pace(now); }
   see01(text, 1 - ease(.04, .34, t)); const L = ease(3.3, 3.62, t) * (1 - ease(4.2, 4.5, t)), inn = !card.hidden, S = L * (inn && small ? 0 : 1), T = L * ease(.5, .8, lit) * (free && free.home ? 0 : 1); see01(lights, S); see01(tagBox, T); if (T < .5) see01(spot, 0); see01(shade, Math.max(1 - ease(.1, .6, t), L * .9)); if (!(free && free.t < 1)) label(T); if (T > .9) ping(now);
   if (DAY) { const n = +num.dataset.n, s = Math.round(n * (town < 0 ? ease(0, .92, lit) : 1)).toLocaleString('en-US'); if (s !== told) { told = s; num.textContent = s; } }
   /* the light becomes a window, the window becomes the room */
@@ -284,7 +316,7 @@ ask.addEventListener('click', (e) => { if (!html.classList.contains('jo-tall') |
 /* on a phone the picture gives its memory back once the visitor is well into the page, and is there again when they return */
 let away = 0;
 function park() { if (state !== 2 || near) return; const c = q('.jo-view'), n = c.cloneNode(false); state = 4; F.kill(); F = null; n.style.opacity = ''; c.replaceWith(n); }
-new IntersectionObserver((l) => { near = l[l.length - 1].isIntersecting; clearTimeout(away); if (near) { if (state === 4) restart(); wake(); } else if (small) away = setTimeout(park, 20000); }).observe(sec);
+new IntersectionObserver((l) => { const n = l[l.length - 1]; near = n.isIntersecting; clearTimeout(away); if (!near && n.boundingClientRect.bottom <= 0 && state === 2) { if (free) { free = null; close(); } u = END; v = 0; lit = 1; there = 1; } if (near) { if (state === 4) restart(); wake(); } else if (small) away = setTimeout(park, 20000); }).observe(sec);
 async function restart() { state = 1; try { if (!window.CentralOregonFlight) throw 0; first = 0; dawn = 1; extra = 0; group = null; around = ''; put = null; tags = []; kept.forEach((l) => l.forEach((h) => { h.i = undefined; if (h.b) { h.b.remove(); h.b = null; } })); taken.clear(); await begin(); } catch (e) { flat(); } }
 /* phones may drop the picture while another app is open; it is drawn again when the visitor comes back */
 document.addEventListener('visibilitychange', () => { if (!document.hidden && state === 5) { const c = q('.jo-view'), n = c.cloneNode(false); n.style.opacity = ''; c.replaceWith(n); F = null; restart(); } });

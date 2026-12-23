@@ -1,6 +1,7 @@
 /* jamespagerealtor.com Buy page: the night flight above the home search, and the few things the search needs with a flight on top of it. Loaded by jp.js when the page has a .jb block. */
 import { $, $$, calm, BASE, scan, bar, bring } from './jp.js';
 const root = document.documentElement, sec = $('.jb'), q = (s) => $(s, sec), mq = (s) => matchMedia(s), net = navigator.connection || {};
+const apple = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.platform));
 const thin = net.saveData || /2g|3g/.test(net.effectiveType || '') || (navigator.deviceMemory && navigator.deviceMemory < 3), small = mq('(max-width:820px)').matches, wide = mq('(min-width:768px)'), tall = mq('(orientation:portrait)');
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x)), ease = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * t * (t * (t * 6 - 15) + 10); };
 /* a search in the address means the visitor already knows what they want: no flight, straight to the homes. Lofty writes the three counties, the map zoom and page 1 into the address by itself, so those don't count. The style tag in buy.html runs the same test before the page is painted. */
@@ -13,7 +14,7 @@ const HOLD = 5.4, ASK = 3.6;
 let F, state = 0, at = -1, tour = !calm, still = false, mine = false, held = 0, lap = 0, awake = false, wk = 0, was = 0, share = 0, raf = 0, redraw = false, avg = 17, tuned = 0, told, lit = 0, span = ['January through November 2026', 'Jan through Nov 2026'], away;
 
 /* ---------- the words over the picture ---------- */
-const row = q('.jb-row'), hint = q('.jb-hint'), play = q('.jb-play'), see = q('.jb-see');
+const words = q('.jb-ask'), row = q('.jb-row'), hint = q('.jb-hint'), play = q('.jb-play'), see = q('.jb-see');
 const nav = $$('.jb-nav a').map((a, k) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'jb-t'; b.textContent = T[k][1]; b.append(document.createElement('i')); b.setAttribute('aria-pressed', 'false'); T[k].href = a.getAttribute('href'); a.replaceWith(b); return b; });
 function show(k) {
   if (k < 0) return; const t = T[k]; q('.jb-price').textContent = '$' + t[3] + 'K';
@@ -30,7 +31,7 @@ const wake = (v) => { awake = v; const b = q('.jb-go'); b.textContent = v ? 'Bac
 function go(k, own) {
   if (own) { tour = false; mine = true; row.setAttribute('aria-live', 'polite'); label(); }
   if (k === at) return; at = k; held = 0; lap++; press(k); fill(k, own ? 1 : 0);
-  if (state === 2) F.fly(k); else { show(k); see01(row, k < 0 ? 0 : 1); see01(hint, k < 0 ? 1 : 0); if (state === 1) mine = true; }
+  if (state === 2) F.fly(k); else { show(k); see01(row, k < 0 ? 0 : 1); see01(hint, k < 0 ? 1 : 0); see01(words, k < 0 ? 1 : 0); if (state === 1) mine = true; }
 }
 nav.forEach((b, k) => b.addEventListener('click', () => go(k, true)));
 q('.jb-go').addEventListener('click', () => { tour = false; mine = true; label(); fill(at, 1); wake(!awake); });
@@ -40,23 +41,22 @@ const about = q('.jb-about'); document.addEventListener('click', (e) => { if (!a
 see01(row, 0); label();
 
 /* ---------- the flight ---------- */
-const flat = () => { state = 3; sec.classList.remove('on'); if (F) F.ready = false; play.hidden = true; show(Math.max(at, 0)); see01(row, at < 0 ? 0 : 1); see01(hint, at < 0 ? 1 : 0); fill(at, 1); };
+const flat = () => { state = 3; sec.classList.remove('on'); if (F) F.ready = false; play.hidden = true; show(Math.max(at, 0)); see01(row, at < 0 ? 0 : 1); see01(hint, at < 0 ? 1 : 0); see01(words, at < 0 ? 1 : 0); fill(at, 1); };
 async function begin() {
   state = 1; let c = q('.jb-view');
   try {
     if (thin) throw 0;
     await bring('flight.js'); const K = window.CentralOregonFlight, d = BASE + 'home/geo/', s = small ? 's/' : '';
-    F = new K(c, { height: d + 'height.webp', maps: d + s + 'maps.avif', region: d + s + 'region.avif', night: d + 'night.json', water: d + 'water.webp', crest: d + 'crest.webp', moon: d + 'moon.webp', towns: T.map((t) => ({ src: d + s + t[0] + '.avif', box: BOX[t[0]] })) }, { calm, dusk: 17.3, pixels: small ? 900000 : 2300000 });
-    F.auto = true; F.soft = true; F.p = -1; const mineF = F; c.addEventListener('webglcontextlost', (e) => { e.preventDefault(); if (F === mineF && state === 2) flat(); });
+    F = new K(c, { height: d + 'height.webp', maps: d + s + 'maps.avif', region: d + s + 'region.avif', night: d + 'night.json', water: d + 'water.webp', crest: d + 'crest.webp', moon: d + 'moon.webp', towns: T.map((t) => ({ src: d + s + t[0] + '.avif', box: BOX[t[0]] })) }, { calm, dusk: 17.3, pixels: small ? (apple ? 2000000 : 1100000) : 2300000 });
+    F.auto = true; F.soft = true; F.mute = true; F.p = -1; const mineF = F; c.addEventListener('webglcontextlost', (e) => { e.preventDefault(); if (F === mineF && state === 2) flat(); });
     await document.fonts.load('600 80px myFont-CrimsonText-SemiBold').catch(() => 0);
     /* it can start before the sharp town pictures are in; they arrive while the question is still up */
     const all = F.load(), ready = new Promise((ok) => { const w = setInterval(() => { if (mineF.ready) { clearInterval(w); ok(); } }, 40); }); all.catch(() => 0); await Promise.race([all, ready]);
-    if (state === 1) { state = 2; was = 0; const k = at; lit = performance.now() + 1500; F.t0 = lit / 1000; setup(); F.draw(performance.now()); match(); sec.classList.add('on'); if (k >= 0) { at = -1; go(k, true); } else see01(row, 0); scan(); }
+    if (state === 1) { state = 2; was = 0; const k = at; lit = performance.now() + 1500; F.t0 = lit / 1000; setup(); F.draw(performance.now()); sec.classList.add('on'); if (k >= 0) { at = -1; go(k, true); } else see01(row, 0); scan(); }
   } catch (e) { flat(); }
 }
 const setup = () => { F.opt.rows = tall.matches ? ROWS.t : ROWS.w; F.opt.top = parseFloat(getComputedStyle(sec).getPropertyValue('--top')) || 108; F.opt.clear = F.opt.top - 22; };
-/* the page's own letters take the exact place of the ones in the sky, then hand over */
-function match() { const a = q('.jb-ask'); a.style.setProperty('--em', F.ask.em.toFixed(2) + 'px'); a.style.setProperty('--base', F.ask.base.toFixed(2) + 'px'); }
+/* the question is only ever the page's own text, so there is one set of words and it is as sharp as the screen. The picture never draws it (F.mute) */
 /* if the picture can't keep up it is drawn smaller. If that doesn't make it quicker, the device is only saving power, so it gets its sharpness back */
 let slow = 0, sharp = 1, saving = false;
 function pace(now) {
@@ -77,11 +77,11 @@ function frame(now) {
   F.draw(now);
   if (gap < 200) { avg = avg * .94 + gap * .06; tuned = tuned || now; if (now - tuned > 1500) pace(now); }
   const k = clamp(Math.round(F.p), 0, 6), off = Math.abs(F.p - k), o = F.p > -.5 ? 1 - ease(.17, .42, off) : 0; if ((o < .02 || calm) && +row.dataset.k !== Math.max(at, 0)) show(Math.max(at, 0));
-  see01(row, o); see01(hint, 1 - ease(.03, .3, F.p + 1));
+  see01(row, o); see01(hint, 1 - ease(.03, .3, F.p + 1)); see01(words, 1 - ease(.02, .24, F.p + 1));
   const mm = Math.round(F.clock * 60) % 1440, hr = Math.floor(mm / 60), txt = ((hr + 11) % 12 + 1) + ':' + String(mm % 60).padStart(2, '0') + (hr < 12 ? ' AM' : ' PM'); if (told !== txt) { told = txt; q('.jb-clock').textContent = txt; }
 }
 /* on a phone the picture gives its memory back once the visitor is well into the homes, and is there again when they return */
-function park() { if (state !== 2 || share > 0) return; const c = q('.jb-view'), n = c.cloneNode(false); sec.classList.remove('on'); state = 0; F.kill(); F = null; c.replaceWith(n); n.style.opacity = ''; tour = false; still = false; at = -1; press(-1); fill(-1, 0); wake(false); wk = 0; see01(row, 0); see01(hint, 1); label(); }
+function park() { if (state !== 2 || share > 0) return; const c = q('.jb-view'), n = c.cloneNode(false); sec.classList.remove('on'); state = 0; F.kill(); F = null; c.replaceWith(n); n.style.opacity = ''; tour = false; still = false; at = -1; press(-1); fill(-1, 0); wake(false); wk = 0; see01(row, 0); see01(hint, 1); see01(words, 1); label(); }
 
 /* ---------- the search below ---------- */
 /* the place where the search fills the window under the header */

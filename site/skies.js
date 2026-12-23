@@ -99,7 +99,7 @@ P.airUp = async function (o) {
   // baked in strips, so the page never waits for it
   for (var y = 0; y < b * b; y++) { gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, T2, t, 0); gl.viewport(0, 0, n, n); gl.enable(gl.SCISSOR_TEST); gl.scissor((y % b) * n / b, (y / b | 0) * n / b, n / b, n / b); gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND); gl.useProgram(bake.p); gl.bindVertexArray(this.none); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.disable(gl.SCISSOR_TEST); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.flush(); await rest(); }
   gl.deleteFramebuffer(f); gl.bindTexture(T2, t); gl.generateMipmap(T2); await rest();
-  await this.shade(); await this.block(o.word || 'Central Oregon'); await rest();
+  if (o.glyph) this.glyph = o.glyph; await this.shade(); await this.block(o.word || 'Central Oregon'); await rest();
   this.Q.cloud = this.prog(FULL, FS_CLOUD(SKY, o.steps)); await rest(); this.Q.lay = this.prog(FULL, FS_LAY); await rest();
   this.Q.block = this.prog(VS_BLOCK, FS_BLOCK(SKY)); await rest(); this.Q.gold = this.prog(VS_GOLD, FS_GOLD); this.gold = { n: 0, gain: 0, wave: [0, 0, 0, 0], pick: [0, 0, 0, 0] };
 };
@@ -111,7 +111,7 @@ P.shade = async function () {
 };
 /* distance to the outline of the letters, from the page's own typeface. Lines are split at \n; y counts up from the last line's base */
 P.block = async function (words) {
-  var gl = this.gl, z = 272, m = 40, lead = Math.round(z * .80), c = document.createElement('canvas'), g = c.getContext('2d', { willReadFrequently: true }), f = '600 ' + z + 'px myFont-CrimsonText-SemiBold, "Crimson Text", Georgia, serif', i, j, L = words.split('\n');
+  var gl = this.gl, gq = this.glyph || 1, z = 272 * gq, m = 40 * gq, lead = Math.round(z * .80), c = document.createElement('canvas'), g = c.getContext('2d', { willReadFrequently: true }), f = '600 ' + z + 'px myFont-CrimsonText-SemiBold, "Crimson Text", Georgia, serif', i, j, L = words.split('\n');
   g.font = f; var tr = -.015 * z, W = 0, rows = L.map(function (t) { var x = 0, at = t.split('').map(function (h, k) { var o = x; x += (k + 1 < t.length ? g.measureText(h + t[k + 1]).width - g.measureText(t[k + 1]).width + tr : g.measureText(h).width); return o; }); W = Math.max(W, x); return { t: t, at: at, x: x }; });
   var a0 = g.measureText(L[0]), a1 = g.measureText(L[L.length - 1]), up = Math.ceil(a0.actualBoundingBoxAscent), dn = Math.ceil(a1.actualBoundingBoxDescent), w = Math.ceil(W) + m * 2, base = m + up + lead * (L.length - 1), h = base + dn + m, gate = null;
   c.width = w; c.height = h; g.font = f; g.fillStyle = '#fff'; rows.forEach(function (r, n) { var y = m + up + lead * n, x0 = (w - r.x) / 2; r.t.split('').forEach(function (s, k) { g.fillText(s, x0 + r.at[k], y); if (s === 'O') { var b = g.measureText('O'); gate = [(x0 + r.at[k] + (b.actualBoundingBoxRight - b.actualBoundingBoxLeft) / 2 - w / 2) / z, (base - y + b.actualBoundingBoxAscent * .5) / z]; } }); });
@@ -120,6 +120,7 @@ P.block = async function (words) {
   for (var e = 0; e < 2; e++) { var d = e ? I : O; await rest(); for (i = 0; i < w; i++) line(d, i, w, h); await rest(); for (j = 0; j < h; j++) line(d, j * w, 1, w); }
   await rest(); var S = new Float32Array(n); for (i = 0; i < n; i++) S[i] = Math.sqrt(O[i]) - Math.sqrt(I[i]);
   var S2 = new Float32Array(n), kr = [.06, .24, .4, .24, .06]; [[1, S, S2], [w, S2, S]].forEach(function (d) { for (j = 2; j < h - 2; j++) for (i = 2; i < w - 2; i++) { var a = 0, o = j * w + i; for (var q = -2; q < 3; q++) a += d[1][o + q * d[0]] * kr[q + 2]; d[2][o] = a; } });
+  if (gq !== 1) for (i = 0; i < n; i++) S[i] /= gq;
   if (this.tB) gl.deleteTexture(this.tB); this.tB = this.tex(gl.TEXTURE_2D, gl.CLAMP_TO_EDGE, gl.LINEAR, gl.LINEAR); gl.texImage2D(gl.TEXTURE_2D, 0, gl.R16F, w, h, 0, gl.RED, gl.FLOAT, S);
   // sizes in ems; gate is the middle of the O, the way through: right of the middle, and up from the line
   this.B = { w: w, h: h, z: z, wide: W / z, base: base + dn + 2, dn: dn + 2, gate: gate || [0, .3], say: words };
@@ -141,7 +142,7 @@ P.addLights = function (x) {
     p = this.Q.block; u = p.u; gl.useProgram(p.p); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.depthMask(true); gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.ONE, gl.ONE_MINUS_SRC_ALPHA, gl.ZERO, gl.ONE); gl.enable(gl.CULL_FACE); gl.cullFace(gl.FRONT);
     this.skyU(u); gl.uniformMatrix4fv(u.uVP, false, x.VP); this.set3(u.uCam, x.cam); this.set3(u.uLo, lo); this.set3(u.uLx, w.lx); this.set3(u.uLz, w.lz); this.set3(u.uHa, [hw, hh, dep]); this.set3(u.uSunC, S.sc); this.set3(u.uAmb, S.amb); this.set3(u.uMoonC, S.mc);
     var d = S.day; this.set3(u.uFl, [0, 1, 2].map(function (i) { return (S.zen[i] * 1.4 + S.hor[i] * .5 + S.ant[i] * .7) * .55 + S.sc[i] * .32 + S.mc[i] * .55; })); gl.uniform1f(u.uRo, w.em * .052); gl.uniform1f(u.uSea, (this.sea.bot * .45 + this.sea.top * .55) * VX); gl.uniform1f(u.uDrift, x.T || 0); this.bind(1, T2, this.tC, u.uC);
-    gl.uniform4f(u.uTx, 1 / (k * B.w), -1 / (k * B.h), .5, B.base / B.h); gl.uniform1f(u.uKm, k); gl.uniform1f(u.uDn, B.dn * k); gl.uniform1f(u.uBe, w.em * .030); gl.uniform1f(u.uPx, x.ty * 2 / this.h); gl.uniform1f(u.uHaze, .0040); gl.uniform1f(u.uLift, B.say.indexOf('\n') < 0 ? 0 : this.lift !== undefined ? this.lift : Math.min(.16, 218 * k / Math.sqrt(dx * dx + dz * dz))); gl.uniform1f(u.uUp, w.up); this.bind(0, T2, this.tB, u.uT);
+    gl.uniform4f(u.uTx, 1 / (k * B.w), -1 / (k * B.h), .5, B.base / B.h); gl.uniform1f(u.uKm, w.em / 272); gl.uniform1f(u.uDn, B.dn * k); gl.uniform1f(u.uBe, w.em * .030); gl.uniform1f(u.uPx, x.ty * 2 / this.h); gl.uniform1f(u.uHaze, .0040); gl.uniform1f(u.uLift, B.say.indexOf('\n') < 0 ? 0 : this.lift !== undefined ? this.lift : Math.min(.16, 218 * w.em / 272 / Math.sqrt(dx * dx + dz * dz))); gl.uniform1f(u.uUp, w.up); this.bind(0, T2, this.tB, u.uT);
     gl.bindVertexArray(this.vB); gl.drawArrays(gl.TRIANGLES, 0, 36); gl.disable(gl.CULL_FACE); gl.depthMask(false); gl.blendFuncSeparate(gl.ONE, gl.ONE, gl.ZERO, gl.ONE);
   }
   var g = this.gold; if (g && g.n && g.gain > .003) {

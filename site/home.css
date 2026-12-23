@@ -267,3 +267,10 @@
 #app:has(.jh) .featured-area-item .item-bottom{bottom:4px!important;left:var(--pad)!important}
 #app:has(.jh) .featured-area-item::after{background:linear-gradient(90deg,rgba(14,14,14,.76),rgba(14,14,14,.4) 32%,rgba(14,14,14,0) 64%),linear-gradient(0deg,rgba(14,14,14,.55),rgba(14,14,14,0) 60%)}
 }
+/* phones get these seven photos as a row to swipe through, so the row sets its own height */
+@media(max-width:999px){
+#app:has(.jh) .featured-area-div.swiper{display:block!important;height:auto!important;box-sizing:border-box;padding:0 var(--pad)!important;overflow:hidden;overflow:clip}
+#app:has(.jh) .swiper .featured-area-item{display:block!important;height:auto!important;aspect-ratio:4/5}
+#app:has(.jh) .swiper .featured-area-item .item-bottom{left:20px!important;bottom:18px!important}
+#app:has(.jh) .swiper .featured-area-item::after{background:linear-gradient(0deg,rgba(14,14,14,.8),rgba(14,14,14,0) 44%)}
+}

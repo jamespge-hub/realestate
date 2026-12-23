@@ -72,7 +72,7 @@ function glow(now) {
 }
 function dusk() {
   if (!low || calm || !near(low, 1.2)) return; const b = low.getBoundingClientRect(), h = innerHeight, y = innerWidth < 1180 ? 70 : 104;
-  low.style.setProperty('--dusk', ease(h * 1.2, h * .3, b.bottom).toFixed(3));
+  if ($('.jf')) low.style.setProperty('--dusk', ease(h * 1.2, h * .3, b.bottom).toFixed(3));
   $$('li a', low).forEach((a) => a.style.setProperty('--o', clamp((a.getBoundingClientRect().top - y) / 60, 0, 1).toFixed(2)));
 }
 

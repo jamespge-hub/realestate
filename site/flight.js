@@ -380,12 +380,12 @@ Flight.prototype = {
     if (this.auto) this.clock = mix(this.hr, 31.80 + (this.late || 0), this.wake || 0);
     var S = this.heaven(), asp = this.w / this.h, calm = this.opt.calm;
     this.sx += (this.px - this.sx) * (1 - Math.exp(-dt * 2.4)); this.sy += (this.py - this.sy) * (1 - Math.exp(-dt * 2.4));
-    var near = this.near === undefined ? 1 : this.near, sway = calm ? 0 : Math.sin(Math.max(0, T - (this.t0 || 0)) * .115) * near, fv = this.zoom ? 2 * Math.atan(Math.tan(this.fv / 2) / this.zoom) : this.fv, hd = c[3] + this.sx * 1.3 + sway * .8, ti = -Math.atan((1 - 2 * this.hor) * Math.tan(fv / 2)) / RAD + c[4] - this.sy * .7;
+    var near = this.near === undefined ? 1 : this.near, sway = calm ? 0 : Math.sin(Math.max(0, T - (this.t0 || 0)) * .115) * near, fv = this.zoom ? 2 * Math.atan(Math.tan(this.fv / 2) / this.zoom) : this.fv, hd = c[3] + this.sx * 1.3 + sway * .8, sh = this.opt.shift ? (2 * this.hor - 1) * Math.tan(fv / 2) : 0, ti = (this.opt.shift ? 0 : -Math.atan((1 - 2 * this.hor) * Math.tan(fv / 2)) / RAD) + c[4] - this.sy * .7; // shift: the lens moves up or down instead of the camera tilting, so a photo and the live picture agree whatever part of them a screen shows
     if (this.lh !== undefined && dt > 0) { var rate = (c[3] - this.lh) / dt; this.roll += (clamp(-rate * .10, -6, 6) - this.roll) * (1 - Math.exp(-dt * 2.2)); } this.lh = c[3];
     var F = [Math.sin(hd * RAD) * Math.cos(ti * RAD), Math.sin(ti * RAD), -Math.cos(hd * RAD) * Math.cos(ti * RAD)], R = unit(cross(F, [0, 1, 0])), U = cross(R, F), ro = (calm ? 0 : this.roll) * RAD, cr = Math.cos(ro), sr = Math.sin(ro);
-    var R2 = [0, 1, 2].map(function (k) { return R[k] * cr + U[k] * sr; }), U2 = [0, 1, 2].map(function (k) { return U[k] * cr - R[k] * sr; }); R = R2; U = U2;
+    var R2 = [0, 1, 2].map(function (k) { return R[k] * cr + U[k] * sr; }), U2 = [0, 1, 2].map(function (k) { return U[k] * cr - R[k] * sr; }); R = R2; U = U2; var Fs = [0, 1, 2].map(function (k) { return F[k] + U[k] * sh; });
     var cam = this.cam = [c[0] - R[0] * sway * .55, c[1] + (calm ? 0 : Math.sin(Math.max(0, T - (this.t0 || 0)) * .17) * .05 * near), c[2] - R[2] * sway * .55];
-    var ty = Math.tan(fv / 2), tx = ty * asp, zn = .06, zf = 240, Pj = new Float32Array([1 / tx, 0, 0, 0, 0, 1 / ty, 0, 0, 0, 0, -(zf + zn) / (zf - zn), -1, 0, 0, -2 * zf * zn / (zf - zn), 0]);
+    var ty = Math.tan(fv / 2), tx = ty * asp, zn = .06, zf = 240, Pj = new Float32Array([1 / tx, 0, 0, 0, 0, 1 / ty, 0, 0, 0, sh / ty, -(zf + zn) / (zf - zn), -1, 0, 0, -2 * zf * zn / (zf - zn), 0]);
     var Vr = new Float32Array([R[0], U[0], -F[0], 0, R[1], U[1], -F[1], 0, R[2], U[2], -F[2], 0, 0, 0, 0, 1]), V = new Float32Array(Vr); for (i = 0; i < 3; i++) V[12 + i] = -(V[i] * cam[0] + V[4 + i] * cam[1] + V[8 + i] * cam[2]);
     var VP = this.VP = mul(Pj, V), VR = mul(Pj, Vr);
     // choose tiles
@@ -401,7 +401,7 @@ Flight.prototype = {
     this.bind(2, T2, this.tS, u.uS); this.bind(3, T2, this.tM, u.uM); this.bind(4, TA, this.tI, u.uI); this.bind(5, TA, this.tW, u.uW);
     var on = -1; L.forEach(function (l) { if (!l.n) return; if (on !== l.g) { on = l.g; var g = me.grids[on]; me.bind(0, T2, g.h, u.uH); me.bind(1, T2, g.n, u.uN); me.set3(u.uGr, g.gr); gl.uniform4fv(u.uNu, g.nu); } gl.bindVertexArray(l.vao); gl.bindBuffer(gl.ARRAY_BUFFER, l.inst); gl.bufferSubData(gl.ARRAY_BUFFER, 0, l.data, 0, l.n * 4); gl.drawElementsInstanced(gl.TRIANGLES, l.count, gl.UNSIGNED_SHORT, 0, l.n); });
     // sky behind everything
-    p = this.P.sky; u = p.u; gl.useProgram(p.p); gl.depthMask(false); this.skyU(u); this.set3(u.uR, R); this.set3(u.uU, U); this.set3(u.uF, F); gl.uniform2f(u.uTan, tx, ty); gl.uniform1f(u.uStar, S.star); gl.uniform1f(u.uMoonR, this.moonR || .0135); gl.uniform1f(u.uDip, this.dip || 0); this.bind(0, T2, this.tF, u.uFace);
+    p = this.P.sky; u = p.u; gl.useProgram(p.p); gl.depthMask(false); this.skyU(u); this.set3(u.uR, R); this.set3(u.uU, U); this.set3(u.uF, Fs); gl.uniform2f(u.uTan, tx, ty); gl.uniform1f(u.uStar, S.star); gl.uniform1f(u.uMoonR, this.moonR || .0135); gl.uniform1f(u.uDip, this.dip || 0); this.bind(0, T2, this.tF, u.uFace);
     var sl = Math.sin(LAT), cl = Math.cos(LAT), st = Math.sin(S.lst), ct = Math.cos(S.lst), cg = Math.cos(GRID), sg = Math.sin(GRID);
     // columns: where each equatorial axis points in the scene
     var eq = [[1, 0, 0], [0, 1, 0], [0, 0, 1]].map(function (q) { var cH = q[0] * ct + q[1] * st, sH = q[0] * st - q[1] * ct, ea = -sH, no = q[2] * cl - cH * sl, up = q[2] * sl + cH * cl; return [ea * cg - no * sg, up, -(no * cg + ea * sg)]; });
@@ -413,6 +413,7 @@ Flight.prototype = {
     p = this.P.word; u = p.u; gl.useProgram(p.p); gl.uniformMatrix4fv(u.uVR, false, VR); gl.uniform1f(u.uPix, this.pixc); this.set3(u.uClear, [this.opt.clear * this.ratio || 0, (this.opt.clear * 1.24 || 1) * this.ratio, this.h]); this.bind(0, gl.TEXTURE_2D, this.tA, u.uA); gl.bindVertexArray(this.wv.v);
     var glow = smooth(-3.5, .8, S.e), low = [S.hor[0] + S.ant[0], S.hor[1] + S.ant[1], S.hor[2] + S.ant[2]], ink = [mix(.70, 1.28, glow), mix(.74, 1.02, glow), mix(.82, .88, glow)];
     this.words.forEach(function (w, i) {
+      if (!i && me.mute) return;
       var v = me.show !== undefined && me.show !== null ? (i - 1 === me.show ? 1 : 0) : 1 - smooth(.17, .47, Math.abs(me.p - (i - 1))); if (v < .004) return;
       var a = (me.path[i][3]) * RAD; gl.uniform3f(u.uF, Math.sin(a), 0, -Math.cos(a)); gl.uniform3f(u.uR, Math.cos(a), 0, Math.sin(a)); gl.uniform1f(u.uV, v); gl.uniform1f(u.uDrop, w.drop); gl.uniform1f(u.uEm, w.em); me.set3(u.uInk, ink); me.set3(u.uMist, low);
       var far = 0; if (w.spot) { var mg = Math.atan2(S.moon[0], -S.moon[2]) - a, mx = Math.tan(mg) * me.pixc, my = S.moon[1] / Math.hypot(S.moon[0], S.moon[2]) * me.pixc; far = smooth(1.1, 3.4, Math.hypot(mx - w.spot.x, my - w.spot.y) / w.spot.r); }
@@ -423,7 +424,7 @@ Flight.prototype = {
       var K = pix * .0098; p = this.P.light; u = p.u; gl.useProgram(p.p); gl.uniformMatrix4fv(u.uVP, false, VP); this.set3(u.uCam, cam); gl.uniform1f(u.uK, K); gl.uniform1f(u.uT, calm ? 0 : T); gl.uniform1f(u.uOn, S.on); gl.uniform1f(u.uGain, .40 * (.35 + .65 * S.city) * lamps); gl.bindVertexArray(this.vl.v); gl.drawArrays(gl.POINTS, 0, this.nl);
       this.traffic(calm ? 0 : dt); p = this.P.car; u = p.u; gl.useProgram(p.p); gl.uniformMatrix4fv(u.uVP, false, VP); this.set3(u.uCam, cam); gl.uniform1f(u.uK, K); gl.uniform1f(u.uGain, .95 * (.3 + .7 * S.city) * lamps); gl.bindVertexArray(this.vc.v); gl.drawArrays(gl.POINTS, 0, Math.round(this.cars.length * (this.clock > 25 && this.clock < 29 ? .45 : 1)));
     }
-    var cx = { VP: VP, VR: VR, cam: cam, F: F, R: R, U: U, tx: tx, ty: ty, pix: pix, T: calm ? 0 : T, dt: dt, zn: zn, zf: zf, S: S };
+    var cx = { VP: VP, VR: VR, cam: cam, F: Fs, R: R, U: U, tx: tx, ty: ty, pix: pix, T: calm ? 0 : T, dt: dt, zn: zn, zf: zf, S: S };
     if (this.addLights) this.addLights(cx);
     gl.disable(gl.BLEND); gl.disable(gl.DEPTH_TEST); gl.bindVertexArray(this.none);
     if (this.fm) { gl.bindFramebuffer(gl.READ_FRAMEBUFFER, this.fm.f); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, this.fa.f); gl.blitFramebuffer(0, 0, this.w, this.h, 0, 0, this.w, this.h, gl.COLOR_BUFFER_BIT, gl.NEAREST); }
