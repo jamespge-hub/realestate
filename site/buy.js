@@ -56,6 +56,13 @@ async function begin() {
 const setup = () => { F.opt.rows = tall.matches ? ROWS.t : ROWS.w; F.opt.top = parseFloat(getComputedStyle(sec).getPropertyValue('--top')) || 108; F.opt.clear = F.opt.top - 22; };
 /* the page's own letters take the exact place of the ones in the sky, then hand over */
 function match() { const a = q('.jb-ask'); a.style.setProperty('--em', F.ask.em.toFixed(2) + 'px'); a.style.setProperty('--base', F.ask.base.toFixed(2) + 'px'); }
+/* if the picture can't keep up it is drawn smaller. If that doesn't make it quicker, the device is only saving power, so it gets its sharpness back */
+let slow = 0, sharp = 1, saving = false;
+function pace(now) {
+  if (slow) { if (avg > slow * .88) { F.scale = sharp; saving = true; } slow = 0; tuned = now; }
+  else if (avg > (saving ? 50 : 25) && F.scale > .5) { slow = avg; sharp = F.scale; F.scale *= .8; tuned = now; }
+  else if (avg < 12.5 && F.scale < 1 && now - tuned > 6000) { F.scale = Math.min(1, F.scale * 1.1); tuned = now; }
+}
 function frame(now) {
   raf = share > 0 && state < 3 ? requestAnimationFrame(frame) : 0;
   const gap = now - (was || now), dt = Math.min(.1, gap / 1000); was = now; if (state !== 2 || !F.ready) return;
@@ -67,7 +74,7 @@ function frame(now) {
   }
   wk = calm ? +awake : clamp(wk + (awake ? dt / 5 : -dt / 2.2), 0, 1); F.wake = ease(0, 1, wk); F.late = wk >= 1 ? Math.min(.13, (F.late || 0) + dt * .006) : (F.late || 0) * F.wake;
   F.draw(now);
-  if (gap < 200) { avg = avg * .94 + gap * .06; tuned = tuned || now; if (now - tuned > 1500) { if (avg > 25 && F.scale > .45) { F.scale *= .82; tuned = now; } else if (avg < 12.5 && F.scale < 1 && now - tuned > 6000) { F.scale = Math.min(1, F.scale * 1.1); tuned = now; } } }
+  if (gap < 200) { avg = avg * .94 + gap * .06; tuned = tuned || now; if (now - tuned > 1500) pace(now); }
   const k = clamp(Math.round(F.p), 0, 6), off = Math.abs(F.p - k), o = F.p > -.5 ? 1 - ease(.17, .42, off) : 0; if ((o < .02 || calm) && +row.dataset.k !== Math.max(at, 0)) show(Math.max(at, 0));
   see01(row, o); see01(hint, 1 - ease(.03, .3, F.p + 1));
   const mm = Math.round(F.clock * 60) % 1440, hr = Math.floor(mm / 60), txt = ((hr + 11) % 12 + 1) + ':' + String(mm % 60).padStart(2, '0') + (hr < 12 ? ' AM' : ' PM'); if (told !== txt) { told = txt; q('.jb-clock').textContent = txt; }

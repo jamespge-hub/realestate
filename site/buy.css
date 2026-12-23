@@ -93,5 +93,8 @@ html:not(.jb-off) #app:has(.jb) .md-header .header-container::before{inset:0 0 -
 #app .jb-ask{--em:min(15.74vw,calc((var(--H)*.42 - var(--top) + 8vw)/2.88));--base:calc(var(--H)*.42 + 6.6vw - .34*var(--em))}
 }
 @media(prefers-reduced-motion:reduce){.jb-view,#app .jb-ask{transition:none}}
-/* phones: the Map button stands above the call bar, and stays out of the flight's way */
-@media(max-width:1179px){.listing #app .md-search .search-area{transition:opacity .3s,visibility .3s}}
+/* phones: the Map button used to sit behind the call bar. It stands above it now, and waits until the flight is out of view */
+@media(max-width:767px){
+.listing #app .md-search .search-area{bottom:calc(76px + env(safe-area-inset-bottom))!important;transition:opacity .3s,visibility .3s}
+.jb-seen #app .md-search .search-area{opacity:0!important;visibility:hidden!important}
+}

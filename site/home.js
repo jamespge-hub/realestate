@@ -98,6 +98,13 @@ async function begin() {
     await document.fonts.load('600 80px myFont-CrimsonText-SemiBold').catch(() => 0); await F.load(); if (state === 1) { state = 2; sec.classList.add('on'); scan(); }
   } catch (e) { flat(); }
 }
+/* if the picture can't keep up it is drawn smaller. If that doesn't make it quicker, the device is only saving power, so it gets its sharpness back */
+let slow = 0, sharp = 1, saving = false;
+function pace(now) {
+  if (slow) { if (avg > slow * .88) { F.scale = sharp; saving = true; } slow = 0; tuned = now; }
+  else if (avg > (saving ? 50 : 25) && F.scale > .5) { slow = avg; sharp = F.scale; F.scale *= .8; tuned = now; }
+  else if (avg < 12.5 && F.scale < 1 && now - tuned > 6000) { F.scale = Math.min(1, F.scale * 1.1); tuned = now; }
+}
 function flight(now, dt, gap) {
   if (!sec || state === 3 || !near(sec, 2.6)) return;
   if (state === 0) { begin(); return; }
@@ -110,7 +117,7 @@ function flight(now, dt, gap) {
   wk = calm ? +awake : clamp(wk + (awake ? dt / 5 : -dt / 2.2), 0, 1); F.wake = ease(0, 1, wk); F.late = wk >= 1 ? Math.min(.13, (F.late || 0) + dt * .006) : (F.late || 0) * F.wake;
   const m = F.p.toFixed(3) + F.wake + F.w + F.white; if (calm && m === mark) return; mark = m;
   F.draw(now); if (!shown) { shown = true; q('.jf-view').style.opacity = 1; q('.jf-ask').style.opacity = 0; }
-  if (gap < 200) { avg = avg * .94 + gap * .06; if (!tuned) tuned = now; if (now - tuned > 1500) { if (avg > 25 && F.scale > .45) { F.scale *= .82; tuned = now; } else if (avg < 12.5 && F.scale < 1 && now - tuned > 6000) { F.scale = Math.min(1, F.scale * 1.1); tuned = now; } } }
+  if (gap < 200) { avg = avg * .94 + gap * .06; tuned = tuned || now; if (now - tuned > 1500) pace(now); }
   const see = F.p > -.5 ? (1 - ease(.17, .42, off)) * (1 - F.white) : 0, foot = q('.jf-foot').style; foot.opacity = see; foot.visibility = see < .02 ? 'hidden' : 'visible';
   q('.jf-hint').style.opacity = 1 - ease(-.96, -.72, F.p); sec.style.setProperty('--w', F.white.toFixed(3)); q('.jf-line i').style.transform = 'scaleX(' + clamp((F.p + .5) / 7, 0, 1).toFixed(4) + ')';
   const g = F.white > .4 ? 'sky' : 'over'; if (sec.dataset.ground !== g) { sec.dataset.ground = g; bar(); }
