@@ -99,7 +99,7 @@ const lead = (e) => e.matches('.jp-view') ? now.host && topmost(TEXT, box(now.ho
 const rise = (e) => { const g = $('.jp-word,.jh-word', e), b = g && g.getBoundingClientRect(); return b && b.height ? b.top + b.height * (g.matches('.jp-word') ? .1 : -.11) : 1e9; };
 function scan() { spots = []; const seen = new Set(); for (const [s, k] of KIND) $$(s).forEach((e) => { if (seen.has(e)) return; seen.add(e); spots.push([e, k, lead(e)]); }); bar(); }
 function bar() {
-  tick = 0; const wide = innerWidth >= 1180, y = wide ? 86 : document.body.matches('.listing,.listing-detail') ? 50 : 68; let k = 'light', best = 1e9, on;
+  tick = 0; const wide = innerWidth >= 1180, y = wide ? 86 : innerWidth < 768 && document.body.matches('.listing,.listing-detail') ? 50 : 68; let k = 'light', best = 1e9, on;
   for (const s of spots) { const [e, v] = s, b = e.getBoundingClientRect(), t = b.top + (e.classList.contains('jp-peak') ? b.height * .24 : 0), h = b.bottom - t; if (t <= y && t + h > y && h < best) { best = h; k = v || e.dataset.ground; on = s; } }
   if (on && /over|sky/.test(k)) { const [e, , w] = on, room = e.matches('.jf') && $('.jf-room', e); if ((w && w.isConnected && w.getBoundingClientRect().top < y + 6) || rise(e) < (wide ? 62 : 48) || (room && room.getBoundingClientRect().top < -4)) k = 'dark'; }
   if (!spots.length && document.body.matches('.listing,.detail')) k = 'dark';

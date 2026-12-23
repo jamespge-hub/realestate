@@ -91,7 +91,7 @@ html.jp-on #app,html.jp-on #app :is(.jp-hero,.md-nbr-info,.md-banner,.md-sell-ba
 }}
 @media(prefers-reduced-motion:reduce){.jp-sky,.jp-sky i+i,.jp-word span{transition:none!important}}
 main:has(#jpt .hero,.jp-hero,.jp-top,.md-banner,.md-hero,.md-sell-banner,.md-evaluation-banner,.md-content.layout8,.md-content.layout6,.md-agent-contact,.md-blog-article) .header-placeholder{display:none!important}
-#app .jp .jp-hero,#app .jp-hero{display:flex;flex-direction:column;justify-content:flex-end;min-height:min(100svh,960px);padding:0!important;background:var(--night)}
+#app .jp .jp-hero,#app .jp-hero{display:flex;flex-direction:column;justify-content:flex-end;min-height:var(--hh);padding:0!important;background:var(--night)}
 #app .jp-hero .jp-wrap{box-sizing:border-box;width:100%;max-width:none!important;margin:0!important;padding:clamp(330px,50svh,520px) var(--pad) clamp(44px,4.6vw,76px)!important}
 #app .jp-hero .jp-eyebrow,#app .jp .jp-hero .jp-eyebrow{font:600 16px/24px var(--sans);letter-spacing:0;text-transform:none;color:#fff;margin:0 0 14px}
 #app .jp-h1{font:600 var(--h1)/.96 var(--serif)!important;letter-spacing:-.026em;max-width:15em;margin:0 0 24px;color:#fff;text-wrap:balance}
@@ -220,6 +220,7 @@ main:has(#jpt .hero,.jp-hero,.jp-top,.md-banner,.md-hero,.md-sell-banner,.md-eva
 }
 @media(max-width:1179px){body #chat-app.md-chatbox{transform:translateY(-62px)}}
 :root{--hh:min(100svh,960px)}
+@media(max-width:1179px){:root{--hh:min(calc(100svh - 58px),960px)}}
 #app :is(.md-banner,.md-hero,.md-sell-banner,.md-evaluation-banner) :is(.single-picture,.banner-mask,.media-shadow,.banner-video),#app .md-evaluation-banner .banner::after{display:none!important}
 #app :is(.md-banner.standard,.md-hero,.md-sell-banner,.md-evaluation-banner):not(.jp-keep){display:block;height:auto!important;min-height:0!important;padding:0!important;margin:0!important;background:var(--night)}
 #app :is(.md-banner.standard,.md-hero,.md-sell-banner,.md-evaluation-banner) .banner{position:static!important;display:flex!important;flex-direction:column;justify-content:flex-end;width:100%!important;height:auto!important;min-height:var(--hh)!important;padding:0!important;margin:0!important;background:none!important;overflow:visible!important}
@@ -804,7 +805,7 @@ main:has(>.jp-end.own)>.md-cta.layout15{display:none!important}
 #app .md-team.layout10 .agent-position,#app .md-team.layout10 .agent-position *{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;height:auto!important}
 #app .md-evaluation-banner .cover>.main-title,#app .md-sell-banner .media-title{margin:0 0 16px!important}
 }
-@media(max-width:1179px){
+@media(max-width:767px){
 body:is(.listing,.listing-detail) #app .md-header .animation-container{height:54px!important;padding-top:0!important;padding-bottom:0!important;align-items:center}
 body:is(.listing,.listing-detail) #app .md-header :is(.logo,.logo-menu){height:54px!important}
 }
@@ -920,3 +921,5 @@ body:is(.listing,.listing-detail) #app .md-header :is(.logo,.logo-menu){height:5
 .landing-page #app .mg-title h2,.landing-page #app .md-house-listing h2{color:#111!important}
 html:is([data-bar=dark],[data-bar=light]) #app .md-header .header-container{transition-duration:.1s}
 .pop h2,.pop h2 *{font:600 32px/1.1 var(--serif)!important;letter-spacing:-.02em!important;color:#111!important;text-transform:none!important}
+@media(min-width:1000px) and (max-width:1179px){#app .md-sell-banner .agent-info{max-width:100%}#app .md-sell-banner .agent-info .more{flex-direction:column!important;align-items:flex-start!important;gap:0!important}#app .md-sell-banner .agent-info .more .sliver{display:none!important}#app .md-sell-banner .agent-info .more a{margin:0!important}}
+@media(min-width:768px) and (max-width:1020px){#app .search-more-center-container .keyword-search-wrap{position:relative;flex:1 1 0!important;width:auto!important;min-width:0!important}#app .search-more-center-container :is(.keyword-search-input-ai,.keyword-search-placeholder,.keyword-search-content){width:100%!important;min-width:0!important;max-width:100%!important}#app .search-more-center-container .search-detail-tool{flex:none!important}}
