@@ -262,4 +262,6 @@
 #app:has(.jh) .featured-area-div{flex-direction:column!important;height:920px!important}
 #app:has(.jh) .featured-area-item{width:100%!important;height:auto!important;min-height:0!important}
 #app:has(.jh) .featured-area-item .item-title,#app:has(.jh) .featured-area-item .item-title *{font-size:30px!important}
+#app:has(.jh) .featured-area-item .item-bottom{bottom:4px!important}
+#app:has(.jh) .featured-area-item::after{background:linear-gradient(90deg,rgba(14,14,14,.76),rgba(14,14,14,.4) 32%,rgba(14,14,14,0) 64%),linear-gradient(0deg,rgba(14,14,14,.55),rgba(14,14,14,0) 60%)}
 }
