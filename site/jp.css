@@ -869,7 +869,7 @@ body:is(.listing,.listing-detail) #app .md-header :is(.logo,.logo-menu){height:5
 #app .agent-position{opacity:1!important}
 #app .md-sidebar .date,#app .blog-post .date{color:#666!important}
 @media(min-width:1180px){#app .md-header :is(.left-menu,.right-menu):not(:has(>.jpn))>:is(li,.more){animation:jp-late .01s linear 2.5s backwards}}
-@media(min-width:1180px){#app .md-header .right-menu>.more{width:0!important;margin:0!important;padding:0!important;overflow:visible}}
+@media(min-width:1180px){html:not(.jp-ok) #app .md-header .jpn{animation:jp-late .01s linear 2.5s backwards}#app .md-header .right-menu>.more{width:0!important;margin:0!important;padding:0!important;overflow:visible}}
 @keyframes jp-late{from{visibility:hidden;opacity:0}}
 #app #jpt{margin-left:0!important;margin-right:0!important}
 #app :is(.jp-hero,.md-nbr-info,.md-banner,.md-sell-banner,.md-evaluation-banner,.md-hero,.md-agent-contact,.blog-header,.md-content:where(.layout8,.layout6),:where(#jpt) .hero) :is(.appear-down,.appear-up,.appear-left,.appear-right){animation:none!important;transform:none!important;translate:none!important;opacity:1!important;transition:none!important}
@@ -878,3 +878,6 @@ body:is(.listing,.listing-detail) #app .md-header :is(.logo,.logo-menu){height:5
 #app :is(.schedule-title>span,.tab-header>.item){display:inline-block;text-transform:lowercase!important;letter-spacing:0!important;font-family:var(--sans)!important;font-weight:600!important;font-size:17px!important}
 #app :is(.schedule-title>span,.tab-header>.item)::first-letter{text-transform:uppercase}
 #app .list-header span{text-transform:none!important}
+#app .md-nbr-info:not(:has(#jp-guide)) .mg-container{padding-bottom:calc(clamp(44px,4.6vw,76px) + 44px)!important}
+@media(min-width:1000px){#app .md-nbr-info:not(:has(#jp-guide)) .mg-container{padding-bottom:calc(clamp(44px,4.6vw,76px) + 24px)!important}}
+@media(max-width:440px){#app .md-nbr-info:not(:has(#jp-guide)) .mg-container{padding-bottom:calc(clamp(44px,4.6vw,76px) + 68px)!important}}

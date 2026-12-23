@@ -127,6 +127,7 @@ async function start() {
   if (inner && !$('main>.md-hero')) scene(first(), ...choose());
   scan();
   await ready();
+  dispatchEvent(new Event('resize')); root.classList.add('jp-ok');
   const tend = () => { if (inner || home) ending(); if (now.host && !now.host.isConnected) { const h = first(); if (h) watch(h); } phone(); scan(); };
   tend(); fit();
   new MutationObserver(() => { clearTimeout(wait); wait = setTimeout(tend, 250); }).observe($('main') || document.body, { childList: true, subtree: true });
