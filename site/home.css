@@ -251,6 +251,7 @@
 #app .md-testimonial.layout11 .review-subtitle,#app .md-testimonial.layout11 .review-subtitle *{color:#d6d6d6!important}
 
 @media(min-width:561px){.jf-wake{margin-right:92px}}
+@media(min-width:561px) and (max-width:1179px){.jf-nav,.jf-line{margin-right:76px!important}}
 @media(min-aspect-ratio:8/5){.jf-still{object-position:50% 0!important}}
 #app #askA .ask-q{margin:2px 0 0!important}#app #askA .ask-q button{color:#111!important}
 

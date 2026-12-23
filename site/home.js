@@ -48,7 +48,7 @@ function step() {
   G.word.style.transform = 'scale(' + Math.exp(Math.pow(t, 1.5) * 3.1).toFixed(4) + ')';
   const gone = calm || p > .64; G.mask.style.opacity = 1 - clamp((p - .44) / .18, 0, 1); G.mask.style.visibility = G.lift.style.visibility = gone ? 'hidden' : 'visible';
   /* once inside, the photo settles into its own full frame so nothing in it is cut off */
-  const e = ease(.56, .86, p), top = w < 1180 ? 54 : 88, fw = w <= 820 ? w : Math.min(w * .74, (h - top) * 1.5), fh = fw / 1.5, mixs = (a, b) => (a + (b - a) * e).toFixed(1) + 'px', s = G.photo.style;
+  const e = ease(.56, .86, p), top = w < 1180 ? 54 : 88, fw = w <= 820 || h > w ? w : Math.min(w * .74, (h - top) * 1.5), fh = fw / 1.5, mixs = (a, b) => (a + (b - a) * e).toFixed(1) + 'px', s = G.photo.style;
   s.left = mixs(0, w - fw); s.top = mixs(0, top); s.width = mixs(w, fw); s.height = mixs(h, fh);
   G.photo.firstElementChild.style.scale = (1.2 - .2 * Math.min(1, p / .8)).toFixed(4);
   G.room.style.setProperty('--in', ease(.66, .9, p).toFixed(3));
