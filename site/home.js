@@ -4,6 +4,11 @@ const M = BASE + 'home/', small = matchMedia('(max-width:820px)').matches, slim 
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x)), ease = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * t * (t * (t * 6 - 15) + 10); };
 const pics = (list) => list.map((u) => { const i = new Image(); i.decoding = 'async'; i.onerror = () => { i.onerror = null; i.src = spare(u); }; i.src = u; return i; }), all = (a) => a && a.every((x) => x.complete && x.naturalWidth), near = (el, k) => { const r = el.getBoundingClientRect(); return r.top < innerHeight * k && r.bottom > -innerHeight * .4; };
 
+/* pictures written into the page: if one was turned away, ask GitHub for it */
+const retry = (t) => { if (t.dataset.again || !/jsdelivr/.test(t.currentSrc || t.src)) return; t.dataset.again = 1; $$('source', t.parentNode).forEach((s) => { s.srcset = spare(s.srcset); }); t.src = spare(t.src); };
+document.addEventListener('error', (e) => { if (e.target.tagName === 'IMG') retry(e.target); }, true);
+$$('.jh img,.jf img').forEach((t) => { if (t.complete && !t.naturalWidth) retry(t); });
+
 /* ---------- the opening ---------- */
 const hero = $('.jh'), dial = $('.jh-time'), fly = $('.jh-fly'), still = $('.jh-still');
 let n = 1, held = false, reel, pen, t0, last = 0;
