@@ -1,0 +1,128 @@
+<!-- James Page Buy page: the night flight above the home search. Look: site/buy.css. Motion: site/buy.js (loaded by site/jp.js). -->
+<style onload="if(location.pathname=='/listing')try{var s=new URLSearchParams(location.search),c=JSON.parse(s.get('condition')||'{}'),l=c.location||{},k,h=s.get('page')>1;for(k in c)if(k!='location')h=1;for(k in l)if(k!='county'||l[k].length!=3)h=1;s.forEach(function(v,k){/^(listingSource|condition|uiConfig|zoom|page)$|^(utm_|mc_|_|gclid|gbraid|wbraid|fbclid|msclkid)/.test(k)||(h=1)});h&&document.documentElement.classList.add('jb-off')}catch(e){}">/* ---------- Buy page: the night flight above the home search ---------- */
+/* only used if the shared styles don't arrive. Never set --coal here: jp.js looks for it to know that they did */
+:where(:root){--serif:myFont-CrimsonText-SemiBold,Georgia,serif;--sans:myFont-Inter-Medium,system-ui,sans-serif;--pad:clamp(20px,4.5vw,64px);--red:#C8102E}
+/* a visitor who already picked a town or a price goes straight to the homes: .jb-off is set before the page is painted */
+:is(.jb-off,.jb-gone) #app .md-custom-code:has(.jb){display:none!important}
+#app .md-custom-code:has(.jb){margin:0!important;padding:0!important;background:none!important}
+#app .md-custom-code:has(.jb) :is(.mg-container,.custom-code-html-content){width:100%!important;max-width:none!important;margin:0!important;padding:0!important;overflow:visible!important}
+/* the flight goes above the title bar and under the see-through header. Lofty's editor has no .site, so there it sits between the title bar and the search, where its block can be picked and edited */
+.site{--hh:88px}
+html:not(.jb-off) .site #app:has(.jb){display:flex;flex-direction:column}
+html:not(.jb-off) .site #app:has(.jb)>*{order:3;flex:none;width:100%;box-sizing:border-box}
+html:not(.jb-off) .site #app:has(.jb)>.md-content.layout4{order:2}
+html:not(.jb-off) .site #app>.md-custom-code:has(.jb){order:1;margin:calc(-1*var(--hh)) 0 0!important}
+html:not(.jb-off) .site #app:has(.jb)>.md-header{order:0}
+/* the header stands on the picture, see-through, and on anything wider than a phone it stays while the homes scroll */
+html:not([data-bar],.jb-off) .site #app:has(.jb) .md-header .header-container{--hb:rgba(14,14,14,0)}
+html:not([data-bar],.jb-off) .site #app:has(.jb) .md-header .header-container::before{opacity:1}
+html:not(.jb-off) .site #app:has(.jb) .md-header .header-container::before{inset:0 0 -34px;background:linear-gradient(rgba(8,11,22,.62),rgba(8,11,22,.5) 36%,rgba(8,11,22,.24) 68%,rgba(8,11,22,.06) 88%,rgba(8,11,22,0))}
+@media(min-width:768px){html:not(.jb-off) .site #app:has(.jb) .md-header .header-container{position:fixed!important;top:0!important;left:0!important;right:0!important;width:100%!important}}
+
+.jb{--H:clamp(540px,calc(100svh - 167px),1100px);--top:108px;--nav:50px;position:relative;height:var(--H);margin:0;overflow:hidden;overflow:clip;isolation:isolate;background:linear-gradient(#2c2f57,#6a4d63 24%,#a86a55 38%,#b8774f 43%,#3a2f41 44%,#1a1830);color:#fff}
+.jb-still{position:absolute;left:0;top:0;width:100%!important;height:100%!important;max-width:none!important;object-fit:cover;object-position:50% 43%}
+.jb-view{position:absolute;left:0;top:0;width:100%;height:100%;display:block;opacity:0;transition:opacity 1s}
+.jb.on .jb-view{opacity:1}
+.jb-shade{position:absolute;left:0;right:0;bottom:0;height:300px;max-height:58%;pointer-events:none;background:linear-gradient(0deg,rgba(8,11,22,.86),rgba(8,11,22,.66) 24%,rgba(8,11,22,.3) 56%,rgba(8,11,22,0))}
+
+/* the question. Always this text and never a drawn copy of it: two copies can't be kept in line on every phone */
+#app .jb-ask{--em:min(10.37vw,calc((var(--H)*.43 - var(--top) + 3.4vw)/1.96));--base:calc(var(--H)*.43 + 3.4vw - .34*var(--em));position:absolute;left:0;right:0;bottom:calc(var(--H) - var(--base) - .16*var(--em));margin:0!important;padding:0 .028em 0 0!important;text-align:center!important;white-space:nowrap;font:600 var(--em)/.92 var(--serif)!important;letter-spacing:-.028em!important;color:#eceef3!important}
+/* the rows break here instead of with br tags: Lofty drops the space in front of those */
+.jb-ask .b::after{content:"\A";white-space:pre}
+
+/* price, homes and the hour */
+.jb-foot{position:absolute;left:var(--pad);right:var(--pad);bottom:8px}
+#app .jb-hint{position:absolute;left:0;right:0;bottom:calc(var(--nav) + 20px);margin:0!important;padding:0!important;font:600 clamp(18px,1.4vw,22px)/1.3 var(--sans)!important;color:#fff!important}
+.jb-row{display:flex;align-items:center;gap:14px clamp(18px,1.9vw,34px);min-height:72px;padding-bottom:18px}
+#app .jb-price{margin:0!important;font:600 clamp(58px,5vw,88px)/.8 var(--serif)!important;letter-spacing:-.03em!important;color:#fff!important;white-space:nowrap}
+#app .jb-says{margin:0!important;max-width:17em;font:500 16px/22px var(--sans)!important;color:#fff!important}
+#app .jb-says .s{display:none}
+#app .jb-see{display:flex;align-items:center;justify-content:center;flex:none;box-sizing:border-box;min-height:56px;padding:0 26px!important;background:#fff!important;color:#111!important;font:600 17px/1.2 var(--sans)!important;letter-spacing:0!important;text-decoration:none!important;white-space:nowrap;transition:background-color .3s,color .3s}
+#app .jb-see:hover{background:#0e0e0e!important;color:#fff!important}
+.jb-hour{margin-left:auto;text-align:right}
+#app .jb-clock{margin:0!important;font:600 clamp(21px,1.6vw,26px)/1.2 var(--sans)!important;font-variant-numeric:tabular-nums;white-space:nowrap;color:#fff!important}
+#app .jb-look{margin:1px 0 0!important;font:500 15px/21px var(--sans)!important;white-space:nowrap;color:#fff!important}
+#app .jb-go{flex:none;min-height:44px;padding:0 0 3px;border:0;border-radius:0;background:none;box-shadow:inset 0 -2px var(--red);color:#fff;font:600 17px/1.2 var(--sans);white-space:nowrap;cursor:pointer}
+#app .jb-go:hover{box-shadow:inset 0 -44px var(--red)}
+.jb:not(.on) :is(.jb-hour,.jb-go){display:none!important}
+
+/* the seven answers. The line over each one fills while the flight waits there */
+.jb-nav{display:grid;grid-template-columns:repeat(7,minmax(0,1fr)) auto;align-items:start}
+#app .jb-nav :is(a,.jb-t){position:relative;display:block;box-sizing:border-box;width:100%;height:50px;margin:0;padding:0!important;border:0;border-radius:0;background:none;color:#fff!important;font:600 clamp(17px,1.25vw,20px)/50px var(--sans)!important;letter-spacing:0!important;text-align:left;text-decoration:none!important;text-transform:none!important;white-space:nowrap;cursor:pointer}
+.jb-nav :is(a,.jb-t)::before,.jb-t i{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:rgba(255,255,255,.4)}
+.jb-t i{background:var(--red);transform:scaleX(var(--f,0));transform-origin:0 50%}
+.jb-t:is(:hover,[aria-pressed=true])::before{background:#fff}
+.jb-ctl{display:flex}
+#app .jb-ctl :is(button,summary){display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:44px;height:50px;margin:0;padding:0;border:0;border-radius:0;background:none;color:#fff;cursor:pointer;list-style:none}
+#app .jb-ctl summary::-webkit-details-marker{display:none}#app .jb-play[hidden]{display:none!important}
+#app .jb-ctl svg{display:block!important;width:20px;height:20px;fill:currentColor}
+#app .jb-play .b,#app .jb-play[aria-pressed=true] .a{display:none!important}#app .jb-play[aria-pressed=true] .b{display:block!important}
+.jb-about p{position:absolute;right:0;bottom:62px;z-index:2;box-sizing:border-box;width:min(480px,100%);max-height:calc(var(--H) - var(--nav) - var(--hh,88px) - 40px);overflow:auto;margin:0!important;padding:22px 24px!important;background:#fff;color:#111!important;font:500 14.5px/1.55 var(--sans)!important;letter-spacing:0!important}
+.jb :is(a,button,summary):focus-visible{outline:2px solid #fff;outline-offset:3px}
+
+/* the search below: until it fills the window the wheel moves the page, after that it moves the list */
+.jb-high .md-search .search-result-drawer{overflow-y:hidden!important}
+.md-search .search-result-drawer{scrollbar-gutter:stable}
+
+@media(min-width:1180px) and (max-width:1380px){#app .jb-look{display:none}}
+/* tablets: the call bar is along the bottom, so everything stands above it */
+@media(max-width:1179px){
+.jb{--H:clamp(520px,calc(100svh - 172px),1100px);--top:104px}
+#app .jb-look{display:none}
+}
+@media(min-width:768px) and (max-width:999px){
+.jb-row{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;gap:16px 26px;align-items:center}
+.jb-price{grid-area:1/1}.jb-says{grid-area:1/2/2/4}.jb-hour{grid-area:1/4}.jb-see{grid-area:2/1/3/3;justify-self:start}.jb-go{grid-area:2/3;justify-self:start}
+}
+@media(orientation:portrait){
+.jb-still{object-position:50% 45%}
+.jb-ask .b::after{content:none}.jb-ask :is(.a,.c)::after{content:"\A";white-space:pre}
+#app .jb-ask{--em:min(14.47vw,calc((var(--H)*.45 - var(--top) + 4.2vw)/2.88));--base:calc(var(--H)*.45 + 4.2vw - .34*var(--em))}
+}
+@media(max-width:767px){
+.jb{--H:clamp(470px,calc(100svh - 110px - env(safe-area-inset-bottom)),900px);--nav:88px;--top:78px}.site{--hh:54px}
+.jb-foot{bottom:4px}
+.jb-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 24px;align-items:center;min-height:0;padding-bottom:14px}
+.jb-price{grid-area:1/1}.jb-hour{grid-area:1/2;align-self:end}.jb-says{grid-area:2/1/3/3}.jb-see{grid-area:3/1}.jb-go{grid-area:3/2}
+#app .jb-price{font-size:58px!important}
+#app .jb-clock{font-size:20px!important}
+#app .jb-says{max-width:none;margin:2px 0 4px!important;font-size:15px!important;line-height:21px!important}#app .jb-says .l{display:none}#app .jb-says .s{display:inline}
+#app .jb-see{min-height:52px;padding:0 18px!important}
+.jb-nav{grid-template-columns:repeat(4,minmax(0,1fr));column-gap:8px}
+#app .jb-nav :is(a,.jb-t){height:44px;font-size:16px!important;line-height:44px!important}
+.jb-ctl{justify-content:flex-end}#app .jb-ctl :is(button,summary){height:44px;width:40px}
+.jb-about p{bottom:98px;width:100%;padding:18px 20px!important;font-size:14px!important;line-height:21px!important}
+}
+@media(max-width:767px) and (orientation:portrait){
+.jb-still{object-position:50% 42%}
+#app .jb-ask{--em:min(15.74vw,calc((var(--H)*.42 - var(--top) + 8vw)/2.88));--base:calc(var(--H)*.42 + 6.6vw - .34*var(--em))}
+}
+@media(prefers-reduced-motion:reduce){.jb-view{transition:none}}
+/* phones: the Map button used to sit behind the call bar. It stands above it now, and waits until the flight is out of view */
+@media(max-width:767px){
+.listing #app .md-search .search-area{bottom:calc(76px + env(safe-area-inset-bottom))!important;transition:opacity .3s,visibility .3s}
+:is(.jb-seen,html:not(.jb-off,.jp-ok)) #app .md-search .search-area{opacity:0!important;visibility:hidden!important}
+}
+</style>
+<section class="jb" data-ground="over" aria-labelledby="jb-h">
+<picture><source media="(max-width:767px) and (orientation:portrait)" srcset="https://cdn.jsdelivr.net/gh/jamespge-hub/realestate@c466aece7e/site/home/bt.avif"><source media="(orientation:portrait)" srcset="https://cdn.jsdelivr.net/gh/jamespge-hub/realestate@c466aece7e/site/home/bs.avif"><source media="(min-aspect-ratio:19/10)" srcset="https://cdn.jsdelivr.net/gh/jamespge-hub/realestate@c466aece7e/site/home/bx.avif"><img class="jb-still" src="https://cdn.jsdelivr.net/gh/jamespge-hub/realestate@c466aece7e/site/home/bw.avif" alt="Central Oregon at dusk, looking west to Mt. Jefferson and Three Fingered Jack" width="2000" height="952" fetchpriority="high"></picture>
+<canvas class="jb-view" aria-hidden="true"></canvas>
+<span class="jb-shade" aria-hidden="true"></span>
+<h2 id="jb-h" class="jb-ask"><span class="a">Where do you</span> <span class="b">want</span> <span class="c">to</span> <span>wake up?</span></h2>
+<div class="jb-foot">
+<p class="jb-hint">Pick a town and fly there.</p>
+<div class="jb-row" style="visibility:hidden">
+<p class="jb-price"></p><p class="jb-says"></p><a class="jb-see" href="/listing?listingSource=all%20listings&amp;condition=%7B%22location%22%3A%7B%22city%22%3A%5B%22Madras%2C%20OR%22%5D%7D%2C%22listingstatus%22%3A%5B%22Active%22%5D%2C%22propertytype%22%3A%5B%22Single%20Family%20Home%22%2C%22Condo%22%2C%22Townhouse%22%2C%22Mobile%20Home%22%2C%22Manufactured%20Home%22%5D%7D&amp;page=1">See homes in Madras</a>
+<div class="jb-hour"><p class="jb-clock"></p><p class="jb-look"></p></div><button class="jb-go" type="button">Wake up here</button>
+</div>
+<div class="jb-nav" role="group" aria-label="Pick a town"><a href="/listing?listingSource=all%20listings&amp;condition=%7B%22location%22%3A%7B%22city%22%3A%5B%22Madras%2C%20OR%22%5D%7D%2C%22listingstatus%22%3A%5B%22Active%22%5D%2C%22propertytype%22%3A%5B%22Single%20Family%20Home%22%2C%22Condo%22%2C%22Townhouse%22%2C%22Mobile%20Home%22%2C%22Manufactured%20Home%22%5D%7D&amp;page=1">Madras</a>
+<a href="/listing?listingSource=all%20listings&amp;condition=%7B%22location%22%3A%7B%22city%22%3A%5B%22Prineville%2C%20OR%22%5D%7D%2C%22listingstatus%22%3A%5B%22Active%22%5D%2C%22propertytype%22%3A%5B%22Single%20Family%20Home%22%2C%22Condo%22%2C%22Townhouse%22%2C%22Mobile%20Home%22%2C%22Manufactured%20Home%22%5D%7D&amp;page=1">Prineville</a>
+<a href="/listing?listingSource=all%20listings&amp;condition=%7B%22location%22%3A%7B%22city%22%3A%5B%22Redmond%2C%20OR%22%5D%7D%2C%22listingstatus%22%3A%5B%22Active%22%5D%2C%22propertytype%22%3A%5B%22Single%20Family%20Home%22%2C%22Condo%22%2C%22Townhouse%22%2C%22Mobile%20Home%22%2C%22Manufactured%20Home%22%5D%7D&amp;page=1">Redmond</a>
+<a href="/listing?listingSource=all%20listings&amp;condition=%7B%22location%22%3A%7B%22city%22%3A%5B%22Sisters%2C%20OR%22%5D%7D%2C%22listingstatus%22%3A%5B%22Active%22%5D%2C%22propertytype%22%3A%5B%22Single%20Family%20Home%22%2C%22Condo%22%2C%22Townhouse%22%2C%22Mobile%20Home%22%2C%22Manufactured%20Home%22%5D%7D&amp;page=1">Sisters</a>
+<a href="/listing?listingSource=all%20listings&amp;condition=%7B%22location%22%3A%7B%22city%22%3A%5B%22Bend%2C%20OR%22%5D%7D%2C%22listingstatus%22%3A%5B%22Active%22%5D%2C%22propertytype%22%3A%5B%22Single%20Family%20Home%22%2C%22Condo%22%2C%22Townhouse%22%2C%22Mobile%20Home%22%2C%22Manufactured%20Home%22%5D%7D&amp;page=1">Bend</a>
+<a href="/listing?listingSource=all%20listings&amp;condition=%7B%22location%22%3A%7B%22city%22%3A%5B%22Sunriver%2C%20OR%22%5D%7D%2C%22listingstatus%22%3A%5B%22Active%22%5D%2C%22propertytype%22%3A%5B%22Single%20Family%20Home%22%2C%22Condo%22%2C%22Townhouse%22%2C%22Mobile%20Home%22%2C%22Manufactured%20Home%22%5D%7D&amp;page=1">Sunriver</a>
+<a href="/listing?listingSource=all%20listings&amp;condition=%7B%22location%22%3A%7B%22city%22%3A%5B%22La%20Pine%2C%20OR%22%5D%7D%2C%22listingstatus%22%3A%5B%22Active%22%5D%2C%22propertytype%22%3A%5B%22Single%20Family%20Home%22%2C%22Condo%22%2C%22Townhouse%22%2C%22Mobile%20Home%22%2C%22Manufactured%20Home%22%5D%7D&amp;page=1">La Pine</a>
+<div class="jb-ctl"><button class="jb-play" type="button" aria-pressed="false" aria-label="Play the flight"><svg class="a" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 2.5v15l12-7.5z"/></svg><svg class="b" viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 3h3.6v14H4.5zM11.9 3h3.6v14h-3.6z"/></svg></button>
+<details class="jb-about"><summary aria-label="About this flight"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm0 1.8a7.2 7.2 0 1 1 0 14.4 7.2 7.2 0 0 1 0-14.4zM9.1 8.6v6h1.8v-6zm0-3.2v1.9h1.8V5.400z"/></svg></summary><p>Prices are median sale prices of houses, townhomes, condos and manufactured homes, not counting fractional shares, from MLS sales in Oregon Data Share for the months shown. They are deemed reliable but not guaranteed. The ground is real elevation and aerial photography from the U.S. Geological Survey, with mountains drawn 1.9 times their height. The lights follow real streets from the U.S. Census Bureau, weighted by NASA's night images. The sky is the one over Bend on the night of December 22, 2026, with the moon drawn larger. The snow and the traffic are illustrated.</p></details></div></div>
+</div>
+</section>
