@@ -85,7 +85,7 @@ function ending() {
 }
 
 /* the header takes the ink that reads best on whatever is under it */
-const KIND = [['.jp-peak', 'over'], ['.jp-sc', 'over'], ['[data-ground]', ''], ['.jp-dark,.jp-section:has(.jp-faq),.md-footer', 'dark']];
+const KIND = [['.jp-peak', 'over'], ['.jp-sc', 'over'], ['[data-ground]', ''], ['.jp-dark,.jp-section:has(>.jp-faq),.md-testimonial,.md-footer', 'dark']];
 let spots = [], tick = 0;
 function scan() { spots = []; const seen = new Set(); for (const [s, k] of KIND) $$(s).forEach((e) => { if (seen.has(e)) return; seen.add(e); spots.push([e, k || e.dataset.ground]); }); bar(); }
 function bar() {
@@ -99,13 +99,14 @@ let wait; addEventListener('resize', () => { place(); bar(); clearTimeout(wait);
 
 /* Lofty's own page tops wait until its code has finished starting up */
 const ready = () => new Promise((go) => { const t0 = Date.now(), a = $('#app'); (function look() { if ((a && a.__vue_app__) || Date.now() - t0 > 6000) go(); else setTimeout(look, 60); })(); });
-const TOPS = '.md-banner.standard,.md-banner.layout6,.md-hero,.md-sell-banner,.md-evaluation-banner,.md-content.layout8,.md-content.layout6,.md-agent-contact';
+const TOPS = '.md-banner.standard,.md-banner.layout6,.md-sell-banner,.md-evaluation-banner,.md-content.layout8,.md-content.layout6,.md-agent-contact';
 async function start() {
   const [name, word] = choose(), hero = $('main .jp-hero');
   if (hero) scene(hero, name, word);
   scan();
   await ready();
-  const first = $('main>:is(' + TOPS + ')'); if (!hero && first && path !== '/') scene(first, name, word);
+  const film = $('main>.md-hero'), first = $('main>:is(' + TOPS + ')') || $('.md-blog-article.blog-header');
+  if (path !== '/') { if (film) film.classList.add('jp-sc'); else if (!hero && first) scene(first, name, word); }
   ending(); phone(); scan();
   new MutationObserver(() => { clearTimeout(wait); wait = setTimeout(() => { phone(); scan(); }, 250); }).observe($('main') || document.body, { childList: true, subtree: true });
   if (HTMLScriptElement.supports && HTMLScriptElement.supports('speculationrules')) { const s = document.createElement('script'); s.type = 'speculationrules'; s.textContent = JSON.stringify({ prefetch: [{ where: { and: [{ href_matches: '/*' }, { not: { href_matches: '/listing*' } }, { not: { href_matches: '/*\\?*' } }] }, eagerness: 'moderate' }] }); document.head.append(s); }
