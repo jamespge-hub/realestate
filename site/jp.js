@@ -95,7 +95,7 @@ let spots = [], tick = 0;
 const over = (e) => { let t = 1e9; $$('h1,h2,p,a,label,.sub-title', e).forEach((x) => { const b = x.getBoundingClientRect(); if (b.height > 4 && b.width > 4) t = Math.min(t, b.top + scrollY); }); return t; };
 function scan() { spots = []; const seen = new Set(); for (const [s, k] of KIND) $$(s).forEach((e) => { if (seen.has(e)) return; seen.add(e); spots.push([e, k, e.matches('.jp-view') ? words() : e.matches('.jh,.md-hero') ? over(e) : 1e9]); }); bar(); }
 function bar() {
-  tick = 0; const y = innerWidth < 1180 ? 52 : 86; let k = 'light', best = 1e9;
+  tick = 0; const y = innerWidth < 1180 ? (document.body.matches('.listing,.listing-detail') ? 50 : 68) : 86; let k = 'light', best = 1e9;
   for (const [e, v, w] of spots) { const b = e.getBoundingClientRect(), t = b.top + (e.classList.contains('jp-peak') ? b.height * .24 : 0), h = b.bottom - t; if (t <= y && t + h > y && h < best) { best = h; k = v || e.dataset.ground; if (w - scrollY < y + 6) k = 'dark'; } }
   if (!spots.length && document.body.matches('.listing,.detail')) k = 'dark';
   if (root.dataset.bar !== k) root.dataset.bar = k;
