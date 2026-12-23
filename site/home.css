@@ -216,7 +216,7 @@
 /* tablets and phones */
 @media(max-width:999px){
 .jh{--H:clamp(500px,calc(100svh - 172px),860px)}
-.jh-text{display:block;bottom:10px}#app .jh-text p{margin-top:10px!important}.jh-dial{margin:12px 0 0}
+.jh-text{display:block;bottom:10px}#app .jh-text p{margin-top:10px!important;font-size:clamp(15px,4.3vw,20px)!important}.jh-dial{margin:12px 0 0}
 #app .ask{margin:0!important;padding-top:6px!important;background:#0e0e0e!important}#app .ask-c{display:block!important}
 #app .ask-q{margin-top:26px!important;gap:0 26px!important}
 #app .tl-a,#app:has(.jh) .md-cta-tc-sc .cta-container{display:block!important}#app #tlF{margin-top:22px!important}
