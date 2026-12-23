@@ -646,6 +646,13 @@ main:has(#jpt .hero,.jp-hero,.jp-top,.md-banner,.md-hero,.md-sell-banner,.md-eva
 #app .md-testimonial.list-standard .user-name{order:1;height:auto!important;font:600 16px/1.5 var(--sans)!important;color:#111!important;margin:0!important;padding:0!important;border:0!important}
 #app .md-testimonial.list-standard .testimonial-transactionInfo{order:2;height:auto!important;font:500 16px/1.5 var(--sans)!important;letter-spacing:0!important;text-transform:none!important;color:#555!important;margin:0!important;padding:0!important}
 @media(max-width:767px){#app .md-testimonial.list-standard .comment-list{grid-template-columns:1fr!important}}
+#app .md-form.get-more-info-v4 .info-agent{height:auto!important;align-self:flex-start}
+#app .md-form.get-more-info-v4 .agent-headshot{height:auto!important;aspect-ratio:4/5}
+#app .md-form.get-more-info-v4 .info-agent .agent-detail{position:static!important;width:auto!important;height:auto!important;margin:18px 0 0!important;background:none!important}
+#app .md-form.get-more-info-v4 .info-agent .agent-detail :is(p,span,a){color:#111!important;font-family:var(--sans)!important;font-size:16px!important;line-height:1.6!important}
+#app .md-form.get-more-info-v4 .info-agent .agent-detail .name{font:600 clamp(24px,1.9vw,32px)/1.2 var(--serif)!important}
+#app .md-form.get-more-info-v4 .title p{font:600 var(--h2)/1 var(--serif)!important;letter-spacing:-.022em!important;text-transform:lowercase!important;color:#111!important;text-align:left!important;margin:0 0 18px!important}
+#app .md-form.get-more-info-v4 .title p::first-letter{text-transform:uppercase}
 #app .md-form.get-more-info-v4{background:#fff!important;margin:0!important;padding:clamp(40px,4vw,70px) var(--pad) clamp(76px,8.6vw,150px)!important}
 #app .md-form.get-more-info-v4 .form-container{width:100%!important;max-width:none!important;margin:0!important;padding:0!important}
 #app .jpt-feat{background:var(--coal)!important;border:0!important;color:#fff!important;padding:clamp(30px,3.6vw,60px)!important}
@@ -787,6 +794,49 @@ main:has(>.jp-end.own)>.md-cta.layout15{display:none!important}
 #app .md-evaluation-banner .cover>.main-title,#app .md-sell-banner .media-title{margin:0 0 16px!important}
 }
 @media(max-width:1179px){
-body:is(.listing,.detail) #app .md-header .animation-container{height:54px!important;padding-top:0!important;padding-bottom:0!important;align-items:center}
-body:is(.listing,.detail) #app .md-header :is(.logo,.logo-menu){height:54px!important}
+body:is(.listing,.listing-detail) #app .md-header .animation-container{height:54px!important;padding-top:0!important;padding-bottom:0!important;align-items:center}
+body:is(.listing,.listing-detail) #app .md-header :is(.logo,.logo-menu){height:54px!important}
+}
+.listing-detail{--ph:clamp(420px,42vw,760px)}
+.listing-detail #app :is(.md-detail-info,.md-map,.md-property-history,.md-house-listing,.md-search-seo)>.mg-container{width:auto!important;max-width:none!important;margin:0 var(--pad)!important;padding:0!important}
+.listing-detail #app .detail-info-header .pc{display:flex;flex-direction:column}
+.listing-detail #app .detail-info-header .pc>*{order:5}
+.listing-detail #app .detail-info-header .pc>h1.address{order:1;height:auto!important;margin:clamp(10px,1.4vw,26px) 0 0!important}
+.listing-detail #app .detail-info-header .pc>.price-caculator{order:2;height:auto!important;margin:clamp(18px,1.8vw,30px) 0 0!important}
+.listing-detail #app .detail-info-header .pc>.house-status-container{order:3;margin:12px 0 0!important}
+.listing-detail #app .detail-info-header .pc h1 .street{display:block;font:600 clamp(42px,5vw,88px)/.98 var(--serif)!important;letter-spacing:-.026em!important;color:#111!important;text-transform:none!important}
+.listing-detail #app .detail-info-header .pc h1 .city{display:block;font:500 clamp(18px,1.35vw,22px)/1.4 var(--sans)!important;color:#444!important;margin:12px 0 0!important}
+.listing-detail #app .detail-info-header .pc :is(.origin-price,.price-number){font:600 clamp(34px,3vw,52px)/1 var(--serif)!important;letter-spacing:-.022em!important;color:#111!important;height:auto!important}
+.listing-detail #app .detail-info-header .pc :is(.price-container,.caculator-container){height:auto!important}
+.listing-detail #app .detail-info-header .count-logo{display:none!important}
+.listing-detail #app .detail-info-header .count .number{font:600 clamp(26px,2vw,34px)/1.1 var(--serif)!important;color:#111!important}
+.listing-detail #app .detail-info-header .count .house{font:500 15px/1.3 var(--sans)!important;color:#555!important}
+.listing-detail #app .detail-info-header .count{height:auto!important;margin:22px 0 0!important}
+.listing-detail #app #jp-lt{gap:0 clamp(24px,3vw,56px)!important}
+.listing-detail #app #jp-lt a{border:0!important;border-top:1px solid #111!important;background:none!important;box-shadow:none!important;padding:18px 0 20px!important}
+.listing-detail #app #jp-lt b{font:600 clamp(20px,1.5vw,26px)/1.15 var(--serif)!important}
+.listing-detail #app #jp-lt span{font:500 15px/1.45 var(--sans)!important;color:#555!important}
+.listing-detail #app .detail-info-left :is(h2,h3).detail-title{font:600 clamp(30px,3vw,50px)/1.02 var(--serif)!important;letter-spacing:-.022em!important;text-transform:none!important;color:#111!important;height:auto!important}
+.listing-detail #app .detail-info-left p.detail-title{font:600 15px/1.4 var(--sans)!important;letter-spacing:0!important;text-transform:none!important;color:#555!important;height:auto!important}
+.listing-detail #app .detail-info-left :is(.detail-content,.describe-content,.detail-describe) :is(p,span,div){letter-spacing:0!important}
+.listing-detail #app :is(.md-map,.md-property-history,.md-house-listing) .mg-title,.listing-detail #app :is(.md-map,.md-property-history,.md-house-listing) .mg-title *{font:600 clamp(30px,3vw,50px)/1.04 var(--serif)!important;letter-spacing:-.022em!important;text-transform:lowercase!important;text-align:left!important;color:#111!important;height:auto!important}
+.listing-detail #app :is(.md-map,.md-property-history,.md-house-listing) .mg-title{display:block;margin:0 0 18px!important}
+.listing-detail #app :is(.md-map,.md-property-history,.md-house-listing) :is(.mg-title,.mg-title p)::first-letter{text-transform:uppercase}
+.listing-detail #app .md-house-listing .sub-title{font:500 17px/1.5 var(--sans)!important;color:#444!important}
+.listing-detail #app .md-map .tab-header{background:var(--coal)!important}
+.listing-detail #app .md-map .map-container{filter:grayscale(1) contrast(1.04)}
+.listing-detail #app :is(.btn-wrap,.btn-wrap>*,.gotour,.fixed-banner .tour,.booking-tab,.booking-tab *,.booking-date-wrap *,.schedule-appointment,.detail-schedule-container){border-radius:0!important}
+.listing-detail #app :is(.schedule-appointment .btn-wrap>*,.gotour,.fixed-banner .tour){background:#111!important;border-color:#111!important;color:#fff!important;font:600 16px/1.2 var(--sans)!important;letter-spacing:0!important;text-transform:none!important}
+.listing-detail #app .md-mid-banner>.mg-container{width:100%!important;max-width:none!important;margin:0!important;padding:0!important}
+.listing-detail #app .md-mid-banner .container{border-radius:0!important;height:auto!important;padding:clamp(76px,8.6vw,150px) var(--pad)!important}
+.listing-detail #app .md-mid-banner .title,.listing-detail #app .md-mid-banner .title *{font:600 var(--h2)/1 var(--serif)!important;letter-spacing:-.022em!important;height:auto!important}
+.listing-detail #app .md-mid-banner .subtitle{font:500 19px/1.5 var(--sans)!important;margin:14px 0 22px!important;height:auto!important}
+.listing-detail #app .md-mid-banner .gotour{background:#fff!important;color:#111!important;height:56px!important}
+.listing-detail #app .md-mid-banner .gotour *{color:#111!important;font:inherit!important}
+.listing-detail #app .md-search-seo :is(h2,h3,h4,.title){font:600 clamp(20px,1.5vw,26px)/1.2 var(--serif)!important;letter-spacing:-.01em!important;color:#111!important}
+@media(min-width:1180px){
+.listing-detail #app .listing-detail-banner :is(.swiper-pc,.swiper-pc .swiper-wrapper,.swiper-pc .swiper-slide,.swiper-pc .slide-left,.swiper-pc .slide-right){height:var(--ph)!important}
+.listing-detail #app .listing-detail-banner .swiper-pc .slide-right .img-item{height:calc(var(--ph)/2)!important}
+.listing-detail #app .fixed-banner .banner-box{position:relative}
+.listing-detail #app .fixed-banner .banner-box::after{content:"James Page  \2003 541.280.3400";position:absolute;left:50%;top:50%;translate:-50% -50%;font:600 19px/1 var(--sans);color:#111;white-space:pre;pointer-events:none}
 }
