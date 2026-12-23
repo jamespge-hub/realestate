@@ -90,7 +90,7 @@ function ending() {
 }
 
 /* the header takes the ink that reads best on whatever is under it */
-const KIND = [['.jp-peak', 'over'], ['.jp-view', 'over'], ['main>.md-hero', 'over'], ['[data-ground]', ''], ['.jp-dark,.jp-section:has(>.jp-faq),.md-testimonial,.md-footer,#jpt .jpt-faq,#jpf', 'dark']];
+const KIND = [['.jp-peak', 'over'], ['.jp-view', 'over'], ['main>.md-hero', 'over'], ['[data-ground]', ''], ['.jp-dark:not(.jp-end),.jp-section:has(>.jp-faq),.md-testimonial,.md-footer,#jpt .jpt-faq,#jpf', 'dark']];
 let spots = [], tick = 0;
 function scan() { spots = []; const seen = new Set(); for (const [s, k] of KIND) $$(s).forEach((e) => { if (seen.has(e)) return; seen.add(e); spots.push([e, k]); }); bar(); }
 function bar() {
