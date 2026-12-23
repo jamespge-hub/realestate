@@ -25,6 +25,7 @@
 .jh::after{content:"";position:absolute;inset:auto 0 -2px;height:46%;background:linear-gradient(0deg,#0e0e0e,rgba(14,14,14,.78) 42%,rgba(14,14,14,0));pointer-events:none}
 .jh-text{position:absolute;z-index:2;left:var(--pad);right:var(--pad);bottom:42px;display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,560px);column-gap:var(--gut);align-items:end}
 #app .jh-text h1{margin:0!important;max-width:12.5em;font:600 clamp(38px,4vw,70px)/1 var(--serif)!important;letter-spacing:-.022em!important;color:#fff!important;text-wrap:balance}
+#app .jh-text p{margin:16px 0 0!important;padding:0!important;font:500 clamp(17px,1.25vw,20px)/1.4 var(--sans)!important;letter-spacing:0!important;color:#fff!important}
 .jh-dial{display:flex;align-items:center;gap:16px;margin:0 0 98px;font:600 16px/24px var(--sans);color:#fff}
 #app .jh-time{-webkit-appearance:none;appearance:none;flex:1;min-width:0;width:auto;height:44px;margin:0;padding:0;border:0;border-radius:0;box-shadow:none;background:none;cursor:grab}
 #app .jh-time:focus:not(:focus-visible){outline:0}
@@ -215,7 +216,7 @@
 /* tablets and phones */
 @media(max-width:999px){
 .jh{--H:clamp(500px,calc(100svh - 172px),860px)}
-.jh-text{display:block;bottom:10px}.jh-dial{margin:14px 0 0}
+.jh-text{display:block;bottom:10px}#app .jh-text p{margin-top:10px!important}.jh-dial{margin:12px 0 0}
 #app .ask{margin:0!important;padding-top:6px!important;background:#0e0e0e!important}#app .ask-c{display:block!important}
 #app .ask-q{margin-top:26px!important;gap:0 26px!important}
 #app .tl-a,#app:has(.jh) .md-cta-tc-sc .cta-container{display:block!important}#app #tlF{margin-top:22px!important}
