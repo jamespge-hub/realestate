@@ -1,5 +1,5 @@
 <!-- James Page Buy page: the night flight above the home search. Look: site/buy.css. Motion: site/buy.js (loaded by site/jp.js). -->
-<style onload="if(location.pathname=='/listing')new URLSearchParams(location.search).forEach(function(v,k){/^(utm_|mc_|_|gclid|gbraid|wbraid|fbclid|msclkid)/.test(k)||document.documentElement.classList.add('jb-off')})">@@CSS@@</style>
+<style onload="if(location.pathname=='/listing')try{var s=new URLSearchParams(location.search),c=JSON.parse(s.get('condition')||'{}'),l=c.location||{},k,h=s.get('page')>1;for(k in c)if(k!='location')h=1;for(k in l)if(k!='county'||l[k].length!=3)h=1;s.forEach(function(v,k){/^(listingSource|condition|uiConfig|zoom|page)$|^(utm_|mc_|_|gclid|gbraid|wbraid|fbclid|msclkid)/.test(k)||(h=1)});h&&document.documentElement.classList.add('jb-off')}catch(e){}">@@CSS@@</style>
 <section class="jb" data-ground="over" aria-labelledby="jb-h">
 <picture><source media="(max-width:767px) and (orientation:portrait)" srcset="@@B@@home/bt.avif"><source media="(orientation:portrait)" srcset="@@B@@home/bs.avif"><img class="jb-still" src="@@B@@home/bw.avif" alt="Central Oregon at dusk, looking west to Mt. Jefferson and Three Fingered Jack" width="2000" height="952" fetchpriority="high"></picture>
 <canvas class="jb-view" aria-hidden="true"></canvas>
