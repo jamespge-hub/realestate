@@ -86,7 +86,7 @@ body #jp-mbar .m{flex:1.4;border:0;background:var(--coal);color:#fff;box-shadow:
 @media(prefers-reduced-motion:reduce){.jp-sky,.jp-sky i+i,.jp-word span{transition:none!important}}
 
 /* the view starts at the very top of the window, behind the clear header */
-main:has(.jp-hero,.jp-top,.md-banner,.md-hero,.md-sell-banner,.md-evaluation-banner,.md-content.layout8,.md-content.layout6,.md-agent-contact,.md-blog-article) .header-placeholder{display:none!important}
+main:has(#jpt .hero,.jp-hero,.jp-top,.md-banner,.md-hero,.md-sell-banner,.md-evaluation-banner,.md-content.layout8,.md-content.layout6,.md-agent-contact,.md-blog-article) .header-placeholder{display:none!important}
 
 /* the page's own words at the top */
 #app .jp .jp-hero,#app .jp-hero{display:flex;flex-direction:column;justify-content:flex-end;min-height:min(100svh,960px);padding:0!important;background:var(--night)}
@@ -540,3 +540,67 @@ main:has(.jp-hero,.jp-top,.md-banner,.md-hero,.md-sell-banner,.md-evaluation-ban
 #app .md-house .main-title .mg-title::first-letter{text-transform:uppercase}
 #app .md-nbr-form{padding:clamp(76px,8.6vw,150px) var(--pad)!important;margin:0!important;background:#fff!important}
 #app .md-nbr-form .mg-container{width:100%!important;max-width:none!important;margin:0!important;padding:0!important}
+
+/* ---------- Compare Cities ---------- */
+#app #jpt{background:#fff!important;--jps:var(--serif);width:auto;font-family:var(--sans);color:#111}
+#app #jpt>.wrap,#app #jpt :is(.jpt-faq,.cta)>.wrap{box-sizing:border-box;width:100%;max-width:none!important;margin:0!important;padding-left:var(--pad)!important;padding-right:var(--pad)!important}
+#app #jpt .hero{display:flex;flex-direction:column;justify-content:flex-end;min-height:var(--hh);padding:0!important;margin:0;background:var(--night)}
+#app #jpt .hero::after{display:none!important}
+#app #jpt .hero .wrap{box-sizing:border-box;position:static;width:100%;max-width:none!important;margin:0!important;padding:clamp(330px,50svh,520px) var(--pad) clamp(44px,4.6vw,76px)!important}
+#app #jpt .hero .eyebrow{font:600 16px/24px var(--sans)!important;letter-spacing:0!important;text-transform:none!important;color:#fff!important;margin:0 0 14px!important}
+#app #jpt .hero h1.serif{font:600 var(--h1)/.96 var(--serif)!important;letter-spacing:-.026em!important;color:#fff!important;max-width:15em!important;margin:0 0 24px!important;text-wrap:balance}
+#app #jpt .hero .lede{font:500 clamp(17px,1.25vw,20px)/1.55 var(--sans)!important;color:#fff!important;max-width:36em!important;margin:0!important}
+#app #jpt .step{align-items:baseline;gap:.32em;margin:clamp(56px,6vw,104px) 0 20px!important}
+#app #jpt .step h2.serif,#app #jpt .step .num{font:600 clamp(30px,3vw,50px)/1.02 var(--serif)!important;letter-spacing:-.022em!important;color:#111!important}
+#app #jpt .step .num{display:inline;width:auto!important;height:auto!important;background:none!important;border:0!important;flex:none}
+#app #jpt .step .num::after{content:"."}
+#app #jpt .step .num-ok{display:none}
+#app #jpt .panel{background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:0!important}
+#app #jpt :is(.lbl,.f>label,.pay-k,.facts .k,.buys-k){font:600 15px/1.35 var(--sans)!important;letter-spacing:0!important;text-transform:none!important;color:#444!important}
+#app #jpt :is(.mini,.b-live,.bv-tip,.down-hint,.adorn,.more summary .sum,.county,.loan-line,.buys-split){font-size:15px!important;color:#555!important}
+#app #jpt :is(.bv-cur,#jpt-budgetIn){font:600 clamp(60px,7.4vw,124px)/1 var(--serif)!important;letter-spacing:-.035em!important;color:#111!important}
+#app #jpt .bv{align-items:baseline!important;gap:.04em;height:auto!important;margin:6px 0 18px!important}
+#app #jpt #jpt-budgetIn{height:1em!important;field-sizing:content;width:auto;min-width:2.1em;max-width:4.6em;border:0;border-bottom:2px solid var(--red)!important;padding:0!important}
+#app #jpt .bv-suf{font:500 clamp(18px,1.5vw,24px)/1 var(--sans)!important;color:#444!important;margin-left:.6em}
+#app #jpt .buys{background:none!important;border-radius:0!important;padding:0 0 22px!important;margin:0!important;align-items:baseline!important}
+#app #jpt .buys-v{font:600 clamp(60px,7.4vw,124px)/.9 var(--serif)!important;letter-spacing:-.035em!important}
+#app #jpt :is(.hero-count,.card *,.card,.lend-btn,.btn,.ghost,.chip,.seg,.seg-btn,.ctl,.lender,.badge,.pill,.widget-box){border-radius:0!important}
+#app #jpt .hero-count{background:var(--coal)!important;padding:20px 24px!important;margin:0 0 14px!important}
+#app #jpt .hero-count .hc-t{font-size:clamp(18px,1.5vw,24px)!important}
+#app #jpt .hero-count b{font:600 clamp(26px,2.2vw,38px)/1.1 var(--serif)!important}
+#app #jpt .lender{background:none!important;border-top:1px solid #cfcfcf;padding:22px 0 0!important}
+#app #jpt :is(.chip,.ghost,.seg-btn,.lend-btn,.btn){font:600 16px/1.2 var(--sans)!important;letter-spacing:0!important;min-height:46px}
+#app #jpt .cards{gap:clamp(44px,4vw,72px) clamp(24px,3vw,56px)!important;margin:clamp(30px,3vw,56px) 0 0!important}
+#app #jpt .card{background:none!important;border:0!important;border-top:2px solid #111!important;box-shadow:none!important;padding:22px 0 0!important}
+#app #jpt .card.pick{border-top-color:var(--red)!important}
+#app #jpt .card h3{font:600 clamp(32px,2.9vw,50px)/1 var(--serif)!important;letter-spacing:-.022em!important}
+#app #jpt .card .btn,#app #jpt .card a[class*=see],#app #jpt .card .cta-homes{background:#fff!important;color:#111!important}
+#app #jpt .jpt-faq{background:var(--coal)!important;color:#fff!important;padding:clamp(76px,8.6vw,150px) 0!important}
+#app #jpt .jpt-faq-eb{display:none!important}
+#app #jpt .jpt-faq h2{font:600 var(--h2)/1 var(--serif)!important;letter-spacing:-.022em!important;color:#fff!important;margin:0 0 26px!important}
+#app #jpt .jpt-faq details{border:0!important;border-top:1px solid #4a4a4a!important;padding:0!important;margin:0!important;background:none!important}
+#app #jpt .jpt-faq details:last-of-type{border-bottom:1px solid #4a4a4a!important}
+#app #jpt .jpt-faq summary{font:600 clamp(23px,2vw,34px)/1.14 var(--serif)!important;letter-spacing:-.012em!important;color:#fff!important;padding:24px 56px 24px 0!important;cursor:pointer}
+#app #jpt .jpt-faq details p{font:500 clamp(17px,1.2vw,19px)/1.62 var(--sans)!important;color:#fff!important;max-width:44em!important;margin:0 0 26px!important}
+#app #jpt .cta{background:#fff!important;color:#111!important;padding:clamp(76px,8.6vw,150px) 0!important}
+#app #jpt .cta .wrap{display:block!important;padding-top:0!important;padding-bottom:0!important}
+#app #jpt .cta h2{font:600 var(--h2)/1 var(--serif)!important;letter-spacing:-.022em!important;color:#111!important;margin:0 0 16px!important}
+#app #jpt .cta p{font:500 clamp(17px,1.2vw,19px)/1.62 var(--sans)!important;color:#111!important;max-width:44em!important}
+#app #jpt .cta .btn{background:#111!important;color:#fff!important;border:0!important;min-height:56px;padding:0 26px}
+#app #jpt .cta .btn+.btn{background:none!important;color:#111!important;padding:0!important;margin-left:14px;box-shadow:inset 0 -2px var(--red)!important;min-height:44px;align-self:center}
+#app #jpt .foot{padding-top:0!important;padding-bottom:clamp(60px,6vw,110px)!important}
+#app #jpt .foot p{font:500 14px/1.6 var(--sans)!important;color:#555!important;max-width:64em!important}
+@media(min-width:1000px){
+#app #jpt .hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,31%);column-gap:var(--gut);align-content:end}
+#app #jpt .hero .eyebrow{grid-column:1/-1}#app #jpt .hero h1.serif{margin:0!important}
+#app #jpt>.wrap:not(.foot){display:grid;grid-template-columns:minmax(0,5fr) minmax(0,8fr);column-gap:var(--gut);align-items:start}
+#app #jpt>.wrap:not(.foot)>*{grid-column:1/-1;min-width:0}
+#app #jpt>.wrap:not(.foot)>.step{position:relative;grid-column:1;margin-bottom:0!important;padding-top:26px}
+#app #jpt>.wrap:not(.foot)>.step::before{content:"";position:absolute;left:0;top:0;width:calc(100vw - 2*var(--pad));height:1px;background:#111}
+#app #jpt>.wrap:not(.foot)>.step+.panel{grid-column:2;margin:clamp(56px,6vw,104px) 0 0!important;padding-top:31px!important}
+#app #jpt .jpt-faq>.wrap,#app #jpt .cta .cta-text{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,8fr);column-gap:var(--gut);align-items:start}
+#app #jpt .jpt-faq>.wrap>*{grid-column:2}
+#app #jpt .jpt-faq>.wrap>h2{grid-column:1;grid-row:1/span 40;position:sticky;top:124px}
+#app #jpt .cta .cta-btns{margin:22px 0 0 calc((100% - var(--gut))*5/13 + var(--gut))!important}
+}
+#app .md-form.layout13{background:#fff!important}

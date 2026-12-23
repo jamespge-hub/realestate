@@ -85,7 +85,7 @@ function ending() {
 }
 
 /* the header takes the ink that reads best on whatever is under it */
-const KIND = [['.jp-peak', 'over'], ['.jp-sc', 'over'], ['[data-ground]', ''], ['.jp-dark,.jp-section:has(>.jp-faq),.md-testimonial,.md-footer', 'dark']];
+const KIND = [['.jp-peak', 'over'], ['.jp-sc', 'over'], ['[data-ground]', ''], ['.jp-dark,.jp-section:has(>.jp-faq),.md-testimonial,.md-footer,#jpt .jpt-faq', 'dark']];
 let spots = [], tick = 0;
 function scan() { spots = []; const seen = new Set(); for (const [s, k] of KIND) $$(s).forEach((e) => { if (seen.has(e)) return; seen.add(e); spots.push([e, k || e.dataset.ground]); }); bar(); }
 function bar() {
@@ -101,7 +101,7 @@ let wait; addEventListener('resize', () => { place(); bar(); clearTimeout(wait);
 const ready = () => new Promise((go) => { const t0 = Date.now(), a = $('#app'); (function look() { if ((a && a.__vue_app__) || Date.now() - t0 > 6000) go(); else setTimeout(look, 60); })(); });
 const TOPS = '.md-nbr-info,.md-banner.standard,.md-banner.layout6,.md-sell-banner,.md-evaluation-banner,.md-content.layout8,.md-content.layout6,.md-agent-contact';
 async function start() {
-  const [name, word] = choose(), hero = $('main .jp-hero');
+  const [name, word] = choose(), hero = $('main .jp-hero,#jpt .hero');
   if (hero) scene(hero, name, word);
   scan();
   await ready();
