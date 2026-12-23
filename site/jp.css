@@ -630,3 +630,50 @@ main:has(#jpt .hero,.jp-hero,.jp-top,.md-banner,.md-hero,.md-sell-banner,.md-eva
 #app #jpt .md-form.layout13 .submit-content{margin-top:12px!important}
 #app #jpt .md-form.layout13 button.submit{width:auto!important;min-width:260px;height:60px!important;border-radius:0!important;background:#111!important}
 #app #jpt .md-form.layout13 button.submit.submit-disabled{background:#d9d9d9!important;color:#444!important}
+
+/* ---------- blocks written before the shared page style ---------- */
+#app .md-custom-code>.mg-container:has(#jpsa,#jpf,#jpdp,#jpkr,#jpinv){width:100%!important;max-width:none!important;margin:0!important;padding:0!important}
+#app :is(#jpsa,#jpdp,#jpkr,#jpinv){box-sizing:border-box;width:100%!important;max-width:none!important;margin:0!important;padding:clamp(44px,4.4vw,80px) var(--pad)!important;background:#fff!important;color:#111!important;font-family:var(--sans)!important}
+#app #jpinv{padding-bottom:clamp(76px,8.6vw,150px)!important}
+#app :is(#jpsa,#jpdp,#jpkr,#jpinv)>h2{position:relative;font:600 var(--h2)/1 var(--serif)!important;letter-spacing:-.022em!important;color:#111!important;margin:0 0 20px!important;padding:26px 0 0!important;border-top:1px solid #111;text-wrap:balance}
+#app :is(#jpsa,#jpdp,#jpkr,#jpinv) :is(p,li){font:500 clamp(17px,1.2vw,19px)/1.62 var(--sans)!important;color:#111!important;max-width:48em;margin:0 0 20px!important}
+#app :is(#jpsa,#jpdp,#jpkr,#jpinv) li::marker{color:#111}
+#app :is(#jpsa,#jpdp,#jpkr,#jpinv) a{color:#111!important;text-decoration:underline!important;text-decoration-color:var(--red)!important;text-decoration-thickness:2px!important;text-underline-offset:4px;border:0!important}
+#app #jpinv p.s,#app #jpkr p{font-size:14.5px!important;line-height:1.55!important;color:#555!important}
+#app #jpsa .box{background:none!important;border:0!important;border-radius:0!important;padding:0!important;margin:0!important}
+#app #jpsa .box .lbl{font:600 16px/24px var(--sans)!important;letter-spacing:0!important;text-transform:none!important;color:#111!important;margin:0 0 10px!important}
+#app #jpsa .box p:not(.lbl){font:600 clamp(24px,2vw,35px)/1.24 var(--serif)!important;letter-spacing:-.01em!important;margin:0!important}
+#app :is(#jpdp,#jpinv) table{width:100%!important;max-width:none!important;margin:0 0 22px!important;border-collapse:collapse!important;border:0!important;background:none!important}
+#app :is(#jpdp,#jpinv) :is(th,td){border:0!important;border-bottom:1px solid #cfcfcf!important;background:none!important;padding:17px 22px 17px 0!important;font:500 clamp(16px,1.1vw,18px)/1.45 var(--sans)!important;color:#111!important;vertical-align:top}
+#app :is(#jpdp,#jpinv) thead th{font:600 15px/1.4 var(--sans)!important;letter-spacing:0!important;text-transform:none!important;color:#555!important;border-bottom-color:#111!important;vertical-align:bottom}
+#app :is(#jpdp,#jpinv) td:first-child{font-weight:600!important}
+#app #jpkr ul{list-style:none!important;margin:0!important;padding:0!important}
+#app #jpkr li{margin:0!important;max-width:none!important;border-top:1px solid #111}
+#app #jpkr li:last-child{border-bottom:1px solid #111;margin-bottom:22px!important}
+#app #jpkr li a{display:block;padding:20px 0 22px;font:600 clamp(24px,2.1vw,36px)/1.1 var(--serif)!important;letter-spacing:-.016em!important;text-decoration:none!important;transition:translate .55s cubic-bezier(.2,.8,.2,1)}
+#app #jpkr li a:hover{translate:12px}
+@media(min-width:1000px){
+#app :is(#jpsa,#jpdp,#jpkr,#jpinv){display:grid!important;grid-template-columns:minmax(0,5fr) minmax(0,8fr);column-gap:var(--gut);align-items:start}
+#app :is(#jpsa,#jpdp,#jpkr,#jpinv)>*{grid-column:2;min-width:0}
+#app :is(#jpsa,#jpdp,#jpkr,#jpinv)>h2{grid-column:1;grid-row:span 2;border-top:0}
+#app :is(#jpsa,#jpdp,#jpkr,#jpinv)>h2::before{content:"";position:absolute;left:0;top:0;width:calc(100vw - 2*var(--pad));height:1px;background:#111}
+#app :is(#jpsa,#jpdp,#jpkr,#jpinv)>h2+*{margin-top:31px!important}
+#app #jpkr>h2+ul{margin-top:0!important}#app #jpkr li:first-child{border-top-color:transparent}
+#app #jpinv>h2:not(:first-child){margin-top:clamp(52px,5.4vw,92px)!important}
+#app #jpinv>h2:not(:first-child)+*{margin-top:calc(clamp(52px,5.4vw,92px) + 31px)!important}
+}
+/* the seven towns as a line of links into Compare Cities */
+#app #jpf{box-sizing:border-box;width:100%!important;max-width:none!important;margin:0!important;padding:clamp(76px,8.6vw,150px) var(--pad)!important;background:var(--coal)!important;border-radius:0!important;color:#fff!important;font-family:var(--sans)!important}
+#app #jpf .w{display:block!important;width:100%!important;max-width:none!important;margin:0!important;padding:0!important}
+#app #jpf .t{display:block!important;width:auto!important;max-width:none!important}
+#app #jpf .e{display:none!important}
+#app #jpf h2{font:600 var(--h2)/1 var(--serif)!important;letter-spacing:-.022em!important;color:#fff!important;margin:0!important;max-width:none!important;text-wrap:balance}
+#app #jpf .t>p:not(.e){font:500 clamp(17px,1.2vw,19px)/1.62 var(--sans)!important;color:#fff!important;max-width:40em!important;margin:16px 0 0!important}
+#app #jpf .c{display:flex!important;flex-wrap:wrap;gap:0 .46em!important;margin:clamp(30px,3.6vw,60px) 0 0!important;font:600 clamp(40px,6.4vw,112px)/1.02 var(--serif)}
+#app #jpf .c a{font:inherit!important;letter-spacing:-.03em!important;color:#fff!important;background:none!important;border:0!important;border-radius:0!important;padding:0!important;margin:0!important;text-decoration:none!important;transition:opacity .35s}
+@media(hover:hover){#app #jpf .c:hover a:not(:hover){opacity:.36}}
+#app #jpf .b{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;gap:20px!important;width:auto!important;margin:clamp(30px,3.2vw,54px) 0 0!important;padding:0!important}
+#app #jpf .b a{display:inline-flex!important;align-items:center;min-height:56px;padding:0 26px!important;background:#fff!important;color:#111!important;border-radius:0!important;font:600 17px/1.2 var(--sans)!important;letter-spacing:0!important;text-transform:none!important}
+#app #jpf .b span{font:500 16px/1.4 var(--sans)!important;color:#d6d6d6!important}
+@media(min-width:1000px){#app #jpf .t{display:grid!important;grid-template-columns:minmax(0,5fr) minmax(0,8fr);column-gap:var(--gut);align-items:start}#app #jpf .t>p:not(.e){grid-column:2;margin:6px 0 0!important}#app #jpf .c{grid-column:1/-1}}
+#app .jp-table tbody th{font:600 clamp(16px,1.1vw,18px)/1.45 var(--sans);color:#111;border-bottom-color:#cfcfcf}
