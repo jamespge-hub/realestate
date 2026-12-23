@@ -20,6 +20,7 @@ body{-webkit-font-smoothing:antialiased}
 @media(prefers-reduced-motion:reduce){@view-transition{navigation:none}}
 .md-header{background:none!important}
 html[style*=overflow]>body{overflow:visible!important;overflow:clip visible!important}
+@media(max-width:1179px){#app{overflow-x:clip}}
 @media(max-width:1179px){
 #app>.md-header.sticky{position:sticky!important;top:0!important;z-index:300}
 #app>.md-header.sticky .header-container{position:absolute!important;top:0!important;left:0!important;right:0!important;width:100%!important}
