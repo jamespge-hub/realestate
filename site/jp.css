@@ -873,6 +873,6 @@ body:is(.listing,.listing-detail) #app .md-header :is(.logo,.logo-menu){height:5
 #app :is(.jp-hero,.md-nbr-info,.md-banner,.md-sell-banner,.md-evaluation-banner,.md-hero,.md-agent-contact,.blog-header,.md-content:where(.layout8,.layout6),:where(#jpt) .hero) :is(.appear-down,.appear-up,.appear-left,.appear-right){animation:none!important;transform:none!important;translate:none!important;opacity:1!important;transition:none!important}
 #app .house-price,#app .price-number{font-family:var(--serif)!important;font-weight:600!important}
 #app .status-text{font-family:var(--sans)!important;font-weight:500!important}
-#app :is(.schedule-title>span,.tab-header>.item){display:inline-block;text-transform:lowercase!important;letter-spacing:0!important;font:600 17px/1.4 var(--sans)!important}
+#app :is(.schedule-title>span,.tab-header>.item){display:inline-block;text-transform:lowercase!important;letter-spacing:0!important;font-family:var(--sans)!important;font-weight:600!important;font-size:17px!important}
 #app :is(.schedule-title>span,.tab-header>.item)::first-letter{text-transform:uppercase}
 #app .list-header span{text-transform:none!important}
