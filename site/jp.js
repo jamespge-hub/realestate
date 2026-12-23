@@ -36,7 +36,7 @@ function choose() {
 
 /* the view: sky, then the word, then the ground in front of it. It sits behind the page and is as tall as the page top. */
 const pen = document.createElement('canvas').getContext('2d');
-let view, sky, now = {}, ro, host = (u) => u;
+let view, sky, now = {}, ro, via = (u) => u;
 function look(name, w, h) { const k = w / h < .8 ? 't' : 'w', d = DATA[name]; return d && { k, r: d[k], iw: k === 't' ? 900 : 2400, ih: k === 't' ? 1500 : 1200, u: BASE + 'sc/' + name + '-' + k + '-' }; }
 const load = (u) => { const i = new Image(), v = spare(u); i.src = u; return i.decode().then(() => u, () => { if (v === u) return ''; i.src = v; return i.decode().then(() => v, () => ''); }); };
 const box = (h) => (h.matches('.md-banner.layout6,.md-content.layout6') ? $('.site-title', h) : h.matches('.md-agent-contact') ? $('.top-container', h) : h) || h;
@@ -51,7 +51,7 @@ async function scene(host, name, word) {
   await document.fonts.load('600 80px JPC').catch(() => 0);
   const L = place(); if (!L) return;
   const ok = await Promise.all([load(L.u + 'a.avif'), load(L.u + 'm.webp')]); if (!ok[0]) return;
-  if (ok.some((u) => u.includes('raw.github'))) { host = spare; now.u = 0; place(); }
+  if (ok.some((u) => u.includes('raw.github'))) { via = spare; now.u = 0; place(); }
   sky.classList.add('on');
   if (navigator.connection && navigator.connection.saveData) { sky.style.setProperty('--b', 'none'); sky.classList.add('up'); return; }
   await load(L.u + 'b.avif'); requestAnimationFrame(() => requestAnimationFrame(() => sky.classList.add('up')));
@@ -62,7 +62,7 @@ function words() { let t = 1e9; if (now.host) $$('h1,h2,p,a,input,.sub-title,.jp
 function place() {
   if (!sky || !sky.isConnected) return;
   const w = sky.clientWidth, h = sky.clientHeight, L = look(now.name, w, h); if (!L || !w || !h) return;
-  if (now.u !== L.u) { now.u = L.u; for (const k of ['a', 'b']) sky.style.setProperty('--' + k, 'url(' + host(L.u + k + '.avif') + ')'); sky.style.setProperty('--m', 'url(' + host(L.u + 'm.webp') + ')'); }
+  if (now.u !== L.u) { now.u = L.u; for (const k of ['a', 'b']) sky.style.setProperty('--' + k, 'url(' + via(L.u + k + '.avif') + ')'); sky.style.setProperty('--m', 'url(' + via(L.u + 'm.webp') + ')'); }
   const s = Math.max(w / L.iw, h / L.ih), low = Math.max(...L.r) / 1000 * L.ih * s, lift = Math.max(0, Math.min(h * .26, low + 30 - words()));
   sky.style.setProperty('--lift', -lift.toFixed(1) + 'px'); sky.style.setProperty('--g', Math.round((low - lift) / h * 100 - 4) + '%');
   const W = $('.jp-word', sky); if (!now.word) return L;
