@@ -569,7 +569,7 @@ main:has(#jpt .hero,.jp-hero,.jp-top,.md-banner,.md-hero,.md-sell-banner,.md-eva
 #app #jpt .md-form.layout13 .submit-content{margin-top:12px!important}
 #app #jpt .md-form.layout13 button.submit{width:auto!important;min-width:260px;height:60px!important;border-radius:0!important;background:#111!important}
 #app #jpt .md-form.layout13 button.submit.submit-disabled{background:#d9d9d9!important;color:#444!important}
-#app .md-custom-code>.mg-container:has(#jpsa,#jpf,#jpdp,#jpkr,#jpinv){width:100%!important;max-width:none!important;margin:0!important;padding:0!important}
+#app .md-custom-code>.mg-container:has(#jpsa,#jpf,#jpdp,#jpkr,#jpinv,#jpt){width:100%!important;max-width:none!important;margin:0!important;padding:0!important}
 #app :is(#jpsa,#jpdp,#jpkr,#jpinv){box-sizing:border-box;width:100%!important;max-width:none!important;margin:0!important;padding:clamp(44px,4.4vw,80px) var(--pad)!important;background:#fff!important;color:#111!important;font-family:var(--sans)!important}
 #app #jpinv{padding-bottom:clamp(76px,8.6vw,150px)!important}
 #app :is(#jpsa,#jpdp,#jpkr,#jpinv)>h2{position:relative;font:600 var(--h2)/1 var(--serif)!important;letter-spacing:-.022em!important;color:#111!important;margin:0 0 20px!important;padding:26px 0 0!important;border-top:1px solid #111;text-wrap:balance}
@@ -869,7 +869,9 @@ body:is(.listing,.listing-detail) #app .md-header :is(.logo,.logo-menu){height:5
 #app .agent-position{opacity:1!important}
 #app .md-sidebar .date,#app .blog-post .date{color:#666!important}
 @media(min-width:1180px){#app .md-header :is(.left-menu,.right-menu):not(:has(>.jpn))>:is(li,.more){animation:jp-late .01s linear 2.5s backwards}}
-@keyframes jp-late{from{visibility:hidden}}
+@media(min-width:1180px){#app .md-header .right-menu>.more{width:0!important;margin:0!important;padding:0!important;overflow:visible}}
+@keyframes jp-late{from{visibility:hidden;opacity:0}}
+#app #jpt{margin-left:0!important;margin-right:0!important}
 #app :is(.jp-hero,.md-nbr-info,.md-banner,.md-sell-banner,.md-evaluation-banner,.md-hero,.md-agent-contact,.blog-header,.md-content:where(.layout8,.layout6),:where(#jpt) .hero) :is(.appear-down,.appear-up,.appear-left,.appear-right){animation:none!important;transform:none!important;translate:none!important;opacity:1!important;transition:none!important}
 #app .house-price,#app .price-number{font-family:var(--serif)!important;font-weight:600!important}
 #app .status-text{font-family:var(--sans)!important;font-weight:500!important}
