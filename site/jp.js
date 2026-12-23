@@ -114,9 +114,9 @@ function scan() { spots = []; const seen = new Set(); for (const [s, k] of KIND)
 function bar() {
   tick = 0; const wide = innerWidth >= 1180, top = $('.md-header .header-container'), foot = top ? top.getBoundingClientRect().bottom : 0, y = document.body.matches('.listing,.listing-detail') && foot > 8 ? foot + 2 : wide ? 86 : 68; let k = 'light', best = 1e9, on;
   for (const s of spots) { const [e, v] = s, b = e.getBoundingClientRect(), t = b.top + (e.classList.contains('jp-peak') ? b.height * .24 : 0), h = b.bottom - t; if (t <= y && t + h > y && h < best) { best = h; k = v || e.dataset.ground; on = s; } }
-  if (on && /over|sky/.test(k)) { const [e, , w] = on, room = e.matches('.jf') ? $('.jf-room', e) : (e.matches('.jo') || e.matches('.jb') && innerWidth > 767) && e; if ((w && w.isConnected && w.getBoundingClientRect().top < y + 6) || rise(e) < (wide ? 62 : 48) || (room && room.getBoundingClientRect().top < -4)) k = 'dark'; }
+  if (on && /over|sky|clear/.test(k)) { const [e, , w] = on, room = e.matches('.jf') ? $('.jf-room', e) : e.matches('.jo') ? $('.jo-room', e) : e.matches('.jb') && innerWidth > 767 && e; if ((w && w.isConnected && w.getBoundingClientRect().top < y + 6) || rise(e) < (wide ? 62 : 48) || (room && room.getBoundingClientRect().top < -4)) k = 'dark'; }
   if (!spots.length && document.body.matches('.listing,.detail')) k = 'dark';
-  if (root.dataset.bar !== k) { root.dataset.bar = k; const m = $('meta[name=theme-color]'), c = /light|sky/.test(k) ? '#ffffff' : '#0e0e0e'; if (m && m.content !== c) m.content = c; }
+  if (root.dataset.bar !== k) { root.dataset.bar = k; const m = $('meta[name=theme-color]'), c = /light|sky/.test(k) ? '#ffffff' : k === 'clear' ? '#323b49' : '#0e0e0e'; if (m && m.content !== c) m.content = c; }
   /* the header has left (a home's page on a phone): its pinned bar takes over his name */
   if (foot < 8 !== root.hasAttribute('data-gone')) root.toggleAttribute('data-gone', foot < 8);
 }
@@ -176,11 +176,10 @@ async function start() {
   scan();
   await ready();
   root.classList.add('jp-ok'); dispatchEvent(new Event('resize'));
-  const tend = () => { if (inner || home) ending(); if (now.host && !now.host.isConnected) { const h = first(); if (h) watch(h); } phone(); curl(); scan(); give(); };
+  const tend = () => { if (inner || home) ending(); if (now.host && !now.host.isConnected) { const h = first(); if (h) watch(h); } curl(); scan(); give(); };
   tend(); fit();
   new MutationObserver(() => { clearTimeout(wait); wait = setTimeout(tend, 250); }).observe($('main') || document.body, { childList: true, subtree: true });
   if (HTMLScriptElement.supports && HTMLScriptElement.supports('speculationrules')) { const s = document.createElement('script'); s.type = 'speculationrules'; s.textContent = JSON.stringify({ prefetch: [{ where: { and: [{ href_matches: '/*' }, { not: { href_matches: '/listing*' } }, { not: { href_matches: '/*\\?*' } }] }, eagerness: 'moderate' }] }); document.head.append(s); }
 }
-function phone() { const c = $('#jp-mbar .c'); if (c && c.textContent !== 'Call 541.280.3400') c.textContent = 'Call 541.280.3400'; }
 start();
 export { scene, place, fit, scan, bar, load, ready, ending, spare, bring, calm, BASE, DATA, $, $$ };
