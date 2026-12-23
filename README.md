@@ -15,8 +15,10 @@ If a source fails or returns an unlikely number, the last good value stays and G
 
 `site/` holds the shared look of the website, live since December 23, 2026. Lofty loads it from two places in Settings > Tools > Custom Style & Script:
 
-- Style, first line: `@import url(https://cdn.jsdelivr.net/gh/jamespge-hub/realestate@<commit>/site/jp.css);`
+- Style, first line: `@import url(https://cdn.jsdelivr.net/gh/jamespge-hub/realestate@<commit>/site/jp%2Ecss);`
 - Script: `import("https://cdn.jsdelivr.net/gh/jamespge-hub/realestate@<commit>/site/jp.js")`
+
+**Never write a file name that ends in dot css in the Style box, not even in a comment.** Lofty then treats the whole box as a link and prints the code as text at the top of every page. That is why the address says `jp%2Ecss`, which is the same file. Saving either box changes the live website at once, without Publish.
 
 | File | What it does |
 |---|---|
@@ -27,6 +29,15 @@ If a source fails or returns an unlikely number, the last good value stays and G
 | `sc/` | The rendered landscapes behind the page tops |
 | `home/` | The homepage pictures and the flight data |
 
-Both lines point at one fixed commit, so nothing on the website changes until that commit is changed in Lofty. To put the old look back, delete those two pieces of code and publish. The homepage from before is saved in Lofty as the hidden page "Home backup Dec 23 2026".
+Both lines point at one fixed commit, so nothing on the website changes until that commit is changed in Lofty.
+
+To change the look:
+
+1. Edit the files here and commit to `main`.
+2. Open each changed file once at its new jsDelivr address, so the first visitor doesn't wait for it.
+3. Put the first 10 characters of the new commit in both boxes and press Save.
+4. If `home.html` or `home.css` changed, put the new code in the first Embed on the hidden page `/test-page`, publish, look at it, then do the same on Home.
+5. Look at the live site at phone, tablet and computer widths.
+ To put the old look back, delete those two pieces of code and publish. The homepage from before is saved in Lofty as the hidden page "Home backup Dec 23 2026".
 
 The land is U.S. Geological Survey elevation and aerial imagery with the mountains drawn 1.9 times their height. The town lights follow U.S. Census Bureau streets, weighted by NASA night images. The snow, the traffic and the size of the moon are illustrated.
