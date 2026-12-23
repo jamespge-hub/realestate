@@ -1,6 +1,6 @@
 /* jamespagerealtor.com homepage motion: the drone picture, the front door, the low sun and the night flight. Loaded by jp.js when the page has a .jh block. */
 import { $, $$, calm, BASE, scan, bar } from './jp.js';
-const M = BASE + 'home/', small = matchMedia('(max-width:820px)').matches, net = navigator.connection || {}, thin = net.saveData || /2g|3g/.test(net.effectiveType || '');
+const M = BASE + 'home/', small = matchMedia('(max-width:820px)').matches, slim = matchMedia('(max-width:560px)').matches, net = navigator.connection || {}, thin = net.saveData || /2g|3g/.test(net.effectiveType || '');
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x)), ease = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * t * (t * (t * 6 - 15) + 10); };
 const pics = (list) => list.map((u) => { const i = new Image(); i.decoding = 'async'; i.src = u; return i; }), all = (a) => a && a.every((x) => x.complete && x.naturalWidth), near = (el, k) => { const r = el.getBoundingClientRect(); return r.top < innerHeight * k && r.bottom > -innerHeight * .4; };
 
@@ -10,7 +10,7 @@ let n = 1, held = false, reel, pen, t0, last = 0;
 const readN = () => { n = held ? 1 - dial.value / 100 : parseFloat(getComputedStyle(hero).getPropertyValue('--n')) || 0; const b = hero.getBoundingClientRect(), k = n > .42 || -b.top > b.height * .3 ? 'over' : 'sky'; if (hero.dataset.ground !== k) { hero.dataset.ground = k; bar(); } if (!held && document.activeElement !== dial) dial.value = Math.round(100 - n * 100); };
 dial.addEventListener('input', () => { held = true; hero.style.animation = 'none'; hero.style.setProperty('--n', (1 - dial.value / 100).toFixed(3)); readN(); });
 if (!calm && matchMedia('(hover:hover)').matches) hero.addEventListener('pointermove', (e) => { const r = hero.getBoundingClientRect(); hero.style.setProperty('--px', ((e.clientX - r.left) / r.width * 2 - 1).toFixed(3)); hero.style.setProperty('--py', ((e.clientY - r.top) / r.height * 2 - 1).toFixed(3)); });
-const cw = small ? 548 : 1568;
+const cw = slim ? 548 : 1568;
 if ($('.ask')) $('.ask').dataset.ground = 'dark'; if ($('.st')) $('.st').dataset.ground = 'over';
 /* real drone frames, played back and forth */
 function film(now) {
@@ -132,5 +132,5 @@ addEventListener('resize', () => { hang(); onScroll(); });
 door(); if (!G) { let k = 0; const again = setInterval(() => { door(); if (G || ++k > 20) clearInterval(again); if (G) scan(); }, 500); }
 scan(); onScroll(); requestAnimationFrame(tick);
 /* the moving picture waits until the page itself has finished loading */
-const start = () => setTimeout(() => { if (thin) return; const x = small ? '-t.avif' : '.avif'; fly.width = cw; pen = fly.getContext('2d'); reel = pics(['d0', 'd1', 'n0', 'n1'].map((f) => M + f + x)); }, 300);
+const start = () => setTimeout(() => { if (thin) return; const x = slim ? '-t.avif' : '.avif'; fly.width = cw; pen = fly.getContext('2d'); reel = pics(['d0', 'd1', 'n0', 'n1'].map((f) => M + f + x)); }, 300);
 if (document.readyState === 'complete') start(); else addEventListener('load', start);

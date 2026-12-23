@@ -858,3 +858,8 @@ body:is(.listing,.listing-detail) #app .md-header :is(.logo,.logo-menu){height:5
 #app .md-house .main-title .mg-title{width:auto!important;margin:0 0 14px!important}
 #app .md-house .main-title .mg-more{display:inline-block!important;position:static!important;width:auto!important;margin:0 0 22px!important}
 }
+@media(max-width:1179px){
+#app .md-header :is(.left-menu>.menu-item>a,.phone-container,.phone-container *,.phone-wrapper *){color:var(--hi)!important;font-family:var(--sans)!important;font-weight:600!important;letter-spacing:0!important;text-transform:none!important}
+#app .md-header .phone-container .des{font-size:17px!important;white-space:nowrap}
+#app .md-header .left-menu>.menu-item>a{font-size:15px!important}
+}
