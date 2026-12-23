@@ -120,14 +120,20 @@ function mark() {
 }
 /* let people pinch to zoom on a phone, whenever Lofty turns it off again */
 const zoom = () => $$('meta[name=viewport]').forEach((v) => { if (/user-scalable|maximum-scale/.test(v.content)) v.content = 'width=device-width, initial-scale=1'; });
+/* Lofty redraws the header once while it starts and drops the menu that the site-wide script had built; have it built again before the next frame */
+function menu() {
+  const head = $('.md-header'); if (!head) return;
+  let n = 0; const back = () => { if (!$('.jpn', head) && n++ < 30) dispatchEvent(new Event('resize')); };
+  new MutationObserver(back).observe(head, { childList: true, subtree: true }); back();
+}
 async function start() {
-  mark(); zoom(); new MutationObserver(zoom).observe(document.head, { childList: true, subtree: true, attributes: true, attributeFilter: ['content'] });
+  menu(); mark(); zoom(); new MutationObserver(zoom).observe(document.head, { childList: true, subtree: true, attributes: true, attributeFilter: ['content'] });
   const home = $('.jh'), inner = path !== '/' && !home;
   if (home) import(BASE + 'home.js');
   if (inner && !$('main>.md-hero')) scene(first(), ...choose());
   scan();
   await ready();
-  dispatchEvent(new Event('resize')); root.classList.add('jp-ok');
+  root.classList.add('jp-ok'); dispatchEvent(new Event('resize'));
   const tend = () => { if (inner || home) ending(); if (now.host && !now.host.isConnected) { const h = first(); if (h) watch(h); } phone(); scan(); };
   tend(); fit();
   new MutationObserver(() => { clearTimeout(wait); wait = setTimeout(tend, 250); }).observe($('main') || document.body, { childList: true, subtree: true });
