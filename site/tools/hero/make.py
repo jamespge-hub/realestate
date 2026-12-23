@@ -17,15 +17,14 @@ def look(name):
     snow=sm(.42,.72,l);f=G.sat(o,fs)*np.array([.93,1.,.94]);f=f*(.8+.2*sm(.05,.6,l))*lift;n=G.sat(o,.82)*np.array(warm);q=f*(1-snow)+n*snow;q=q**1.08*dark
     c=np.clip(S*(1-land)+q*land,0,1).astype(np.float32);return c,sky,v
 def save(im,f,q):
-    im=(np.clip(im+np.random.default_rng(3).normal(0,.0035,im.shape[:2])[...,None],0,1)*255+.5).astype(np.uint8);Image.fromarray(im).save(OUT+f,quality=q,speed=3,subsampling='4:4:4' if q>62 else '4:2:0');print(f,im.shape[1],im.shape[0],os.path.getsize(OUT+f),flush=True)
+    im=(np.clip(im+np.random.default_rng(3).normal(0,.0035,im.shape[:2])[...,None],0,1)*255+.5).astype(np.uint8);Image.fromarray(im).save(OUT+f,quality=q,speed=3,subsampling='4:2:0');print(f,im.shape[1],im.shape[0],os.path.getsize(OUT+f),flush=True)
 def cut(c,sky,v,x0,w,up,wo):
     # sky carried on upward for `up` source rows, forest melting into the page's black at the bottom
     e=np.linspace(0,1,up)[:,None,None]**1.5;t=sky(np.arange(-up,0,dtype=np.float64)).reshape(up,1,3)*(v[:1].mean()*(1-e)+v[:1,x0:x0+w]*e);p=np.vstack([t.astype(np.float32),c[:,x0:x0+w]])
     hh=round(p.shape[0]*wo/w);p=cv2.resize(p,(wo,hh),interpolation=cv2.INTER_AREA);y=np.linspace(0,1,hh)[:,None,None];return p
-def poly(x0,w,up,n):
-    xs=np.linspace(0,w-1,n);ys=np.interp(xs+x0,np.arange(W),r)+2.6;tot=up+H
-    # keep only the points that matter
-    P=list(zip(xs/w*100,(ys+up)/tot*100));keep=[0]
+TOP0=560  # the photo starts 48 rows above the summit; the sky over it is a gradient in open.css
+def poly(x0,w,n,eps):
+    xs=np.linspace(0,w-1,n);ys=np.interp(xs+x0,np.arange(W),r)+2.6-TOP0;tot=H-TOP0;P=list(zip(xs/w*100,ys/tot*100));keep=[0]
     def rdp(a,b,e):
         (x1,y1),(x2,y2)=P[a],P[b];m=0;k=-1
         for i in range(a+1,b):
@@ -33,10 +32,23 @@ def poly(x0,w,up,n):
             if d>m:m=d;k=i
         if m>e:rdp(a,k,e);rdp(k,b,e)
         else:keep.append(b)
-    rdp(0,n-1,.022);return 'polygon('+','.join('%.4g%% %.5g%%'%P[i] for i in keep)+',100% 100%,0 100%)',len(keep)
+    rdp(0,n-1,eps);return 'polygon('+','.join('%.4g%% %.5g%%'%P[i] for i in keep)+',100% 100%,0 100%)',len(keep)
+def crop(c,x0,w,wo):
+    p=c[TOP0:,x0:x0+w];return cv2.resize(p,(wo,round(p.shape[0]*wo/w)),interpolation=cv2.INTER_AREA)
+def stops(c,sky,v,x0,w,up=1500):
+    # the colour of the sky at some heights, counted in source rows from the summit
+    e=np.linspace(0,1,up)[:,None,None]**1.5;t=sky(np.arange(-up,0)).reshape(up,1,3)*(v[:1].mean()*(1-e)+v[:1,x0:x0+w].mean()*e);out=[]
+    for y in(-1500,-1000,-700,-450,-230,-40,110,240,350,450,540,630,720,810,900,1000):
+        if y<0:col=t[y+up,0]
+        else:
+            m=land[y,x0:x0+w,0]<.01
+            if m.sum()<40:break
+            col=c[max(0,y-6):y+7,x0:x0+w][:,m].mean((0,1))
+        out.append((y-608,'#%02x%02x%02x'%tuple(int(round(q*255)) for q in np.clip(col,0,1))))
+    return out
 if __name__=='__main__':
     n=sys.argv[1] if len(sys.argv)>1 else 'dusk';c,sky,v=look(n);sfx='' if n=='dusk' else 'd'
-    for wo,f,q in((1320,'ht',58),(880,'ht2',56),(1800,'ht3',54)):save(cut(c,sky,v,1290,2300,1500,wo),f+sfx+'.avif',q)
-    for wo,f,q in((2400,'hw',56),(1600,'hw2',56),(3456,'hw3',52)):save(cut(c,sky,v,0,3840,900,wo),f+sfx+'.avif',q)
-    if n=='dusk':
-        a,na=poly(1290,2300,1500,1150);b,nb=poly(0,3840,900,1920);print(na,nb,len(a),len(b));open('poly_t.txt','w').write(a);open('poly_w.txt','w').write(b)
+    for wo,f,q in((1320,'ht',64),(880,'ht2',60),(1800,'ht3',58)):save(crop(c,1290,2300,wo),f+sfx+'.avif',q)
+    for wo,f,q in((2400,'hw',60),(1600,'hw2',58),(3456,'hw3',54)):save(crop(c,0,3840,wo),f+sfx+'.avif',q)
+    a,na=poly(1290,2300,1150,.045);b,nb=poly(0,3840,1920,.045);print('outline points',na,nb,len(a),len(b));open('poly_t.txt','w').write(a);open('poly_w.txt','w').write(b)
+    T=stops(c,sky,v,1290,2300);U=stops(c,sky,v,0,3840);print(T);print(U);import json;json.dump({'t':T,'w':U},open('sky.json','w'))
