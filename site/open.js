@@ -8,13 +8,13 @@ const RAD = Math.PI / 180, E0 = 573, N1 = 4967, VX = 1.9, END = 6.4, CUT = 2.74;
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x)), mix = (a, b, t) => a + (b - a) * t, ease = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * t * (t * (t * 6 - 15) + 10); };
 const see01 = (el, o) => { const s = el.style; s.opacity = o; s.visibility = o < .02 ? 'hidden' : 'visible'; };
 
-/* the three framings: the still picture, the camera, the letters and the look over the valley. Places in UTM km, heights in km, angles in degrees */
+/* the three framings, all as wide as the screen, with sky and clouds to spare above and below: the still picture and the row of its horizon, the camera, the letters and the look over the valley. Places in UTM km, heights in km, angles in degrees */
 const SHOT = {
-  w: { say: 'Central Oregon', w: 2400, h: 1260, f: 2861, y: .48, cam: [585.8, 4897, 3.42, 119.3, -1], word: { e: 630.01, n: 4872.18, h: 2.30, em: 6.1, face: 119.3 }, see: [641, 4869, 2.5, 331, -7], in: [.42, .25], at: [.60, .30] },
-  m: { say: 'Central\nOregon', w: 1500, h: 1700, f: 1905, y: .44, cam: [585.8, 4897, 3.42, 134.0, -1], word: { e: 622.29, n: 4861.80, h: 2.30, em: 9.6, face: 134.0 }, see: [642.6, 4866.2, 2.9, 331.5, -8], in: [.46, .27], at: [.62, .33] },
-  t: { say: 'Central\nOregon', w: 900, h: 2200, hz: 810, f: 1802, y: .45, cam: [585.8, 4897, 3.42, 131.0, -1], word: { e: 624.09, n: 4863.77, h: 2.30, em: 7.1, face: 131.0 }, see: [646, 4860.5, 3.5, 332, -10], in: [.46, .29], at: [.60, .36] }
+  w: { say: 'Central Oregon', w: 2400, h: 2530, hz: 1215, f: 2861, cam: [585.8, 4897, 3.42, 119.3, -1], word: { e: 630.01, n: 4872.18, h: 2.30, em: 6.1, face: 119.3 }, see: [641, 4869, 2.5, 331, -7], in: [.42, .25], at: [.60, .30] },
+  m: { say: 'Central\nOregon', w: 1300, h: 2020, hz: 890, f: 1905, cam: [585.8, 4897, 3.42, 134.0, -1], word: { e: 622.29, n: 4861.80, h: 2.30, em: 9.6, face: 134.0 }, see: [642.6, 4866.2, 2.9, 331.5, -8], in: [.46, .27], at: [.62, .33] },
+  t: { say: 'Central\nOregon', w: 900, h: 2200, hz: 810, f: 1802, cam: [585.8, 4897, 3.42, 131.0, -1], word: { e: 624.09, n: 4863.77, h: 2.30, em: 7.1, face: 131.0 }, see: [646, 4860.5, 3.5, 332, -10], in: [.46, .29], at: [.60, .36] }
 };
-const kind = () => mm('(max-width:600px) and (orientation:portrait),(max-aspect-ratio:13/20)').matches ? 't' : mm('(max-aspect-ratio:31/20)').matches ? 'm' : 'w';
+const kind = () => self.JO_KIND || (mm('(max-width:600px) and (orientation:portrait),(max-aspect-ratio:13/20)').matches ? 't' : mm('(max-aspect-ratio:19/20)').matches ? 'm' : 'w');
 /* a smooth line through [time, ...values] */
 const track = (K) => {
   const n = K.length, M = K.map((k, i) => { if (!i || i === n - 1) return k.map(() => 0); const a = K[i - 1], b = K[i + 1]; return k.map((v, j) => (b[j] - a[j]) / (b[0] - a[0])); });
@@ -57,7 +57,7 @@ const text = q('.jo-text'), dial = q('.jo-time'), shade = q('.jo-shade'), lights
 let F, P, state = 0, u = 0, d = 0, held = false, dawn = 0, extra = 0, raf = 0, near = true, was = 0, lit = 0, free = null, town = -1, hot = -1, told = '', avg = 17, tuned = 0, first = 0, light = null;
 /* on an upright phone the picture hangs from the words, so their real height has to be known. The live picture then stands exactly where the photo does */
 const first1 = q('.jo-still'), rise = () => first1.getBoundingClientRect().top - room.getBoundingClientRect().top;
-function words() { if (!SHOT[kind()].hz) return; const h = text.firstElementChild.getBoundingClientRect().height; if (h > 80) { sec.style.setProperty('--words', h.toFixed(1) + 'px'); if (F) F.lay = ''; } }
+function words() { if (kind() !== 't') return; const h = text.firstElementChild.getBoundingClientRect().height; if (h > 80) { sec.style.setProperty('--words', h.toFixed(1) + 'px'); if (F) F.lay = ''; } }
 /* some visitors get Lofty's cookie notice above the call bar. Whatever has to be tapped stands clear of it until it is answered */
 let ck = 0; function notice() { const e = document.querySelector('.cookie-authority'), b = e && e.getBoundingClientRect(), H = innerHeight, h = b && innerWidth < 1180 && H >= 640 && b.height > 30 && b.height < H * .45 && b.top > H * .4 && b.top < H ? Math.max(0, Math.round(H - b.top - 58)) : 0; if (h !== ck) { ck = h; sec.style.setProperty('--ck', h + 'px'); sec.classList.toggle('ck', h > 0); words(); } }
 setInterval(() => { if (near && !document.hidden) notice(); }, 700);
@@ -67,13 +67,13 @@ see01(lights, 0); see01(tagBox, 0); see01(home, 0);
 const setD = (v) => { d = clamp(v, 0, 1); sec.style.setProperty('--d', d.toFixed(3)); shine(); if (document.activeElement !== dial || !held) dial.value = Math.round(d * 100); };
 dial.addEventListener('input', () => { held = true; d = dial.value / 100; sec.style.setProperty('--d', d.toFixed(3)); if (state === 3 || !F) dawnStill(true); shine(); });
 /* the sunrise in photos, laid over the first one. A phone held upright gets three more in between, each as sharp as its screen, so the light really climbs; other screens get the one at the end, for when the live picture isn't there */
-const layers = [], five = () => !!SHOT[kind()].hz && !thin && !calm; let risen = false, ready5 = false; sec.style.setProperty('--d', '0');
+const layers = [], five = () => kind() === 't' && !thin && !calm; let risen = false, ready5 = false; sec.style.setProperty('--d', '0');
 function layer(name, at, slow) {
   const p = $('picture', q('.jo-stage')).cloneNode(true), i = $('img', p), l = { p, i, at, ok: false }; $$('source', p).forEach((s, n) => { if (at < 1 && n) s.remove(); else s.srcset = s.srcset.replace(/\/on-/g, '/' + name + '-'); });
   i.className = 'jo-still jo-dawn' + (at < 1 ? ' jo-mid' : '') + (slow ? '' : ' set'); i.removeAttribute('fetchpriority'); i.style.opacity = 0; if (at < 1) i.removeAttribute('srcset'); else i.srcset = i.srcset.replace(/\/on-/g, '/' + name + '-'); i.src = at < 1 ? 'data:image/gif;base64,R0lGODlhAQABAAAAACw=' : i.src.replace('/on-', '/' + name + '-'); layers.push(l); layers.sort((a, b) => a.at - b.at); q('.jo-view').before(...layers.map((x) => x.p));
   return new Promise((ok) => { const done = () => (i.decode ? i.decode() : Promise.resolve()).catch(() => 0).then(() => { l.ok = i.naturalWidth > 1; requestAnimationFrame(() => { shine(); ok(l); }); }); if (i.complete && i.naturalWidth) done(); else { i.onload = done; i.addEventListener('error', () => { if (i.dataset.again) ok(l); retry(i); }); } });
 }
-function shine() { let from = 0; const up = SHOT[kind()].hz; layers.forEach((l) => { if (!l.ok || (l.at < 1 && !up)) return; l.i.style.opacity = clamp((d - from) / (l.at - from), 0, 1).toFixed(3); from = l.at; }); }
+function shine() { let from = 0; const up = kind() === 't'; layers.forEach((l) => { if (!l.ok || (l.at < 1 && !up)) return; l.i.style.opacity = clamp((d - from) / (l.at - from), 0, 1).toFixed(3); from = l.at; }); }
 function dawnStill(now) { const l = layers.find((x) => x.at === 1); if (!l) layer('od', 1, !now && !calm); else if (now) l.i.classList.add('set'); else if (!calm) { l.i.classList.remove('set'); shine(); } }
 /* the search in the first view hands its words to the one that already answers them further down */
 q('.jo-ask').addEventListener('submit', (e) => { const f = $('#askF'), i = $('#askI'), v = q('#jo-q').value.trim(); if (!f || !i) return; e.preventDefault(); if (!v) { q('#jo-q').focus(); return; } i.value = v; i.dispatchEvent(new Event('input', { bubbles: true })); f.requestSubmit(); $('.ask').scrollIntoView({ block: 'start' }); });
@@ -199,8 +199,10 @@ function label(o) {
   if (now - rects.at > 250) rects = { at: now, said: q('.jo-say').getBoundingClientRect(), nav: nav.getBoundingClientRect(), off: room.getBoundingClientRect() };
   const { said, off } = rects, top = roof() + 10, foot = rects.nav.top - off.top - 14, st = said.top - off.top, sr = said.right - off.left + 16, B = W / L.length, taken = [];
   const at = (t, k, slack) => { const p = F.where(t.h.e * 1000, t.h.n * 1000, t.h.g * 1000, .05); if (!p || p.hid || !p.on) return null; const x = clamp(p.x - cw * .5, 10, W - cw - 10), y = p.y - L[k] - ch; return p.x > B * k + 8 - slack && p.x < B * (k + 1) - 8 + slack && y > top - slack && p.y < foot + slack && !(x < sr && p.y > st - 6 + slack) ? [x, y, p.x - x] : null; };
-  L.forEach((len, k) => { let t = tags.find((t) => t.on === k + 1), g = t && at(t, k, 26); if (!g) { if (t) { t.on = false; t.b.style.display = 'none'; } t = tags.find((t) => !t.on && !been.has(t.h.i) && (g = at(t, k, 0)) && !taken.some((q) => Math.abs(q[0] - g[0]) < cw + 8 && Math.abs(q[1] - g[1]) < ch + 6)); if (t) { t.on = k + 1; if (!t.b.firstChild.src) t.b.prepend(photo(t.h, wide ? 320 : 260)); t.b.style.display = ''; t.b.style.setProperty('--k', k); } }
-    if (t && g) { taken.push(g); const s = t.b.style; s.transform = 'translate(' + g[0].toFixed(1) + 'px,' + g[1].toFixed(1) + 'px)'; s.setProperty('--l', len + 'px'); s.setProperty('--x', g[2].toFixed(1) + 'px'); } });
+  /* the ones already there keep their place unless they drift into each other; empty places are filled around them */
+  const clash = (g, m) => taken.some((q) => Math.abs(q[0] - g[0]) < cw + m && Math.abs(q[1] - g[1]) < ch + m), kept = L.map((len, k) => { const t = tags.find((t) => t.on === k + 1), g = t && at(t, k, 26); if (t && (!g || clash(g, 0))) { t.on = false; t.b.style.display = 'none'; return 0; } if (t) taken.push(g); return t && [t, g]; });
+  L.forEach((len, k) => { let g = kept[k] && kept[k][1], t = kept[k] && kept[k][0]; if (!t) { t = tags.find((t) => !t.on && !been.has(t.h.i) && (g = at(t, k, 0)) && !clash(g, 8)); if (!t) return; taken.push(g); t.on = k + 1; if (!t.b.firstChild.src) t.b.prepend(photo(t.h, wide ? 320 : 260)); t.b.style.display = ''; t.b.style.setProperty('--k', k); }
+    const s = t.b.style; s.transform = 'translate(' + g[0].toFixed(1) + 'px,' + g[1].toFixed(1) + 'px)'; s.setProperty('--l', len + 'px'); s.setProperty('--x', g[2].toFixed(1) + 'px'); });
 }
 /* until someone opens a home, lights here and there send out a ring */
 let pinged = 0; const pings = calm ? [] : [0, 1, 2].map(() => { const i = document.createElement('i'); i.className = 'jo-ping'; tagBox.append(i); return i; });
@@ -228,7 +230,7 @@ async function begin() {
   try {
     if (!able()) throw 0;
     warm(); await bring('flight.js'); await bring('skies.js'); const K = window.CentralOregonFlight;
-    F = new K(c, { ...FILES, towns: BOX.map((b) => ({ src: GEO + S0 + b[0] + '.avif', box: [b[1], b[2], b[1] + b[3] * 1000, b[2] + b[3] * 1000] })) }, Object.assign({ pixels: small ? (apple ? 1350000 : 950000) : 4200000, samples: small ? 2 : 4, shift: true, hold: touch, frame: (w, h) => { const S = SHOT[kind()]; if (S.hz) { const s = w / S.w; return { f: s * S.f, h: (rise() + S.hz * s) / h }; } return { f: Math.max(w / S.w, h / S.h) * S.f, h: S.y }; } }, self.JO_OPT));
+    F = new K(c, { ...FILES, towns: BOX.map((b) => ({ src: GEO + S0 + b[0] + '.avif', box: [b[1], b[2], b[1] + b[3] * 1000, b[2] + b[3] * 1000] })) }, Object.assign({ pixels: small ? (apple ? 1350000 : 950000) : 4200000, samples: small ? 2 : 4, shift: true, hold: true, frame: (w, h) => { const S = SHOT[kind()], s = w / S.w; return { f: s * S.f, h: (rise() + S.hz * s) / h }; } }, self.JO_OPT));
     /* a computer starts at half of what it may draw and climbs from there while it holds 60 pictures a second */
     if (!small && !self.JO_OPT) F.scale = .71;
     F.auto = false; F.show = 99; const me = F; c.addEventListener('webglcontextlost', (e) => { e.preventDefault(); if (F !== me) return; if (document.hidden) { state = 5; F.ready = false; } else if (state === 2) flat(); });
@@ -238,7 +240,7 @@ async function begin() {
     find({ pageSize: 1 }).then((l) => { if (l[0]) enter(l[0]); }).catch(() => 0);
     /* one frame behind the still picture first, so the hand over is not where the work happens */
     plan(); F.cam0 = 0; F.view = (dt) => eng(last = camera(u, dt)); if (risen) d = 1; was = 0; set(u); F.draw(performance.now()); set(u);
-    if (!self.JO_OPT && await gauge() > 150) throw 0;
+    if (!self.JO_OPT) { const t = await gauge(); if (t > 150) throw 0; if (t > 12) F.scale *= .8; }
     await new Promise((ok) => requestAnimationFrame(ok)); if (state !== 1) return; state = 2; clearTimeout(wait);
     const at = () => { if (state !== 2 || first) return; const r = sec.getBoundingClientRect(); if (!html.classList.contains('jo-tall') && r.bottom < innerHeight * .4) return; if (-r.top > room.clientHeight * 1.24) { u = END; lit = 1; there = 1; } first = performance.now(); F.t0 = first / 1000 + .6; tall(true); sec.classList.add('on'); scan(); removeEventListener('scroll', at); }; at(); if (!first) addEventListener('scroll', at, { passive: true }); wake();
     if (self.JOT) self.JOT({ F, set: (t, D, L) => { u = t; v = 0; if (D !== undefined) { held = true; setD(D); } if (L !== undefined) lit = L; }, get: () => ({ u, v, d, lit, town, free, cam: last, clock: F.clock, tags: tags.filter((t) => t.on).length, lights: LIT.length, mine, scale: F.scale, avg, been: been.size, state }), visit, open2, leave, next, example, frame, stay: (x) => { stay = x; } });
@@ -259,12 +261,12 @@ function set(t) {
   F.dip = low ? .08 : 0; if (F.word) F.word.up = low ? 1 : 0; F.street = low || !DAY ? 1 : .10; F.lamps = low || !DAY ? 1 : Math.pow(.10 + .42 * k1, 1.6); G.gain = low ? 0 : 1.1 + 1.7 * by; G.wave = [62, 87.3, 1 + 104 * Math.pow(clamp(lit, 0, 1), 1.7), 7];
   const l = light, vis = l && free && free.home ? 1 : 0, g0 = vis ? l : mine, k0 = vis ? ease(.35, 1, free.t) : ease(4.7, 5.3, t); G.pick[3] = vis; F.glow = g0 && !low ? [g0.e - E0, N1 - g0.n, .05, k0 * 1.5] : [0, 0, 1, 0];
 }
-/* a device that can't keep up gets a smaller picture; one that has only been told to save power keeps its sharpness */
+/* smooth while it moves, sharp when it rests: a device that can't hold 60 pictures a second gets a smaller one while things move; one that has only been told to save power keeps its sharpness */
 let slow = 0, sharp = 1, most = 1, saving = false, sized = '', fresh = 0, dWas = -1;
 function pace(now) {
   if (slow) { if (avg > slow * .88) { F.scale = sharp; saving = true; } else most = Math.min(most, sharp * .92); slow = 0; tuned = now; }
-  else if (avg > (saving ? 50 : 25) && F.scale > .5) { slow = avg; sharp = F.scale; F.scale *= .8; tuned = now; }
-  else if (avg < 18 && F.scale * 1.1 <= most && now - tuned > 5000 && now - busy > 500) { F.scale *= 1.1; tuned = now; }
+  else if (avg > (saving ? 50 : 20) && F.scale > .5) { slow = avg; sharp = F.scale; F.scale *= .8; tuned = now; }
+  else if (avg < 17.6 && F.scale * 1.1 <= most && now - tuned > 1800 && now - busy > 300) { F.scale *= 1.1; tuned = now; }
 }
 /* 60 pictures a second are plenty on a 120 hertz screen, and 30 on a phone that nobody has touched for a while */
 let busy = 0, moved = 0; ['pointermove', 'pointerdown', 'touchmove', 'keydown', 'scroll'].forEach((e) => addEventListener(e, () => { busy = performance.now(); if (e === 'scroll') moved = busy; }, { passive: true }));
@@ -276,12 +278,12 @@ function fly(s, dt, now) {
   let go = aim = stay !== null ? stay : s < .08 ? 0 : s < 1.24 || !there || (now - there < 2600 && moved < there + 300) ? HOMES : END; if (free && go !== HOMES) { leave(1); go = aim = HOMES; } const far = go - u, top = far < 0 ? 2.3 : pacing(u) * (1 + .9 * clamp((s - .35) / 1.2, 0, 1)), want = clamp(far * 3, -top, top);
   v += (want - v) * (1 - Math.exp(-dt * 5)); u += v * dt; if (Math.abs(far) < .002 && Math.abs(v) < .02) { u = go; v = 0; } else busy = now;
 }
-/* standing still. At the start an upright phone shows its photos and nothing is drawn at all. Anywhere else on a touch screen the picture is drawn once at the screen's own sharpness and then left alone, which is kinder to the battery too. Its clock stops meanwhile, so nothing jumps when it moves again */
-const FULL = small ? (apple ? 3500000 : 2300000) : 5200000; let settled = 0, crisp = 0, kept2 = null;
-const photos = () => !F.opt.keep && ready5 && u === 0 && v === 0 && !!SHOT[kind()].hz;
+/* standing still. At the start an upright phone shows its photos and nothing is drawn at all. Anywhere else on a touch screen, and on every screen once the lights are there, the picture is drawn once at the screen's own sharpness and then left alone, which is kinder to the battery too. Its clock stops meanwhile, so nothing jumps when it moves again */
+const FULL = small ? (apple ? 3500000 : 2300000) : 6200000; let settled = 0, crisp = 0, kept2 = null;
+const photos = () => !F.opt.keep && ready5 && u === 0 && v === 0 && kind() === 't';
 function soften(now) { settled = 0; if (!crisp) return; F.t0 += (now - crisp) / 1000; crisp = 0; F.opt.pixels = kept2.p; F.opt.samples = kept2.s; F.scale = kept2.k; }
 function sharpen(now, moves) {
-  if (moves || !touch || F.opt.keep) { soften(now); return false; } if (crisp) return true; settled = settled || now; if (now - settled < 260) return false;
+  if (moves || !(touch || u > 3) || F.opt.keep) { soften(now); return false; } if (crisp) return true; settled = settled || now; if (now - settled < 260) return false;
   kept2 = { p: F.opt.pixels, s: F.opt.samples, k: F.scale }; F.opt.pixels = Math.max(FULL, F.opt.pixels); F.opt.samples = Math.min(2, F.opt.samples); F.scale = 1; crisp = now; F.draw(now); return true;
 }
 function frame(now) {
