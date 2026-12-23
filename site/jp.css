@@ -926,3 +926,7 @@ html:is([data-bar=dark],[data-bar=light]) #app .md-header .header-container{tran
 @media(min-width:768px) and (max-width:1020px){#app .search-more-center-container .keyword-search-wrap{position:relative;flex:1 1 0!important;width:auto!important;min-width:0!important}#app .search-more-center-container :is(.keyword-search-input-ai,.keyword-search-placeholder,.keyword-search-content){width:100%!important;min-width:0!important;max-width:100%!important}#app .search-more-center-container .search-detail-tool{flex:none!important}}
 @media(min-width:1000px){#app .md-agent-contact.layout4 .contact-wrap{padding-right:78px!important}#app .md-agent-contact.layout4 .contact-wrap .contact{align-items:flex-start!important}}
 @media(min-width:1000px){#app .jp-hero .jp-wrap,#app #jpt .hero .wrap,#app .md-nbr-info .mg-container,#app :is(.md-sell-banner .media-content,.md-evaluation-banner .cover,.x.y.z){padding-right:calc(var(--pad) + 62px)!important}}
+#app .md-nbr-form .info-right>.mg-title{height:auto!important;margin:0 0 30px!important;padding:0!important;font:600 var(--h2)/1.04 var(--serif)!important;letter-spacing:-.022em!important;text-transform:lowercase!important;text-align:left!important;color:#111!important}
+#app .md-nbr-form .info-right>.mg-title::first-letter{text-transform:uppercase}
+#app .md-nbr-form button.submit{text-transform:lowercase!important}
+#app .md-nbr-form button.submit::first-letter{text-transform:uppercase}
