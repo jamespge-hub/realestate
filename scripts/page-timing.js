@@ -16,5 +16,5 @@ var R=[
 [/In November 2026, homes that sold had been on the market a median of 45 days in Bend and 132 in Sunriver\./,S+h.bend+C+' and '+h[slow]+' in '+T[slow].name+'.'],
 [/Oregon Data Share through Flexmls, (residential sales, )?(November 2026, )?pulled December 7, 2026/,'Oregon Data Share MLS sales, '+Q+', updated '+U]];
 document.querySelectorAll('main p,main td').forEach(function(e){var w=document.createTreeWalker(e,4),n;while(n=w.nextNode()){if(D.get(n)===n.data)continue;var v=R.reduce(function(s,r){return s.replace(r[0],r[1])},n.data);if(v!==n.data){n.data=v;D.set(n,v)}}});
-var o=document.getElementById('mpt');if(o&&!o.dataset.jp){o.dataset.jp=1;[].forEach.call(o.options,function(z){for(var k in T)if(T[k].name===z.text)z.value=Math.max(h[k]-45,14)})}}
+var o=document.getElementById('mpt');if(o&&!o.dataset.jp){o.dataset.jp=1;[].forEach.call(o.options,function(z){for(var k in T)if(T[k].name===z.text)z.value=Math.max(h[k]-45,14)});o.dispatchEvent(new Event('change'))}}
 fetch('https://raw.githubusercontent.com/jamespge-hub/realestate/main/data/market.json',{cache:'no-cache'}).then(function(r){return r.json()}).then(function(m){var q;function run(){q=0;go(m)}run();new MutationObserver(function(){if(!q)q=setTimeout(run,150)}).observe(document.body,{childList:true,subtree:true})}).catch(function(){})})();
