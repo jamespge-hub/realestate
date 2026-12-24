@@ -59,12 +59,19 @@ if (ANSWER && fromHome) until(() => $$('main p,main h2').find((e) => ANSWER.test
 /* ---------- search results: Back returns to the same home on a phone ---------- */
 if (path === '/listing') {
   const cond = () => new URLSearchParams(location.search).get('condition') || '';
-  addEventListener('click', (e) => { if (phone() && e.target.closest && e.target.closest('.house a[href*="listing-detail"]')) keep('jpBack', { k: cond(), y: Math.round(scrollY) }); }, true);
-  const nav = performance.getEntriesByType('navigation')[0], s = kept('jpBack'); keep('jpBack');
-  if (s && phone() && nav && nav.type === 'back_forward' && s.y > 200) {
+  const back = (s) => {
     let n = 0, hit = 0, stop = false; const halt = () => { stop = true; }; addEventListener('touchstart', halt, { once: true, passive: true }); addEventListener('wheel', halt, { once: true, passive: true });
     const t = setInterval(() => { if (cond() === s.k && root.scrollHeight > s.y + innerHeight) { if (Math.abs(scrollY - s.y) > 3) scrollTo({ top: s.y, behavior: 'instant' }); else hit++; } if (stop || hit > 8 || ++n > 100) clearInterval(t); }, 100);
-  }
+  };
+  /* on a phone the listing opens in a frame over this page, so Back can close it with no reload: wait for the address to leave and come back */
+  let wait = 0;
+  addEventListener('click', (e) => {
+    if (!phone() || !e.target.closest || !e.target.closest('.house a[href*="listing-detail"]')) return;
+    const s = { k: cond(), y: Math.round(scrollY) }; keep('jpBack', s); clearInterval(wait); let away = false, n = 0;
+    wait = setInterval(() => { const here = location.pathname === '/listing'; if (!here) away = true; else if (away) { clearInterval(wait); keep('jpBack'); if (s.y > 200) back(s); } else if (++n > 50) clearInterval(wait); }, 100);
+  }, true);
+  const nav = performance.getEntriesByType('navigation')[0], s = kept('jpBack'); keep('jpBack');
+  if (s && phone() && nav && nav.type === 'back_forward' && s.y > 200) back(s);
   /* the count under this sentence has land and homes with an offer in it */
   part(() => { const w = document.createTreeWalker($('main') || document.body, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) if (n.nodeValue.includes('You can search every active listing in Central Oregon right here.')) n.nodeValue = n.nodeValue.replace('You can search every active listing in Central Oregon right here.', 'Homes and land across Central Oregon, including places that already have an offer.'); });
 }
@@ -121,6 +128,13 @@ part(() => {
   const n = document.createElement('p'); n.className = 'jp-lost'; n.innerHTML = '<a href="/listing">Search Homes</a><a href="/tools">Tools</a><a href="/contact">Contact</a>'; b.after(n);
 });
 
+/* on a phone the answer lands under the bottom bar, so the page moves to it */
+if (path === '/') addEventListener('submit', (e) => {
+  const A = e.target && e.target.id === 'askF' && $('#askA'); if (!A) return; let t = 0;
+  const go = () => { const r = A.getBoundingClientRect(); if (A.textContent.trim() && r.bottom > innerHeight - 80 && r.top > 170) scrollTo({ top: scrollY + r.top - 160, behavior: calm ? 'instant' : 'smooth' }); };
+  const w = new MutationObserver(() => { clearTimeout(t); t = setTimeout(go, 120); }); w.observe(A, { childList: true, subtree: true, characterData: true }); setTimeout(() => w.disconnect(), 6000);
+}, true);
+
 /* ---------- the homepage's question box: snow and wildfire have their own answers, and "how much" is a price question only when it's about a price ---------- */
 if (path === '/') addEventListener('submit', (e) => {
   if (!e.target || e.target.id !== 'askF') return; const i = $('#askI'), A = $('#askA'); if (!i || !A) return;
@@ -130,7 +144,7 @@ if (path === '/') addEventListener('submit', (e) => {
   };
   if (/\bsnow(s|y|ing|fall)?\b/.test(l) && !/bird|mobile|remov|plow|load|shoe/.test(l)) return say('How much snow does Bend get in a year?', 'About 22 inches. Bend averages 21.6 inches of snow a year, based on NOAA climate normals for 1991 to 2020, and most of it falls from December through February.', '/blog/how-much-snow-bend-oregon', 'See the other towns too');
   if (/\b(wild ?fires?|fire (risk|danger|season|zone|map))\b/.test(l) && !/insur|cover|premium|fair plan|defensible|station/.test(l)) return say('Do I need to think about wildfire here?', 'Yes, and it depends on the lot. Get an insurance quote on the exact address before your inspection period ends, because wildfire risk can change the price. Oregon requires every homeowners policy to include wildfire coverage.', '/wildfire-and-home-insurance-central-oregon', 'Read about wildfire and insurance');
-  if (/how much/.test(l) && !/cost|price|home|house|condo|land|lot\b|acre|sell|sold|median|average|worth|afford|expensive|cheap|pay|down|rent|tax|insur|market|are |is /.test(l)) { i.value = q.replace(/how much/i, '').trim(); setTimeout(() => { i.value = q; }, 0); }
+  if (/how much/.test(l) && !/cost|price|home|house|condo|\bland\b|\blots?\b|acre|sell|sold|median|average|worth|afford|expensive|cheap|pay|down|rent|tax|insur|market|are |is /.test(l)) { i.value = q.replace(/how much/i, '').trim(); setTimeout(() => { i.value = q; }, 0); }
 }, true);
 
 const tend = () => every.forEach((f) => { try { f(); } catch (e) { /* the page keeps Lofty's own version of this part */ } });
