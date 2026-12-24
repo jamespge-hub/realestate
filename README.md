@@ -91,7 +91,7 @@ The land is U.S. Geological Survey elevation and aerial imagery with the mountai
 
 **A home's card on the map** (`show()` in `open.js`) links to the home, to the address tool with the address filled in (`/check-an-address-central-oregon#a=...`, only when there is a house number) and to Ask James. The address tool scrolls to its answer when nobody typed (`ANSWER` in `pages.js`).
 
-**Back to map.** A link on a home's card saves the spot in `sessionStorage` (`jpSpot`: the home, the view before it, the town, the time of day). `pages.js` shows "Back to map" on a home's page and above the address report while it exists. The homepage opens there again (`RET` and `retake()` in `open.js`) when it is reached with `#map` or with the browser's Back, and forgets it on any other visit.
+**Back to map.** A home's page and the two tools open in a layer on top of the map (`lay()` and `lift()` in `open.js`, `.jo-over` in `open.css`), so the map never unloads: going back takes no loading and no paid map load. The address bar shows the page's own address. Links to other pages take over the whole window. The spot is also saved in `sessionStorage` (`jpSpot`). It is only needed when the page really was left, for example after a refresh: `pages.js` then shows its own "Back to map" strip, and the homepage opens at that home again (`RET`, `retake()`) when reached by that strip or the browser's Back.
 
 **The date 06/11/2024 in the MLS notice** is Lofty's own record for Oregon Datashare (`page.mlsOrgs[0].date`). It isn't in this repo.
 
