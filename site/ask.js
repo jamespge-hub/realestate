@@ -34,6 +34,8 @@ export function open(home, el) {
   if (!box) build(); if (box.open) return; from = el || document.activeElement; about = home || '';
   if (form.isConnected && form.hidden) { form.hidden = false; $('.s', box).hidden = false; $('#jpaH').textContent = 'What can I help with?'; }
   const q = $('#jpaQ'); if (q && (!q.value || q.dataset.own)) { q.value = home ? 'I have a question about ' + home + '. ' : ''; q.dataset.own = '1'; q.oninput = () => { delete q.dataset.own; }; }
+  /* the browser itself asks for the terms box, so Follow Up Boss isn't told about a message that wasn't sent. Visitors who are signed in agreed before */
+  const T = $('#jpaT'); if (T) T.required = !root.hasAttribute('data-lead-logged-in');
   box.showModal(); if (q) { q.focus(); q.setSelectionRange(q.value.length, q.value.length); }
 }
 addEventListener('click', (e) => { const a = e.target.closest && e.target.closest('[data-ask]'); if (!a || e.metaKey || e.ctrlKey || (touch.matches && /^sms:/.test(a.getAttribute('href') || ''))) return; e.preventDefault(); open(a.dataset.ask, a); }, true);
