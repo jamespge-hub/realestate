@@ -1073,7 +1073,7 @@ html body{--g-btn-background:#111!important;--g-btn-color:#fff!important}
 #app .booking-tab .tab-item.active{background:#111!important;border-color:#111!important;color:#fff!important}
 #app .date.selected{background:#111!important;border-color:#111!important}#app .date.selected *{color:#fff!important}
 /* one link: black with the red line */
-:is(.md-dsar,.md-privacy,.md-privacy-terms,.privacy-terms,.site .privacy-content,.attom-desc,.pop-sign-log .disclaimer-content,.pop-sign-log .sign-in) a,.empty-option-list :is(li:not(:has(.reset-filter)),.reset-filter){color:#111!important;text-decoration:none!important;box-shadow:inset 0 -1.5px var(--red)}
+:is(.md-dsar,.md-privacy-terms p,.md-privacy-terms li,.attom-desc,.pop-sign-log .disclaimer-content,.pop-sign-log .sign-in) a,.empty-option-list :is(li:not(:has(.reset-filter)),.reset-filter){color:#111!important;text-decoration:none!important;box-shadow:inset 0 -1.5px var(--red)}
 .empty-option-list li{width:max-content;max-width:100%;list-style:none;margin:0 auto 12px!important}
 .search-empty-status .des{font:600 clamp(26px,2vw,32px)/1.2 var(--serif)!important;color:#111!important}
 .search-empty-status>img{filter:grayscale(1)}
@@ -1094,6 +1094,7 @@ main :is(.page,.thumb,.img-container,.container-wrap,.md-testimonial .even,.md-t
 #app .jp-wrap:has(>.jp-bartitle) .jp-btn{background:#fff!important;color:#111!important;min-height:44px!important;height:44px!important;padding:0 18px!important;font-size:15px!important;margin:0!important;white-space:nowrap}
 main:has(.jp-bartitle) .search-result-header{position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 @media(max-width:999px){#app .jp-paper .jp-wrap:has(.jp-bartitle){grid-template-columns:1fr;gap:10px}#app .jp-bartitle{font-size:24px}#app .jp-wrap:has(>.jp-bartitle) .jp-btn{width:max-content}}
+#app .jp-plain{background:none!important}
 /* Lofty's page about James */
 main:has(.jp-plain) .md-agent-banner .banner-comp,main:has(.jp-plain) .md-agent-banner :is(.agent-name,.agent-info){display:none!important}
 .md-agent-banner.standard,.md-agent-banner .info-content{background:#fff!important;padding:0!important;height:auto!important;margin:0!important}
@@ -1107,7 +1108,7 @@ main:has(.jp-plain) .md-agent-banner .banner-comp,main:has(.jp-plain) .md-agent-
 .md-agent-banner .md-agent-contact.standard{background:none!important;padding:clamp(40px,4vw,64px) 0!important;margin:0!important}
 .md-agent-banner .md-agent-contact.standard>.mg-container{padding:0!important}
 .md-agent-banner .agent-contact-content{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;width:auto!important;margin:0!important}
-.md-agent-banner .agent-contact-content .contact{width:auto!important;height:auto!important;margin:0!important;padding:18px 0 0!important;background:none!important;border:0!important;border-top:1px solid #111!important;text-align:left!important;box-shadow:none!important}
+.md-agent-banner .agent-contact-content .contact{display:block!important;width:auto!important;height:auto!important;margin:0!important;padding:18px 0 0!important;background:none!important;border:0!important;border-top:1px solid #111!important;text-align:left!important;box-shadow:none!important}
 .md-agent-banner .agent-contact-content .logo{display:none!important}
 .md-agent-banner .agent-contact-content .title{font:600 24px/1.2 var(--serif)!important;color:#111!important;margin:0 0 6px!important;text-align:left!important}
 .md-agent-banner .agent-contact-content .content,.md-agent-banner .agent-contact-content .content a{font:500 17px/1.5 var(--sans)!important;color:#111!important;text-align:left!important;margin:0!important}
@@ -1115,6 +1116,7 @@ main:has(.jp-plain) .md-agent-banner .banner-comp,main:has(.jp-plain) .md-agent-
 .md-agent-house .mg-title{text-align:left!important;margin:0 0 28px!important}
 .md-agent-house .mg-title h2{font:600 var(--h2)/1.04 var(--serif)!important;letter-spacing:-.02em;color:#111!important;text-transform:lowercase!important;text-align:left!important}
 .md-agent-house .mg-title h2::first-letter{text-transform:uppercase!important}
+.md-agent-house .house-list .header p{text-transform:none!important;font-size:14px!important}
 .md-agent-house .house-list :is(.header p,h3,p,span,a){font-family:var(--sans)!important;color:#111!important}
 @media(max-width:767px){.md-agent-banner .agent-card{display:block;padding-top:40px!important}.md-agent-banner .agent-headshot{width:100%!important;margin:0 0 28px!important}.md-agent-banner .agent-contact-content{grid-template-columns:1fr}}
 /* his own listing's page: the same type as the rest */

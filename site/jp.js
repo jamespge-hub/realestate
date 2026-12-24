@@ -105,7 +105,7 @@ function ending() {
 }
 
 /* the header takes the ink that reads best on whatever is under it */
-const KIND = [['.jp-peak', 'over'], ['.jp-view', 'over'], ['main>.md-hero', 'over'], ['[data-ground]', ''], ['.jp-dark:not(.jp-end),.jp-section:has(>.jp-faq),.md-testimonial,.md-footer,#jpt .jpt-faq,#jpf,.save-share-container,.listing .md-content.layout4', 'dark']];
+const KIND = [['.jp-peak', 'over'], ['.jp-view', 'over'], ['main>.md-hero', 'over'], ['[data-ground]', ''], ['.jp-dark:not(.jp-end),.jp-section:has(>.jp-faq),.md-testimonial,.md-footer,#jpt .jpt-faq,#jpf,.save-share-container,.listing .md-content.layout4,.sold-listing .jp-paper', 'dark']];
 let spots = [], tick = 0;
 /* a see-through header only while nothing readable has reached it: from the first words of a section on, it is solid */
 const topmost = (s, r) => { let t = 1e9, m; if (r) $$(s, r).forEach((x) => { const b = x.getBoundingClientRect(); if (b.height > 4 && b.width > 4 && b.top < t) { t = b.top; m = x; } }); return m; };
@@ -114,10 +114,10 @@ const lead = (e) => e.matches('.jp-view') ? now.host && topmost(TEXT, box(now.ho
 const rise = (e) => { const g = $('.jp-word,.jh-word', e), b = g && g.getBoundingClientRect(); return b && b.height ? b.top + b.height * (g.matches('.jp-word') ? .1 : -.11) : 1e9; };
 function scan() { spots = []; const seen = new Set(); for (const [s, k] of KIND) $$(s).forEach((e) => { if (seen.has(e)) return; seen.add(e); spots.push([e, k, lead(e)]); }); bar(); }
 function bar() {
-  tick = 0; const wide = innerWidth >= 1180, top = $('.md-header .header-container'), foot = top ? top.getBoundingClientRect().bottom : 0, y = document.body.matches('.listing,.listing-detail') && foot > 8 ? foot + 2 : wide ? 86 : 68; let k = 'light', best = 1e9, on;
+  tick = 0; const wide = innerWidth >= 1180, top = $('.md-header .header-container'), foot = top ? top.getBoundingClientRect().bottom : 0, y = document.body.matches('.listing,.listing-detail,.sold-listing') && foot > 8 ? foot + 2 : wide ? 86 : 68; let k = 'light', best = 1e9, on;
   for (const s of spots) { const [e, v] = s, b = e.getBoundingClientRect(), t = b.top + (e.classList.contains('jp-peak') ? b.height * .24 : 0), h = b.bottom - t; if (t <= y && t + h > y && h < best) { best = h; k = v || e.dataset.ground; on = s; } }
   if (on && /over|sky|clear/.test(k)) { const [e, , w] = on, room = e.matches('.jf') ? $('.jf-room', e) : e.matches('.jo') ? $('.jo-room', e) : e.matches('.jb') && innerWidth > 767 && e; if ((w && w.isConnected && w.getBoundingClientRect().top < y + 6) || rise(e) < (wide ? 62 : 48) || (room && room.getBoundingClientRect().top < -4)) k = 'dark'; }
-  if (!spots.length && document.body.matches('.listing,.detail')) k = 'dark';
+  if (!spots.length && document.body.matches('.listing,.detail,.sold-listing')) k = 'dark';
   if (root.dataset.bar !== k) { root.dataset.bar = k; const m = $('meta[name=theme-color]'), c = /light|sky/.test(k) ? '#ffffff' : k === 'clear' ? '#323b49' : '#0e0e0e'; if (m && m.content !== c) m.content = c; }
   /* the header has left (a home's page on a phone): its pinned bar takes over his name */
   if (foot < 8 !== root.hasAttribute('data-gone')) root.toggleAttribute('data-gone', foot < 8);
