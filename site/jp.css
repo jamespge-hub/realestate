@@ -1310,3 +1310,12 @@ main:has(.jp-plain) .md-form.column .input-container ::placeholder{color:transpa
 #app#app h1.address-container .city{font-size:var(--t3)!important}
 #app#app .jo-step .up :is(span,b){font-size:var(--t3)!important}
 @media(min-width:1000px){#app#app .origin-price .price-number{font-size:var(--s2)!important}}
+/* sold home pages on the same sizes */
+#app#app#app .md-sold-detail :is(.bed-count .house,.bath-count .house,.sqft-count .house,.trend,.second-price,.amount,.list .titile .cell,.tendency span){font-size:var(--t1)!important}
+#app#app#app .md-sold-detail :is(.address .city,.agent-name,.item_cell .address a){font-size:var(--t2)!important}
+#app#app#app .md-sold-detail :is(.address .street,.sold_price .price){font-size:var(--t3)!important}
+#app#app#app .est-request-container .banner .title{font-size:var(--t4)!important}
+@media(min-width:1000px){#app#app#app .md-sold-detail .price-container .first-price{font-size:var(--s2)!important}}
+#app#app#app :is(.list .titile .cell,.amount_container .amount,.tendency span){font-size:var(--t1)!important}
+#app#app#app .item_cell .address a{font-size:var(--t2)!important}
+#app#app#app .item_cell .sold_price .price{font-size:var(--t3)!important}
