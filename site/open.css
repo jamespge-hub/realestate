@@ -2,7 +2,7 @@
 /* a wrapper with a box, so the block can be picked in Lofty's editor */
 #app .md-custom-code:has(.jo),#app .md-custom-code:has(.jo)>.mg-container,#app .md-custom-code:has(.jo)>.mg-container>.custom-code-html-content{display:block!important;overflow:visible!important}#app .md-custom-code:has(.jo){order:1}
 .jo{position:relative;background:#0e0e0e;color:#fff}
-html.jo-tall .jo{height:300vh;height:300lvh}
+html.jo-tall .jo{height:380vh;height:380lvh}
 .jo-room{--W:100vw;--S:100vh;--bar:0px;position:sticky;top:0;height:100vh;min-height:420px;overflow:hidden;overflow:clip;isolation:isolate;background:#0e0e0e}
 @supports (height:100lvh){.jo-room{height:100lvh;--S:100svh;--bar:calc(100lvh - 100dvh)}}
 @supports (width:1cqw){.jo-room{container-type:inline-size;--W:100cqw}}

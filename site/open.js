@@ -6,7 +6,7 @@ const small = mm('(max-width:820px)').matches, touch = mm('(hover:none)').matche
 const apple = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.platform));
 /* Google's 3D needs a map key. It comes from the block (data-key), or on the hidden test page from this browser alone. Without one the map is flight.js, our own */
 const KEY = sec.dataset.key || (location.pathname.startsWith('/test-page') ? (() => { try { return localStorage.getItem('jp_map_key') || ''; } catch (e) { return ''; } })() : ''), G3 = !!(KEY || self.JO_G3);
-const RAD = Math.PI / 180, E0 = 573, N1 = 4967, VX = G3 ? 1 : 1.9, UP = G3 ? .014 : .05, START = 2.74, HOMES = 3.95, END = 6.4;
+const RAD = Math.PI / 180, E0 = 573, N1 = 4967, VX = G3 ? 1 : 1.9, UP = G3 ? .014 : .05, START = 2.74, HOMES = 3.95, END = 6.4, STAY = 2;
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x)), mix = (a, b, t) => a + (b - a) * t, ease = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * t * (t * (t * 6 - 15) + 10); };
 const see01 = (el, o) => { const s = el.style; s.opacity = o; s.visibility = o < .02 ? 'hidden' : 'visible'; };
 
@@ -222,6 +222,10 @@ if (G3) {
     if (hand.p.size > 2 || !hand.on && Math.hypot(p[0] - hand.at[0], p[1] - hand.at[1]) < 7) return; if (!hand.on) { hand.on = true; hand.g = F.under(...p); sec.classList.add('grab'); ring(-1); } touchMap(); move(p[0], p[1], dt); hand.last = e.timeStamp; }, { passive: true });
   const up = (e) => { if (!hand.p.delete(e.pointerId)) return; if (hand.p.size === 1) { hand.g = F.under(...[...hand.p.values()][0]); return; } if (!hand.p.size && hand.on) { hand.on = false; sec.classList.remove('grab'); if (e.timeStamp - hand.last > 90) hand.v = [0, 0]; hand.t = performance.now(); soonHere(); wake(); } };
   addEventListener('pointerup', up); addEventListener('pointercancel', up); st.addEventListener('dblclick', (e) => { if (ok() && nearest(...xy(e), 34) < 0) nudge(.55, 0); });
+  /* on a trackpad: a pinch zooms the map, a sideways swipe slides it, and up and down still scrolls the page */
+  st.addEventListener('wheel', (e) => { if (!ok()) return; const side = Math.abs(e.deltaX) > Math.abs(e.deltaY) * 1.3; if (!e.ctrlKey && !side) return; e.preventDefault(); touchMap(); hand.v = [0, 0]; const c = free2(), p = xy(e);
+    if (e.ctrlKey) about(c, F.under(...p), clamp(Math.exp(e.deltaY * .01), .8, 1.25), 0); else { const y = F.ch * .6, a = F.under(F.cw / 2, y), b = F.under(F.cw / 2 + clamp(e.deltaX, -120, 120), y); c[0] += b[0] - a[0]; c[1] -= b[1] - a[1]; keep(c); }
+    soonHere(); }, { passive: false });
   /* two fingers belong to the map, not to the page */
   st.addEventListener('touchmove', (e) => { if (e.touches.length > 1 && ok() && e.cancelable) e.preventDefault(); }, { passive: false });
   addEventListener('keydown', (e) => { if (!live() || /INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName)) return; const k = { '+': [.62, 0], '=': [.62, 0], '-': [1.6, 0] }[e.key]; if (k) nudge(...k); });
@@ -296,7 +300,7 @@ async function begin() {
     plan(); F.view = (dt) => eng(last = camera(u, dt)); was = 0; set(u); F.draw(performance.now()); set(HOMES); F.draw(performance.now());
     if (!self.JO_OPT && !G3) { const t = await gauge(); if (t > 150) throw 0; if (t > 12) F.scale *= .8; }
     await new Promise((ok) => requestAnimationFrame(ok)); if (state !== 1) return; state = 2;
-    const at = () => { if (state !== 2 || first) return; const r = sec.getBoundingClientRect(); if (!html.classList.contains('jo-tall') && r.bottom < innerHeight * .4) return; if (-r.top > room.clientHeight * 1.24) { u = END; dim = 1; lit = 1; there = 1; } first = performance.now(); F.t0 = first / 1000 + .6; tall(true); sec.classList.add('on'); speak(-1); scan(); removeEventListener('scroll', at); setTimeout(() => near3(-1), 1200); }; at(); if (!first) addEventListener('scroll', at, { passive: true }); wake();
+    const at = () => { if (state !== 2 || first) return; const r = sec.getBoundingClientRect(); if (!html.classList.contains('jo-tall') && r.bottom < innerHeight * .4) return; if (-r.top > room.clientHeight * (STAY + .04)) { u = END; dim = 1; lit = 1; there = 1; } first = performance.now(); F.t0 = first / 1000 + .6; tall(true); sec.classList.add('on'); speak(-1); scan(); removeEventListener('scroll', at); setTimeout(() => near3(-1), 1200); }; at(); if (!first) addEventListener('scroll', at, { passive: true }); wake();
     if (self.JOT) self.JOT({ F, SHOT, plan, set: (t, D, L) => { u = t; v = 0; dim = t > START ? 1 : 0; if (L !== undefined) lit = L; }, get: () => ({ u, v, n: dim, veil, lit, town, free, cam: last, clock: F.clock, tags: tags.filter((t) => t.on).length, lights: LIT.length, mine, scale: F.scale, avg, been: been.size, state, raf: !!raf }), visit, open2, leave, next, example, frame, stay: (x) => { stay = x; wake(); } });
   } catch (e) { if (self.JOT) console.log('opening', e && e.message || e); flat(); }
 }
@@ -331,7 +335,7 @@ const FAST = [[START, 1.0], [3.1, 1.05], [3.5, .84], [3.95, .66], [4.6, .8], [5.
 const NUDGE = .035;
 function fly(s, dt, now) {
   if (u > HOMES - .12) there = there || now; else if (u < 3) there = 0;
-  let go = aim = stay !== null ? stay : s < NUDGE ? START : s < 1.2 || !there || (now - there < 2600 && moved < there + 300) ? HOMES : END; if (free && go !== HOMES) { leave(1); go = aim = HOMES; } if (go > START && u === START && (dim < .2 || G3 && !F.seen)) return;
+  let go = aim = stay !== null ? stay : s < NUDGE ? START : s < STAY || !there || (now - there < 2600 && moved < there + 300) || now - hand.t < 1400 ? HOMES : END; if (free && go !== HOMES) { leave(1); go = aim = HOMES; } if (go > START && u === START && (dim < .2 || G3 && !F.seen)) return;
   const far = go - u, top = far < 0 ? 2.3 : pacing(u) * (1 + .9 * clamp((s - .35) / 1.2, 0, 1)), want = clamp(far * 3, -top, top);
   v += (want - v) * (1 - Math.exp(-dt * 5)); u += v * dt; if (Math.abs(far) < .002 && Math.abs(v) < .02 || u < START) { u = Math.max(go, START); v = 0; } else busy = now;
 }
