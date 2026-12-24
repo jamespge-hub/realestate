@@ -84,8 +84,8 @@ html.jo-tall .jo{height:300vh;height:300lvh}
 #app .jo-tip{display:block;margin:0!important}
 #app .jo-try:disabled{background:rgba(255,255,255,.14)!important;color:#fff!important;cursor:default}
 #app .jo-try{gap:16px;margin-top:clamp(22px,2vw,36px)!important;padding:0 28px 0 22px!important}
-.jo-try i{position:relative;flex:none;width:14px;height:14px;border-radius:50%;background:#d9a441;box-shadow:0 0 0 3px rgba(217,164,65,.28)}
-.jo-try i::after{content:"";position:absolute;inset:-3px;border:2px solid #d9a441;border-radius:50%;animation:jo-beat 1.9s cubic-bezier(.2,.6,.3,1) infinite}
+.jo-try i{position:relative;flex:none;width:14px;height:14px;border-radius:50%;background:var(--red);box-shadow:0 0 0 3px rgba(200,16,46,.22)}
+.jo-try i::after{content:"";position:absolute;inset:-3px;border:2px solid var(--red);border-radius:50%;animation:jo-beat 1.9s cubic-bezier(.2,.6,.3,1) infinite}
 @keyframes jo-beat{from{transform:scale(.7);opacity:1}to{transform:scale(1.65);opacity:0}}
 .jo-nav{display:flex;min-height:52px;box-sizing:border-box;gap:0 clamp(18px,2.6vw,44px);margin-top:20px;border-top:2px solid rgba(255,255,255,.34);overflow-x:auto;scrollbar-width:none}
 .jo-nav::-webkit-scrollbar{display:none}
@@ -99,21 +99,43 @@ html.jo-tall .jo{height:300vh;height:300lvh}
 .jo-tag img{display:block;width:100%!important;height:70px!important;object-fit:cover;background:#26272c}
 .jo-tag.wait{visibility:hidden}.jo-tag.wait *,.jo-tag.wait::before{animation:none!important}
 .jo-tag span{display:block;padding:0 9px;background:#fff;font:600 15px/30px var(--sans);font-variant-numeric:tabular-nums;white-space:nowrap}
-.jo-tag::before{content:"";position:absolute;z-index:-1;left:var(--x,50%);top:100%;width:1.5px;height:var(--l,40px);margin-left:-.75px;background:linear-gradient(#fff,#f0c777)}
-.jo-tag i{position:absolute;left:var(--x,50%);top:calc(100% + var(--l,40px));width:34px;height:34px;margin:-17px 0 0 -17px;border:2px solid #f3cf87;border-radius:50%;animation:jo-ring 2.1s cubic-bezier(.2,.6,.3,1) calc(var(--k,0)*-.55s) infinite;pointer-events:none}
+.jo-tag::before{content:"";position:absolute;z-index:-1;left:var(--x,50%);top:100%;width:1.5px;height:var(--l,40px);margin-left:-.75px;background:#fff}
+.jo-tag i{position:absolute;left:var(--x,50%);top:calc(100% + var(--l,40px));width:34px;height:34px;margin:-17px 0 0 -17px;border:2px solid #fff;border-radius:50%;animation:jo-ring 2.1s cubic-bezier(.2,.6,.3,1) calc(var(--k,0)*-.55s) infinite;pointer-events:none}
 @keyframes jo-ring{from{transform:scale(.14);opacity:1}to{transform:scale(1.15);opacity:0}}
 .jo-tag img,.jo-tag span{animation:jo-pop .55s cubic-bezier(.2,.9,.25,1) calc(var(--k,0)*90ms) backwards}
 @keyframes jo-pop{from{opacity:0;transform:translateY(14px)}}
 .jo-tag::before{transform-origin:50% 100%;animation:jo-stem .45s cubic-bezier(.2,.9,.25,1) calc(var(--k,0)*90ms) backwards}@keyframes jo-stem{from{opacity:0;transform:scaleY(0)}}
 @media(hover:hover){.jo-tag:hover span{background:var(--red);color:#fff}}
 @media(min-width:1001px){#app .jo-tag{width:142px}.jo-tag img{height:94px!important}.jo-tag span{font-size:16px;line-height:32px}}
-.jo-ping{position:absolute;width:64px;height:64px;box-sizing:border-box;border:2px solid #f3cf87;border-radius:50%;opacity:0;pointer-events:none}
+.jo-ping{position:absolute;width:64px;height:64px;box-sizing:border-box;border:2px solid #fff;border-radius:50%;opacity:0;pointer-events:none}
 /* the light under the pointer or the finger */
 .jo-spot{position:absolute;left:0;top:0;width:0;height:0;opacity:0;visibility:hidden;pointer-events:none}
-.jo-spot i{position:absolute;left:-20px;top:-20px;width:40px;height:40px;box-sizing:border-box;border:2px solid #fff;border-radius:50%;box-shadow:0 0 22px rgba(240,199,119,.8),inset 0 0 14px rgba(240,199,119,.55)}
+.jo-spot i{position:absolute;left:-20px;top:-20px;width:40px;height:40px;box-sizing:border-box;border:2px solid #fff;border-radius:50%;box-shadow:0 0 0 2px var(--red)}
 .jo-spot b{position:absolute;left:30px;top:-17px;height:34px;padding:0 14px;background:#fff;color:#0e0e0e;font:600 15px/34px var(--sans);white-space:nowrap}
 .jo-spot.left b{left:auto;right:30px}
 @media(hover:none){.jo-spot b{display:none}}
+
+/* the time of day: from sunrise to night. It sits beside the count on computers and under the header on phones */
+.jo-sky{position:absolute;z-index:2;right:calc(var(--pad) + 74px);bottom:112px;width:min(330px,28%);color:#fff;opacity:0;visibility:hidden}
+.jo-sky b{display:block;margin:0 48px 2px;text-align:center;font:600 16px/24px var(--sans);font-variant-numeric:tabular-nums}
+.jo-sky div{display:flex;align-items:center;gap:4px}
+#app .jo-sky button{flex:none;display:grid;place-items:center;width:44px;height:44px;margin:0;padding:0;border:0;border-radius:0;background:none;color:inherit;cursor:pointer;touch-action:manipulation}
+.jo-sky svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}.jo-sky .f,.jo-sky circle{fill:currentColor}
+#app .jo-sky input{-webkit-appearance:none;appearance:none;flex:1;min-width:0;width:100%;height:44px!important;margin:0!important;padding:0!important;border:0!important;box-shadow:none!important;background:none!important;cursor:pointer;touch-action:pan-y}
+.jo-sky input::-webkit-slider-runnable-track{height:8px;background:linear-gradient(90deg,#f0a45e,#8fc3ee 14%,#6fb1ea 62%,#f09a56 80%,#33416b 89%,#0d1430);box-shadow:0 0 0 1.5px rgba(255,255,255,.9)}
+.jo-sky input::-moz-range-track{height:8px;background:linear-gradient(90deg,#f0a45e,#8fc3ee 14%,#6fb1ea 62%,#f09a56 80%,#33416b 89%,#0d1430);box-shadow:0 0 0 1.5px rgba(255,255,255,.9)}
+.jo-sky input::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-9px;border:0;border-radius:50%;background:#fff;box-shadow:0 0 0 2px #0e0e0e,0 3px 10px rgba(0,0,0,.4)}
+.jo-sky input::-moz-range-thumb{width:26px;height:26px;border:0;border-radius:50%;background:#fff;box-shadow:0 0 0 2px #0e0e0e,0 3px 10px rgba(0,0,0,.4)}
+.jo-sky :is(input,button):focus-visible{outline:2px solid currentColor!important;outline-offset:2px}
+@media(max-width:767px){.jo-sky{left:calc(var(--pad) - 11px);right:calc(var(--pad) - 11px);bottom:auto;top:74px;width:auto}.jo-sky b{font-size:15px;line-height:18px;margin-bottom:-6px}.jo.day .jo-sky{color:#0e0e0e}}
+
+/* Google's name and its credit line, always readable while its map shows */
+.jo-credit{position:absolute;z-index:2;left:var(--pad);bottom:2px;max-width:min(720px,60%);color:#fff;font:500 11px/16px var(--sans);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.jo-credit b{margin-right:6px;font:500 13px/16px Roboto,Arial,sans-serif}.jo-credit[hidden]{display:none}
+@media(max-width:1179px){.jo-credit{bottom:calc(59px + var(--bar));max-width:calc(100% - 2*var(--pad))}}
+
+/* by day the photo gives way to a bright sky instead of the dark, and only the words at the bottom have shade behind them */
+.jo.day .jo-dark{background:#a9c6e2}
+.jo.day .jo-shade{background:linear-gradient(0deg,rgba(9,10,13,.86) 0,rgba(9,10,13,.74) 150px,rgba(9,10,13,.46) 250px,rgba(9,10,13,.12) 340px,rgba(9,10,13,0) 400px)}
 
 .jo-card{position:absolute;z-index:3;right:var(--pad);bottom:104px;width:min(400px,calc(100% - var(--pad)*2));background:#fff;color:#0e0e0e;box-shadow:0 24px 70px rgba(0,0,0,.6);animation:jo-rise .5s cubic-bezier(.2,.8,.25,1)}
 @keyframes jo-rise{from{opacity:0;transform:translateY(26px)}}

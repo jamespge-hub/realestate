@@ -66,3 +66,13 @@ To change the look:
 To put the old look back, restore the original Style and Script text, then the original Home. The exact text of both boxes is in the website growth report, Backups tab. The homepage from before is saved in Lofty as the hidden page "Home backup Dec 23 2026" (`/home-backup-dec-23`).
 
 The land is U.S. Geological Survey elevation and aerial imagery with the mountains drawn 1.9 times their height. The town lights follow U.S. Census Bureau streets, weighted by NASA night images. The snow, the traffic and the size of the moon are illustrated. The opening from the afternoon of December 23, 2026, with silver letters above the clouds, is in commit `6fce9527a3`.
+
+## Google 3D map (branch `google-3d`, on the hidden test page)
+
+`g3.js` is a second engine for the homepage map: Google Photorealistic 3D Tiles drawn with three.js and 3d-tiles-renderer, with our own sky, light by the time of day, street lamps and red dots. It answers to the same calls as `flight.js`, so `open.js` uses either one. Source: `tools/g3/g3.js`. Build: `npm i` there, then `npx esbuild g3.js --bundle --format=esm --minify --target=es2022 --outfile=../../g3.js`.
+
+- **The key is never in this repository.** The block carries it in `data-key`, or on `/test-page` the visitor's own browser does. It only works on jamespagerealtor.com and only for the Map Tiles API.
+- **One paid load a visit.** Google is asked for nothing until the visitor starts the map (`F.start()`).
+- Google's name and its credit line (`.jo-credit`) have to stay on the picture.
+- Heights here are true (`VX` is 1). `flight.js` stretches them 1.9 times.
+- Without a key the map is `flight.js` with the daylight ground in `home/geo/day`: Copernicus Sentinel-2, June 10, 2024, with detail from USGS aerial photos.

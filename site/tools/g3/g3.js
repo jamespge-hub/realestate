@@ -1,0 +1,108 @@
+/* The homes for sale over Google's Photorealistic 3D Tiles. It answers to the same calls as flight.js, so open.js can use either. Built with esbuild from tools/g3 into site/g3.js. */
+import { WebGLRenderer, Scene, PerspectiveCamera, Matrix4, Vector3, Vector4, WebGLRenderTarget, DepthTexture, HalfFloatType, FloatType, BufferGeometry, BufferAttribute, ShaderMaterial, Points, Mesh, Group, MeshBasicMaterial, CanvasTexture, SRGBColorSpace, LinearFilter, NearestFilter, AdditiveBlending, CustomBlending, OneFactor, OneMinusSrcAlphaFactor, GLSL3, LinearSRGBColorSpace } from 'three';
+import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js';
+import { TilesRenderer } from '3d-tiles-renderer/three';
+import { GoogleCloudAuthPlugin, GLTFExtensionsPlugin, TileCompressionPlugin, TilesFadePlugin } from '3d-tiles-renderer/plugins';
+const RAD = Math.PI / 180, E0 = 573, N1 = 4967, TW = 1000, TH = 1224, CELL = .125, GRID = 1.15 * RAD, GEOID = -21.3, A6 = 6378137, F6 = 1 / 298.257223563, E2 = F6 * (2 - F6);
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x)), mix = (a, b, t) => a + (b - a) * t, smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+/* map km (UTM 10) to latitude and longitude in radians */
+function geo(e, n) { const k0 = .9996, m = n * 1000 / k0, x = (e * 1000 - 500000) / k0, e1 = (1 - Math.sqrt(1 - E2)) / (1 + Math.sqrt(1 - E2)), mu = m / (A6 * (1 - E2 / 4 - 3 * E2 * E2 / 64 - 5 * E2 ** 3 / 256)), p = mu + (1.5 * e1 - 27 * e1 ** 3 / 32) * Math.sin(2 * mu) + (21 * e1 * e1 / 16) * Math.sin(4 * mu) + 151 * e1 ** 3 / 96 * Math.sin(6 * mu), ep = E2 / (1 - E2), c = ep * Math.cos(p) ** 2, t = Math.tan(p) ** 2, N = A6 / Math.sqrt(1 - E2 * Math.sin(p) ** 2), R = A6 * (1 - E2) / Math.pow(1 - E2 * Math.sin(p) ** 2, 1.5), D = x / N; return [p - N * Math.tan(p) / R * (D * D / 2 - (5 + 3 * t + 10 * c - 4 * c * c - 9 * ep) * D ** 4 / 24), -123 * RAD + (D - (1 + 2 * t + c) * D ** 3 / 6 + (5 - 2 * c + 28 * t) * D ** 5 / 120) / Math.cos(p)]; }
+const ecef = (la, lo, h) => { const N = A6 / Math.sqrt(1 - E2 * Math.sin(la) ** 2); return new Vector3((N + h) * Math.cos(la) * Math.cos(lo), (N + h) * Math.cos(la) * Math.sin(lo), (N * (1 - E2) + h) * Math.sin(la)); };
+const axes = (la, lo) => [new Vector3(-Math.sin(lo), Math.cos(lo), 0), new Vector3(-Math.sin(la) * Math.cos(lo), -Math.sin(la) * Math.sin(lo), Math.cos(la)), new Vector3(Math.cos(la) * Math.cos(lo), Math.cos(la) * Math.sin(lo), Math.sin(la))];
+const G0 = geo(635.2, 4879.7), O0 = ecef(G0[0], G0[1], 0), AX = axes(...G0), FRAME = new Matrix4().makeBasis(...AX).setPosition(O0), INV = FRAME.clone().invert();
+/* map km and height above the sea in km to the scene: metres around downtown Bend */
+const put = (x, y, z) => { const g = geo(x + E0, N1 - z); return ecef(g[0], g[1], y * 1000 + GEOID).applyMatrix4(INV); };
+const lean = (x, z) => { const g = geo(x + E0, N1 - z), a = axes(...g).map((v) => v.transformDirection(INV)), c = Math.cos(GRID), s = Math.sin(GRID); return [a[0].clone().multiplyScalar(c).addScaledVector(a[1], -s), a[1].clone().multiplyScalar(c).addScaledVector(a[0], s), a[2]]; };
+
+/* sky, haze and light by how high the sun is: [height, top of the sky, horizon, glow at the sun, light on the ground, how bright, colour kept] */
+const KEY = [
+  [-16, [.004, .007, .018], [.016, .026, .055], [0, 0, 0], [.30, .42, .80], .085, .35],
+  [-8, [.010, .024, .068], [.048, .070, .140], [.20, .07, .02], [.42, .52, .95], .15, .5],
+  [-3, [.030, .075, .200], [.150, .165, .270], [.62, .24, .08], [.66, .66, 1.0], .34, .75],
+  [0, [.060, .150, .340], [.360, .320, .360], [1.0, .46, .16], [1.0, .74, .62], .56, .95],
+  [4, [.090, .230, .500], [.560, .520, .500], [1.0, .62, .30], [1.22, .95, .72], .84, 1.06],
+  [12, [.110, .310, .680], [.540, .680, .820], [.50, .42, .30], [1.08, 1.0, .92], .98, 1.05],
+  [26, [.110, .330, .740], [.560, .730, .900], [.26, .25, .22], [1.0, 1.0, 1.0], 1.02, 1.05]
+];
+function key(e) { let i = 0; while (i < KEY.length - 2 && e > KEY[i + 1][0]) i++; const a = KEY[i], b = KEY[i + 1], t = clamp((e - a[0]) / (b[0] - a[0]), 0, 1); return a.slice(1).map((v, k) => Array.isArray(v) ? v.map((q, j) => mix(q, b[k + 1][j], t)) : mix(v, b[k + 1], t)); }
+
+const QUAD = 'out vec2 uv0;void main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);uv0=p;gl_Position=vec4(p*2.-1.,0.,1.);}';
+const FINAL = `precision highp float;precision highp sampler2D;in vec2 uv0;out vec4 o;uniform sampler2D tC,tD,tL;uniform mat4 uIP;uniform mat4 uIV;uniform vec3 uUp,uSun,uZen,uHor,uGlo,uTint;uniform float uGain,uSat,uHaze,uNight,uSunE,uVeil;
+float h1(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
+float hs(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
+vec3 lin(vec3 c){return pow(max(c,0.),vec3(2.2));}
+vec3 sky(vec3 v){float h=max(dot(v,uUp),0.);vec3 sf=normalize(uSun-uUp*dot(uSun,uUp)),vf=normalize(v-uUp*dot(v,uUp)+1e-5);float mu=.5+.5*dot(sf,vf);vec3 c=mix(uZen,uHor,exp(-h*5.2));c+=uGlo*exp(-h*11.)*pow(mu,3.)*.62;float d=max(dot(v,uSun),0.);c+=uGlo*(pow(d,60.)*.35+pow(d,900.)*2.2)*smoothstep(-3.,1.,uSunE);return c;}
+void main(){float z=texture(tD,uv0).r;vec4 p=uIP*vec4(uv0*2.-1.,z*2.-1.,1.);vec3 q=p.xyz/p.w;float D=length(q);vec3 v=normalize((uIV*vec4(q,0.)).xyz);vec3 c;
+ if(z>=.999999){c=sky(v);if(uNight>.01){vec3 g=floor(v*260.);float s=hs(g);c+=vec3(.8,.88,1.)*step(.9985,s)*fract(s*7919.)*uNight*smoothstep(.02,.25,dot(v,uUp))*.8;}}
+ else{c=texture(tC,uv0).rgb;float l=dot(c,vec3(.25,.62,.13));c=mix(vec3(l),c,uSat)*uTint*uGain;c+=texture(tL,uv0).rgb*uNight;vec3 f=normalize(v-uUp*(dot(v,uUp)-.015));c=mix(c,sky(f),1.-exp(-pow(D*uHaze,1.35)));}
+ c*=1.-.16*smoothstep(.45,1.1,length((uv0-.5)*vec2(1.4,1.)));c=mix(c,c/(1.+max(c-.75,0.)),1.);o=vec4(pow(clamp(c,0.,1.),vec3(1./2.2))+(h1(gl_FragCoord.xy)-.5)/255.,1.);}`;
+const DOTV = `in vec4 pos;in float rnd;uniform vec3 uUp;uniform vec4 uWave,uPick;uniform float uPx,uGain;out float sz,al;void main(){vec4 m=modelViewMatrix*vec4(position,1.);float d=-m.z/1000.;m.xyz*=1.-min(.035,.045/max(d,.3));gl_Position=projectionMatrix*m;float on=clamp((uWave.z-length(pos.xz-uWave.xy)-rnd*uWave.w)/1.1,0.,1.),pop=1.+.8*exp(-pow((on-.45)/.22,2.));on=smoothstep(0.,.5,on);float pk=uPick.w*step(distance(pos.xz,uPick.xy),.0005);sz=clamp(5.+34./max(d,.6),5.6,19.)*uPx*(1.+.7*pk)*pop;al=on*min(1.,uGain);if(on<.01||d<.01){gl_Position=vec4(2.,2.,2.,1.);sz=0.;}gl_PointSize=sz+2.;}`;
+const DOTF = 'precision highp float;in float sz,al;out vec4 o;void main(){float r=length(gl_PointCoord-.5)*(sz+2.),R=sz*.5,e=max(1.,sz*.11),a=clamp(R-r+.5,0.,1.),k=clamp(R-e-r+.5,0.,1.);o=vec4(mix(vec3(1.),vec3(.7843,.0627,.1804),k)*a,a)*al;}';
+const LAMPV = 'in vec2 lm;uniform float uPx;out vec3 col;void main(){vec4 m=modelViewMatrix*vec4(position,1.);float d=-m.z/1000.;m.xyz*=1.-min(.03,.02/max(d,.3));gl_Position=projectionMatrix*m;float r=uPx*9./max(d,.35),s=clamp(r,1.6,26.),e=min(1.,r*r/(s*s));col=(lm.y<.5?vec3(1.,.50,.17):lm.y<1.5?vec3(1.,.70,.38):vec3(.8,.89,1.))*lm.x*e*.85*exp(-d*.012);gl_PointSize=s;}';
+const LAMPF = 'precision highp float;in vec3 col;out vec4 o;void main(){vec2 q=gl_PointCoord*2.-1.;float r=dot(q,q);if(r>1.)discard;o=vec4(col*(exp(-r*7.)*1.3+exp(-r*2.2)*.2*(1.-r)),1.);}';
+const shader = (vs, fs, u, more) => new ShaderMaterial({ glslVersion: GLSL3, vertexShader: vs, fragmentShader: fs, uniforms: Object.fromEntries(Object.entries(u).map(([k, v]) => [k, { value: v }])), ...more });
+
+export default class G3 {
+  constructor(canvas, files, opt) {
+    Object.assign(this, { canvas, files, opt: opt || {}, scale: 1, ready: false, seen: false, busy: false, px: 0, py: 0, sx: 0, sy: 0, near: 1, clock: 12, day: 1, sun: [180, 20], street: 1, lamps: 1, qk: 1, tQ: null, g3: true });
+    const r = this.r = new WebGLRenderer({ canvas, antialias: false, alpha: false, powerPreference: 'high-performance', preserveDrawingBuffer: true }); r.outputColorSpace = LinearSRGBColorSpace; r.autoClear = false; r.setPixelRatio(1); this.gl = r.getContext();
+    this.scene = new Scene(); this.lampScene = new Scene(); this.dotScene = new Scene(); this.c3 = new PerspectiveCamera(40, 1, 5, 3e5); this.c3.matrixAutoUpdate = false;
+    this.gold = { n: 0, gain: 0, wave: [0, 0, 0, 0], pick: [0, 0, 0, 0], at: [] }; this.fin = shader(QUAD, FINAL, { tC: null, tD: null, tL: null, uIP: new Matrix4(), uIV: new Matrix4(), uUp: new Vector3(), uSun: new Vector3(), uZen: new Vector3(), uHor: new Vector3(), uGlo: new Vector3(), uTint: new Vector3(), uGain: 1, uSat: 1, uHaze: .00001, uNight: 0, uSunE: 10 }, { depthTest: false, depthWrite: false });
+    const q = new BufferGeometry(); q.setAttribute('position', new BufferAttribute(new Float32Array(9), 3)); this.quad = new Mesh(q, this.fin); this.quad.frustumCulled = false; this.last = new Scene(); this.last.add(this.quad);
+  }
+  get = (u) => { const K = self.JPF, early = K && K[u]; if (early) delete K[u]; return (early || fetch(u)).then((r) => { if (!r.ok) throw r.status; return r; }).catch(() => fetch(u.replace('cdn.jsdelivr.net/gh/jamespge-hub/realestate@', 'raw.githubusercontent.com/jamespge-hub/realestate/')).then((r) => { if (!r.ok) throw r.status; return r; })); };
+  pic = async (u) => createImageBitmap(await (await this.get(u)).blob(), { premultiplyAlpha: 'none', colorSpaceConversion: 'none' });
+  async load() {
+    const [bh, nt] = await Promise.all([this.pic(this.files.height), this.get(this.files.night).then((r) => r.json())]), c = document.createElement('canvas'); c.width = TW; c.height = TH; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(bh, 0, 0); const px = g.getImageData(0, 0, TW, TH).data, H = this.H = new Float32Array(TW * TH);
+    for (let i = 0; i < H.length; i++) { const hi = px[i * 4], lo = px[i * 4 + 1]; H[i] = ((hi * 256 + (hi & 1 ? 255 - lo : lo)) / 2 + 300) / 1000; } this.nt = nt; this.ready = true; if (this.opt.standin) await this.standin();
+  }
+  ground(x, z) { const c = clamp(x / CELL - .5, 0, TW - 1.001), r = clamp(z / CELL - .5, 0, TH - 1.001), i = c | 0, j = r | 0, u = c - i, v = r - j, a = j * TW + i, H = this.H; return mix(mix(H[a], H[a + 1], u), mix(H[a + TW], H[a + TW + 1], u), v); }
+  /* the paid part. Nothing is asked of Google before this is called, and it is called once */
+  start() {
+    if (this.begun) return; this.begun = performance.now(); if (this.opt.standin) return;
+    const t = this.tiles = new TilesRenderer(), d = new DRACOLoader().setDecoderPath('https://www.gstatic.com/draco/versioned/decoders/1.5.7/');
+    t.registerPlugin(new GoogleCloudAuthPlugin({ apiToken: this.opt.key, autoRefreshToken: true })); t.registerPlugin(new GLTFExtensionsPlugin({ dracoLoader: d })); t.registerPlugin(new TileCompressionPlugin()); t.registerPlugin(new TilesFadePlugin({ fadeDuration: 260 }));
+    t.errorTarget = this.opt.small ? 26 : 16; t.lruCache.maxBytesSize = (this.opt.small ? .22 : .8) * 2 ** 30; t.lruCache.minBytesSize = t.lruCache.maxBytesSize * .75; t.setCamera(this.c3); t.group.matrixAutoUpdate = false; t.group.matrix.copy(INV); t.group.matrixWorldNeedsUpdate = true; this.scene.add(t.group);
+    t.addEventListener('load-error', (e) => { if (!this.count && this.opt.fail && !this.failed) { this.failed = true; this.opt.fail(e.error); } }); t.addEventListener('load-model', () => { this.count = (this.count || 0) + 1; });
+  }
+  /* street lamps where the streets are, for the evening */
+  lightsUp() {
+    const B = Uint8Array.from(atob(this.nt.lights), (c) => c.charCodeAt(0)), P = [], L = []; let x = 0, z = 0;
+    for (let i = 0; i < B.length;) { if (B[i] === 128) { x = B[i + 1] | B[i + 2] << 8; z = B[i + 3] | B[i + 4] << 8; i += 5; } else { x += B[i] << 24 >> 24; z += B[i + 1] << 24 >> 24; i += 2; } const q = B[i++], X = x / 100, Z = z / 100; if (this.opt.small && i % 2) continue; const p = put(X, this.ground(X, Z) + .009, Z); P.push(p.x, p.y, p.z); L.push((q & 63) / 25, q >> 6); }
+    const g = new BufferGeometry(); g.setAttribute('position', new BufferAttribute(new Float32Array(P), 3)); g.setAttribute('lm', new BufferAttribute(new Float32Array(L), 2)); this.lm = shader(LAMPV, LAMPF, { uPx: 1 }, { transparent: true, blending: AdditiveBlending, depthWrite: false }); const m = new Points(g, this.lm); m.frustumCulled = false; this.lampScene.add(m);
+  }
+  finer() {} photo() {} valley() {} inset() {} close() {}
+  homes(list) {
+    const n = list.length, P = new Float32Array(n * 3), M = new Float32Array(n * 4), R = new Float32Array(n); list.forEach((h, i) => { const y = this.ground(h[0], h[1]) + .012, p = put(h[0], y, h[1]); P.set([p.x, p.y, p.z], i * 3); M.set([h[0], y, h[1], 1], i * 4); R[i] = (i * .61803) % 1; });
+    const g = this.dg = new BufferGeometry(); g.setAttribute('position', new BufferAttribute(P, 3)); g.setAttribute('pos', new BufferAttribute(M, 4)); g.setAttribute('rnd', new BufferAttribute(R, 1)); this.dm = shader(DOTV, DOTF, { uUp: new Vector3(), uWave: new Vector4(), uPick: new Vector4(), uPx: 1, uGain: 0 }, { transparent: true, depthWrite: false, depthTest: true, blending: CustomBlending, blendSrc: OneFactor, blendDst: OneMinusSrcAlphaFactor });
+    const m = new Points(g, this.dm); m.frustumCulled = false; this.dotScene.add(m); this.gold.n = n; this.gold.at = M;
+  }
+  settle(i, x, z) { if (!this.dg) return; const y = this.ground(x, z) + .012, p = put(x, y, z), a = this.dg.attributes; a.position.setXYZ(i, p.x, p.y, p.z); a.pos.setXYZW(i, x, y, z, 1); a.position.needsUpdate = a.pos.needsUpdate = true; }
+  target(w, h, depth) { const t = new WebGLRenderTarget(w, h, { samples: depth ? this.opt.samples || 0 : 0, minFilter: LinearFilter, magFilter: LinearFilter, depthBuffer: !!depth, type: HalfFloatType }); if (depth) t.depthTexture = new DepthTexture(w, h, FloatType); return t; }
+  resize() {
+    const c = this.canvas, cw = c.clientWidth || 300, ch = c.clientHeight || 200, r = Math.min(this.opt.ratio || devicePixelRatio || 1, Math.sqrt((this.opt.pixels || 2.3e6) / (cw * ch))) * this.scale, w = Math.max(2, Math.round(cw * r)), h = Math.max(2, Math.round(ch * r)); this.cw = cw; this.ch = ch; this.ratio = r;
+    const k = cw + 'x' + ch; if (this.lay !== k) { this.lay = k; const f = this.opt.frame(cw, ch); this.fv = 2 * Math.atan(ch / 2 / f.f); this.hor = f.h; }
+    if (this.w === w && this.h === h) return; this.w = w; this.h = h; this.r.setSize(w, h, false); if (this.rt) { this.rt.depthTexture.dispose(); this.rt.dispose(); this.lt2.dispose(); } this.rt = this.target(w, h, true); this.lt2 = this.target(w, h, false); this.lt2.depthTexture = this.rt.depthTexture; if (this.tiles) this.tiles.setResolution(this.c3, cw * Math.min(1.5, r), ch * Math.min(1.5, r));
+  }
+  draw(now) {
+    if (!this.ready) return; this.resize(); const T = now / 1000, dt = clamp(T - (this.lt ?? T), 0, .1), c = this.view(dt), calm = this.opt.calm; this.lt = T; this.sx += (this.px - this.sx) * (1 - Math.exp(-dt * 2.4)); this.sy += (this.py - this.sy) * (1 - Math.exp(-dt * 2.4));
+    const sway = calm ? 0 : Math.sin(Math.max(0, T - (this.t0 || 0)) * .115) * this.near, floor = this.ground(c[0], c[2]) + .035, x = c[0], y = Math.max(c[1], floor), z = c[2], hd = (c[3] + this.sx * 1.3 * this.near + sway * .8) * RAD, pt = (c[4] - this.sy * .7 * this.near) * RAD;
+    const [ge, gn, up] = lean(x, z), C = put(x, y, z), f = gn.clone().multiplyScalar(Math.cos(hd) * Math.cos(pt)).addScaledVector(ge, Math.sin(hd) * Math.cos(pt)).addScaledVector(up, Math.sin(pt)), rt = new Vector3().crossVectors(f, up).normalize(), u = new Vector3().crossVectors(rt, f), k = this.c3, ty = Math.tan(this.fv / 2), tx = ty * this.cw / this.ch, agl = (y - this.ground(x, z)) * 1000, n = clamp(agl * .15, 3, 120), fr = 2.6e5, sh = (2 * this.hor - 1);
+    k.matrix.makeBasis(rt, u, f.clone().negate()).setPosition(C); k.matrixWorld.copy(k.matrix); k.matrixWorldInverse.copy(k.matrix).invert(); k.matrixWorldAutoUpdate = false; k.near = n; k.far = fr; k.fov = this.fv / RAD; k.aspect = this.cw / this.ch; k.projectionMatrix.makePerspective(-tx * n, tx * n, ty * n * (1 + sh), ty * n * (-1 + sh), n, fr); k.projectionMatrixInverse.copy(k.projectionMatrix).invert();
+    this.cam = [x, y, z]; const M = new Matrix4().makeBasis(ge.clone().multiplyScalar(1000), up.clone().multiplyScalar(1000), gn.clone().multiplyScalar(-1000)), off = new Vector3(x, y, z).applyMatrix4(M); M.setPosition(C.clone().sub(off)); this.VP = new Matrix4().multiplyMatrices(k.projectionMatrix, k.matrixWorldInverse).multiply(M).elements;
+    const t = this.tiles; if (t) { t.setResolution(k, this.cw * Math.min(1.5, this.ratio), this.ch * Math.min(1.5, this.ratio)); t.update(); const s = t.stats; this.busy = s.downloading + s.parsing + (s.queued || 0) > 0; if (!this.seen && (this.count || 0) > 12 && (!this.busy || now - this.begun > 4500)) this.seen = true; } else if (this.opt.standin && this.begun) this.seen = true;
+    const e = this.sun[1], K = key(e), U = this.fin.uniforms, night = 1 - smooth(-7, 1, e), az = this.sun[0] * RAD - GRID, al = e * RAD, S = gn.clone().multiplyScalar(Math.cos(az) * Math.cos(al)).addScaledVector(ge, Math.sin(az) * Math.cos(al)).addScaledVector(up, Math.sin(al));
+    const R = this.r; R.setRenderTarget(this.rt); R.setClearColor(0, 1); R.clear(); R.render(this.scene, k); R.setRenderTarget(this.lt2); R.setClearColor(0, 0); R.clear(true, false, false); if (night > .01 && this.lm) { this.lm.uniforms.uPx.value = this.ratio * this.ch / 900; R.render(this.lampScene, k); }
+    U.tC.value = this.rt.texture; U.tD.value = this.rt.depthTexture; U.tL.value = this.lt2.texture; U.uIP.value.copy(k.projectionMatrixInverse); U.uIV.value.copy(k.matrixWorld); U.uUp.value.copy(up); U.uSun.value.copy(S); U.uZen.value.set(...K[0]); U.uHor.value.set(...K[1]); U.uGlo.value.set(...K[2]); U.uTint.value.set(...K[3]); U.uGain.value = K[4]; U.uSat.value = K[5]; U.uHaze.value = 1 / mix(52000, 78000, this.day); U.uNight.value = night; U.uSunE.value = e;
+    R.setRenderTarget(null); R.setClearColor(0, 1); R.clear(); R.render(this.last, k); if (this.dm && this.gold.gain > .003) { const d = this.dm.uniforms, g = this.gold; d.uWave.value.set(...g.wave); d.uPick.value.set(...g.pick); d.uPx.value = this.ratio; d.uGain.value = g.gain; this.keepDepth(); R.render(this.dotScene, k); }
+    if (t && this.opt.credit && now - (this.said || 0) > 900) { this.said = now; const a = t.getAttributions([]).map((q) => q.value).join('; '); if (a !== this.was) { this.was = a; this.opt.credit(a); } }
+  }
+  /* the dots are drawn on the finished picture; the ground's depth is put back first so hills and houses can stand in front of them */
+  keepDepth() { if (!this.dq) { this.dq = shader(QUAD, 'precision highp float;precision highp sampler2D;in vec2 uv0;uniform sampler2D tD;void main(){gl_FragDepth=texture(tD,uv0).r;}', { tD: null }, { colorWrite: false, depthTest: true, depthWrite: true, depthFunc: 1 }); const m = this.quad.clone(); m.material = this.dq; this.ds = new Scene(); this.ds.add(m); } this.dq.uniforms.tD.value = this.rt.depthTexture; this.r.render(this.ds, this.c3); }
+  where(e, n, hgt, up) {
+    if (!this.VP) return null; const x = e / 1000 - E0, z = N1 - n / 1000, y = hgt / 1000 + (up || 0), p = put(x, y, z).applyMatrix4(this.c3.matrixWorldInverse), w = -p.z; if (w < 2) return null; p.applyMatrix4(this.c3.projectionMatrix); const c = this.cam, dx = x - c[0], dz = z - c[2]; let hid = false; for (let t = .06; t < .95; t += .03) { const q = (dx * dx + dz * dz) / 12742; if (this.ground(c[0] + dx * t, c[2] + dz * t) - q * t * t > mix(c[1], y - q + .02, t)) { hid = true; break; } } return { x: (p.x * .5 + .5) * this.cw, y: (.5 - p.y * .5) * this.ch, d: w / 1000, hid, on: Math.abs(p.x) < 1 && Math.abs(p.y) < 1 };
+  }
+  kill() { if (this.tiles) this.tiles.dispose(); this.r.dispose(); this.r.forceContextLoss(); this.ready = false; }
+  /* ground of our own, only for checking the engine without calling Google */
+  async standin() { const add = async (url, x0, z0, w, hh, n) => { const bm = await this.pic(url), c = document.createElement('canvas'); c.width = bm.width; c.height = bm.height; c.getContext('2d').drawImage(bm, 0, 0); const tx = new CanvasTexture(c); tx.flipY = false; tx.colorSpace = SRGBColorSpace; tx.anisotropy = 8; const m = Math.round(n * hh / w), P = [], V = [], I = []; for (let j = 0; j <= m; j++) for (let i = 0; i <= n; i++) { const X = x0 + w * i / n, Z = z0 + hh * j / m, p = put(X, this.ground(X, Z) + (n > 500 ? .004 : -.03), Z); P.push(p.x, p.y, p.z); V.push(i / n, j / m); if (i < n && j < m) { const a = j * (n + 1) + i; I.push(a, a + n + 1, a + 1, a + 1, a + n + 1, a + n + 2); } } const g = new BufferGeometry(); g.setAttribute('position', new BufferAttribute(new Float32Array(P), 3)); g.setAttribute('uv', new BufferAttribute(new Float32Array(V), 2)); g.setIndex(I); const o = new Mesh(g, new MeshBasicMaterial({ map: tx, side: 2 })); o.frustumCulled = false; this.scene.add(o); }; await add(this.opt.standin + 'region.avif', 0, 0, 125, 153, 400); await add(this.opt.standin + 'valley.avif', 51, 78, 24, 24, 510); this.count = 99; }
+}
