@@ -148,7 +148,7 @@ html.jo-tall .jo{height:380vh;height:380lvh}
 @keyframes jo-side{from{opacity:0;transform:translateX(36px)}}
 .jo-seek .top{flex:none;display:flex;align-items:center;justify-content:space-between;padding:16px 8px 6px 26px}#app .jo-seek h2{display:flex;align-items:baseline;gap:10px;margin:0!important;font:600 17px/1 var(--sans)!important;color:#fff!important;outline:0!important}.jo-seek .sum{font:600 54px/.95 var(--serif);letter-spacing:-.03em;font-variant-numeric:lining-nums tabular-nums}
 #app .jo-seek .x{width:48px;height:48px;margin:0;padding:0;border:0;background:none;color:#fff;font:400 32px/46px var(--sans);cursor:pointer}
-.jo-seek .swap{flex:none;display:flex;gap:4px;margin:4px 26px 6px}.jo-seek.land :is([data-r=sqft],.hm){display:none}
+.jo-seek .swap{flex:none;display:flex;gap:4px;margin:4px 26px 6px}.jo-seek.land .rg[data-r=sqft],.jo-seek.land .ln.hm{display:none}
 .jo-seek .mid{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:10px 26px 14px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.35) transparent}
 .jo-seek .hd{display:flex;justify-content:space-between;align-items:baseline;font:600 15px/22px var(--sans)}.jo-seek output{font:600 15px/22px var(--sans);color:rgba(255,255,255,.78)}.jo-seek .rg.set output{color:#fff}
 .jo-seek .rg{margin:0 0 20px}.jo-seek .bars{display:flex;align-items:flex-end;gap:2px;height:52px;margin:8px 0 0}.jo-seek [data-r=lot] .bars,.jo-seek [data-r=sqft] .bars{height:34px}
