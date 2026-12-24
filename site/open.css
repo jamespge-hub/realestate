@@ -135,7 +135,7 @@ html.jo-tall .jo{height:380vh;height:380lvh}
 .jo-pad svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 @media(hover:hover){#app .jo-pad button:hover{background:var(--red);color:#fff}}
 #app .jo-hint{position:absolute;z-index:2;right:calc(var(--pad) + 58px);top:50%;margin:-107px 0 0!important;padding:0 14px;background:#fff;color:#0e0e0e!important;font:600 15px/40px var(--sans)!important;white-space:nowrap;pointer-events:none;transition:translate .4s}#app .jo-hint.off,#app .jo-hint:empty{display:none}
-.jo.g3{touch-action:pan-x pan-y}#app .jo-pad button:disabled{opacity:.4;cursor:default;pointer-events:none}.jo.g3 .jo-view{cursor:grab}.jo.g3 .jo-stage,.jo.g3 .jo-tags,.jo.g3 .jo-tag{user-select:none;-webkit-user-select:none}.jo.g3 .jo-tag img{-webkit-user-drag:none}.jo.g3.grab .jo-tag{pointer-events:none}.jo.g3.hot .jo-view{cursor:pointer}.jo.g3.grab,.jo.g3.grab .jo-view{cursor:grabbing;user-select:none}
+html.jo-hold{touch-action:pan-x pan-y}#app .jo-pad button:disabled{opacity:.4;cursor:default;pointer-events:none}.jo.g3 .jo-view{cursor:grab}.jo.g3 .jo-stage,.jo.g3 .jo-tags,.jo.g3 .jo-tag{user-select:none;-webkit-user-select:none}.jo.g3 .jo-tag img{-webkit-user-drag:none}.jo.g3.grab .jo-tag{pointer-events:none}.jo.g3.hot .jo-view{cursor:pointer}.jo.g3.grab,.jo.g3.grab .jo-view{cursor:grabbing;user-select:none}
 @media(max-width:767px){.jo-pad{top:264px;margin:0}#app .jo-pad button{width:44px;height:44px}.jo-pad button:nth-child(n+3){display:none!important}#app .jo-hint{top:266px;margin:0!important}}
 
 /* the visitor's own search: a button beside the count and a dark glass panel the map shows through */
@@ -269,3 +269,4 @@ html.jo-tall #app .jo-fly::before{content:"Swipe up to see the homes";content:"S
 html.jo-tall #app .jo-fly::after{content:"";position:absolute;left:50%;bottom:calc(100% + 46px);width:30px;height:28px;background:#fff;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 28' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 14L15 4l10 10M5 25l10-10 10 10'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 28' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 14L15 4l10 10M5 25l10-10 10 10'/%3E%3C/svg%3E") center/contain no-repeat;transform:translate(-50%,0);animation:jo-rise2 2s ease-in-out infinite;pointer-events:none}
 }
 @media(prefers-reduced-motion:reduce){html.jo-tall #app .jo-fly::after{animation:none}}
+@media(max-width:767px){html.jo-tall .jo{height:285vh;height:285lvh}}

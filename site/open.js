@@ -11,7 +11,9 @@ const apple = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.maxTouc
 /* Google's 3D needs a map key. It comes from the block (data-key), or on the hidden test page from this browser alone. Without one the map is flight.js, our own */
 /* the Google map key sits in the first line of the page block. Without a real one the drawn map (flight.js) runs instead */
 const real = (k) => /^AIza[\w-]{30,}$/.test(k || '') ? k : '', KEY = real(($('#jo-key') || { dataset: {} }).dataset.key) || (location.pathname.startsWith('/test-page') ? (() => { try { return real(localStorage.getItem('jp_map_key')); } catch (e) { return ''; } })() : ''), G3 = !!(KEY || self.JO_G3);
-const RAD = Math.PI / 180, E0 = 573, N1 = 4967, VX = G3 ? 1 : 1.9, UP = G3 ? .014 : .05, START = 2.74, HOMES = 3.95, END = 6.4, STAY = 2;
+const RAD = Math.PI / 180, E0 = 573, N1 = 4967, VX = G3 ? 1 : 1.9, UP = G3 ? .014 : .05, START = 2.74, HOMES = 3.95, END = 6.4;
+/* how many screens of scrolling the map holds for: long on a computer, where a trackpad runs far, short on a phone, where every swipe is one push */
+const STAY = () => innerWidth < 768 ? 1.15 : 2;
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x)), mix = (a, b, t) => a + (b - a) * t, ease = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * t * (t * (t * 6 - 15) + 10); };
 const see01 = (el, o) => { const s = el.style; s.opacity = o; s.visibility = o < .02 ? 'hidden' : 'visible'; };
 
@@ -238,6 +240,7 @@ function slide(c, dx, dy, y, h = agl(c)) { const r = reach(F.cw / 2, y, h, c[4])
 /* f under 1 comes closer; turned in degrees; the ground at (x, y) stays where it is */
 function about(c, x, y, f, by) { const [at, h] = under2(c, x, y), g = c[2] - h, H = clamp(h * f, Math.min(h, LOW), Math.max(h, TOP() - g)); if (f !== 1) { c[4] = clamp(c[4] + lookDown(H) - lookDown(h), -70, 1); } c[3] += by; const o = across([0, 0, 0, c[3]], reach(x, y, H, c[4])); c[0] = at[0] - o[0]; c[1] = at[1] - o[1]; c[2] = g + H; return keep(c); }
 function tilt(c, by) { const x = F.cw / 2, y = F.ch * .66, [at, h] = under2(c, x, y); c[4] = clamp(c[4] + by, -70, -2); const o = across([0, 0, 0, c[3]], reach(x, y, h, c[4])); c[0] = at[0] - o[0]; c[1] = at[1] - o[1]; keep(c); }
+const blown = () => !!self.visualViewport && visualViewport.scale > 1.02;
 function touchMap() { hand.t = busy = performance.now(); if (sec.classList.contains('hours')) { sec.classList.remove('hours'); q('.jo-hour').setAttribute('aria-expanded', false); } if (!hint.classList.contains('off')) hint.classList.add('off'); if (town >= 0) { town = -1; press(); speak(-1); } wake(); }
 /* once the map rests in a new place, the homes there get their photos */
 function here() { if (!free || !free.hand || hand.on || !hand.goal) return; const m = across(hand.goal, reach(F.cw / 2, F.ch * .55, agl(hand.goal), hand.goal[4])), e = Math.round(m[0] / 1.5) * 1.5, n = Math.round(m[1] / 1.5) * 1.5; near3('p' + e + ',' + n, [e, n]); }
@@ -253,14 +256,14 @@ if (G3) {
   pad2.hidden = false; hint.textContent = touch ? 'Two fingers move the map' : 'Drag to move around'; sec.classList.add('g3');
   $$('button', pad2).forEach((b, i) => b.addEventListener('click', () => nudge([.68, 1.47, 1, 1][i], [0, 0, 35, -35][i])));
   const st = q('.jo-stage'), ok = () => live() && !(free && free.home), mid = () => { const a = [...hand.p.values()]; return [(a[0][0] + a[1][0]) / 2, (a[0][1] + a[1][1]) / 2, Math.max(20, Math.hypot(a[0][0] - a[1][0], a[0][1] - a[1][1])), Math.atan2(a[1][1] - a[0][1], a[1][0] - a[0][0]) / RAD]; };
-  const down = (e) => { if (!ok() || e.button > 2 || e.button === 1) return; const p = xy(e); if (e.pointerType === 'mouse') hand.p.clear(); hand.p.set(e.pointerId, p); hand.turns = e.button === 2 || e.shiftKey || e.ctrlKey && e.pointerType === 'mouse'; hand.v = [0, 0]; hand.at = hand.was = p; hand.trail = [[e.timeStamp, 0, 0]]; if (hand.p.size === 2) hand.two = mid(); };
+  const down = (e) => { if (!ok() || e.button > 2 || e.button === 1) return; const p = xy(e); if (e.pointerType === 'mouse') hand.p.clear(); hand.p.set(e.pointerId, p); hand.turns = e.button === 2 || e.shiftKey || e.ctrlKey && e.pointerType === 'mouse'; hand.v = [0, 0]; hand.at = hand.was = p; hand.trail = [[e.timeStamp, 0, 0]]; hand.finger = e.pointerType === 'touch'; if (hand.p.size === 1) hand.skip = false; if (hand.p.size === 2) hand.two = mid(); };
   [st, tagBox].forEach((x) => x.addEventListener('pointerdown', down)); st.addEventListener('contextmenu', (e) => { if (ok()) e.preventDefault(); }); sec.addEventListener('dragstart', (e) => { if (live()) e.preventDefault(); });
   addEventListener('pointermove', (e) => {
     if (!hand.p.has(e.pointerId)) return; if (e.pointerType === 'mouse' && !e.buttons && e.isTrusted) { up(e); return; } const p = xy(e); hand.p.set(e.pointerId, p); if (!ok()) return;
-    if (hand.p.size === 2) { const m = mid(), o = hand.two, c = take(); hand.on = true; hand.k = 24; touchMap(); about(c, o[0], o[1], clamp(o[2] / m[2], .8, 1.25), -turn(o[3], m[3])); slide(c, m[0] - o[0], m[1] - o[1], m[1]); hand.two = m; return; }
-    if (hand.p.size > 2) return;
-    if (!hand.on) { if (Math.hypot(p[0] - hand.at[0], p[1] - hand.at[1]) < 5) return; hand.on = true; hand.was = p; hand.y = hand.at[1]; hand.h = under2(take(), ...hand.at)[1]; sec.classList.add('grab'); ring(-1); if (e.isTrusted) try { st.setPointerCapture(e.pointerId); } catch (x) { /* already let go */ } }
-    touchMap(); const c = hand.goal, dx = p[0] - hand.was[0], dy = p[1] - hand.was[1]; hand.was = p; hand.k = 30;
+    if (hand.p.size === 2) { if (blown()) return; const m = mid(), o = hand.two, c = take(); hand.on = true; hand.k = 24; touchMap(); about(c, o[0], o[1], clamp(o[2] / m[2], .8, 1.25), -turn(o[3], m[3])); slide(c, m[0] - o[0], m[1] - o[1], m[1]); hand.two = m; return; }
+    if (hand.p.size > 2 || hand.skip) return;
+    if (!hand.on) { const ax = Math.abs(p[0] - hand.at[0]), ay = Math.abs(p[1] - hand.at[1]); if (Math.hypot(ax, ay) < (hand.finger ? 9 : 5)) return; if (hand.finger && (ax < ay * 1.4 || blown())) { hand.skip = true; return; } hand.on = true; hand.was = p; hand.y = hand.at[1]; hand.h = under2(take(), ...hand.at)[1]; sec.classList.add('grab'); ring(-1); if (e.isTrusted) try { st.setPointerCapture(e.pointerId); } catch (x) { /* already let go */ } }
+    touchMap(); const c = hand.goal, dx = p[0] - hand.was[0], dy = hand.finger ? 0 : p[1] - hand.was[1]; hand.was = p; hand.k = 30;
     if (hand.turns) { about(c, F.cw / 2, F.ch * .66, 1, dx * .22); tilt(c, -dy * .12); return; }
     const g = slide(c, dx, dy, p[1] - dy / 2, hand.h); hand.trail.push([e.timeStamp, ...g]); if (hand.trail.length > 12) hand.trail.shift();
   }, { passive: true });
@@ -276,9 +279,9 @@ if (G3) {
   /* on a trackpad: a pinch zooms the map, a sideways swipe slides it, and up and down still scrolls the page */
   const wheel = (e) => { if (!ok()) return; const side = Math.abs(e.deltaX) > Math.abs(e.deltaY) * 1.3; if (!e.ctrlKey && !side) return; e.preventDefault(); touchMap(); const c = take(); hand.v = [0, 0]; hand.k = 16; if (e.ctrlKey) about(c, ...xy(e), clamp(Math.exp(e.deltaY * .009), .8, 1.25), 0); else slide(c, -clamp(e.deltaX, -90, 90), 0, F.ch * .62); soonHere(); };
   [st, tagBox].forEach((x) => x.addEventListener('wheel', wheel, { passive: false }));
-  /* two fingers belong to the map, never to the page: nothing on this screen can blow the page up or shrink it. The rest of the page keeps its pinch, for anyone who needs bigger words */
-  ['gesturestart', 'gesturechange', 'gestureend'].forEach((n) => sec.addEventListener(n, (e) => { if (e.cancelable) e.preventDefault(); }, { passive: false }));
-  sec.addEventListener('touchmove', (e) => { if (e.touches.length > 1 && e.cancelable) e.preventDefault(); }, { passive: false }); sec.addEventListener('wheel', (e) => { if (e.ctrlKey && e.cancelable) e.preventDefault(); }, { passive: false });
+  /* two fingers belong to the map, never to the page. If the page is blown up all the same, the fingers are let through, so it can always be pinched back */
+  ['gesturestart', 'gesturechange'].forEach((n) => document.addEventListener(n, (e) => { if (near && !blown() && e.cancelable) e.preventDefault(); }, { passive: false }));
+  st.addEventListener('touchmove', (e) => { if (e.touches.length > 1 && !blown() && e.cancelable) e.preventDefault(); }, { passive: false }); sec.addEventListener('wheel', (e) => { if (e.ctrlKey && e.cancelable) e.preventDefault(); }, { passive: false });
   addEventListener('keydown', (e) => { if (!live() || e.ctrlKey || e.metaKey || /INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName)) return; const k = { '+': .68, '=': .68, '-': 1.47 }[e.key]; if (k) nudge(k, 0); });
 }
 /* a ring around the light under the pointer or the finger */
@@ -418,7 +421,7 @@ async function begin() {
     plan(); F.view = (dt) => eng(last = camera(u, dt)); was = 0; set(u); F.draw(performance.now()); set(HOMES); F.draw(performance.now());
     if (!self.JO_OPT && !G3) { const t = await gauge(); if (t > 150) throw 0; if (t > 12) F.scale *= .8; }
     await new Promise((ok) => requestAnimationFrame(ok)); if (state !== 1) return; state = 2;
-    const at = () => { if (state !== 2 || first) return; const r = sec.getBoundingClientRect(); if (!html.classList.contains('jo-tall') && r.bottom < innerHeight * .4) return; if (-r.top > room.clientHeight * (STAY + .04)) { u = END; dim = 1; lit = 1; there = 1; } first = performance.now(); F.t0 = first / 1000 + .6; tall(true); sec.classList.add('on'); speak(-1); scan(); removeEventListener('scroll', at); setTimeout(() => near3(-1), 1200); }; at(); if (!first) addEventListener('scroll', at, { passive: true }); wake();
+    const at = () => { if (state !== 2 || first) return; const r = sec.getBoundingClientRect(); if (!html.classList.contains('jo-tall') && r.bottom < innerHeight * .4) return; if (-r.top > room.clientHeight * (STAY() + .04)) { u = END; dim = 1; lit = 1; there = 1; } first = performance.now(); F.t0 = first / 1000 + .6; tall(true); sec.classList.add('on'); speak(-1); scan(); removeEventListener('scroll', at); setTimeout(() => near3(-1), 1200); }; at(); if (!first) addEventListener('scroll', at, { passive: true }); wake();
     if (self.JOT) self.JOT({ F, SHOT, plan, set: (t, D, L) => { u = t; v = 0; dim = t > START ? 1 : 0; if (L !== undefined) lit = L; }, get: () => ({ u, v, n: dim, veil, lit, town, free, cam: last, clock: F.clock, tags: tags.filter((t) => t.on).length, lights: LIT.length, mine, scale: F.scale, avg, been: been.size, state, raf: !!raf }), visit, open2, leave, next, example, frame, stay: (x) => { stay = x; wake(); } });
   } catch (e) { if (self.JOT) console.log('opening', e && e.message || e); flat(); }
 }
@@ -454,7 +457,7 @@ const FAST = [[START, 1.0], [3.1, 1.05], [3.5, .84], [3.95, .66], [4.6, .8], [5.
 const NUDGE = .035;
 function fly(s, dt, now) {
   if (u > HOMES - .12) there = there || now; else if (u < 3) there = 0;
-  let go = aim = stay !== null ? stay : s < NUDGE ? START : s < STAY || !there || (now - there < 2600 && moved < there + 300) || now - hand.t < 1400 ? HOMES : END; if (free && go !== HOMES) { leave(1); go = aim = HOMES; } if (go > START && u === START && (dim < .2 || G3 && !F.seen)) return;
+  let go = aim = stay !== null ? stay : s < NUDGE ? START : s < STAY() || !there || (now - there < 2600 && moved < there + 300) || now - hand.t < 1400 ? HOMES : END; if (free && go !== HOMES) { leave(1); go = aim = HOMES; } if (go > START && u === START && (dim < .2 || G3 && !F.seen)) return;
   const far = go - u, top = far < 0 ? 2.3 : pacing(u) * (1 + .9 * clamp((s - .35) / 1.2, 0, 1)), want = clamp(far * 3, -top, top);
   v += (want - v) * (1 - Math.exp(-dt * 5)); u += v * dt; if (Math.abs(far) < .002 && Math.abs(v) < .02 || u < START) { u = Math.max(go, START); v = 0; } else busy = now;
 }
@@ -503,7 +506,10 @@ ask.addEventListener('click', (e) => { if (!html.classList.contains('jo-tall') |
 /* on a phone the picture gives its memory back once the visitor is well into the page, and is there again when they return */
 let away = 0;
 function park() { if (state !== 2 || near) return; const c = q('.jo-view'), n = c.cloneNode(false); state = 4; F.kill(); F = null; n.style.opacity = ''; c.replaceWith(n); }
-new IntersectionObserver((l) => { const n = l[l.length - 1]; near = n.isIntersecting; clearTimeout(away); if (!near && n.boundingClientRect.bottom <= 90 && state === 2) { if (free) { free = null; close(); } u = END; v = 0; dim = 1; lit = 1; there = 1; } if (near) { if (state === 4) restart(); wake(); } else if (small) away = setTimeout(park, 20000); }, { rootMargin: '-73px 0px 0px 0px' }).observe(sec);
+/* while this screen is up a phone keeps the page at its own size, and goes back to it if it was blown up. Further down the page can be pinched again. (A tag of its own: jp.js looks after the site's) */
+const lens2 = touch ? document.createElement('meta') : null; if (lens2) lens2.name = 'Viewport';
+function hold(on) { if (!lens2 || !G3) return; html.classList.toggle('jo-hold', on); const c = 'width=device-width, initial-scale=1' + (on ? ', minimum-scale=1, maximum-scale=1' : ', maximum-scale=5'); if (lens2.content !== c) lens2.content = c; if (!lens2.isConnected) document.head.append(lens2); }
+new IntersectionObserver((l) => { const n = l[l.length - 1]; near = n.isIntersecting; hold(near); clearTimeout(away); if (!near && n.boundingClientRect.bottom <= 90 && state === 2) { if (free) { free = null; close(); } u = END; v = 0; dim = 1; lit = 1; there = 1; } if (near) { if (state === 4) restart(); wake(); } else if (small) away = setTimeout(park, 20000); }, { rootMargin: '-73px 0px 0px 0px' }).observe(sec);
 async function restart() { state = 1; try { if (!window.CentralOregonFlight) throw 0; first = 0; group = null; around = ''; put = null; tags = []; kept.forEach((l) => l.forEach((h) => { h.i = undefined; if (h.b) { h.b.remove(); h.b = null; } })); taken.clear(); await begin(); } catch (e) { flat(); } }
 /* phones may drop the picture while another app is open; it is drawn again when the visitor comes back */
 document.addEventListener('visibilitychange', () => { if (!document.hidden && state === 2) { fresh++; wake(); } if (!document.hidden && state === 5) { const c = q('.jo-view'), n = c.cloneNode(false); n.style.opacity = ''; c.replaceWith(n); F = null; restart(); } });
