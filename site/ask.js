@@ -40,13 +40,16 @@ export function open(home, el) {
 }
 addEventListener('click', (e) => { const a = e.target.closest && e.target.closest('[data-ask]'); if (!a || e.metaKey || e.ctrlKey || (touch.matches && /^sms:/.test(a.getAttribute('href') || '') && !a.matches('#jp-mbar a'))) return; e.preventDefault(); open(a.dataset.ask, a); }, true);
 
-/* the button stands exactly where Lofty's photo stood, and only on pages that have it */
+/* the button stands where Lofty's photo stood. It doesn't wait for that photo: on phones Lofty leaves it out of some pages */
+const FACE = 'https://cdn.lofty.com/image/fs/web/20261112/2/855d19cb-1e84-4f31-ad22-8c521e10ad8e/w120_original_39f4019d-e6b0-4e00-b938-6fa57e9c56f7-jpeg.webp';
+const home = () => location.pathname.startsWith('/listing-detail/') && $('h1') ? document.title.replace(/^Homes for sale - /i, '').split(/ [\u2013|] /)[0].trim() : '';
 (function put(n) {
-  const old = $('#chat-app .launcher'); if (!old) { if (n < 60) setTimeout(put, 400, n + 1); return; }
-  if ($('.jp-askb')) return; const b = document.createElement('button'), i = $('.profile-frame img', old); b.type = 'button'; b.className = 'jp-askb'; b.dataset.ask = ''; b.setAttribute('aria-haspopup', 'dialog');
-  if (i && i.src) { const p = document.createElement('img'); p.src = i.currentSrc || i.src; p.alt = ''; p.width = p.height = 40; b.append(p); } const t = document.createElement('span'); t.textContent = 'Ask James'; b.append(t);
-  const h = location.pathname.startsWith('/listing-detail/') && $('h1'); if (h) b.dataset.ask = document.title.replace(/^Homes for sale - /i, '').split(/ [\u2013|] /)[0].trim();
-  document.body.append(b); root.classList.add('jp-asks');
-  /* phones and tablets: the bar at the bottom has it in the place of Text, and there is no floating button. The link still sends a text if this file doesn't load */
-  const bar = $('#jp-mbar .t'); if (bar) { bar.classList.add('jp-askm'); bar.dataset.ask = b.dataset.ask; bar.textContent = 'Ask James'; bar.parentElement.setAttribute('aria-label', 'Contact James'); }
+  if (!$('.md-header') && !$('#chat-app .launcher')) { if (n < 60) setTimeout(put, 400, n + 1); return; }
+  if ($('.jp-askb')) return; const b = document.createElement('button'), p = document.createElement('img'), t = document.createElement('span'); b.type = 'button'; b.className = 'jp-askb'; b.dataset.ask = home(); b.setAttribute('aria-haspopup', 'dialog');
+  p.alt = ''; p.width = p.height = 40; p.onerror = () => p.remove(); p.src = FACE; t.textContent = 'Ask James'; b.append(p, t); document.body.append(b); root.classList.add('jp-asks');
+})(0);
+/* phones and tablets: the bar at the bottom has it in the place of Text, and there is no floating button. The link still sends a text if this file doesn't load */
+(function bar(n) {
+  const a = $('#jp-mbar .t'); if (!a) { if (n < 60) setTimeout(bar, 400, n + 1); return; }
+  a.classList.add('jp-askm'); a.dataset.ask = home(); a.textContent = 'Ask James'; a.parentElement.setAttribute('aria-label', 'Contact James');
 })(0);

@@ -15,6 +15,9 @@ const RAD = Math.PI / 180, E0 = 573, N1 = 4967, VX = G3 ? 1 : 1.9, UP = G3 ? .01
 /* how many screens of scrolling the map holds for: long on a computer, where a trackpad runs far, short on a phone, where every swipe is one push */
 const STAY = () => innerWidth < 768 ? 1.15 : 1.6, REST = 4.5, SPAN = .9; /* then comes a stop: the map dims and the page says what else it has (REST), for SPAN screens, before it flies to a listing */
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x)), mix = (a, b, t) => a + (b - a) * t, ease = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * t * (t * (t * 6 - 15) + 10); };
+/* a visitor who left from a home's card comes back to it: the home, the view, the filter and the time of day (jpSpot, only in this tab). "Back to map" asks for it with #map, the browser's own Back by itself. Anyone else starts at the mountain */
+let RET = null; try { const v = JSON.parse(sessionStorage.getItem('jpSpot') || 'null'), n = performance.getEntriesByType('navigation')[0]; sessionStorage.removeItem('jpSpot'); if (v && v.home && (location.hash === '#map' || n && n.type === 'back_forward')) RET = v; if (location.hash === '#map') history.replaceState(history.state, '', location.pathname + location.search); } catch (e) { RET = null; }
+addEventListener('pageshow', (e) => { if (e.persisted) try { sessionStorage.removeItem('jpSpot'); } catch (x) { /* private window */ } });
 const see01 = (el, o) => { const s = el.style; s.opacity = o; s.visibility = o < .02 ? 'hidden' : 'visible'; };
 
 /* the three framings of the valley: the lens (as if the picture were w wide), where the camera stands and looks, and where a home sits when it is opened. Places in UTM km, heights in km, angles in degrees */
@@ -82,6 +85,7 @@ if (sky) {
   { const x = (RISE - FROM) / (TILL - FROM) * 100, y = (SET - FROM) / (TILL - FROM) * 100, c = (v) => v.toFixed(1) + '%'; sky.style.setProperty('--day', 'linear-gradient(90deg,#0d1430 ' + c(x - 9) + ',#33416b ' + c(x - 3) + ',#f09a56 ' + c(x + 1) + ',#8fc3ee ' + c(x + 6) + ',#6fb1ea ' + c(y - 8) + ',#f09a56 ' + c(y - 1) + ',#33416b ' + c(y + 4) + ',#0d1430 ' + c(y + 10) + ')'); }
   q('.jo-hour').addEventListener('click', () => { const on = sec.classList.toggle('hours'); q('.jo-hour').setAttribute('aria-expanded', on); });
   q('.jo-sun').addEventListener('click', () => { const h = hourNow(); hour(bright(h) ? h : MORNING); now24 = bright(h); drawDial(); }); q('.jo-moon').addEventListener('click', () => hour(SET + 2.2)); q('.jo-now').addEventListener('click', () => { hour(hourNow()); now24 = true; drawDial(); });
+  if (RET && RET.tod >= 0) hour(RET.tod, true);
   setInterval(() => { if (now24) { tod = todTo = hourNow(); drawDial(); fresh++; wake(); } }, 6e4);
 }
 
@@ -193,7 +197,20 @@ async function look(h, ask) {
   try { if (ask) { const got = await ask(); if (me !== seq) return; if (!got) throw 0; h = got; H.to = [h.e, h.n]; pickAt(h); } streets(h, free ? free.a : last); show(h); } catch (e) { if (me === seq) { card.innerHTML = '<div><p>I couldn\u2019t open that one. If you\u2019d like to see every home for sale, start here.</p><p class="d"><a href="/listing">See all homes</a></p></div>'; shut(); } }
 }
 function shut() { const b = document.createElement('button'); b.type = 'button'; b.className = 'x'; b.setAttribute('aria-label', 'Close'); b.textContent = '\u00d7'; b.addEventListener('click', () => { leave(); if (back && back.isConnected) back.focus({ preventScroll: true }); back = null; }); card.append(b); card.hidden = false; sec.classList.add('in'); }
+/* what the way back needs, kept the moment a link on the card is used */
+card.addEventListener('click', (e) => { const a = e.target.closest('a[href^="/"],a[href^="http"]'); if (!a || !shown || e.metaKey || e.ctrlKey || e.shiftKey) return; try { sessionStorage.setItem('jpSpot', JSON.stringify({ home: { ...shown, i: undefined, b: undefined }, back: hand.back, town, tod: now24 ? -1 : todTo, at: location.pathname, len: history.length })); } catch (x) { /* private window */ } });
+let shown = null;
+/* back again: first the view the home was picked from, then the home. A filter goes on before the home opens, so "Next home" keeps to it */
+function retake() {
+  const r = RET, t0 = Date.now(); let set0 = false; const w = setInterval(() => {
+    if (Date.now() - t0 > 30000) { RET = null; clearInterval(w); return; } if (!first || !last || G3 && !F.seen || !live() || free && free.home) return;
+    if (!set0) { set0 = true; if (r.back) { hand.goal = r.back.slice(); hand.cur = r.back.slice(); hand.still = 1; free = { a: hand.goal, to: hand.cur, t: 1, d: 1, done: false, hand: true }; } else if (r.town >= 0) { town = r.town; near3(town); press(); speak(town); free = { a: last, to: over(frame3(town)), t: 1, d: 1, done: false }; } wake(); return; }
+    if (again || tried && !FIL && used(want) && Date.now() - t0 < 20000) return;
+    RET = null; clearInterval(w); const h = ALL && ALL.find((x) => x.id === r.home.id) || settle(place({ ...r.home })); look(h); if (free) free.d = Math.min(free.d, 1.3);
+  }, 120);
+}
 function show(h) {
+  shown = h;
   card.textContent = ''; const i = photo(h, 700), v = document.createElement('div'), p = (t, c) => { const e = document.createElement('p'); e.textContent = t; if (c) e.className = c; v.append(e); }, a = document.createElement('a'), n = document.createElement('button'), d = document.createElement('p'); i.className = 'p';
   p(h.price, 'n'); if (h.facts) p(h.facts); p(h.addr); p(h.by, 'b'); a.href = h.url; a.textContent = h.land ? 'See this land' : 'See this home'; n.type = 'button'; n.className = 'next'; n.textContent = (h.land ? 'Next one' : 'Next home') + ' \u2192'; n.addEventListener('click', next); d.className = 'd'; d.append(a);
   /* the address tool needs a house number, so land without one only gets the question link */
@@ -315,7 +332,7 @@ const RANGE = { price: { t: 'Price', any: 'Any price', at: [0, ...[50, 100, 150,
 const full3 = (n) => [0, RANGE[n].at.length], blank = () => ({ land: '', price: full3('price'), lot: full3('lot'), sqft: full3('sqft'), beds: '', baths: '', garage: '', kinds: [], year: '', days: '' });
 let want = blank(); const garages = {};
 /* the filter is still on when a visitor comes back from the list */
-let again = null; try { const v = JSON.parse(sessionStorage.getItem('jpWant') || 'null'), n = performance.getEntriesByType('navigation')[0]; if (v && n && n.type === 'back_forward') again = { ...blank(), ...v }; else sessionStorage.removeItem('jpWant'); } catch (e) { again = null; }
+let again = null; try { const v = JSON.parse(sessionStorage.getItem('jpWant') || 'null'), n = performance.getEntriesByType('navigation')[0]; if (v && n && (RET || n.type === 'back_forward')) again = { ...blank(), ...v }; else sessionStorage.removeItem('jpWant'); } catch (e) { again = null; }
 const lo = (w, n) => RANGE[n].at[w[n][0]], hi = (w, n) => w[n][1] >= RANGE[n].at.length ? Infinity : RANGE[n].at[w[n][1]], moved3 = (w, n) => w[n][0] > 0 || w[n][1] < RANGE[n].at.length;
 const used = (w) => w.land ? 1 + ['price', 'lot'].filter((n) => moved3(w, n)).length + (w.days ? 1 : 0) : ['price', 'lot', 'sqft'].filter((n) => moved3(w, n)).length + [w.beds, w.baths, w.garage, w.kinds.length, w.year, w.days].filter(Boolean).length;
 const fits = (h, w, but) => h.land === !!w.land && ['price', 'lot', 'sqft'].every((n) => { if (n === but || w.land && n === 'sqft' || !moved3(w, n)) return true; const v = RANGE[n].get(h); return v > 0 && v >= lo(w, n) - 1e-4 && v <= hi(w, n) + 1e-4; }) && (!w.days || h.days <= +w.days) && (!!w.land || h.beds >= +w.beds && h.baths >= +w.baths && (!+w.year || h.year >= +w.year) && (!w.kinds.length || w.kinds.some((k) => KINDS[k].includes(h.kind))) && (!w.garage || !!(garages[w.garage] && garages[w.garage].has && garages[w.garage].has(h.id))));
@@ -439,7 +456,7 @@ async function begin() {
     plan(); F.view = (dt) => eng(last = camera(u, dt)); was = 0; set(u); F.draw(performance.now()); set(HOMES); F.draw(performance.now());
     if (!self.JO_OPT && !G3) { const t = await gauge(); if (t > 150) throw 0; if (t > 12) F.scale *= .8; }
     await new Promise((ok) => requestAnimationFrame(ok)); if (state !== 1) return; state = 2;
-    const at = () => { if (state !== 2 || first) return; const r = sec.getBoundingClientRect(); if (!html.classList.contains('jo-tall') && r.bottom < innerHeight * .4) return; if (-r.top > room.clientHeight * (STAY() + SPAN + .04)) { u = END; dim = 1; lit = 1; there = 1; } first = performance.now(); F.t0 = first / 1000 + .6; tall(true); sec.classList.add('on'); speak(-1); scan(); removeEventListener('scroll', at); setTimeout(() => near3(-1), 1200); }; at(); if (!first) addEventListener('scroll', at, { passive: true }); wake();
+    const at = () => { if (state !== 2 || first) return; const r = sec.getBoundingClientRect(); if (!html.classList.contains('jo-tall') && r.bottom < innerHeight * .4) return; if (-r.top > room.clientHeight * (STAY() + SPAN + .04)) { u = END; dim = 1; lit = 1; there = 1; } else if (RET) { u = HOMES; dim = 1; lit = 1; there = 1; retake(); } first = performance.now(); F.t0 = first / 1000 + .6; tall(true); sec.classList.add('on'); speak(-1); scan(); removeEventListener('scroll', at); setTimeout(() => near3(-1), 1200); }; at(); if (!first) addEventListener('scroll', at, { passive: true }); wake();
     if (self.JOT) self.JOT({ F, SHOT, plan, set: (t, D, L) => { u = t; v = 0; dim = t > START ? 1 : 0; if (L !== undefined) lit = L; }, get: () => ({ u, v, n: dim, veil, lit, town, free, cam: last, clock: F.clock, tags: tags.filter((t) => t.on).length, lights: LIT.length, mine, scale: F.scale, avg, been: been.size, state, raf: !!raf }), visit, open2, leave, next, example, frame, stay: (x) => { stay = x; wake(); } });
   } catch (e) { if (self.JOT) console.log('opening', e && e.message || e); flat(); }
 }
@@ -553,7 +570,8 @@ async function restart() { state = 1; try { if (!window.CentralOregonFlight) thr
 /* phones may drop the picture while another app is open; it is drawn again when the visitor comes back */
 document.addEventListener('visibilitychange', () => { if (!document.hidden && state === 2) { fresh++; wake(); } if (!document.hidden && state === 5) { const c = q('.jo-view'), n = c.cloneNode(false); n.style.opacity = ''; c.replaceWith(n); F = null; restart(); } });
 if (!able()) flat();
-else { const start = () => setTimeout(begin, 60); if (document.readyState === 'complete' || !small) start(); else { let on = 0; const go = () => { if (!on) { on = 1; start(); } }; addEventListener('load', go); addEventListener('touchstart', go, { passive: true, once: true }); setTimeout(go, 2500); } }
+else { const start = () => setTimeout(begin, 60); if (RET && html.classList.contains('jo-tall')) { /* straight to the map: the browser's own scroll place is worth nothing before the map has its height */ const y0 = () => scrollTo({ top: scrollY + sec.getBoundingClientRect().top + room.clientHeight * .62, behavior: 'instant' }), auto = history.scrollRestoration; history.scrollRestoration = 'manual'; y0(); addEventListener('load', () => { if (sec.getBoundingClientRect().top > -8) y0(); setTimeout(() => { history.scrollRestoration = auto; }, 1500); }); }
+  if (document.readyState === 'complete' || !small || RET) start(); else { let on = 0; const go = () => { if (!on) { on = 1; start(); } }; addEventListener('load', go); addEventListener('touchstart', go, { passive: true, once: true }); setTimeout(go, 2500); } }
 
 /* hidden test page only: a place for James to paste the map key. It stays in his own browser */
 if (location.pathname.startsWith('/test-page') && !KEY) { const f = document.createElement('form'); f.style.cssText = 'position:fixed;z-index:9999;left:50%;top:120px;transform:translateX(-50%);width:min(440px,90vw);box-sizing:border-box;padding:24px;background:#fff;color:#0e0e0e;font:500 16px/24px sans-serif;box-shadow:0 20px 60px rgba(0,0,0,.5)'; f.innerHTML = '<label for="jp-key" style="display:block;margin-bottom:12px">Paste the Google map key here, then press Show the map.</label><input id="jp-key" type="password" autocomplete="off" style="width:100%;height:46px;box-sizing:border-box;padding:0 12px;border:2px solid #0e0e0e;background:#fff;color:#0e0e0e;font-size:16px"><button style="margin-top:12px;width:100%;height:48px;border:0;background:#C8102E;color:#fff;font:600 16px sans-serif">Show the map</button>'; f.addEventListener('submit', (e) => { e.preventDefault(); const v = f.querySelector('input').value.trim(); if (/^AIza[\w-]{30,}$/.test(v)) { localStorage.setItem('jp_map_key', v); location.reload(); } else f.querySelector('label').textContent = 'That does not look like a map key. It starts with AIza. Try copying it again.'; }); document.body.append(f); }

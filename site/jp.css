@@ -1374,3 +1374,10 @@ dialog.jp-ask h2:focus-visible{outline:0!important}
 #app#app p.jp-line button{margin:0 0 0 10px;padding:4px 0;border:0;background:none;color:inherit;font:600 var(--t3)/1.4 var(--sans);text-decoration:underline;text-decoration-color:var(--red);text-decoration-thickness:2px;text-underline-offset:7px;cursor:pointer}
 /* signed in visitors get Lofty's Homeowner Portal in the menu. Between 1180 and 1450 pixels there is no room for it beside the phone number */
 @media(min-width:1180px) and (max-width:1450px){#app .md-header .jpn>div:has(>a[href^="/owner"]){display:none!important}}
+/* Back to map (pages.js): under the header of a home's page and above the address report */
+#app .jp-tomap{position:relative;z-index:2;box-sizing:border-box;padding:0 var(--pad);background:var(--coal)}
+#app .jp-tomap a{display:inline-flex;align-items:center;gap:10px;min-height:48px;color:#fff!important;font:600 var(--t3)/1 var(--sans)!important;text-decoration:none!important}
+#app .jp-tomap svg{flex:none;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+@media(hover:hover){#app .jp-tomap a:hover{text-decoration:underline!important;text-decoration-color:var(--red)!important;text-decoration-thickness:2px!important;text-underline-offset:6px}}
+#app .jp-tomap a:focus-visible{outline:2px solid currentColor!important;outline-offset:-4px}
+#app .jp-tomap.in{padding:0;background:none}#app .jp-tomap.in a{color:#111!important}

@@ -285,6 +285,15 @@ const tend = () => every.forEach((f) => { try { f(); } catch (e) { /* the page k
 /* three places on the homepage where a question comes up, each with its own words. The buttons open the form in ask.js */
 if (path === '/') part(() => [['.ask-c', 'See a home you like on the map? I can tell you more about it.', 'Ask me about a home'], ['.tb-w', 'Want to know what yours would sell for?', 'Ask me what it\u2019s worth'], ['.tl-w', 'Have your numbers and want to talk them through?', 'Ask me a question']].forEach(([w, t, b]) => { const e = $('#app ' + w); if (!e || $('.jp-line', e)) return; const p = document.createElement('p'), k = document.createElement('button'); p.className = 'jp-line'; p.append(t + ' '); k.type = 'button'; k.dataset.ask = ''; k.textContent = b; p.append(k); const s = w === '.ask-c' ? $('.ask-s', e) : w === '.tb-w' ? $('.tb-n', e) : null; if (s) s.before(p); else e.append(p); }));
 
+/* "Back to map", for whoever came here from a home's card on the homepage map: a strip under the header of a home's page, and a line above the address report. When the map is the page right before this one, the browser goes back to it, which keeps it as it was; otherwise it is opened again at the same spot (open.js, jpSpot) */
+if (listing || path.startsWith('/check-an-address')) part(() => {
+  let s = null; try { s = JSON.parse(sessionStorage.getItem('jpSpot') || 'null'); } catch (e) { /* private window */ } if (!s || !s.home || $('.jp-tomap')) return;
+  const at = listing ? $('main>.md-header') : $('#caO h2'); if (!at) return; const to = /^\/(test-page\/?)?$/.test(s.at) ? s.at : '/';
+  const d = document.createElement('div'), a = document.createElement('a'); d.className = 'jp-tomap' + (listing ? '' : ' in'); a.href = to + '#map'; a.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11.500 5.500L5 12l6.500 6.500"/></svg>Back to map';
+  a.addEventListener('click', (e) => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; const r = document.referrer; if (history.length === s.len + 1 && r && new URL(r).origin === location.origin && new URL(r).pathname === s.at) { e.preventDefault(); history.back(); } });
+  d.append(a); if (listing) at.after(d); else (at.previousElementSibling || at).before(d);
+});
+
 addEventListener('jp:tend', tend); tend();
 /* the Ask James button and its form */
 import(SITE + 'ask.js').catch(async () => { const r = await fetch('https://raw.githubusercontent.com/jamespge-hub/realestate/' + ((SITE.match(/realestate[@/]([\w-]+)/) || [])[1] || 'main') + '/site/ask.js'); if (r.ok) import(URL.createObjectURL(new Blob([await r.text()], { type: 'text/javascript' }))); });
