@@ -117,17 +117,17 @@ html.jo-tall .jo{height:380vh;height:380lvh}
 
 /* the time of day: from sunrise to night. It sits beside the count on computers and under the header on phones */
 .jo-sky{position:absolute;z-index:2;right:calc(var(--pad) + 74px);bottom:112px;width:min(330px,28%);color:#fff;opacity:0;visibility:hidden}
-.jo-sky b{display:block;margin:0 48px 2px;text-align:center;font:600 16px/24px var(--sans);font-variant-numeric:tabular-nums}
+.jo-sky p{display:flex;justify-content:center;align-items:baseline;gap:14px;margin:0 0 2px!important}#app .jo-sky .jo-now{display:inline;width:auto;height:24px;font:600 14px/24px var(--sans);text-decoration:underline;text-underline-offset:3px;white-space:nowrap}#app .jo-sky .jo-now[hidden]{display:none}.jo-sky b{white-space:nowrap;font:600 16px/24px var(--sans);font-variant-numeric:tabular-nums}
 .jo-sky div{display:flex;align-items:center;gap:4px}
 #app .jo-sky button{flex:none;display:grid;place-items:center;width:44px;height:44px;margin:0;padding:0;border:0;border-radius:0;background:none;color:inherit;cursor:pointer;touch-action:manipulation}
 .jo-sky svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}.jo-sky .f,.jo-sky circle{fill:currentColor}
 #app .jo-sky input{-webkit-appearance:none;appearance:none;flex:1;min-width:0;width:100%;height:44px!important;margin:0!important;padding:0!important;border:0!important;box-shadow:none!important;background:none!important;cursor:pointer;touch-action:pan-y}
-.jo-sky input::-webkit-slider-runnable-track{height:8px;background:linear-gradient(90deg,#f0a45e,#8fc3ee 14%,#6fb1ea 62%,#f09a56 80%,#33416b 89%,#0d1430);box-shadow:0 0 0 1.5px rgba(255,255,255,.9)}
-.jo-sky input::-moz-range-track{height:8px;background:linear-gradient(90deg,#f0a45e,#8fc3ee 14%,#6fb1ea 62%,#f09a56 80%,#33416b 89%,#0d1430);box-shadow:0 0 0 1.5px rgba(255,255,255,.9)}
+.jo-sky input::-webkit-slider-runnable-track{height:8px;background:var(--day);box-shadow:0 0 0 1.5px rgba(255,255,255,.9)}
+.jo-sky input::-moz-range-track{height:8px;background:var(--day);box-shadow:0 0 0 1.5px rgba(255,255,255,.9)}
 .jo-sky input::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-9px;border:0;border-radius:50%;background:#fff;box-shadow:0 0 0 2px #0e0e0e,0 3px 10px rgba(0,0,0,.4)}
 .jo-sky input::-moz-range-thumb{width:26px;height:26px;border:0;border-radius:50%;background:#fff;box-shadow:0 0 0 2px #0e0e0e,0 3px 10px rgba(0,0,0,.4)}
 .jo-sky :is(input,button):focus-visible{outline:2px solid currentColor!important;outline-offset:2px}
-@media(max-width:767px){.jo-sky{left:calc(var(--pad) - 11px);right:calc(var(--pad) - 11px);bottom:auto;top:74px;width:auto}.jo-sky b{font-size:15px;line-height:18px;margin-bottom:-6px}.jo.day .jo-sky{color:#0e0e0e}}
+@media(max-width:767px){.jo-sky{left:calc(var(--pad) - 11px);right:calc(var(--pad) - 11px);bottom:auto;top:74px;width:auto}.jo-sky p{margin:0 0 -6px!important}.jo-sky b{font-size:15px;line-height:18px}.jo.day .jo-sky{color:#0e0e0e}}
 
 /* closer, farther, turn. The map itself is moved by dragging it */
 .jo-pad{position:absolute;z-index:2;right:var(--pad);top:50%;margin-top:-110px;display:grid;gap:2px;box-shadow:0 6px 24px rgba(0,0,0,.28);opacity:0;visibility:hidden}.jo-pad[hidden]{display:none}
@@ -137,6 +137,34 @@ html.jo-tall .jo{height:380vh;height:380lvh}
 #app .jo-hint{position:absolute;z-index:2;right:calc(var(--pad) + 58px);top:50%;margin:-107px 0 0!important;padding:0 14px;background:#fff;color:#0e0e0e!important;font:600 15px/40px var(--sans)!important;white-space:nowrap;pointer-events:none;transition:translate .4s}#app .jo-hint.off,#app .jo-hint:empty{display:none}
 .jo.g3 .jo-view{cursor:grab}.jo.g3 .jo-stage,.jo.g3 .jo-tags,.jo.g3 .jo-tag{user-select:none;-webkit-user-select:none}.jo.g3 .jo-tag img{-webkit-user-drag:none}.jo.g3.grab .jo-tag{pointer-events:none}.jo.g3.hot .jo-view{cursor:pointer}.jo.g3.grab,.jo.g3.grab .jo-view{cursor:grabbing;user-select:none}
 @media(max-width:767px){.jo-pad{top:264px;margin:0}#app .jo-pad button{width:44px;height:44px}.jo-pad button:nth-child(n+3){display:none!important}#app .jo-hint{top:266px;margin:0!important}}
+
+/* the visitor's own search: a button beside the count and a panel */
+.jo.g3 .jo-tip{display:flex!important;gap:10px;align-items:stretch}
+#app .jo-sift{display:inline-flex;box-shadow:inset 0 0 0 2px #fff;align-items:center;gap:12px;height:58px;margin:clamp(22px,2vw,36px) 0 0!important;padding:0 24px!important;border:0!important;border-radius:0!important;background:#0e0e0e!important;color:#fff!important;font:600 17px/1 var(--sans)!important;white-space:nowrap;cursor:pointer;touch-action:manipulation;transition:background .25s}
+.jo-sift svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}.jo-sift b{display:grid;place-items:center;min-width:24px;height:24px;border-radius:12px;background:var(--red);font:600 14px/1 var(--sans)}
+@media(hover:hover){#app .jo-sift:hover{background:var(--red)!important}.jo-sift:hover b{background:#fff;color:#0e0e0e}}
+.jo-nav button span{font-weight:500;opacity:.8}
+.jo-seek{position:absolute;z-index:4;right:var(--pad);top:104px;bottom:104px;width:min(420px,calc(100% - var(--pad)*2));max-height:720px;margin-top:auto;display:flex;flex-direction:column;background:#fff;color:#0e0e0e;box-shadow:0 24px 70px rgba(0,0,0,.5);animation:jo-rise .4s cubic-bezier(.2,.8,.25,1);font:500 16px/24px var(--sans);text-align:left}.jo-seek[hidden]{display:none}
+.jo-seek .top{flex:none;display:flex;align-items:center;justify-content:space-between;padding-left:24px;border-bottom:1px solid #e2e2e2}#app .jo-seek h2{margin:0!important;font:600 19px/56px var(--sans)!important;color:#0e0e0e!important;outline:0}
+#app .jo-seek .x{width:56px;height:56px;margin:0;padding:0;border:0;background:none;color:#0e0e0e;font:500 28px/54px var(--sans);cursor:pointer}
+.jo-seek .mid{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:18px 24px 22px}
+.jo-seek :is(fieldset,.pair){min-width:0;margin:0 0 18px;padding:0;border:0}.jo-seek .pair{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0}
+#app .jo-seek :is(legend,label){display:block;width:auto;margin:0 0 7px;padding:0;border:0;color:#0e0e0e;font:600 15px/20px var(--sans)}#app .jo-seek label select{margin-top:7px}
+.jo-seek .two{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px}.jo-seek .two i{font-style:normal;color:#555;font-size:15px}
+#app .jo-seek select{display:block;box-sizing:border-box;width:100%;height:46px;padding:0 34px 0 13px;border:1px solid #8b8b8b;border-radius:0;color:#0e0e0e;font:500 16px/1 var(--sans);appearance:none;-webkit-appearance:none;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%230e0e0e' stroke-width='1.8'/%3E%3C/svg%3E") no-repeat right 13px center/12px 8px;cursor:pointer}#app .jo-seek select.set{border-color:#0e0e0e;box-shadow:inset 0 0 0 1px #0e0e0e}
+.jo-seek .seg{display:flex}.jo-seek .chips{display:flex;flex-wrap:wrap;gap:8px}
+#app .jo-seek [data-k]{box-sizing:border-box;height:46px;margin:0;padding:0 14px;border:1px solid #8b8b8b;border-radius:0;background:#fff;color:#0e0e0e;font:500 16px/1 var(--sans);cursor:pointer;touch-action:manipulation}#app .jo-seek .seg button{flex:1;padding:0}#app .jo-seek .seg button+button{margin-left:-1px}#app .jo-seek .chips button{height:42px}
+#app .jo-seek [data-k][aria-pressed=true]{position:relative;background:#0e0e0e;border-color:#0e0e0e;color:#fff}
+@media(hover:hover){#app .jo-seek [data-k]:not([aria-pressed=true]):hover{background:#f0f0f0}#app .jo-seek .go:not(:disabled):hover{background:#a50d26}}
+.jo-seek .end{flex:none;display:flex;gap:10px;padding:14px 24px;border-top:1px solid #e2e2e2}
+#app .jo-seek .end button{height:52px;margin:0;padding:0 18px;border:0;border-radius:0;font:600 16px/1.2 var(--sans);cursor:pointer;touch-action:manipulation}#app .jo-seek .wipe{background:none;color:#0e0e0e;text-decoration:underline;text-underline-offset:4px;padding:0 14px 0 0!important}#app .jo-seek .wipe:disabled{opacity:.4;cursor:default}
+#app .jo-seek .go{flex:1;background:var(--red);color:#fff;transition:background .2s,opacity .2s}#app .jo-seek .go:disabled{background:#e4e4e4;color:#444;cursor:default}#app .jo-seek .go.wait{opacity:.72}
+.jo-seek :is(button,select):focus-visible{outline:3px solid var(--red);outline-offset:2px;z-index:1}
+.jo.seeks :is(.jo-pad,.jo-sky){visibility:hidden!important}
+@media(max-width:1179px){.jo-seek{bottom:158px;top:88px}}
+@media(max-width:767px){#app .jo-sift{height:52px;margin-top:22px!important;padding:0 18px!important;gap:9px;font-size:16px!important}#app .jo.g3 .jo-try{width:auto;flex:1}.jo-seek{left:0;right:0;width:auto;top:72px;max-height:none;bottom:calc(58px + var(--bar) + var(--ck,0px))}.jo-seek .mid{padding:16px 20px}.jo-seek .top{padding-left:20px}.jo-seek .end{padding:12px 20px}}
+@media(max-width:767px) and (max-height:720px){#app .jo-sift{height:48px;margin-top:17px!important}}
+@media(prefers-reduced-motion:reduce){.jo-seek{animation:none}}
 
 /* Google's name and its credit line, always readable while its map shows */
 .jo-credit{position:absolute;z-index:2;left:var(--pad);bottom:2px;max-width:min(720px,60%);color:#fff;font:500 11px/16px var(--sans);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.jo-credit b{margin-right:6px;font:500 13px/16px Roboto,Arial,sans-serif}.jo-credit[hidden]{display:none}

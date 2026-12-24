@@ -16,8 +16,8 @@ const lean = (x, z) => { const g = geo(x + E0, N1 - z), a = axes(...g).map((v) =
 
 /* sky, haze and light by how high the sun is: [height, top of the sky, horizon, glow at the sun, light on the ground, how bright, colour kept] */
 const KEY = [
-  [-16, [.004, .008, .022], [.022, .034, .072], [0, 0, 0], [.42, .56, 1.0], .17, .45],
-  [-8, [.012, .028, .080], [.110, .100, .170], [.34, .11, .03], [.52, .60, 1.05], .23, .6],
+  [-16, [.004, .008, .022], [.022, .034, .072], [0, 0, 0], [.46, .58, 1.0], .27, .5],
+  [-8, [.012, .028, .080], [.110, .100, .170], [.34, .11, .03], [.54, .62, 1.05], .32, .64],
   [-3, [.046, .090, .230], [.480, .250, .230], [.95, .32, .09], [.86, .74, .98], .46, .9],
   [0, [.100, .190, .400], [.840, .470, .290], [1.15, .42, .16], [1.12, .90, .80], .76, 1.1],
   [4, [.110, .260, .540], [.820, .640, .460], [1.0, .56, .24], [1.24, .99, .76], .92, 1.12],
@@ -74,8 +74,9 @@ export default class G3 {
   finer() {} photo() {} valley() {} inset() {} close() {}
   homes(list) {
     const n = list.length, P = new Float32Array(n * 3), M = new Float32Array(n * 4), R = new Float32Array(n); list.forEach((h, i) => { const y = this.ground(h[0], h[1]) + .012, p = put(h[0], y, h[1]); P.set([p.x, p.y, p.z], i * 3); M.set([h[0], y, h[1], 1], i * 4); R[i] = (i * .61803) % 1; });
+    if (this.dp) { this.dotScene.remove(this.dp); this.dg.dispose(); this.dm.dispose(); }
     const g = this.dg = new BufferGeometry(); g.setAttribute('position', new BufferAttribute(P, 3)); g.setAttribute('pos', new BufferAttribute(M, 4)); g.setAttribute('rnd', new BufferAttribute(R, 1)); this.dm = shader(DOTV, DOTF, { uUp: new Vector3(), uWave: new Vector4(), uPick: new Vector4(), uPx: 1, uGain: 0 }, { transparent: true, depthWrite: false, depthTest: true, blending: CustomBlending, blendSrc: OneFactor, blendDst: OneMinusSrcAlphaFactor });
-    const m = new Points(g, this.dm); m.frustumCulled = false; this.dotScene.add(m); this.gold.n = n; this.gold.at = M;
+    const m = this.dp = new Points(g, this.dm); m.frustumCulled = false; this.dotScene.add(m); this.gold.n = n; this.gold.at = M;
   }
   settle(i, x, z) { if (!this.dg) return; const y = this.ground(x, z) + .012, p = put(x, y, z), a = this.dg.attributes; a.position.setXYZ(i, p.x, p.y, p.z); a.pos.setXYZW(i, x, y, z, 1); a.position.needsUpdate = a.pos.needsUpdate = true; }
   target(w, h, depth) { const t = new WebGLRenderTarget(w, h, { samples: depth ? this.opt.samples || 0 : 0, minFilter: LinearFilter, magFilter: LinearFilter, depthBuffer: !!depth, type: HalfFloatType }); if (depth) t.depthTexture = new DepthTexture(w, h, FloatType); return t; }
