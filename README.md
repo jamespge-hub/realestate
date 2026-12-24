@@ -27,6 +27,7 @@ If a source fails or returns an unlikely number, the last good value stays and G
 | `jp.css` | The look of every page: header, page tops, headings, forms, tables, questions, listings, footer. The header shows Engel & Völkers Bend under his name (Oregon advertising rule OAR 863-015-0125): keep it |
 | `jp.js` | The landscape and big word at the top of every page, the header ink, the ending with the phone number, the browser tab mark |
 | `pages.js` | What single pages need on top of the look, from the Site Inspector report of December 23, 2026: keyboard and screen reader help for the menu, photo viewer keys, Back on the search results, texts that name the home, acres for land, the Start button on the tools, retries for the address report, the page for wrong addresses, and snow and wildfire answers in the homepage's question box. `jp.js` loads it from its own commit and sends `jp:tend` when it has gone over a page. The matching styles are at the end of `jp.css` (the height of the Buy page's flight on phones is set there too, over the one in `buy.css`) |
+| `ask.js` | The Ask James button (computers: bottom right, in place of Lofty's round photo; phones and tablets: in the bottom bar, in place of Text) and its short form. The form goes through Lofty's `siteLeadForm`, and Follow Up Boss gets the question too (tested December 24, 2026). Email and the terms box are required by Lofty. Any element with `data-ask="..."` opens it. Lofty's three extra questions are closed for this form only. `pages.js` loads it and adds the three contact lines on the homepage (`.jp-line`) |
 | `addr.js` | Street names in normal capitals, and the NW, NE, SW or SE the MLS feed leaves out. The direction comes from the state's address points and is added only when number, street and ZIP all match and agree. About 1 home in 5 has no match there and keeps the feed's address. Answers are kept in the visitor's browser (`jpAddr`) |
 | `open.html`, `open.css` | The homepage opening: Mt. Bachelor at dusk with "Central Oregon" standing behind it, then night with a light for every home for sale, then James's own listing. `tools/frontpage.py` joins them with the shared rules in `home.css` into `embed/front.html`, which is the first Embed on Home |
 | `open.js`, `lights.js` | What the opening does (nightfall, homes, cards, towns) and the lights it adds to `flight.js`. `jp.js` loads them only when the page has a `.jo` block |
@@ -87,6 +88,10 @@ The land is U.S. Geological Survey elevation and aerial imagery with the mountai
 - Heights here are true (`VX` is 1). `flight.js` stretches them 1.9 times.
 - Without a key the map is `flight.js` with the daylight ground in `home/geo/day`: Copernicus Sentinel-2, June 10, 2024, with detail from USGS aerial photos.
 
+
+**A home's card on the map** (`show()` in `open.js`) links to the home, to the address tool with the address filled in (`/check-an-address-central-oregon#a=...`, only when there is a house number) and to Ask James. The address tool scrolls to its answer when nobody typed (`ANSWER` in `pages.js`).
+
+**The date 06/11/2024 in the MLS notice** is Lofty's own record for Oregon Datashare (`page.mlsOrgs[0].date`). It isn't in this repo.
 
 ## The Google key on the homepage (read before replacing the homepage's opening block)
 
