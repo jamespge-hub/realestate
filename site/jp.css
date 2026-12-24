@@ -1293,3 +1293,17 @@ main:has(.jp-plain) .md-form.column .input-container ::placeholder{color:transpa
 @media(max-width:767px){.md-detail-info .jp-pay::after{display:block!important;margin:4px 0 0!important}}
 /* the facts have their own button on phones, so Lofty's Read Less is not needed */
 @media(max-width:767px){.md-detail-info .detail-info:has(.detail-info-group) .read-more:has(~ .jp-facts),.md-detail-info .detail-info:has(.jp-facts) .read-more,.md-detail-info .detail-info:has([data-all]) .read-more{display:none!important}}
+/* last strays onto the eight sizes, December 23, 2026 */
+#app#app :is(.md-detail-info,.md-sold-detail,.schedule-appointment,.md-map) :is(.week,.month,.company,.email,.phone,.status-text,.attom-desc,.attom-desc a,.property-source,.btn-text),#app#app :is(.attom-desc,.attom-desc a,.schedule-appointment .week,.schedule-appointment .month,.property-date-source .property-source,.tour-btn-container .btn-text){font-size:var(--t1)!important}
+#app#app :is(.address-container .city,.booking-tab .tab-item,.mls-provided,.tab-content.school .group,.list-property-history .list-header span,.list-property-history .list-sub-header,.search-seo .action span,ul.content .item .anchor,.property-date-source .property-date,.schedule-agent-info .agent-name,.list-box .property-status,.blog-description,#jpt .lender-t span,#jpt .hc-go,#jpt .jp-static p,#jpt .jp-static p span){font-size:var(--t2)!important}
+#app#app :is(.detail-info .read-more span,.jo-sky p b,.jo-step .dn span,.custom-code-html-content>.jp>p,.custom-code-html-content>.jp>p a,.tl-w>p,#jpt .lender-t b){font-size:var(--t3)!important}
+@media(min-width:1000px){
+#app#app :is(.address-container.address>.street){font-size:var(--t3)!important}
+#app#app h1.address-container.address>.street{font-size:var(--h1)!important}
+#app#app :is(.property-price .price,.origin-price .price-number){font-size:var(--s1)!important}
+#app#app .tb-l>li>:is(b,em){font-size:var(--h2)!important}
+#app#app .jo-head h1 span{font-size:var(--h1)!important}
+}
+#app#app .st-w li>a>span{font-size:var(--t3)!important}
+#app#app .jo-stop li>button{font-size:var(--t4)!important}
+@media(min-width:1000px){#app#app .st-w li>a>b{font-size:var(--h1)!important}}
