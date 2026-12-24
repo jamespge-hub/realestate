@@ -270,3 +270,11 @@ html.jo-tall #app .jo-fly::after{content:"";position:absolute;left:50%;bottom:ca
 }
 @media(prefers-reduced-motion:reduce){html.jo-tall #app .jo-fly::after{animation:none}}
 @media(max-width:767px){html.jo-tall .jo{height:285vh;height:285lvh}}
+
+/* where fingers do the moving: the map takes them all, the words under it scroll the page */
+.jo.hands :is(.jo-stage,.jo-view,.jo-tags),#app .jo.hands .jo-tag{touch-action:none}
+.jo.hands .jo-lights{pointer-events:auto;touch-action:pan-x pan-y}.jo.hands .jo-lights::before{content:"";position:absolute;z-index:-1;inset:-14px calc(var(--pad)*-1) -90px}
+#app .jo-more{display:none}
+@media(hover:none){#app .jo-more{position:absolute;z-index:3;right:var(--pad);top:136px;display:grid;place-items:center;width:46px;height:46px;margin:0;padding:0;border:0;border-radius:50%;background:rgba(12,15,24,.5);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:#fff;cursor:pointer;touch-action:manipulation}.jo-more svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;animation:jo-nod 2.4s ease-in-out infinite}}
+@keyframes jo-nod{0%,60%,100%{transform:translateY(-1px)}30%{transform:translateY(4px)}}
+@media(prefers-reduced-motion:reduce){.jo-more svg{animation:none}}
