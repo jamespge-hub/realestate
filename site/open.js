@@ -85,7 +85,7 @@ if (sky) {
   { const x = (RISE - FROM) / (TILL - FROM) * 100, y = (SET - FROM) / (TILL - FROM) * 100, c = (v) => v.toFixed(1) + '%'; sky.style.setProperty('--day', 'linear-gradient(90deg,#0d1430 ' + c(x - 9) + ',#33416b ' + c(x - 3) + ',#f09a56 ' + c(x + 1) + ',#8fc3ee ' + c(x + 6) + ',#6fb1ea ' + c(y - 8) + ',#f09a56 ' + c(y - 1) + ',#33416b ' + c(y + 4) + ',#0d1430 ' + c(y + 10) + ')'); }
   q('.jo-hour').addEventListener('click', () => { const on = sec.classList.toggle('hours'); q('.jo-hour').setAttribute('aria-expanded', on); });
   q('.jo-sun').addEventListener('click', () => { const h = hourNow(); hour(bright(h) ? h : MORNING); now24 = bright(h); drawDial(); }); q('.jo-moon').addEventListener('click', () => hour(SET + 2.2)); q('.jo-now').addEventListener('click', () => { hour(hourNow()); now24 = true; drawDial(); });
-  if (RET && RET.tod >= 0) hour(RET.tod, true);
+  if (RET && RET.tod >= 0) { now24 = false; tod = todTo = RET.tod; }
   setInterval(() => { if (now24) { tod = todTo = hourNow(); drawDial(); fresh++; wake(); } }, 6e4);
 }
 
