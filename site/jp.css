@@ -1320,3 +1320,5 @@ main:has(.jp-plain) .md-form.column .input-container ::placeholder{color:transpa
 #app#app#app .item_cell .address a{font-size:var(--t2)!important}
 #app#app#app .item_cell .sold_price .price{font-size:var(--t3)!important}
 #app#app#app .list_item .item_cell :is(.text_common,.text_common div){font-size:var(--t2)!important}
+#app#app#app .est-request-container input:is(:focus,:focus-visible){outline:2px solid #111!important;outline-offset:-1px;box-shadow:none!important}
+#app#app#app .md-sold-detail~* .page-num a,#app#app#app .mg-container>.title>.sub-title{font-size:var(--t2)!important}
