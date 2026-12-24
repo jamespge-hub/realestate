@@ -14,7 +14,7 @@ function build() {
     + '<label for="jpaE">Email</label><input id="jpaE" name="email" type="email" autocomplete="email" required>'
     + '<label for="jpaP">Phone <i>(optional)</i></label><input id="jpaP" name="phone" type="tel" autocomplete="tel" data-lead-phone>'
     + '<div class="t" data-lead-consents><input id="jpaT" type="checkbox" data-lead-consent="d2"><label for="jpaT">By checking this box, I agree to the <a href="/site/privacy-terms#terms-of-service" target="_blank">Terms of Service</a> and <a href="/site/privacy-terms#privacy-policy" target="_blank">Privacy Policy</a> of this website.</label></div>'
-    + '<button type="submit">Send it to James</button></form><p class="e" role="status"></p><p class="o">Or call or text me at <a href="tel:' + TEL + '">' + NUM + '</a></p>';
+    + '<button type="submit">Send it to James</button></form><p class="e" role="status"></p><p class="o">You can also <a href="sms:' + TEL + '">text me</a> or call <a href="tel:' + TEL + '">' + NUM + '</a>.</p>';
   document.body.append(box); form = $('form', box);
   const say = (t) => { $('.e', box).textContent = t; }, busy = (on) => { const b = $('button[type=submit]', form); b.textContent = on ? 'Sending\u2026' : 'Send it to James'; b.toggleAttribute('data-busy', on); clearInterval(watch); };
   $('.x', box).addEventListener('click', () => box.close());
@@ -36,9 +36,9 @@ export function open(home, el) {
   const q = $('#jpaQ'); if (q && (!q.value || q.dataset.own)) { q.value = home ? 'I have a question about ' + home + '. ' : ''; q.dataset.own = '1'; q.oninput = () => { delete q.dataset.own; }; }
   /* the browser itself asks for the terms box, so Follow Up Boss isn't told about a message that wasn't sent. Visitors who are signed in agreed before */
   const T = $('#jpaT'); if (T) T.required = !root.hasAttribute('data-lead-logged-in');
-  box.showModal(); if (q) { q.focus(); q.setSelectionRange(q.value.length, q.value.length); }
+  box.showModal(); if (q && !touch.matches) { /* on a phone the keyboard would cover the form */ q.focus(); q.setSelectionRange(q.value.length, q.value.length); }
 }
-addEventListener('click', (e) => { const a = e.target.closest && e.target.closest('[data-ask]'); if (!a || e.metaKey || e.ctrlKey || (touch.matches && /^sms:/.test(a.getAttribute('href') || ''))) return; e.preventDefault(); open(a.dataset.ask, a); }, true);
+addEventListener('click', (e) => { const a = e.target.closest && e.target.closest('[data-ask]'); if (!a || e.metaKey || e.ctrlKey || (touch.matches && /^sms:/.test(a.getAttribute('href') || '') && !a.matches('#jp-mbar a'))) return; e.preventDefault(); open(a.dataset.ask, a); }, true);
 
 /* the button stands exactly where Lofty's photo stood, and only on pages that have it */
 (function put(n) {
@@ -47,4 +47,6 @@ addEventListener('click', (e) => { const a = e.target.closest && e.target.closes
   if (i && i.src) { const p = document.createElement('img'); p.src = i.currentSrc || i.src; p.alt = ''; p.width = p.height = 40; b.append(p); } const t = document.createElement('span'); t.textContent = 'Ask James'; b.append(t);
   const h = location.pathname.startsWith('/listing-detail/') && $('h1'); if (h) b.dataset.ask = document.title.replace(/^Homes for sale - /i, '').split(/ [\u2013|] /)[0].trim();
   document.body.append(b); root.classList.add('jp-asks');
+  /* phones and tablets: the bar at the bottom has it in the place of Text, and there is no floating button. The link still sends a text if this file doesn't load */
+  const bar = $('#jp-mbar .t'); if (bar) { bar.classList.add('ask'); bar.dataset.ask = b.dataset.ask; bar.textContent = 'Ask James'; bar.parentElement.setAttribute('aria-label', 'Contact James'); }
 })(0);

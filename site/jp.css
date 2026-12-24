@@ -1348,7 +1348,8 @@ body:has(dialog.jp-ask[open]) .questionnaire-pop{opacity:0!important}
 .jp-askb img{display:block;width:40px;height:40px;border-radius:50%;object-fit:cover;background:#fff}
 @media(hover:hover){.jp-askb:hover{background:var(--coal)}}
 .jp-askb:focus-visible{outline:3px solid #fff;outline-offset:-5px}
-@media(max-width:1179px){.jp-askb{right:12px;bottom:calc(58px + 12px + env(safe-area-inset-bottom));height:48px;gap:8px;padding:0 16px 0 6px;font-size:var(--t2)}.jp-askb img{width:36px;height:36px}}
+@media(max-width:1179px){.jp-askb{right:12px;bottom:calc(58px + 12px + env(safe-area-inset-bottom));height:48px;gap:8px;padding:0 16px 0 6px;font-size:var(--t2)}.jp-askb img{width:36px;height:36px}html:has(#jp-mbar .ask) .jp-askb{display:none}}
+body #jp-mbar a.ask{background:var(--red);border-left-color:var(--red)}@media(max-width:430px){body #jp-mbar:has(.ask) a{font-size:var(--t2);padding:0 4px}}@media(max-width:359px){body #jp-mbar:has(.ask) a{font-size:var(--t1)}}
 html[data-win] .jp-askb,html:has(.md-header .menu-wrap.show) .jp-askb,html:has(.comp-gallery-pop) .jp-askb{visibility:hidden}
 dialog.jp-ask{position:fixed;inset:auto 24px 24px auto;box-sizing:border-box;width:min(440px,calc(100vw - 32px));max-width:none;max-height:calc(100dvh - 48px);margin:0;padding:28px;overflow:auto;border:0;border-radius:0;background:#fff;color:#0e0e0e;font:500 var(--t2)/1.5 var(--sans);box-shadow:0 24px 70px rgba(0,0,0,.4)}
 dialog.jp-ask::backdrop{background:rgba(14,14,14,.45)}
