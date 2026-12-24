@@ -135,7 +135,7 @@ html.jo-tall .jo{height:380vh;height:380lvh}
 .jo-pad svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 @media(hover:hover){#app .jo-pad button:hover{background:var(--red);color:#fff}}
 #app .jo-hint{position:absolute;z-index:2;right:calc(var(--pad) + 58px);top:50%;margin:-107px 0 0!important;padding:0 14px;background:#fff;color:#0e0e0e!important;font:600 15px/40px var(--sans)!important;white-space:nowrap;pointer-events:none;transition:translate .4s}#app .jo-hint.off,#app .jo-hint:empty{display:none}
-.jo.g3 .jo-view{cursor:grab}.jo.g3.hot .jo-view{cursor:pointer}.jo.g3.grab,.jo.g3.grab .jo-view{cursor:grabbing;user-select:none}
+.jo.g3 .jo-view{cursor:grab}.jo.g3 .jo-stage,.jo.g3 .jo-tags,.jo.g3 .jo-tag{user-select:none;-webkit-user-select:none}.jo.g3 .jo-tag img{-webkit-user-drag:none}.jo.g3.grab .jo-tag{pointer-events:none}.jo.g3.hot .jo-view{cursor:pointer}.jo.g3.grab,.jo.g3.grab .jo-view{cursor:grabbing;user-select:none}
 @media(max-width:767px){.jo-pad{top:264px;margin:0}#app .jo-pad button{width:44px;height:44px}.jo-pad button:nth-child(n+3){display:none!important}#app .jo-hint{top:266px;margin:0!important}}
 
 /* Google's name and its credit line, always readable while its map shows */

@@ -138,7 +138,7 @@ function camera(t, dt) {
   /* the horizon always sits just under the header, whatever the shape of the screen */
   if (G3 && F.fv) { const f = F.ch / 2 / Math.tan(F.fv / 2), y = roof() + (innerWidth > 767 ? .10 * F.ch : 116), w = -Math.atan((F.ch * F.hor - y) / f) / RAD; c[4] += (w - P.S.see[4]) * ease(3.0, 3.72, t); } if (t > 4.5 && mine) c = toward(c, mine, clamp((t - 4.5) / .95, 0, 1), P.S.in);
   if (free) {
-    free.t = calm ? 1 : Math.min(1, free.t + dt / free.d); const s = ease(0, 1, free.t); const to = free.to || c;
+    free.t = calm ? 1 : Math.min(1, free.t + dt / free.d); const s = ease(0, 1, free.t), to = free.to || c;
     if (free.home && free.home.to) { const h = free.home, w = 1 - Math.exp(-dt * 3); h.e = mix(h.e, h.to[0], w); h.n = mix(h.n, h.to[1], w); place(h); }
     const a = free.a, leg = Math.hypot(to[0] - a[0], to[1] - a[1]); c = free.home ? toward(a, free.home, s, P.S.at, small ? .34 : .47) : blend(a, to, s); if (!free.home) c[2] += Math.sin(Math.PI * s) ** 2 * Math.min(1.1, leg * .028);
     if (free.t >= 1 && free.done) { free = null; }
@@ -153,7 +153,7 @@ function credit(t) { q('.jo-credit span').textContent = t; q('.jo-credit').hidde
 function over([e, n, a]) { const wide = kind() === 'w', D = G3 ? (wide ? 5.6 : 4.2) : wide ? 13 : 9.5, up = G3 ? (wide ? 1.05 : 1.15) : wide ? 1.3 : 1.5, r = a * RAD; return [e - Math.sin(r) * D, n - Math.cos(r) * D, F.ground(e - E0, N1 - n) + up, a, -Math.atan(up * VX / D) / RAD + Math.atan(2 * ((wide ? .60 : .45) - F.hor) * Math.tan(F.fv / 2)) / RAD]; }
 function visit(k) { if (state !== 2) return; close(); town = town === k ? -1 : k; near3(town); press(); speak(town); lit = Math.max(lit, .999); free = { a: last, to: town < 0 ? null : over(TOWN[town][2]), t: 0, d: 2.6, done: town < 0 }; }
 /* back out: to the town that was open, or to the whole valley */
-function leave(all) { if (!free || (free.done && !free.home)) return; const k = free.home && !all ? town : -1; close(); if (k >= 0) { town = -1; visit(k); return; } if (town >= 0) { town = -1; press(); speak(-1); } free = { a: last, t: 0, d: all ? 1.1 : 1.7, done: true }; near3(-1); }
+function leave(all) { if (!free || (free.done && !free.home)) return; const k = free.home && !all ? town : -1; close(); if (free.home && !all && k < 0 && hand.back) { hand.goal = hand.back; hand.cur = hand.back.slice(); hand.back = null; free = { a: last, to: hand.cur, t: 0, d: 1.5, done: false, hand: true }; return; } if (k >= 0) { town = -1; visit(k); return; } if (town >= 0) { town = -1; press(); speak(-1); } free = { a: last, t: 0, d: all ? 1.1 : 1.7, done: true }; near3(-1); }
 
 /* ---------- a light and the home behind it ---------- */
 let seq = 0, back = null;
@@ -169,7 +169,7 @@ async function streets(h, from) {
 function laid(now) { if (!put || (u < 2.9 && now - busy < 400)) return; const [b, e, n, w, px, key] = put; put = null; try { F.close(b, e, n, w, F.qn === key); F.qn = key; F.qx = px; } catch (x) { around = ''; } }
 const been = new Set();
 async function look(h, ask) {
-  const me = ++seq; if (!back) back = document.activeElement; const H = place({ e: h.e, n: h.n }), hop = last ? Math.hypot(H.e - last[0], H.n - last[1]) : 9; if (h.i !== undefined) been.add(h.i); free = { a: last, home: H, t: 0, d: hop < 3 ? 1.5 : 2.5 }; pickAt(H); see01(spot, 0);
+  const me = ++seq; if (!back) back = document.activeElement; const H = place({ e: h.e, n: h.n }), hop = last ? Math.hypot(H.e - last[0], H.n - last[1]) : 9; if (h.i !== undefined) been.add(h.i); if (free && free.hand) hand.back = (free.t < 1 ? free.to : hand.goal).slice(); else if (!(free && free.home)) hand.back = null; free = { a: last, home: H, t: 0, d: hop < 3 ? 1.5 : 2.5 }; pickAt(H); see01(spot, 0);
   try { if (ask) { const got = await ask(); if (me !== seq) return; if (!got) throw 0; h = got; H.to = [h.e, h.n]; pickAt(h); } streets(h, free ? free.a : last); show(h); } catch (e) { if (me === seq) { card.innerHTML = '<div><p>I couldn\u2019t open that one. If you\u2019d like to see every home for sale, start here.</p><p class="d"><a href="/listing">See all homes</a></p></div>'; shut(); } }
 }
 function shut() { const b = document.createElement('button'); b.type = 'button'; b.className = 'x'; b.setAttribute('aria-label', 'Close'); b.textContent = '\u00d7'; b.addEventListener('click', () => { leave(); if (back && back.isConnected) back.focus({ preventScroll: true }); back = null; }); card.append(b); card.hidden = false; sec.classList.add('in'); }
@@ -199,36 +199,64 @@ const live = () => state === 2 && u > 3.3 && u < 4.7 && lit > .4 && DAY;
 const xy = (e) => { const r = q('.jo-view').getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
 let down0 = null;
 /* ---------- moving around by hand ---------- */
-/* a drag holds on to the ground under the pointer. On a phone one finger still scrolls the page and moves the map sideways; two fingers move, zoom and turn it */
-const hand = { on: false, v: [0, 0], t: 0, p: new Map(), g: null }, pad2 = q('.jo-pad'), hint = q('.jo-hint'); let hintAt = 0;
-const free2 = () => { if (!free || !free.hand || free.t < 1) free = { a: last.slice(), to: last.slice(), t: 1, d: 1, done: false, hand: true }; return free.to; };
-const keep = (c) => { c[0] = clamp(c[0], 580, 692); c[1] = clamp(c[1], 4818, 4962); const g = F.ground(c[0] - E0, N1 - c[1]); c[2] = clamp(c[2], g + .13, 7.5); c[4] = clamp(c[4], -80, 4); return c; };
+/* The map has a place it is going to (goal) and a place it is (cur), and follows closely. The hand only ever moves the goal, by the size the ground has where it was grabbed, so nothing on the way can push back. On a phone one finger still scrolls the page and slides the map sideways; two fingers move, zoom and turn it */
+const hand = { on: false, v: [0, 0], t: 0, p: new Map(), goal: null, cur: null, k: 30, still: 0, back: null, ate: 0 }, pad2 = q('.jo-pad'), hint = q('.jo-hint'); let hintAt = 0;
+const LOW = .17, HIGH = 5, agl = (c) => Math.max(LOW * .6, c[2] - F.ground(c[0] - E0, N1 - c[1])), px2 = () => F.ch / 2 / Math.tan(F.fv / 2);
+/* the closer to the ground, the more the view looks down, the way a person leans over a map */
+const lookDown = (h) => { const x = clamp(Math.log(1.5 / h) / Math.log(1.5 / .3), 0, 1); return -30 * x * x * (3 - 2 * x); };
+function take() { if (free && free.hand && free.t >= 1 && hand.goal) return hand.goal; const c = last.slice(), o = F.off || [0, 0]; c[3] += o[0]; c[4] += o[1]; hand.still = 1; hand.goal = c.slice(); hand.cur = c.slice(); free = { a: c, to: hand.cur, t: 1, d: 1, done: false, hand: true }; return hand.goal; }
+/* from the camera to the ground under a point of the screen, sideways and ahead, for a height, a tilt and level ground. Never closer to the horizon than a few degrees */
+function reach(x, y, h, tilt) { const f = px2(), a = tilt * RAD, rx = (x - F.cw / 2) / f, ry = Math.max((y - F.ch * F.hor) / f, Math.tan(a + .14)), t = h / (ry * Math.cos(a) - Math.sin(a)); return [rx * t, (Math.cos(a) + ry * Math.sin(a)) * t]; }
+const across = (c, r) => { const a = c[3] * RAD; return [c[0] + r[0] * Math.cos(a) + r[1] * Math.sin(a), c[1] - r[0] * Math.sin(a) + r[1] * Math.cos(a)]; };
+const keep = (c) => { c[0] = clamp(c[0], 582, 690); c[1] = clamp(c[1], 4820, 4960); c[2] = clamp(c[2], F.ground(c[0] - E0, N1 - c[1]) + LOW, 1.2 + HIGH); c[4] = clamp(c[4], -70, 1); return c; };
+/* the ground under a point of the screen: where it is, and how high the camera stands above it */
+function under2(c, x, y) { let h = agl(c), at; for (let i = 0; i < 4; i++) { at = across(c, reach(x, y, h, c[4])); h = mix(h, Math.max(LOW * .6, c[2] - F.ground(clamp(at[0], 575, 695) - E0, N1 - clamp(at[1], 4815, 4965))), .8); } return [at, h]; }
+/* slide by a number of screen pixels. The ground stays under the pointer, except far out, where one pixel would be hundreds of yards: there the pace is held back */
+function slide(c, dx, dy, y, h = agl(c)) { const r = reach(F.cw / 2, y, h, c[4]), d = Math.min(Math.hypot(r[1], h), h * 7), m = d / px2(), a = c[3] * RAD, s = -dx * m, w = dy * m * clamp(d / h, 1, 7), e = s * Math.cos(a) + w * Math.sin(a), n = -s * Math.sin(a) + w * Math.cos(a); c[0] += e; c[1] += n; keep(c); return [e, n]; }
+/* f under 1 comes closer; turned in degrees; the ground at (x, y) stays where it is */
+function about(c, x, y, f, by) { const [at, h] = under2(c, x, y), g = c[2] - h, H = clamp(h * f, Math.min(h, LOW), Math.max(h, HIGH)); if (f !== 1) { c[4] = clamp(c[4] + lookDown(H) - lookDown(h), -70, 1); } c[3] += by; const o = across([0, 0, 0, c[3]], reach(x, y, H, c[4])); c[0] = at[0] - o[0]; c[1] = at[1] - o[1]; c[2] = g + H; return keep(c); }
+function tilt(c, by) { const x = F.cw / 2, y = F.ch * .66, [at, h] = under2(c, x, y); c[4] = clamp(c[4] + by, -70, -2); const o = across([0, 0, 0, c[3]], reach(x, y, h, c[4])); c[0] = at[0] - o[0]; c[1] = at[1] - o[1]; keep(c); }
 function touchMap() { hand.t = busy = performance.now(); if (!hint.classList.contains('off')) hint.classList.add('off'); if (town >= 0) { town = -1; press(); speak(-1); } wake(); }
 /* once the map rests in a new place, the homes there get their photos */
-function here() { if (!free || !free.hand || hand.on) return; const m = F.under(F.cw / 2, F.ch * .55), e = Math.round((m[0] + E0) / 1.5) * 1.5, n = Math.round((N1 - m[1]) / 1.5) * 1.5; near3('p' + e + ',' + n, [e, n]); }
-let hereT = 0; const soonHere = () => { clearTimeout(hereT); hereT = setTimeout(here, 550); };
-function drift(dt, now) { if (hand.on || !hand.v[0] && !hand.v[1]) return; if (!free || !free.hand) { hand.v = [0, 0]; return; } const c = free.to, k = Math.exp(-dt * 4.2); c[0] += hand.v[0] * dt; c[1] += hand.v[1] * dt; keep(c); hand.v = hand.v.map((x) => x * k); hand.t = now; if (Math.hypot(...hand.v) < .02) { hand.v = [0, 0]; soonHere(); } }
-/* f under 1 comes closer; turn in degrees; both around the ground at (x, y) */
-function about(c, m, f, turnBy) { const r = turnBy * RAD, dx = (c[0] - m[0] - E0) * f, dn = (c[1] - (N1 - m[1])) * f; c[0] = m[0] + E0 + dx * Math.cos(r) + dn * Math.sin(r); c[1] = N1 - m[1] - dx * Math.sin(r) + dn * Math.cos(r); c[2] = m[2] + (c[2] - m[2]) * f; c[3] += turnBy; return keep(c); }
-function nudge(f, turnBy) { if (!live() || free && free.home) return; const m = F.under(F.cw / 2, F.ch * .55), to = about((free && free.to ? free.to : last).slice(), m, f, turnBy); touchMap(); hand.v = [0, 0]; free = { a: last.slice(), to, t: 0, d: calm ? .01 : .7, done: false, hand: true }; soonHere(); }
+function here() { if (!free || !free.hand || hand.on || !hand.goal) return; const m = across(hand.goal, reach(F.cw / 2, F.ch * .55, agl(hand.goal), hand.goal[4])), e = Math.round(m[0] / 1.5) * 1.5, n = Math.round(m[1] / 1.5) * 1.5; near3('p' + e + ',' + n, [e, n]); }
+let hereT = 0; const soonHere = () => { clearTimeout(hereT); hereT = setTimeout(here, 450); };
+/* once per picture: let go of, the map runs on a little and comes to rest */
+function drift(dt, now) {
+  if (!free || !free.hand) { hand.still = Math.max(0, hand.still - dt * .5); hand.v = [0, 0]; return; } hand.still = 1; if (free.t < 1 || !hand.goal) return; const g = hand.goal, c = hand.cur;
+  if (!hand.on && (hand.v[0] || hand.v[1])) { g[0] += hand.v[0] * dt; g[1] += hand.v[1] * dt; keep(g); const k = Math.exp(-dt * 4); hand.v = [hand.v[0] * k, hand.v[1] * k]; if (Math.hypot(...hand.v) < agl(g) * .02) hand.v = [0, 0]; }
+  const w = calm ? 1 : 1 - Math.exp(-dt * hand.k), dy = turn(c[3], g[3]); let far = Math.abs(dy) + Math.abs(g[4] - c[4]); for (const i of [0, 1, 2]) { far += Math.abs(g[i] - c[i]) * 20; c[i] += (g[i] - c[i]) * w; } c[3] += dy * w; c[4] += (g[4] - c[4]) * w; if (far > .01) hand.t = busy = now;
+}
+function nudge(f, by, x = F.cw / 2, y = F.ch * .7) { if (!live() || free && free.home) return; touchMap(); const c = take(); hand.v = [0, 0]; hand.k = 7; about(c, x, y, f, by); soonHere(); }
 if (G3) {
   pad2.hidden = false; hint.textContent = touch ? 'Two fingers move the map' : 'Drag to move around'; sec.classList.add('g3');
-  $$('button', pad2).forEach((b, i) => b.addEventListener('click', () => nudge([.62, 1.6, 1, 1][i], [0, 0, 35, -35][i])));
-  const st = q('.jo-stage'), ok = () => live() && !(free && free.home), mid = () => { const a = [...hand.p.values()]; return [(a[0][0] + a[1][0]) / 2, (a[0][1] + a[1][1]) / 2, Math.hypot(a[0][0] - a[1][0], a[0][1] - a[1][1]), Math.atan2(a[1][1] - a[0][1], a[1][0] - a[0][0]) / RAD]; };
-  const move = (x, y, dt) => { const c = free2(), m = F.under(x, y), dx = hand.g[0] - m[0], dz = hand.g[1] - m[1], l = Math.hypot(dx, dz), k = l > 4 ? 4 / l : 1; c[0] += dx * k; c[1] -= dz * k; keep(c); if (dt > 0) hand.v = [mix(hand.v[0], clamp(dx * k / dt, -14, 14), .4), mix(hand.v[1], clamp(-dz * k / dt, -14, 14), .4)]; F.cam = [c[0] - E0, F.cam[1], N1 - c[1]]; };
-  st.addEventListener('pointerdown', (e) => { if (!ok() || e.button) return; const p = xy(e); hand.p.set(e.pointerId, p); hand.v = [0, 0]; hand.at = p; hand.last = e.timeStamp; if (hand.p.size === 1) hand.g = F.under(...p); else if (hand.p.size === 2) { hand.two = mid(); hand.g = F.under(hand.two[0], hand.two[1]); } });
-  addEventListener('pointermove', (e) => { if (!hand.p.has(e.pointerId)) return; const p = xy(e); hand.p.set(e.pointerId, p); if (!ok()) return; const dt = (e.timeStamp - hand.last) / 1000;
-    if (hand.p.size === 2) { const m = mid(), c = (hand.on = true, touchMap(), free2()); about(c, F.under(hand.two[0], hand.two[1]), clamp(hand.two[2] / Math.max(20, m[2]), .85, 1.18), -turn(hand.two[3], m[3])); hand.two = m; move(m[0], m[1], 0); hand.v = [0, 0]; return; }
-    if (hand.p.size > 2 || !hand.on && Math.hypot(p[0] - hand.at[0], p[1] - hand.at[1]) < 7) return; if (!hand.on) { hand.on = true; hand.g = F.under(...p); sec.classList.add('grab'); ring(-1); } touchMap(); move(p[0], p[1], dt); hand.last = e.timeStamp; }, { passive: true });
-  const up = (e) => { if (!hand.p.delete(e.pointerId)) return; if (hand.p.size === 1) { hand.g = F.under(...[...hand.p.values()][0]); return; } if (!hand.p.size && hand.on) { hand.on = false; sec.classList.remove('grab'); if (e.timeStamp - hand.last > 90) hand.v = [0, 0]; hand.t = performance.now(); soonHere(); wake(); } };
-  addEventListener('pointerup', up); addEventListener('pointercancel', up); st.addEventListener('dblclick', (e) => { if (ok() && nearest(...xy(e), 34) < 0) nudge(.55, 0); });
+  $$('button', pad2).forEach((b, i) => b.addEventListener('click', () => nudge([.6, 1.67, 1, 1][i], [0, 0, 35, -35][i])));
+  const st = q('.jo-stage'), ok = () => live() && !(free && free.home), mid = () => { const a = [...hand.p.values()]; return [(a[0][0] + a[1][0]) / 2, (a[0][1] + a[1][1]) / 2, Math.max(20, Math.hypot(a[0][0] - a[1][0], a[0][1] - a[1][1])), Math.atan2(a[1][1] - a[0][1], a[1][0] - a[0][0]) / RAD]; };
+  const down = (e) => { if (!ok() || e.button > 2 || e.button === 1) return; const p = xy(e); if (e.pointerType === 'mouse') hand.p.clear(); hand.p.set(e.pointerId, p); hand.turns = e.button === 2 || e.shiftKey || e.ctrlKey && e.pointerType === 'mouse'; hand.v = [0, 0]; hand.at = hand.was = p; hand.trail = [[e.timeStamp, 0, 0]]; if (hand.p.size === 2) hand.two = mid(); };
+  [st, tagBox].forEach((x) => x.addEventListener('pointerdown', down)); st.addEventListener('contextmenu', (e) => { if (ok()) e.preventDefault(); }); sec.addEventListener('dragstart', (e) => { if (live()) e.preventDefault(); });
+  addEventListener('pointermove', (e) => {
+    if (!hand.p.has(e.pointerId)) return; if (e.pointerType === 'mouse' && !e.buttons && e.isTrusted) { up(e); return; } const p = xy(e); hand.p.set(e.pointerId, p); if (!ok()) return;
+    if (hand.p.size === 2) { const m = mid(), o = hand.two, c = take(); hand.on = true; hand.k = 24; touchMap(); about(c, o[0], o[1], clamp(o[2] / m[2], .8, 1.25), -turn(o[3], m[3])); slide(c, m[0] - o[0], m[1] - o[1], m[1]); hand.two = m; return; }
+    if (hand.p.size > 2) return;
+    if (!hand.on) { if (Math.hypot(p[0] - hand.at[0], p[1] - hand.at[1]) < 5) return; hand.on = true; hand.was = p; hand.y = hand.at[1]; hand.h = under2(take(), ...hand.at)[1]; sec.classList.add('grab'); ring(-1); if (e.isTrusted) try { st.setPointerCapture(e.pointerId); } catch (x) { /* already let go */ } }
+    touchMap(); const c = hand.goal, dx = p[0] - hand.was[0], dy = p[1] - hand.was[1]; hand.was = p; hand.k = 30;
+    if (hand.turns) { about(c, F.cw / 2, F.ch * .66, 1, dx * .22); tilt(c, -dy * .12); return; }
+    const g = slide(c, dx, dy, p[1] - dy / 2, hand.h); hand.trail.push([e.timeStamp, ...g]); if (hand.trail.length > 12) hand.trail.shift();
+  }, { passive: true });
+  function up(e) {
+    if (!hand.p.delete(e.pointerId)) return; if (hand.p.size) { hand.was = hand.at = [...hand.p.values()][0]; hand.h = agl(hand.goal); hand.trail = []; return; } if (!hand.on) return;
+    hand.on = false; hand.ate = performance.now(); sec.classList.remove('grab'); const T = e.timeStamp, r = (hand.trail || []).filter((x) => T - x[0] < 90); hand.v = [0, 0];
+    if (r.length > 2 && !hand.turns && !calm && e.type === 'pointerup') { const s = Math.max(.03, (T - r[0][0]) / 1000), top = agl(hand.goal) * 5; let x = 0, y = 0; r.slice(1).forEach((k) => { x += k[1]; y += k[2]; }); x /= s; y /= s; const l = Math.hypot(x, y), k = l > top ? top / l : 1; hand.v = [x * k * .8, y * k * .8]; }
+    soonHere(); wake();
+  }
+  addEventListener('pointerup', up); addEventListener('pointercancel', up); st.addEventListener('dblclick', (e) => { if (ok() && nearest(...xy(e), 34) < 0) nudge(.5, 0, ...xy(e)); });
+  /* letting go after a move is not a click on whatever is under the pointer */
+  sec.addEventListener('click', (e) => { if (performance.now() - hand.ate < 250 && e.target.closest('.jo-stage,.jo-tags')) { e.stopPropagation(); e.preventDefault(); } }, true);
   /* on a trackpad: a pinch zooms the map, a sideways swipe slides it, and up and down still scrolls the page */
-  st.addEventListener('wheel', (e) => { if (!ok()) return; const side = Math.abs(e.deltaX) > Math.abs(e.deltaY) * 1.3; if (!e.ctrlKey && !side) return; e.preventDefault(); touchMap(); hand.v = [0, 0]; const c = free2(), p = xy(e);
-    if (e.ctrlKey) about(c, F.under(...p), clamp(Math.exp(e.deltaY * .01), .8, 1.25), 0); else { const y = F.ch * .6, a = F.under(F.cw / 2, y), b = F.under(F.cw / 2 + clamp(e.deltaX, -120, 120), y); c[0] += b[0] - a[0]; c[1] -= b[1] - a[1]; keep(c); }
-    soonHere(); }, { passive: false });
+  const wheel = (e) => { if (!ok()) return; const side = Math.abs(e.deltaX) > Math.abs(e.deltaY) * 1.3; if (!e.ctrlKey && !side) return; e.preventDefault(); touchMap(); const c = take(); hand.v = [0, 0]; hand.k = 16; if (e.ctrlKey) about(c, ...xy(e), clamp(Math.exp(e.deltaY * .009), .8, 1.25), 0); else slide(c, -clamp(e.deltaX, -90, 90), 0, F.ch * .62); soonHere(); };
+  [st, tagBox].forEach((x) => x.addEventListener('wheel', wheel, { passive: false }));
   /* two fingers belong to the map, not to the page */
   st.addEventListener('touchmove', (e) => { if (e.touches.length > 1 && ok() && e.cancelable) e.preventDefault(); }, { passive: false });
-  addEventListener('keydown', (e) => { if (!live() || /INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName)) return; const k = { '+': [.62, 0], '=': [.62, 0], '-': [1.6, 0] }[e.key]; if (k) nudge(...k); });
+  addEventListener('keydown', (e) => { if (!live() || e.ctrlKey || e.metaKey || /INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName)) return; const k = { '+': .6, '=': .6, '-': 1.67 }[e.key]; if (k) nudge(k, 0); });
 }
 /* a ring around the light under the pointer or the finger */
 function ring(i) { hot = i; if (i < 0) { see01(spot, 0); return; } const l = LIT[i], p = F.where((l[0] + E0) * 1000, (N1 - l[1]) * 1000, F.ground(l[0], l[1]) * 1000, UP); if (!p) return; spot.style.transform = 'translate(' + p.x.toFixed(1) + 'px,' + p.y.toFixed(1) + 'px)'; spot.classList.toggle('left', p.x > F.cw - 190); see01(spot, 1); }
@@ -236,15 +264,15 @@ const stage = q('.jo-stage');
 stage.addEventListener('pointerdown', (e) => { down0 = [e.clientX, e.clientY]; if (live() && touch) ring(nearest(...xy(e), 44)); });
 ['pointerup', 'pointercancel', 'pointerleave'].forEach((n) => stage.addEventListener(n, () => { if (touch) setTimeout(() => ring(-1), 260); }));
 stage.addEventListener('click', (e) => { if (!live() || !down0 || Math.hypot(e.clientX - down0[0], e.clientY - down0[1]) > 10) return; const i = nearest(...xy(e), touch ? 44 : 34); if (i >= 0) open2(i); else if (!card.hidden) { leave(); back = null; } });
-if (!calm && !touch) sec.addEventListener('pointermove', (e) => { if (!F || e.pointerType === 'touch') return; F.px = e.clientX / innerWidth * 2 - 1; F.py = e.clientY / innerHeight * 2 - 1; if (state === 2 && !hand.on) { const i = live() && e.target === q('.jo-view') ? nearest(...xy(e), 34) : -1; ring(i); sec.classList.toggle('hot', i >= 0); } });
+if (!calm && !touch) sec.addEventListener('pointermove', (e) => { if (!F || e.pointerType === 'touch') return; if (!G3) F.px = e.clientX / innerWidth * 2 - 1, F.py = e.clientY / innerHeight * 2 - 1; if (state === 2 && !hand.on) { const i = live() && e.target === q('.jo-view') ? nearest(...xy(e), 34) : -1; ring(i); sec.classList.toggle('hot', i >= 0); } });
 
 /* a photo and a price standing over a few homes in view, one for each part of the width */
 const kept = new Map(); let tags = [], group = null;
 async function near3(k, at) {
-  if (!DAY || group === k) return; group = k; tags.forEach((t) => { t.on = false; t.b.style.display = 'none'; }); tags = [];
+  if (!DAY || group === k) return; group = k; if (!at) { tags.forEach((t) => { t.on = false; t.b.style.display = 'none'; }); tags = []; }
   try {
     if (!kept.has(k)) { const c = at || (k < 0 ? null : TOWN[k][2]), w = 3.6, r = c ? [...geo(c[0] - w, c[1] + w), ...geo(c[0] + w, c[1] - w)].map((v) => v.toFixed(4)).join() : '44.118,-121.372,44.026,-121.248'; kept.set(k, await find({ mapSearch: true, rect: r, pageSize: small ? 24 : 36 })); }
-    if (group !== k) return; /* shares of a cabin and homes without land keep their dot, but don't stand in for the town */ tags = kept.get(k).filter((h) => !(+String(h.price).replace(/\D/g, '') < 1e5)).map((h) => { settle(place(h)); if (!h.b) { const b = document.createElement('button'), s = document.createElement('span'); b.type = 'button'; b.className = 'jo-tag'; s.textContent = h.price; b.append(s, document.createElement('i')); b.setAttribute('aria-label', 'See the home at ' + h.addr + ', ' + h.price); b.style.display = 'none'; b.addEventListener('click', () => look(h)); tagBox.append(b); h.b = b; } return { h, b: h.b, on: false }; });
+    if (group !== k) return; const stay2 = tags.filter((t) => t.on), ids = new Set(stay2.map((t) => t.h.id)); /* shares of a cabin and homes without land keep their dot, but don't stand in for the town */ tags = stay2.concat(kept.get(k).filter((h) => !ids.has(h.id) && !(+String(h.price).replace(/\D/g, '') < 1e5)).map((h) => { settle(place(h)); if (!h.b) { const b = document.createElement('button'), s = document.createElement('span'); b.type = 'button'; b.className = 'jo-tag'; s.textContent = h.price; b.append(s, document.createElement('i')); b.setAttribute('aria-label', 'See the home at ' + h.addr + ', ' + h.price); b.style.display = 'none'; b.addEventListener('click', () => look(h)); tagBox.append(b); h.b = b; } return { h, b: h.b, on: false }; }));
   } catch (e) { kept.delete(k); group = null; }
 }
 /* how much of the top the site's own bar covers (72 pixels on a phone, 88 on a computer), measured, so nothing that has to be read ends up under it */
@@ -312,7 +340,7 @@ function enter(h) {
 function set(t) {
   const G = F.gold, by = ease(4.85, 5.35, t), kv = free && free.home ? ease(.4, 1, free.t) : 0, k1 = Math.max(ease(4.75, 5.2, t), kv); F.clock = 18.6;
   F.sun = sunH(tod); const e = F.sun[1]; F.day = day = smooth(-1, 5, e);
-  F.near = 1 - .97 * Math.max(ease(4.5, 5.1, t), free && free.home ? ease(0, .8, free.t) : 0); F.bloom = 1 - .85 * day; F.expo = (1 - Math.max(.52 * by, .46 * kv) * (1 - day)) * (1 - .56 * smooth(1, 12, e)); F.sat = .04 * day; F.lux = [1 - smooth(-7, -1.5, e), .30, .12, 1]; F.dip = 0;
+  F.near = 1 - .97 * Math.max(ease(4.5, 5.1, t), free && free.home ? ease(0, .8, free.t) : 0); if (hand.still) F.near *= 1 - hand.still; F.bloom = 1 - .85 * day; F.expo = (1 - Math.max(.52 * by, .46 * kv) * (1 - day)) * (1 - .56 * smooth(1, 12, e)); F.sat = .04 * day; F.lux = [1 - smooth(-7, -1.5, e), .30, .12, 1]; F.dip = 0;
   F.street = DAY ? .10 : 1; F.lamps = DAY ? Math.pow(.10 + .42 * k1, 1.6) : 1; G.gain = 1 - ease(5.0, 5.3, t); G.wave = [62, 87.3, 1 + 104 * Math.pow(clamp(lit, 0, 1), 1.7), 7];
   const l = light, vis = l && free && free.home ? 1 : 0, g0 = vis ? l : mine, k0 = vis ? ease(.35, 1, free.t) : ease(4.7, 5.3, t); G.pick[3] = vis; F.glow = g0 ? [g0.e - E0, N1 - g0.n, .05, k0 * 1.5 * (1 - day)] : [0, 0, 1, 0];
   if (G3) sec.classList.toggle('gold', e > -6 && day <= .5);
