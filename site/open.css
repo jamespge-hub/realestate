@@ -144,6 +144,9 @@ html.jo-tall .jo{height:380vh;height:380lvh}
 
 /* by day the photo gives way to a bright sky instead of the dark, and only the words at the bottom have shade behind them */
 .jo.day .jo-dark{background:#a9c6e2}
+/* close to the ground there is no sky behind the header, so it turns white on a little shade */
+.jo-room::after{content:'';position:absolute;z-index:1;inset:0 0 auto;height:170px;background:linear-gradient(rgba(9,10,13,.78),rgba(9,10,13,.5) 45%,rgba(9,10,13,0));opacity:0;transition:opacity .35s;pointer-events:none}.jo.steep .jo-room::after{opacity:1}
+@media(max-width:767px){.jo.day.steep .jo-sky{color:#fff}}
 /* at sunset the sky keeps its color; only a breath of shade behind the header */
 .jo.gold .jo-shade{background:linear-gradient(0deg,rgba(9,10,13,.88) 0,rgba(9,10,13,.76) 150px,rgba(9,10,13,.46) 250px,rgba(9,10,13,.12) 340px,rgba(9,10,13,0) 400px),linear-gradient(rgba(20,18,30,.42),rgba(20,18,30,0) 120px)}
 .jo.day .jo-shade{background:linear-gradient(0deg,rgba(9,10,13,.86) 0,rgba(9,10,13,.74) 150px,rgba(9,10,13,.46) 250px,rgba(9,10,13,.12) 340px,rgba(9,10,13,0) 400px)}
