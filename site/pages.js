@@ -246,8 +246,8 @@ if (listing || path.startsWith('/sold-listing/detail/')) {
     const d = $$('.booking-date-wrap .date'); if (d.length < 2 || d[0].dataset.jp) return; d[0].dataset.jp = 1;
     const b = new Date(new Date().toLocaleString('en-US', { timeZone: 'America/Los_Angeles' })); if (b.getHours() < 17 || +($('.date-day', d[0]) || {}).textContent !== b.getDate()) return; d[1].click(); d[0].style.display = 'none';
   });
-  /* on a computer the facts are open from the start */
-  let open = 0; part(() => { const m = $('.detail-info .read-more>span'); if (open || !m || phone() || !/^Read More$/i.test(m.textContent.trim())) return; open = 1; m.click(); });
+  /* Lofty's Read More covers a line of the text on phones. The whole description and the key details always show; on a phone the rest waits behind one button */
+  let open = 0; part(() => { const m = $('.detail-info .read-more>span'); if (!open && m && /^Read More$/i.test(m.textContent.trim())) { open = 1; m.click(); } const g = $('.detail-info-group'); if (!g || !phone() || $('.jp-facts', g) || $$(':scope>.key-info:not(.on-site):not(.jp-no)', g).length < 2) return; const b = document.createElement('button'); b.type = 'button'; b.className = 'jp-facts'; b.textContent = 'See all the facts'; b.addEventListener('click', () => { g.classList.remove('jp-few'); b.remove(); g.dataset.all = 1; }); if (g.dataset.all) return; g.classList.add('jp-few'); g.append(b); });
 }
 
 /* ---------- a sold home's page: his words, no promises, and no automatic price guess under his name ---------- */
