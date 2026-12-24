@@ -1048,7 +1048,8 @@ body ul.autocomplete li.item{white-space:normal!important}
 /* the Buy page: the search shows on the first screen under the flight */
 #app .md-custom-code .jb{--H:clamp(400px,calc(100svh - 260px - env(safe-area-inset-bottom)),900px)!important}
 /* filter names in full */
-.select-button-group-list .select-button-group-item .label{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.2!important;text-align:center}
+.select-button-group-list .select-button-group-item .label{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.15!important;font-size:13px!important;text-align:center}
+.select-button-group-list .select-button-group-item{height:auto!important;min-height:52px;padding:6px 4px!important}
 }
 /* the open menu scrolls under the logo row, not through it; closed, it is out of the keyboard's way */
 #app .md-header .menu-wrap .nav-container{top:72px!important;height:calc(100% - 72px)!important;padding-top:14px!important}

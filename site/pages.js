@@ -46,7 +46,7 @@ if (listing) {
   /* land is measured in acres */
   part(() => {
     const land = $$('.info-content').some((p) => /^Property Type$/.test(($('.info-title', p) || {}).textContent) && /Vacant Land/.test(($('.info-data', p) || {}).textContent)); if (!land) return;
-    $$('.sqft-count').forEach((c) => { const n = $('.number', c), w = $('.house', c), v = n && parseFloat(n.textContent.replace(/,/g, '')); if (!w || !/sq/i.test(w.textContent) || !(v > 0)) return; const a = v / 43560; n.textContent = (a < 10 ? Math.round(a * 100) / 100 : Math.round(a)).toLocaleString('en-US'); w.textContent = a <= 1 ? 'Acre' : 'Acres'; });
+    $$('.sqft-count').forEach((c) => { const n = $('.number', c), w = $('.house', c), v = n && parseFloat(n.textContent.replace(/,/g, '')); if (!w || !/sq/i.test(w.textContent) || !(v > 0)) return; const a = v / 43560; n.textContent = (a < 10 ? Math.round(a * 100) / 100 : Math.round(a)).toLocaleString('en-US'); w.textContent = 'Acres'; });
   });
   /* the price goes along to the address check */
   addEventListener('click', (e) => { const a = e.target.closest && e.target.closest('a[href*="/check-an-address"]'); if (!a) return; const c = $('a[href*="/cash-to-close-calculator#p="]'), p = c && +c.getAttribute('href').split('#p=')[1]; if (p > 0) keep('jpPrice', p); }, true);
