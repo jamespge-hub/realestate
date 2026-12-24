@@ -279,15 +279,15 @@ if (G3) {
   /* on a trackpad: a pinch zooms the map, a sideways swipe slides it, and up and down still scrolls the page */
   const wheel = (e) => { if (!ok()) return; const side = Math.abs(e.deltaX) > Math.abs(e.deltaY) * 1.3; if (!e.ctrlKey && !side) return; e.preventDefault(); touchMap(); const c = take(); hand.v = [0, 0]; hand.k = 16; if (e.ctrlKey) about(c, ...xy(e), clamp(Math.exp(e.deltaY * .009), .8, 1.25), 0); else slide(c, -clamp(e.deltaX, -90, 90), 0, F.ch * .62); soonHere(); };
   [st, tagBox].forEach((x) => x.addEventListener('wheel', wheel, { passive: false }));
-  /* Two fingers belong to the map, never to the page. An iPhone decides about its own zoom the moment the second finger lands, and Chrome there ignores the page's zoom settings, so it is told no right then, wherever on the screen the fingers are. Only a page that was already blown up when the fingers came down lets them through, so it can be pinched back */
+  /* Two fingers belong to the map, never to the page. An iPhone decides about its own zoom the moment the second finger lands, and Chrome there ignores the page's zoom settings, so it is told no right then, wherever on the homepage the fingers are (James asked for the whole page, December 23, 2026). Only a page that was already blown up when the fingers came down lets them through, so it can be pinched back */
   const firm = { passive: false }, no = (e) => { if (e.cancelable) e.preventDefault(); }; let let2 = false, tap2 = [0, 0, 0];
-  document.addEventListener('touchstart', (e) => { if (e.touches.length === 1) { let2 = blown(); down1 = [e.touches[0].clientX, e.touches[0].clientY]; } if (near && !let2 && e.touches.length > 1) no(e); }, firm);
-  document.addEventListener('touchmove', (e) => { if (near && !let2 && e.touches.length > 1) no(e); }, firm);
-  ['gesturestart', 'gesturechange'].forEach((n) => document.addEventListener(n, (e) => { if (near && !let2) no(e); }, firm));
+  document.addEventListener('touchstart', (e) => { if (e.touches.length === 1) { let2 = blown(); down1 = [e.touches[0].clientX, e.touches[0].clientY]; } if (!let2 && e.touches.length > 1) no(e); }, firm);
+  document.addEventListener('touchmove', (e) => { if (!let2 && e.touches.length > 1) no(e); }, firm);
+  ['gesturestart', 'gesturechange'].forEach((n) => document.addEventListener(n, (e) => { if (!let2) no(e); }, firm));
   sec.addEventListener('wheel', (e) => { if (e.ctrlKey) no(e); }, firm);
   /* two quick taps would blow the page up as well. On the map they come closer instead; buttons keep their quick taps */
   let down1 = [0, 0]; document.addEventListener('touchend', (e) => {
-    if (!near || e.touches.length || e.changedTouches.length !== 1) { tap2 = [0, 0, 0]; return; } const t = e.changedTouches[0], x = t.clientX, y = t.clientY; if (Math.hypot(x - down1[0], y - down1[1]) > 12) { tap2 = [0, 0, 0]; return; }
+    if (e.touches.length || e.changedTouches.length !== 1) { tap2 = [0, 0, 0]; return; } const t = e.changedTouches[0], x = t.clientX, y = t.clientY; if (Math.hypot(x - down1[0], y - down1[1]) > 12) { tap2 = [0, 0, 0]; return; }
     const twice = e.timeStamp - tap2[0] < 330 && Math.hypot(x - tap2[1], y - tap2[2]) < 34; tap2 = twice ? [0, 0, 0] : [e.timeStamp, x, y]; if (!twice || e.target.closest && e.target.closest('button,a,input,select,label')) return; no(e); if (e.target.closest && e.target.closest('.jo-stage') && ok()) { const q2 = xy(t); if (nearest(...q2, 44) < 0) nudge(.6, 0, ...q2); }
   }, firm);
   addEventListener('keydown', (e) => { if (!live() || e.ctrlKey || e.metaKey || /INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName)) return; const k = { '+': .68, '=': .68, '-': 1.47 }[e.key]; if (k) nudge(k, 0); });
@@ -514,10 +514,10 @@ ask.addEventListener('click', (e) => { if (!html.classList.contains('jo-tall') |
 /* on a phone the picture gives its memory back once the visitor is well into the page, and is there again when they return */
 let away = 0;
 function park() { if (state !== 2 || near) return; const c = q('.jo-view'), n = c.cloneNode(false); state = 4; F.kill(); F = null; n.style.opacity = ''; c.replaceWith(n); }
-/* while this screen is up a phone keeps the page at its own size, and goes back to it if it was blown up. Further down the page can be pinched again. (A tag of its own: jp.js looks after the site's) */
+/* a phone keeps the homepage at its own size, and goes back to it if it was blown up. (A tag of its own: jp.js looks after the site's) */
 const lens2 = touch ? document.createElement('meta') : null; if (lens2) lens2.name = 'Viewport';
 function hold(on) { if (!lens2 || !G3) return; html.classList.toggle('jo-hold', on); const c = 'width=device-width, initial-scale=1' + (on ? ', minimum-scale=1, maximum-scale=1' : ', maximum-scale=5'); if (lens2.content !== c) lens2.content = c; if (!lens2.isConnected) document.head.append(lens2); }
-new IntersectionObserver((l) => { const n = l[l.length - 1]; near = n.isIntersecting; hold(near); clearTimeout(away); if (!near && n.boundingClientRect.bottom <= 90 && state === 2) { if (free) { free = null; close(); } u = END; v = 0; dim = 1; lit = 1; there = 1; } if (near) { if (state === 4) restart(); wake(); } else if (small) away = setTimeout(park, 20000); }, { rootMargin: '-73px 0px 0px 0px' }).observe(sec);
+new IntersectionObserver((l) => { const n = l[l.length - 1]; near = n.isIntersecting; hold(true); clearTimeout(away); if (!near && n.boundingClientRect.bottom <= 90 && state === 2) { if (free) { free = null; close(); } u = END; v = 0; dim = 1; lit = 1; there = 1; } if (near) { if (state === 4) restart(); wake(); } else if (small) away = setTimeout(park, 20000); }, { rootMargin: '-73px 0px 0px 0px' }).observe(sec);
 async function restart() { state = 1; try { if (!window.CentralOregonFlight) throw 0; first = 0; group = null; around = ''; put = null; tags = []; kept.forEach((l) => l.forEach((h) => { h.i = undefined; if (h.b) { h.b.remove(); h.b = null; } })); taken.clear(); await begin(); } catch (e) { flat(); } }
 /* phones may drop the picture while another app is open; it is drawn again when the visitor comes back */
 document.addEventListener('visibilitychange', () => { if (!document.hidden && state === 2) { fresh++; wake(); } if (!document.hidden && state === 5) { const c = q('.jo-view'), n = c.cloneNode(false); n.style.opacity = ''; c.replaceWith(n); F = null; restart(); } });
