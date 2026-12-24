@@ -61,6 +61,8 @@ To change the look:
 
 **The header is pinned with `position: sticky` on phones and tablets, never `fixed`.** Opened from a link in Messages, iPhone Safari left the fixed header hanging 89 points too low (James's screenshots of December 23, 2026), while everything sticky sat right. Two things go with it in `jp.css`: the menu locks the page with `overflow` on `html` and leaves it there afterwards, so `html[style*=overflow]>body` keeps the body from becoming a scroller of its own, which would unpin the header and both flights. And the menu button answers on 48 pixels, with the X where the lines were. Nothing may stretch the page sideways either (`#app{overflow-x:clip}`): Lofty's row of town photos is 2,300 pixels long on phones and sometimes loses its `swiper` class, so never use that class in a rule; use `.swiper-wrapper`.
 
+**The forms** (`forms()` in `jp.js`). Lofty keeps a send button grey until the terms box is ticked and never says so, so a line under the button does. A visitor's extra answers and the Compare Cities numbers are added to the message itself, because Follow Up Boss shows Lofty's own extra fields under code names. The home value form's second step needs 700 px beside the title on computers.
+
 **The Buy page.** The question on it is always the page's own text. The flight never draws it (`F.mute`), because two copies can't be kept in line on every phone. The flight is only shown when the visitor hasn't searched yet. `buy.html` decides that before the page is painted (the `onload` on its style tag sets `.jb-off` on `html`) and `buy.js` runs the same test while the page is open. Lofty writes the three counties, the map zoom and page 1 into the address by itself, so those don't count as a search. If one test changes, change the other. Lofty removes the space in front of a `br` tag, so rows of text break with CSS there. On computers and tablets the wheel moves the page until the search fills the window (`.jb-high`), then it moves the list.
 
 To put the old look back, restore the original Style and Script text, then the original Home. The exact text of both boxes is in the website growth report, Backups tab. The homepage from before is saved in Lofty as the hidden page "Home backup Dec 23 2026" (`/home-backup-dec-23`).
@@ -76,3 +78,8 @@ The land is U.S. Geological Survey elevation and aerial imagery with the mountai
 - Google's name and its credit line (`.jo-credit`) have to stay on the picture.
 - Heights here are true (`VX` is 1). `flight.js` stretches them 1.9 times.
 - Without a key the map is `flight.js` with the daylight ground in `home/geo/day`: Copernicus Sentinel-2, June 10, 2024, with detail from USGS aerial photos.
+
+
+## The Google key on the homepage (read before replacing the homepage's opening block)
+
+The first line of the opening block is `<i id="jo-key" data-key="..." hidden></i>`. On the live homepage James has typed his Google map key there. `site/embed/front.html` only has the placeholder `PASTEKEYHERE`, and the key must never be saved in this repo. **Whoever replaces the live block has to keep the key that is in it**, or the map falls back to the drawn one (`flight.js`). `open.js` brings its own helpers and takes its files from the commit named in the block (`JPB`), so the block can move ahead of the site-wide `jp.js`.

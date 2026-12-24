@@ -1,11 +1,16 @@
 /* jamespagerealtor.com homepage opening: Mt. Bachelor at dusk with the words behind it; night falls, every home for sale comes on as a light, then through a window into one of them. Loaded by jp.js when the page has a .jo block. */
-import { $, $$, calm, BASE, scan, bar, bring, spare } from './jp.js';
+/* its own few helpers, so it runs beside whichever version of jp.js the site has. Its files come from the folder the page block names (JPB), or from beside this file */
+const BASE = self.JPB || new URL('.', import.meta.url).href, $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => [...(r || document).querySelectorAll(s)], calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const spare = (u) => u.replace('cdn.jsdelivr.net/gh/jamespge-hub/realestate@', 'raw.githubusercontent.com/jamespge-hub/realestate/'), bring = (f) => import(BASE + f).catch(async () => { const r = await fetch(spare(BASE + f)); if (!r.ok) throw r.status; return import(URL.createObjectURL(new Blob([await r.text()], { type: 'text/javascript' }))); });
+/* jp.js sets the header's color and looks for new things to reveal when the page scrolls */
+const bar = () => dispatchEvent(new Event('scroll')), scan = bar;
 self.JOK = 1;
 const sec = $('.jo'), q = (s) => $(s, sec), room = q('.jo-room'), net = navigator.connection || {}, mm = (s) => matchMedia(s);
 const small = mm('(max-width:820px)').matches, touch = mm('(hover:none)').matches, thin = net.saveData || /2g|3g/.test(net.effectiveType || '') || (navigator.deviceMemory && navigator.deviceMemory < 3);
 const apple = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.platform));
 /* Google's 3D needs a map key. It comes from the block (data-key), or on the hidden test page from this browser alone. Without one the map is flight.js, our own */
-const KEY = sec.dataset.key || (location.pathname.startsWith('/test-page') ? (() => { try { return localStorage.getItem('jp_map_key') || ''; } catch (e) { return ''; } })() : ''), G3 = !!(KEY || self.JO_G3);
+/* the Google map key sits in the first line of the page block. Without a real one the drawn map (flight.js) runs instead */
+const real = (k) => /^AIza[\w-]{30,}$/.test(k || '') ? k : '', KEY = real(($('#jo-key') || { dataset: {} }).dataset.key) || (location.pathname.startsWith('/test-page') ? (() => { try { return real(localStorage.getItem('jp_map_key')); } catch (e) { return ''; } })() : ''), G3 = !!(KEY || self.JO_G3);
 const RAD = Math.PI / 180, E0 = 573, N1 = 4967, VX = G3 ? 1 : 1.9, UP = G3 ? .014 : .05, START = 2.74, HOMES = 3.95, END = 6.4, STAY = 2;
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x)), mix = (a, b, t) => a + (b - a) * t, ease = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * t * (t * (t * 6 - 15) + 10); };
 const see01 = (el, o) => { const s = el.style; s.opacity = o; s.visibility = o < .02 ? 'hidden' : 'visible'; };
@@ -438,6 +443,7 @@ function pace(now) {
 }
 /* 60 pictures a second are plenty on a 120 hertz screen, and 30 on a phone that nobody has touched for a while */
 let sharper = null, busy = 0, moved = 0; ['pointermove', 'pointerdown', 'touchmove', 'keydown', 'scroll'].forEach((e) => addEventListener(e, () => { busy = performance.now(); if (e === 'scroll') { moved = busy; wake(); } }, { passive: true }));
+/* on the way back up the first screen's button waits until the map's own button and towns are gone (u > START + .5 below), or the two lie on top of each other */
 /* one nudge of the scroll brings the night; it takes its own time, and a little less when the visitor keeps scrolling */
 let full = false, v = 0, aim = START, there = 0, stay = null, kindWas = kind();
 const FAST = [[START, 1.0], [3.1, 1.05], [3.5, .84], [3.95, .66], [4.6, .8], [5.3, .62], [6.4, .8]], pacing = (t) => { let i = 0; while (i < FAST.length - 2 && t > FAST[i + 1][0]) i++; const a = FAST[i], b = FAST[i + 1]; return mix(a[1], b[1], clamp((t - a[0]) / (b[0] - a[0]), 0, 1)); };
@@ -461,7 +467,7 @@ function frame(now) {
   if (G3 && F && state === 2 && !F.begun && html.classList.contains('jo-tall') && -sec.getBoundingClientRect().top > 8) F.start();
   if (G3 && F && F.begun && !F.seen && state === 2) { F.draw(now); busy = now; }
   const s = state === 3 || !html.classList.contains('jo-tall') ? 0 : clamp(-sec.getBoundingClientRect().top / room.clientHeight, 0, 3), on = state === 2 && F.ready && first;
-  if (on) fly(s, dt, now); nightfall(s >= NUDGE || on && stay > START ? 1 : 0, dt); if (on) { if (free && free.t < 1 || lit > 0 && lit < 1) busy = now; paint(now, dt, gap); }
+  if (on) fly(s, dt, now); nightfall(s >= NUDGE || on && (stay > START || u > START + .5) ? 1 : 0, dt); if (on) { if (free && free.t < 1 || lit > 0 && lit < 1) busy = now; paint(now, dt, gap); }
   /* nothing left to move on the first screen: stop until the next touch */
   if (raf && !dim && s < NUDGE && (!on || covered() && aim === START)) { cancelAnimationFrame(raf); raf = 0; }
 }
