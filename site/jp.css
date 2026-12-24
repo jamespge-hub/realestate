@@ -1176,3 +1176,11 @@ main:has(.jp-plain)>.md-form.column{background:#fff!important;margin:0!important
 .md-team.multi-column-info-under-img :is(.agent-pos,.agent-intro,.agent-intro p,.info-item,.info-item a){font-family:var(--sans)!important;letter-spacing:0!important;color:#111!important}
 .md-team.multi-column-info-under-img .agent-name{font:600 28px/1.2 var(--serif)!important;color:#111!important}
 .md-house .mg-title :is(p,h2){text-transform:none!important}
+.mortgage-calculator .md-content.richtext h3{margin:32px 0 8px!important}.mortgage-calculator .md-content.richtext p{margin:0!important}
+.md-calculator form a,.md-calculator [class*=disclaimer] a{color:#fff!important;text-decoration:none!important;box-shadow:inset 0 -1.5px var(--red)}
+#app .md-calculator :is(button,input[type=submit]):not(.submit){background:#fff!important;color:#111!important;border-color:#fff!important}
+:is(.unfind,.snapshot) :is(.md-house,.md-snapshot-search,.md-market-trends,.md-listing-list,.md-form) :is(.mg-title p,.mg-title h2,.title-container p){display:block;text-transform:lowercase!important}
+:is(.unfind,.snapshot) :is(.md-house,.md-snapshot-search,.md-market-trends,.md-listing-list,.md-form) :is(.mg-title p,.mg-title h2,.title-container p)::first-letter{text-transform:uppercase!important}
+.md-team.multi-column-info-under-img{padding-top:clamp(40px,4vw,64px)!important}
+main:has(.jp-plain) .md-form.column .input-container ::placeholder{color:transparent!important}
+.aggregation-content>div:has(>h2 a[href$="/owner"]){display:none!important}
