@@ -1012,7 +1012,7 @@ html[data-gone] .listing-detail #app .save-share-container::before{opacity:1;tra
 @media(max-width:1179px){#app .md-header .left-menu{display:none!important}}
 /* home value, step 2 (map and form side by side) needs 700 px on a computer: give it the room instead of cutting it off */
 #app .md-evaluation-banner .evaluation-register{box-sizing:border-box;max-width:100%!important;border-radius:0!important}
-#app .md-evaluation-banner .evaluation-register :is(input:not([type=checkbox]),.input-container input){color:#111!important;font-size:17px!important}
+#app .md-evaluation-banner .evaluation-register input:is([type=text],[type=email],[type=tel],:not([type])){color:#111!important;font-size:17px!important}
 #app .md-evaluation-banner .evaluation-register ::placeholder{color:#555!important;opacity:1}
 #app .md-evaluation-banner .evaluation-register :is(.disclaimer-content,.disclaimer-content p,.form-title,.form-subtitle,.title,.subtitle){color:#444!important}
 @media(min-width:1180px){#app .md-evaluation-banner .cover:has(.evaluation-register){grid-template-columns:minmax(0,1fr) 700px!important}#app .md-evaluation-banner .cover:has(.evaluation-register)>.main-title{align-self:start!important}}
@@ -1028,3 +1028,10 @@ body ul.autocomplete li.item{box-sizing:border-box;min-height:48px;height:auto!i
 #app .md-form.get-more-info-v4 .title h2{font:600 clamp(28px,2.3vw,38px)/1.1 var(--serif)!important;letter-spacing:-.02em!important;text-transform:lowercase!important;margin:0 0 14px!important}
 #app .md-form.get-more-info-v4 button.submit{text-transform:lowercase!important}
 #app .md-form.get-more-info-v4 .title h2::first-letter,#app .md-form.get-more-info-v4 button.submit::first-letter{text-transform:uppercase}
+#app :is(.md-sell-banner,.md-evaluation-banner) .close-box *{display:none!important}#app :is(.md-sell-banner,.md-evaluation-banner) .close-box.show::before{content:"\00d7";font:400 28px/28px var(--sans);color:#fff}
+body ul.autocomplete li.item{white-space:normal!important}
+#app .md-evaluation-banner .evaluation-register input:is([type=submit],[type=button]){color:#fff!important}
+/* a tablet that gets Lofty's phone page: the counties are listed under the search already, so not on top of its words as well */
+@media(min-width:768px){#app .m-keyword-search-input :is(.keyword-search-tags,.tag-list-fold,.ai-tag-list,.ai-tag-item){display:none!important}#app .m-keyword-search-input :is(.keyword-search-submit,.keyword-search-input-field){flex:1!important;width:auto!important}#app .m-keyword-search-input .keyword-search-submit{display:flex!important;flex-direction:row-reverse;align-items:center;padding:0 10px 0 0!important}#app .m-keyword-search-input .keyword-search-submit>:not(.keyword-search-input-field){flex:none!important;width:auto!important;margin:0!important}#app .m-keyword-search-input :is(.keyword-search-input-field,.keyword-search-input-field input){width:100%!important;background:none!important;box-shadow:none!important;border:0!important}}
+/* the blog's side column: the posts that aren't on the page already, with their whole names, and no hole beside them */
+@media(min-width:768px){#app .md-blog-list .blog-post>.item-wrapper:is(:nth-child(-n+3),:nth-child(n+8)),#app .md-blog-list .blog-post>.item-wrapper>.img-box{display:none!important}#app .md-blog-list .blog-post>.item-wrapper{height:auto!important}#app .md-blog-list .blog-post .head-content{width:100%!important;max-width:none!important;height:auto!important;padding:0!important;margin:0!important}#app .md-blog-list .blog-post .title{white-space:normal!important;overflow:visible!important;display:block!important;height:auto!important;max-height:none!important;line-height:1.4!important}#app .md-blog-list .right .search-input-form{margin-bottom:28px!important}}
