@@ -105,7 +105,7 @@ function speak(k) {
   /* the number keeps the room it will need, so nothing beside it moves while it counts */
   num.style.minWidth = ''; num.textContent = N.toLocaleString('en-US'); num.style.minWidth = Math.ceil(num.offsetWidth) + 'px'; told = '';
   says.textContent = ''; const sr = document.createElement('span'); sr.style.cssText = 'position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)'; sr.textContent = N.toLocaleString('en-US') + ' '; says.append(sr, FIL ? (N === 1 ? 'home matches' : 'homes match') + (t ? ' in ' + t[1].replace(' ', '\u00a0') : '') + '.' + (t || N < 2 ? '' : ' Each\u00a0' + dot() + '\u00a0is\u00a0one.') : t ? 'homes for sale in ' + t[1].replace(' ', '\u00a0') + '.' : 'homes for sale. Each\u00a0' + dot() + '\u00a0is\u00a0one.'); fine2.textContent = FIL ? '' : (t ? 'As of ' : 'Deschutes, Crook and Jefferson counties as of ') + on + '.';
-  const b = document.createElement('button'), up = state === 2; b.type = 'button'; b.className = 'jo-try'; b.disabled = !up; b.append(document.createElement('i'), up ? tap + ' any ' + dot() + (small && G3 ? '' : ' to see the home') : 'Finding the homes'); b.addEventListener('click', example); tip.append(b); if (t) { all.href = '/neighborhood/' + t[3] + '/'; all.textContent = 'All homes in ' + t[1]; all.hidden = false; }
+  const b = document.createElement('button'), up = state === 2; b.type = 'button'; b.className = 'jo-try'; b.disabled = !up; b.append(document.createElement('i'), up ? FIL ? (small ? 'See a match' : 'See a matching home') : tap + ' any ' + dot() + (small && G3 ? '' : ' to see the home') : 'Finding the homes'); b.addEventListener('click', example); tip.append(b); if (t) { all.href = '/neighborhood/' + t[3] + '/'; all.textContent = 'All homes in ' + t[1]; all.hidden = false; }
   if (FIL) { all.href = FIL.link(k); all.textContent = 'See ' + (N === 1 ? 'it' : 'them') + ' as a list'; all.hidden = !N; b.disabled = !N; }
   if (up && G3) tip.append(seekButton());
 }
@@ -155,9 +155,9 @@ let last = null;
 function credit(t) { q('.jo-credit span').textContent = t; q('.jo-credit').hidden = false; }
 /* where the camera stands to look over a town: the town in the middle, the mountains behind it */
 function frame3(k) {
-  const t = TOWN[k][2]; if (!FIL) return t; const l = FIL.homes.filter((h) => h.city === TOWN[k][1]); if (!l.length) return t; const mid = (f) => { const v = l.map(f).sort((a, b) => a - b); return v[v.length >> 1]; }, near4 = l.filter((h) => Math.hypot(h.e - t[0], h.n - t[1]) < 2.4).length;
-  /* enough of them in town: the usual view. Otherwise the middle of the matches, from as far back as most of them need */
-  if (near4 >= 5 || near4 > l.length * .5) return t; const e = mid((h) => h.e), n = mid((h) => h.n), d = l.map((h) => Math.hypot(h.e - e, h.n - n)).sort((a, b) => a - b)[Math.floor((l.length - 1) * .7)]; return [e, n, t[2], clamp((d + .8) / 2.6, .8, 2.6)];
+  const t = TOWN[k][2]; if (!FIL) return t; const l = FIL.homes.filter((h) => h.city === TOWN[k][1]), by = (e, n, d) => l.filter((h) => Math.hypot(h.e - e, h.n - n) < d); if (!l.length || by(t[0], t[1], 2.2).length >= 5) return t;
+  /* few of them are in town: look at the place where the most of them stand close together */
+  let best = null, most = -1; for (const h of l) { const c = by(h.e, h.n, 3).length - Math.hypot(h.e - t[0], h.n - t[1]) * .03; if (c > most) { most = c; best = h; } } const g = by(best.e, best.n, 3), e = g.reduce((a, h) => a + h.e, 0) / g.length, n = g.reduce((a, h) => a + h.n, 0) / g.length, d = Math.max(...g.map((h) => Math.hypot(h.e - e, h.n - n))); return [e, n, t[2], clamp((d + .7) / 2.3, .7, 1.5)];
 }
 function over([e, n, a, m = 1]) { const wide = kind() === 'w', D = (G3 ? (wide ? 5.6 : 4.2) : wide ? 13 : 9.5) * m, up = (G3 ? (wide ? 1.05 : 1.15) : wide ? 1.3 : 1.5) * Math.pow(m, 1.1), r = a * RAD; return [e - Math.sin(r) * D, n - Math.cos(r) * D, F.ground(e - E0, N1 - n) + up, a, -Math.atan(up * VX / D) / RAD + Math.atan(2 * ((wide ? .60 : .45) - F.hor) * Math.tan(F.fv / 2)) / RAD]; }
 function visit(k) { if (state !== 2) return; close(); town = town === k ? -1 : k; near3(town); press(); speak(town); lit = Math.max(lit, .999); free = { a: last, to: town < 0 ? null : over(frame3(town)), t: 0, d: 2.6, done: town < 0 }; }
@@ -196,7 +196,11 @@ function next() {
   if (hit >= 0) open2(hit);
 }
 /* the button under the count opens one of the homes in view, a different one every time */
-function example() { const on = tags.filter((t) => t.on && !been.has(t.h.i)); if (on.length) return look(on[0].h); let i = -1; for (let k = 0; k < 40 && i < 0; k++) i = nearest(F.cw * (.3 + Math.random() * .5), F.ch * (.35 + Math.random() * .3), 60); if (i >= 0) open2(i); }
+function example() {
+  /* with filters on, only ever a home that matches: one in view first, then the closest in this town, then anywhere */
+  if (FIL) { const c = across(last, [0, 4]), out = (h) => { const p = F.where(h.e * 1000, h.n * 1000, h.g * 1000, UP); return p && p.on && !p.hid && p.x > 0 && p.x < F.cw && p.y > roof() && p.y < F.ch * .85 ? 0 : 1; }, all = FIL.homes.filter((h) => town < 0 || h.city === TOWN[town][1]), left = all.filter((h) => !been.has(h.i)), l = (left.length ? left : all.length ? all : FIL.homes).map((h) => [out(h) * 1e3 + Math.hypot(h.e - c[0], h.n - c[1]), h]).sort((a, b) => a[0] - b[0]); if (l.length) look(l[0][1]); return; }
+  const on = tags.filter((t) => t.on && !been.has(t.h.i)); if (on.length) return look(on[0].h); let i = -1; for (let k = 0; k < 40 && i < 0; k++) i = nearest(F.cw * (.3 + Math.random() * .5), F.ch * (.35 + Math.random() * .3), 60); if (i >= 0) open2(i);
+}
 /* the light nearest to a point on the screen */
 function nearest(x, y, r) {
   if (!F || !F.VP) return -1; const m = F.VP, cam = F.cam, A = F.gold.at, W = F.cw, H = F.ch; let best = r * r, hit = -1;
@@ -330,7 +334,7 @@ function buildSeek() {
 function openSeek() { if (!live()) return; if (free && free.home) leave(); if (!seek.firstChild) buildSeek(); seek.hidden = false; sec.classList.add('seeks'); draw3(); answer(); if (!ALL) everyHome().then(answer, () => { const b = $('.go', seek); b.textContent = 'That didn\u2019t load. Close this and try again.'; }); $('h2', seek).focus({ preventScroll: true }); const b = q('.jo-sift'); if (b) b.setAttribute('aria-expanded', true); }
 function shutSeek(quiet) { if (seek.hidden) return; seek.hidden = true; sec.classList.remove('seeks'); const b = q('.jo-sift'); if (b) { b.setAttribute('aria-expanded', false); if (!quiet) b.focus({ preventScroll: true }); } if (!quiet) soonFar(); }
 /* nothing that matches is in this view: the button offers the town that has the most. The map never leaves by itself */
-function soonFar() { setTimeout(() => { if (!FIL || !FIL.homes.length || !seek.hidden) return; const seen2 = FIL.homes.some((h) => { const p = F.where(h.e * 1000, h.n * 1000, h.g * 1000, UP); return p && p.on && p.y > 0 && p.y < F.ch * .8; }), top = Math.max(...FIL.towns), t = FIL.towns.indexOf(top), b = q('.jo-try'); if (seen2 || !top || t === town || !b) return; const c = b.cloneNode(false); c.append(document.createElement('i'), 'Fly to ' + TOWN[t][1] + ', ' + top + (top === 1 ? ' match' : ' matches')); c.addEventListener('click', () => visit(t)); b.replaceWith(c); }, 300); }
+function soonFar() { setTimeout(() => { if (!FIL || !FIL.homes.length || !seek.hidden) return; const seen2 = FIL.homes.some((h) => { const p = F.where(h.e * 1000, h.n * 1000, h.g * 1000, UP); return p && p.on && p.y > 0 && p.y < F.ch * .8; }), here2 = town >= 0 && FIL.towns[town] > 0, t = here2 ? town : FIL.towns.indexOf(Math.max(...FIL.towns)), top = FIL.towns[t], b = q('.jo-try'); if (seen2 || !top || !b) return; const c = b.cloneNode(false); c.append(document.createElement('i'), 'Fly to ' + TOWN[t][1] + ', ' + top + (top === 1 ? ' match' : ' matches')); c.addEventListener('click', () => { town = -1; visit(t); }); b.replaceWith(c); }, 300); }
 
 /* a photo and a price standing over a few homes in view, one for each part of the width */
 const kept = new Map(); let tags = [], group = null;
