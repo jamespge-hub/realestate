@@ -204,6 +204,7 @@ async function start() {
   if (inner && !$('main>.md-hero')) scene(first(), ...choose());
   scan();
   await ready(); if (inner) plain();
+  { const t = /^\/agents\/James-Page\b/i.test(path) ? 'James Page | Real Estate Advisor, Engel & V\u00f6lkers Bend' : { '/sitemap': 'Sitemap | James Page', '/property-listings/sitemap': 'All Homes for Sale | James Page', '/3610-badger-ave': '3610 SW Badger Ave, Redmond | James Page' }[path]; if (t) document.title = t; }
   root.classList.add('jp-ok'); dispatchEvent(new Event('resize'));
   const tend = () => { if (inner || home) ending(); if (now.host && !now.host.isConnected) { const h = first(); if (h) watch(h); } curl(); scan(); give(); dispatchEvent(new Event('jp:tend')); };
   tend(); fit();
