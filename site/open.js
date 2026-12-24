@@ -279,9 +279,17 @@ if (G3) {
   /* on a trackpad: a pinch zooms the map, a sideways swipe slides it, and up and down still scrolls the page */
   const wheel = (e) => { if (!ok()) return; const side = Math.abs(e.deltaX) > Math.abs(e.deltaY) * 1.3; if (!e.ctrlKey && !side) return; e.preventDefault(); touchMap(); const c = take(); hand.v = [0, 0]; hand.k = 16; if (e.ctrlKey) about(c, ...xy(e), clamp(Math.exp(e.deltaY * .009), .8, 1.25), 0); else slide(c, -clamp(e.deltaX, -90, 90), 0, F.ch * .62); soonHere(); };
   [st, tagBox].forEach((x) => x.addEventListener('wheel', wheel, { passive: false }));
-  /* two fingers belong to the map, never to the page. If the page is blown up all the same, the fingers are let through, so it can always be pinched back */
-  ['gesturestart', 'gesturechange'].forEach((n) => document.addEventListener(n, (e) => { if (near && !blown() && e.cancelable) e.preventDefault(); }, { passive: false }));
-  st.addEventListener('touchmove', (e) => { if (e.touches.length > 1 && !blown() && e.cancelable) e.preventDefault(); }, { passive: false }); sec.addEventListener('wheel', (e) => { if (e.ctrlKey && e.cancelable) e.preventDefault(); }, { passive: false });
+  /* Two fingers belong to the map, never to the page. An iPhone decides about its own zoom the moment the second finger lands, and Chrome there ignores the page's zoom settings, so it is told no right then, wherever on the screen the fingers are. Only a page that was already blown up when the fingers came down lets them through, so it can be pinched back */
+  const firm = { passive: false }, no = (e) => { if (e.cancelable) e.preventDefault(); }; let let2 = false, tap2 = [0, 0, 0];
+  document.addEventListener('touchstart', (e) => { if (e.touches.length === 1) { let2 = blown(); down1 = [e.touches[0].clientX, e.touches[0].clientY]; } if (near && !let2 && e.touches.length > 1) no(e); }, firm);
+  document.addEventListener('touchmove', (e) => { if (near && !let2 && e.touches.length > 1) no(e); }, firm);
+  ['gesturestart', 'gesturechange'].forEach((n) => document.addEventListener(n, (e) => { if (near && !let2) no(e); }, firm));
+  sec.addEventListener('wheel', (e) => { if (e.ctrlKey) no(e); }, firm);
+  /* two quick taps would blow the page up as well. On the map they come closer instead; buttons keep their quick taps */
+  let down1 = [0, 0]; document.addEventListener('touchend', (e) => {
+    if (!near || e.touches.length || e.changedTouches.length !== 1) { tap2 = [0, 0, 0]; return; } const t = e.changedTouches[0], x = t.clientX, y = t.clientY; if (Math.hypot(x - down1[0], y - down1[1]) > 12) { tap2 = [0, 0, 0]; return; }
+    const twice = e.timeStamp - tap2[0] < 330 && Math.hypot(x - tap2[1], y - tap2[2]) < 34; tap2 = twice ? [0, 0, 0] : [e.timeStamp, x, y]; if (!twice || e.target.closest && e.target.closest('button,a,input,select,label')) return; no(e); if (e.target.closest && e.target.closest('.jo-stage') && ok()) { const q2 = xy(t); if (nearest(...q2, 44) < 0) nudge(.6, 0, ...q2); }
+  }, firm);
   addEventListener('keydown', (e) => { if (!live() || e.ctrlKey || e.metaKey || /INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName)) return; const k = { '+': .68, '=': .68, '-': 1.47 }[e.key]; if (k) nudge(k, 0); });
 }
 /* a ring around the light under the pointer or the finger */
