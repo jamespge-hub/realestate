@@ -254,6 +254,7 @@ function pace(now) {
 }
 /* 60 pictures a second are plenty on a 120 hertz screen, and 30 on a phone that nobody has touched for a while */
 let busy = 0, moved = 0; ['pointermove', 'pointerdown', 'touchmove', 'keydown', 'scroll'].forEach((e) => addEventListener(e, () => { busy = performance.now(); if (e === 'scroll') { moved = busy; wake(); } }, { passive: true }));
+/* on the way back up the first screen's button waits until the map's own button and towns are gone (u > START + .5 below), or the two lie on top of each other */
 /* one nudge of the scroll brings the night; it takes its own time, and a little less when the visitor keeps scrolling */
 let full = false, v = 0, aim = START, there = 0, stay = null, kindWas = kind();
 const FAST = [[START, 1.0], [3.1, 1.05], [3.5, .84], [3.95, .66], [4.6, .8], [5.3, .62], [6.4, .8]], pacing = (t) => { let i = 0; while (i < FAST.length - 2 && t > FAST[i + 1][0]) i++; const a = FAST[i], b = FAST[i + 1]; return mix(a[1], b[1], clamp((t - a[0]) / (b[0] - a[0]), 0, 1)); };
@@ -275,7 +276,7 @@ function sharpen(now, moves) {
 function frame(now) {
   raf = near ? requestAnimationFrame(frame) : 0; if (now - (was || 0) < (small && now - busy > 7000 ? 30 : 10)) return; const gap = now - (was || now), dt = Math.min(.1, gap / 1000); was = now;
   const s = state === 3 || !html.classList.contains('jo-tall') ? 0 : clamp(-sec.getBoundingClientRect().top / room.clientHeight, 0, 3), on = state === 2 && F.ready && first;
-  if (on) fly(s, dt, now); nightfall(s >= NUDGE || on && stay > START ? 1 : 0, dt); if (on) { if (free && free.t < 1 || lit > 0 && lit < 1) busy = now; paint(now, dt, gap); }
+  if (on) fly(s, dt, now); nightfall(s >= NUDGE || on && (stay > START || u > START + .5) ? 1 : 0, dt); if (on) { if (free && free.t < 1 || lit > 0 && lit < 1) busy = now; paint(now, dt, gap); }
   /* nothing left to move on the first screen: stop until the next touch */
   if (raf && !dim && s < NUDGE && (!on || covered() && aim === START)) { cancelAnimationFrame(raf); raf = 0; }
 }

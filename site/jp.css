@@ -1004,3 +1004,6 @@ html[data-gone] .listing-detail #app .save-share-container::before{opacity:1;tra
 #app .md-header .phone-container .des{font-size:0!important}
 #app .md-header .phone-container .des::after{content:"541.280.3400";font:600 19px/1 var(--sans);letter-spacing:0;color:var(--hi)}
 @media(max-width:1179px){#app .md-header .phone-container .des::after{font-size:17px}}
+
+/* Lofty's title box cuts everything under its last line, so the g in Blog and the J in James lost their tails */
+#app .md-banner .text:has(h1),#app .layout4-title-wrap:has(h1){overflow:visible!important}
