@@ -92,7 +92,7 @@ let F, P, state = 0, u = START, raf = 0, near = true, was = 0, lit = 0, free = n
 let ck = 0; function notice() { const e = document.querySelector('.cookie-authority'), b = e && e.getBoundingClientRect(), H = innerHeight, h = b && innerWidth < 1180 && H >= 640 && b.height > 30 && b.height < H * .45 && b.top > H * .4 && b.top < H ? Math.max(0, Math.round(H - b.top - 58)) : 0; if (h !== ck) { ck = h; sec.style.setProperty('--ck', h + 'px'); if (F) F.lay = ''; } }
 setInterval(() => { if (near && !document.hidden) notice(); }, 700);
 const stop = q('.jo-stop');
-drawDial(); see01(sky, 0); see01(q('.jo-hour'), 0); see01(q('.jo-more'), 0); see01(stop, 0); see01(q('.jo-pad'), 0); see01(q('.jo-hint'), 0); q('.jo-seek').hidden = true; see01(lights, 0); see01(tagBox, 0); see01(home, 0); see01(shade, 0);
+drawDial(); see01(sky, 0); see01(q('.jo-hour'), 0); see01(stop, 0); see01(q('.jo-pad'), 0); see01(q('.jo-hint'), 0); q('.jo-seek').hidden = true; see01(lights, 0); see01(tagBox, 0); see01(home, 0); see01(shade, 0);
 /* the search in the first view hands its words to the one that already answers them further down */
 q('.jo-ask').addEventListener('submit', (e) => { const f = $('#askF'), i = $('#askI'), v = q('#jo-q').value.trim(); if (!f || !i) return; e.preventDefault(); if (!v) { q('#jo-q').focus(); return; } i.value = v; i.dispatchEvent(new Event('input', { bubbles: true })); f.requestSubmit(); $('.ask').scrollIntoView({ block: 'start' }); });
 /* a picture that was turned away is asked for at GitHub */
@@ -406,7 +406,7 @@ const html = document.documentElement, TRAVEL = 2;
 /* the section is tall while the flight can run. When it can't, it goes back to one screen without moving what the visitor is looking at */
 function tall(on) { if (html.classList.contains('jo-tall') === on) return; const t = sec.getBoundingClientRect(), a = t.height; html.classList.toggle('jo-tall', on); const b = sec.getBoundingClientRect().height, y = scrollY, top = y + t.top; if (!on && y > top + 4) scrollTo({ top: y >= top + a - innerHeight * .6 ? y + b - a : top, behavior: 'instant' }); else if (on && y > top + b - innerHeight * 1.2 && t.bottom < innerHeight * .75) scrollTo({ top: y + b - a, behavior: 'instant' }); }
 /* no map on this device: the first screen is a picture with a button, and the page goes on under it */
-const flat = () => { state = 3; sec.classList.remove('on', 'in', 'early', 'hands'); card.hidden = true; if (F) F.ready = false; tall(false); [lights, sky, q('.jo-hour'), q('.jo-more'), stop, pad2, hint, tagBox, home, spot, shade].forEach((e) => see01(e, 0)); dim = 0; early = false; veil = 0; nightfall(0, 0); };
+const flat = () => { state = 3; sec.classList.remove('on', 'in', 'early', 'hands'); card.hidden = true; if (F) F.ready = false; tall(false); [lights, sky, q('.jo-hour'), stop, pad2, hint, tagBox, home, spot, shade].forEach((e) => see01(e, 0)); dim = 0; early = false; veil = 0; nightfall(0, 0); signs(0); };
 /* how long one picture takes on this device: far too long means it keeps the still picture. Anything in between is settled by pace(), from real frames */
 async function gauge() { const g = F.gl, b = new Uint8Array(4); let best = 1e9; for (let i = 0; i < 4; i++) { const t = performance.now(); F.draw(t); g.bindFramebuffer(g.FRAMEBUFFER, null); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, b); if (i) best = Math.min(best, performance.now() - t); await new Promise((ok) => setTimeout(ok, 0)); } return best; }
 async function begin() {
@@ -467,8 +467,22 @@ const FAST = [[START, 1.0], [3.1, 1.05], [3.5, .84], [3.95, .66], [4.6, .8], [5.
 const NUDGE = .035; let rested = 0;
 /* the ways on from the map and from the stop after it */
 const roll = (y) => scrollTo({ top: y, behavior: calm ? 'instant' : 'smooth' }), from0 = () => scrollY + sec.getBoundingClientRect().top;
-q('.jo-more').addEventListener('click', () => roll(from0() + room.clientHeight * (STAY() + .2)));
-$$('button', stop).forEach((b) => b.addEventListener('click', () => { const to = b.dataset.to, e = /^[.#]/.test(to) && $(to); if (e) roll(scrollY + e.getBoundingClientRect().top - roof() - 28); else roll(from0() + room.clientHeight * (to === 'map' ? .5 : STAY() + SPAN + .3)); }));
+/* one strip at the bottom of every screen says the way back and the way on, and does it when it is pressed */
+const step = q('.jo-step'), upB = $('.up', step), dnB = $('.dn', step), swipes = matchMedia('(hover:none)').matches; let at4 = -2;
+const below = () => { const e = $('.ask'); roll(e ? scrollY + e.getBoundingClientRect().top - roof() - 28 : from0() + sec.offsetHeight); };
+const WAY = [
+  [swipes ? 'Swipe up for more' : 'Scroll down for more', '', below],
+  [swipes ? 'Swipe up to see homes for sale' : 'Scroll down to see homes for sale', '', () => roll(from0() + room.clientHeight * .62)],
+  ['Next: more on this page', 'Back to the start', () => roll(from0() + room.clientHeight * (STAY() + .2)), () => roll(from0())],
+  ['Next: featured listing', 'Back to the map', () => roll(from0() + room.clientHeight * (STAY() + SPAN + .3)), () => roll(from0() + room.clientHeight * .5)],
+  ['Next: ask me a question', 'Back to the menu', below, () => roll(from0() + room.clientHeight * (STAY() + .2))]];
+function signs(s) {
+  const n = !html.classList.contains('jo-tall') || state > 2 ? 0 : (state === 2 && first ? aim < 3 : s < NUDGE) ? 1 : state !== 2 || !first || aim < HOMES + .1 ? 2 : aim < REST + .1 ? 3 : 4;
+  if (n === at4) return; at4 = n; const [a, b] = WAY[n]; dnB.firstChild.textContent = a; upB.lastChild.innerHTML = b.replace(/^Back(.*)/, 'Back<b>$1</b>'); upB.hidden = !b;
+}
+const go4 = (i) => { hand.t = -1e4; const f = WAY[Math.max(0, at4)][i]; if (f) f(); };
+dnB.addEventListener('click', () => go4(2)); upB.addEventListener('click', () => go4(3)); signs(0);
+$$('button', stop).forEach((b) => b.addEventListener('click', () => { const to = b.dataset.to, e = /^[.#]/.test(to) && $(to); if (e) roll(scrollY + e.getBoundingClientRect().top - roof() - 28); else roll(from0() + room.clientHeight * (STAY() + SPAN + .3)); }));
 /* only what is really on the page is on the list */
 let listed = false; const list3 = () => { $$('li button', stop).forEach((b) => { b.parentNode.hidden = /^[.#]/.test(b.dataset.to) && !$(b.dataset.to); }); };
 function fly(s, dt, now) {
@@ -490,7 +504,7 @@ function frame(now) {
   if (G3 && F && state === 2 && !F.begun && html.classList.contains('jo-tall') && -sec.getBoundingClientRect().top > 8) F.start();
   if (G3 && F && F.begun && !F.seen && state === 2) { F.draw(now); busy = now; }
   const s = state === 3 || !html.classList.contains('jo-tall') ? 0 : clamp(-sec.getBoundingClientRect().top / room.clientHeight, 0, 5), on = state === 2 && F.ready && first;
-  if (on) fly(s, dt, now); nightfall(s >= NUDGE || on && (stay > START || u > START + .5) ? 1 : 0, dt); if (on) { if (free && free.t < 1 || lit > 0 && lit < 1) busy = now; paint(now, dt, gap); }
+  if (on) fly(s, dt, now); signs(s); nightfall(s >= NUDGE || on && (stay > START || u > START + .5) ? 1 : 0, dt); if (on) { if (free && free.t < 1 || lit > 0 && lit < 1) busy = now; paint(now, dt, gap); }
   /* nothing left to move on the first screen: stop until the next touch */
   if (raf && !dim && s < NUDGE && (!on || covered() && aim === START)) { cancelAnimationFrame(raf); raf = 0; }
 }
@@ -505,7 +519,7 @@ function paint(now, dt, gap) {
   const rests = covered(), size = F.canvas.clientWidth + 'x' + F.canvas.clientHeight + 'x' + fresh, moves = turning || hand.on || hand.v[0] !== 0 || hand.v[1] !== 0 || G3 && now - hand.t < 900 || F.busy || F.fading || u !== aim || v !== 0 || !!(free && free.t < 1) || lit > 0 && lit < 1 || !!(F.tQ && F.qk < 1) || !!put || size !== sized; sized = size;
   if (rests) { soften(now); F.t0 = now / 1000; } else if (r >= 1 && open) soften(now); else if (!sharpen(now, moves)) F.draw(now);
   if (!crisp && !rests && gap && gap < 200) { avg = avg * .94 + gap * .06; tuned = tuned || now + 2500; if (now - tuned > 1500) pace(now); }
-  const L = ease(3.30, 3.58, t) * (1 - ease(4.2, 4.5, t)), inn = !card.hidden, S = early && t < 3.7 ? 1 : L * (inn && small ? 0 : 1), T = L * ease(.5, .8, lit) * (free && free.home ? 0 : 1); see01(lights, S); see01(sky, L * (inn ? 0 : 1)); see01(q('.jo-hour'), L * (inn ? 0 : 1)); see01(q('.jo-more'), L * (inn || !seek.hidden ? 0 : 1)); if ((t > 4.2 && t < 4.9) !== listed) { listed = !listed; if (listed) list3(); } see01(stop, ease(4.28, 4.48, t) * (1 - ease(4.56, 4.84, t))); { const h2 = G3 && touch && !!live() && !(free && free.home); if (h2 !== sec.classList.contains('hands')) sec.classList.toggle('hands', h2); } see01(pad2, L * (inn ? 0 : 1)); { const m = pad2.children[1], full2 = !(free && !free.home) || last[2] >= TOP() - .03; if (m.disabled !== full2) m.disabled = full2; } if (L > .9 && !hintAt) hintAt = now; if (L < .5 && !seek.hidden) shutSeek(true); if (G3 && !small && !tried && !coming && !ALL && L > .9 && lit > .99 && hintAt && now - hintAt > 2500 && !F.busy) { tried = true; everyHome().catch(() => 0); } see01(hint, L * (inn || !seek.hidden || hintAt && now - hintAt > (phone() ? 4500 : 7000) ? 0 : 1)); see01(tagBox, T); if (T < .5) see01(spot, 0); see01(shade, (early && t < 3.7 ? 1 : L) * .9); if (early && t > 3.7) { early = false; sec.classList.remove('early'); } if (!(free && free.t < 1)) label(T); if (T > .9) ping(now);
+  const L = ease(3.30, 3.58, t) * (1 - ease(4.2, 4.5, t)), inn = !card.hidden, S = early && t < 3.7 ? 1 : L * (inn && small ? 0 : 1), T = L * ease(.5, .8, lit) * (free && free.home ? 0 : 1); see01(lights, S); see01(sky, L * (inn ? 0 : 1)); see01(q('.jo-hour'), L * (inn ? 0 : 1)); if ((t > 4.2 && t < 4.9) !== listed) { listed = !listed; if (listed) list3(); } see01(stop, ease(4.28, 4.48, t) * (1 - ease(4.56, 4.84, t))); { const h2 = G3 && touch && !!live() && !(free && free.home); if (h2 !== sec.classList.contains('hands')) sec.classList.toggle('hands', h2); } see01(pad2, L * (inn ? 0 : 1)); { const m = pad2.children[1], full2 = !(free && !free.home) || last[2] >= TOP() - .03; if (m.disabled !== full2) m.disabled = full2; } if (L > .9 && !hintAt) hintAt = now; if (L < .5 && !seek.hidden) shutSeek(true); if (G3 && !small && !tried && !coming && !ALL && L > .9 && lit > .99 && hintAt && now - hintAt > 2500 && !F.busy) { tried = true; everyHome().catch(() => 0); } see01(hint, L * (inn || !seek.hidden || hintAt && now - hintAt > (phone() ? 4500 : 7000) ? 0 : 1)); see01(tagBox, T); if (T < .5) see01(spot, 0); see01(shade, (early && t < 3.7 ? 1 : L) * .9); if (early && t > 3.7) { early = false; sec.classList.remove('early'); } if (!(free && free.t < 1)) label(T); if (T > .9) ping(now);
   if (early) full = true; else if (t < 2.9) full = false; if (DAY) { const N = +num.dataset.n, s = Math.round(N * (town < 0 && !full ? ease(0, .92, lit) : 1)).toLocaleString('en-US'); if (s !== told) { told = s; num.textContent = s; } }
   /* the light becomes a window, the window becomes the room */
   if (open && t > 5.0) { const W = F.cw, H = F.ch, p = F.where(mine.e * 1000, mine.n * 1000, mine.g * 1000, .012) || { x: W / 2, y: H / 2 }, R = Math.hypot(Math.max(p.x, W - p.x), Math.max(p.y, H - p.y)) + 4, s = home.style; if (r < 1) { s.setProperty('--x', p.x.toFixed(1) + 'px'); s.setProperty('--y', p.y.toFixed(1) + 'px'); } s.setProperty('--r', (r < 1 ? R * r * r : R * 1.6).toFixed(1) + 'px'); s.setProperty('--f', (1 - ease(5.36, 5.62, t)).toFixed(3)); s.setProperty('--g', (ease(5.20, 5.34, t) * (1 - ease(5.62, 5.86, t))).toFixed(3)); see01(home, 1); inside(t, W, H); } else see01(home, 0);
