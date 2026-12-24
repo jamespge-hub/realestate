@@ -129,6 +129,15 @@ html.jo-tall .jo{height:300vh;height:300lvh}
 .jo-sky :is(input,button):focus-visible{outline:2px solid currentColor!important;outline-offset:2px}
 @media(max-width:767px){.jo-sky{left:calc(var(--pad) - 11px);right:calc(var(--pad) - 11px);bottom:auto;top:74px;width:auto}.jo-sky b{font-size:15px;line-height:18px;margin-bottom:-6px}.jo.day .jo-sky{color:#0e0e0e}}
 
+/* closer, farther, turn. The map itself is moved by dragging it */
+.jo-pad{position:absolute;z-index:2;right:var(--pad);top:50%;margin-top:-110px;display:grid;gap:2px;box-shadow:0 6px 24px rgba(0,0,0,.28);opacity:0;visibility:hidden}.jo-pad[hidden]{display:none}
+#app .jo-pad button{display:grid;place-items:center;width:46px;height:46px;margin:0;padding:0;border:0;border-radius:0;background:#fff;color:#0e0e0e;font:500 25px/1 var(--sans);cursor:pointer;touch-action:manipulation}
+.jo-pad svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+@media(hover:hover){#app .jo-pad button:hover{background:var(--red);color:#fff}}
+#app .jo-hint{position:absolute;z-index:2;right:calc(var(--pad) + 58px);top:50%;margin:-107px 0 0!important;padding:0 14px;background:#fff;color:#0e0e0e!important;font:600 15px/40px var(--sans)!important;white-space:nowrap;pointer-events:none;transition:translate .4s}#app .jo-hint.off,#app .jo-hint:empty{display:none}
+.jo.g3 .jo-view{cursor:grab}.jo.g3.hot .jo-view{cursor:pointer}.jo.g3.grab,.jo.g3.grab .jo-view{cursor:grabbing;user-select:none}
+@media(max-width:767px){.jo-pad{top:200px;margin:0}#app .jo-pad button{width:44px;height:44px}.jo-pad button:nth-child(n+3){display:none!important}#app .jo-hint{top:202px;margin:0!important}}
+
 /* Google's name and its credit line, always readable while its map shows */
 .jo-credit{position:absolute;z-index:2;left:var(--pad);bottom:2px;max-width:min(720px,60%);color:#fff;font:500 11px/16px var(--sans);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.jo-credit b{margin-right:6px;font:500 13px/16px Roboto,Arial,sans-serif}.jo-credit[hidden]{display:none}
 @media(max-width:1179px){.jo-credit{bottom:calc(59px + var(--bar));max-width:calc(100% - 2*var(--pad))}}

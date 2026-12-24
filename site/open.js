@@ -81,7 +81,7 @@ let F, P, state = 0, u = START, raf = 0, near = true, was = 0, lit = 0, free = n
 /* some visitors get Lofty's cookie notice above the call bar. Whatever has to be tapped stands clear of it until it is answered */
 let ck = 0; function notice() { const e = document.querySelector('.cookie-authority'), b = e && e.getBoundingClientRect(), H = innerHeight, h = b && innerWidth < 1180 && H >= 640 && b.height > 30 && b.height < H * .45 && b.top > H * .4 && b.top < H ? Math.max(0, Math.round(H - b.top - 58)) : 0; if (h !== ck) { ck = h; sec.style.setProperty('--ck', h + 'px'); if (F) F.lay = ''; } }
 setInterval(() => { if (near && !document.hidden) notice(); }, 700);
-drawDial(); see01(sky, 0); see01(lights, 0); see01(tagBox, 0); see01(home, 0); see01(shade, 0);
+drawDial(); see01(sky, 0); see01(q('.jo-pad'), 0); see01(q('.jo-hint'), 0); see01(lights, 0); see01(tagBox, 0); see01(home, 0); see01(shade, 0);
 /* the search in the first view hands its words to the one that already answers them further down */
 q('.jo-ask').addEventListener('submit', (e) => { const f = $('#askF'), i = $('#askI'), v = q('#jo-q').value.trim(); if (!f || !i) return; e.preventDefault(); if (!v) { q('#jo-q').focus(); return; } i.value = v; i.dispatchEvent(new Event('input', { bubbles: true })); f.requestSubmit(); $('.ask').scrollIntoView({ block: 'start' }); });
 /* a picture that was turned away is asked for at GitHub */
@@ -134,7 +134,9 @@ function settle(h, n) {
 }
 const place = (h) => { h.g = F.ground(h.e - E0, N1 - h.n); return h; };
 function camera(t, dt) {
-  let c = P.over(Math.min(t, 4.5)); if (t > 4.5 && mine) c = toward(c, mine, clamp((t - 4.5) / .95, 0, 1), P.S.in);
+  let c = P.over(Math.min(t, 4.5));
+  /* the horizon always sits just under the header, whatever the shape of the screen */
+  if (G3 && F.fv) { const f = F.ch / 2 / Math.tan(F.fv / 2), y = roof() + (innerWidth > 767 ? .10 * F.ch : 116), w = -Math.atan((F.ch * F.hor - y) / f) / RAD; c[4] += (w - P.S.see[4]) * ease(3.0, 3.72, t); } if (t > 4.5 && mine) c = toward(c, mine, clamp((t - 4.5) / .95, 0, 1), P.S.in);
   if (free) {
     free.t = calm ? 1 : Math.min(1, free.t + dt / free.d); const s = ease(0, 1, free.t); const to = free.to || c;
     if (free.home && free.home.to) { const h = free.home, w = 1 - Math.exp(-dt * 3); h.e = mix(h.e, h.to[0], w); h.n = mix(h.n, h.to[1], w); place(h); }
@@ -196,20 +198,48 @@ const open2 = (i) => { been.add(i); const l = LIT[i], k = DAY.cell / 1000, e = l
 const live = () => state === 2 && u > 3.3 && u < 4.7 && lit > .4 && DAY;
 const xy = (e) => { const r = q('.jo-view').getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
 let down0 = null;
+/* ---------- moving around by hand ---------- */
+/* a drag holds on to the ground under the pointer. On a phone one finger still scrolls the page and moves the map sideways; two fingers move, zoom and turn it */
+const hand = { on: false, v: [0, 0], t: 0, p: new Map(), g: null }, pad2 = q('.jo-pad'), hint = q('.jo-hint');
+const free2 = () => { if (!free || !free.hand || free.t < 1) free = { a: last.slice(), to: last.slice(), t: 1, d: 1, done: false, hand: true }; return free.to; };
+const keep = (c) => { c[0] = clamp(c[0], 580, 692); c[1] = clamp(c[1], 4818, 4962); const g = F.ground(c[0] - E0, N1 - c[1]); c[2] = clamp(c[2], g + .13, 7.5); c[4] = clamp(c[4], -80, 4); return c; };
+function touchMap() { hand.t = busy = performance.now(); if (!hint.classList.contains('off')) hint.classList.add('off'); if (town >= 0) { town = -1; press(); speak(-1); } wake(); }
+/* once the map rests in a new place, the homes there get their photos */
+function here() { if (!free || !free.hand || hand.on) return; const m = F.under(F.cw / 2, F.ch * .55), e = Math.round((m[0] + E0) / 1.5) * 1.5, n = Math.round((N1 - m[1]) / 1.5) * 1.5; near3('p' + e + ',' + n, [e, n]); }
+let hereT = 0; const soonHere = () => { clearTimeout(hereT); hereT = setTimeout(here, 550); };
+function drift(dt, now) { if (hand.on || !hand.v[0] && !hand.v[1]) return; if (!free || !free.hand) { hand.v = [0, 0]; return; } const c = free.to, k = Math.exp(-dt * 4.2); c[0] += hand.v[0] * dt; c[1] += hand.v[1] * dt; keep(c); hand.v = hand.v.map((x) => x * k); hand.t = now; if (Math.hypot(...hand.v) < .02) { hand.v = [0, 0]; soonHere(); } }
+/* f under 1 comes closer; turn in degrees; both around the ground at (x, y) */
+function about(c, m, f, turnBy) { const r = turnBy * RAD, dx = (c[0] - m[0] - E0) * f, dn = (c[1] - (N1 - m[1])) * f; c[0] = m[0] + E0 + dx * Math.cos(r) + dn * Math.sin(r); c[1] = N1 - m[1] - dx * Math.sin(r) + dn * Math.cos(r); c[2] = m[2] + (c[2] - m[2]) * f; c[3] += turnBy; return keep(c); }
+function nudge(f, turnBy) { if (!live() || free && free.home) return; const m = F.under(F.cw / 2, F.ch * .55), to = about((free && free.to ? free.to : last).slice(), m, f, turnBy); touchMap(); hand.v = [0, 0]; free = { a: last.slice(), to, t: 0, d: calm ? .01 : .7, done: false, hand: true }; soonHere(); }
+if (G3) {
+  pad2.hidden = false; hint.textContent = touch ? 'Two fingers move the map' : 'Drag to move around'; sec.classList.add('g3');
+  $$('button', pad2).forEach((b, i) => b.addEventListener('click', () => nudge([.62, 1.6, 1, 1][i], [0, 0, 35, -35][i])));
+  const st = q('.jo-stage'), ok = () => live() && !(free && free.home), mid = () => { const a = [...hand.p.values()]; return [(a[0][0] + a[1][0]) / 2, (a[0][1] + a[1][1]) / 2, Math.hypot(a[0][0] - a[1][0], a[0][1] - a[1][1]), Math.atan2(a[1][1] - a[0][1], a[1][0] - a[0][0]) / RAD]; };
+  const move = (x, y, dt) => { const c = free2(), m = F.under(x, y), dx = hand.g[0] - m[0], dz = hand.g[1] - m[1], l = Math.hypot(dx, dz), k = l > 4 ? 4 / l : 1; c[0] += dx * k; c[1] -= dz * k; keep(c); if (dt > 0) hand.v = [mix(hand.v[0], clamp(dx * k / dt, -14, 14), .4), mix(hand.v[1], clamp(-dz * k / dt, -14, 14), .4)]; F.cam = [c[0] - E0, F.cam[1], N1 - c[1]]; };
+  st.addEventListener('pointerdown', (e) => { if (!ok() || e.button) return; const p = xy(e); hand.p.set(e.pointerId, p); hand.v = [0, 0]; hand.at = p; hand.last = e.timeStamp; if (hand.p.size === 1) hand.g = F.under(...p); else if (hand.p.size === 2) { hand.two = mid(); hand.g = F.under(hand.two[0], hand.two[1]); } });
+  addEventListener('pointermove', (e) => { if (!hand.p.has(e.pointerId)) return; const p = xy(e); hand.p.set(e.pointerId, p); if (!ok()) return; const dt = (e.timeStamp - hand.last) / 1000;
+    if (hand.p.size === 2) { const m = mid(), c = (hand.on = true, touchMap(), free2()); about(c, F.under(hand.two[0], hand.two[1]), clamp(hand.two[2] / Math.max(20, m[2]), .85, 1.18), -turn(hand.two[3], m[3])); hand.two = m; move(m[0], m[1], 0); hand.v = [0, 0]; return; }
+    if (hand.p.size > 2 || !hand.on && Math.hypot(p[0] - hand.at[0], p[1] - hand.at[1]) < 7) return; if (!hand.on) { hand.on = true; hand.g = F.under(...p); sec.classList.add('grab'); ring(-1); } touchMap(); move(p[0], p[1], dt); hand.last = e.timeStamp; }, { passive: true });
+  const up = (e) => { if (!hand.p.delete(e.pointerId)) return; if (hand.p.size === 1) { hand.g = F.under(...[...hand.p.values()][0]); return; } if (!hand.p.size && hand.on) { hand.on = false; sec.classList.remove('grab'); if (e.timeStamp - hand.last > 90) hand.v = [0, 0]; hand.t = performance.now(); soonHere(); wake(); } };
+  addEventListener('pointerup', up); addEventListener('pointercancel', up); st.addEventListener('dblclick', (e) => { if (ok() && nearest(...xy(e), 34) < 0) nudge(.55, 0); });
+  /* two fingers belong to the map, not to the page */
+  st.addEventListener('touchmove', (e) => { if (e.touches.length > 1 && ok() && e.cancelable) e.preventDefault(); }, { passive: false });
+  addEventListener('keydown', (e) => { if (!live() || /INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName)) return; const k = { '+': [.62, 0], '=': [.62, 0], '-': [1.6, 0] }[e.key]; if (k) nudge(...k); });
+}
 /* a ring around the light under the pointer or the finger */
 function ring(i) { hot = i; if (i < 0) { see01(spot, 0); return; } const l = LIT[i], p = F.where((l[0] + E0) * 1000, (N1 - l[1]) * 1000, F.ground(l[0], l[1]) * 1000, UP); if (!p) return; spot.style.transform = 'translate(' + p.x.toFixed(1) + 'px,' + p.y.toFixed(1) + 'px)'; spot.classList.toggle('left', p.x > F.cw - 190); see01(spot, 1); }
 const stage = q('.jo-stage');
 stage.addEventListener('pointerdown', (e) => { down0 = [e.clientX, e.clientY]; if (live() && touch) ring(nearest(...xy(e), 44)); });
 ['pointerup', 'pointercancel', 'pointerleave'].forEach((n) => stage.addEventListener(n, () => { if (touch) setTimeout(() => ring(-1), 260); }));
 stage.addEventListener('click', (e) => { if (!live() || !down0 || Math.hypot(e.clientX - down0[0], e.clientY - down0[1]) > 10) return; const i = nearest(...xy(e), touch ? 44 : 34); if (i >= 0) open2(i); else if (!card.hidden) { leave(); back = null; } });
-if (!calm && !touch) sec.addEventListener('pointermove', (e) => { if (!F || e.pointerType === 'touch') return; F.px = e.clientX / innerWidth * 2 - 1; F.py = e.clientY / innerHeight * 2 - 1; if (state === 2) { const i = live() && e.target === q('.jo-view') ? nearest(...xy(e), 34) : -1; ring(i); sec.classList.toggle('hot', i >= 0); } });
+if (!calm && !touch) sec.addEventListener('pointermove', (e) => { if (!F || e.pointerType === 'touch') return; F.px = e.clientX / innerWidth * 2 - 1; F.py = e.clientY / innerHeight * 2 - 1; if (state === 2 && !hand.on) { const i = live() && e.target === q('.jo-view') ? nearest(...xy(e), 34) : -1; ring(i); sec.classList.toggle('hot', i >= 0); } });
 
 /* a photo and a price standing over a few homes in view, one for each part of the width */
 const kept = new Map(); let tags = [], group = null;
-async function near3(k) {
+async function near3(k, at) {
   if (!DAY || group === k) return; group = k; tags.forEach((t) => { t.on = false; t.b.style.display = 'none'; }); tags = [];
   try {
-    if (!kept.has(k)) { const c = k < 0 ? null : TOWN[k][2], w = 3.6, r = c ? [...geo(c[0] - w, c[1] + w), ...geo(c[0] + w, c[1] - w)].map((v) => v.toFixed(4)).join() : '44.118,-121.372,44.026,-121.248'; kept.set(k, await find({ mapSearch: true, rect: r, pageSize: small ? 24 : 36 })); }
+    if (!kept.has(k)) { const c = at || (k < 0 ? null : TOWN[k][2]), w = 3.6, r = c ? [...geo(c[0] - w, c[1] + w), ...geo(c[0] + w, c[1] - w)].map((v) => v.toFixed(4)).join() : '44.118,-121.372,44.026,-121.248'; kept.set(k, await find({ mapSearch: true, rect: r, pageSize: small ? 24 : 36 })); }
     if (group !== k) return; tags = kept.get(k).map((h) => { settle(place(h)); if (!h.b) { const b = document.createElement('button'), s = document.createElement('span'); b.type = 'button'; b.className = 'jo-tag'; s.textContent = h.price; b.append(s, document.createElement('i')); b.setAttribute('aria-label', 'See the home at ' + h.addr + ', ' + h.price); b.style.display = 'none'; b.addEventListener('click', () => look(h)); tagBox.append(b); h.b = b; } return { h, b: h.b, on: false }; });
   } catch (e) { kept.delete(k); group = null; }
 }
@@ -241,7 +271,7 @@ const html = document.documentElement, TRAVEL = 2;
 /* the section is tall while the flight can run. When it can't, it goes back to one screen without moving what the visitor is looking at */
 function tall(on) { if (html.classList.contains('jo-tall') === on) return; const t = sec.getBoundingClientRect(), a = t.height; html.classList.toggle('jo-tall', on); const b = sec.getBoundingClientRect().height, y = scrollY, top = y + t.top; if (!on && y > top + 4) scrollTo({ top: y >= top + a - innerHeight * .6 ? y + b - a : top, behavior: 'instant' }); else if (on && y > top + b - innerHeight * 1.2 && t.bottom < innerHeight * .75) scrollTo({ top: y + b - a, behavior: 'instant' }); }
 /* no map on this device: the first screen is a picture with a button, and the page goes on under it */
-const flat = () => { state = 3; sec.classList.remove('on', 'in', 'early'); card.hidden = true; if (F) F.ready = false; tall(false); [lights, sky, tagBox, home, spot, shade].forEach((e) => see01(e, 0)); dim = 0; early = false; veil = 0; nightfall(0, 0); };
+const flat = () => { state = 3; sec.classList.remove('on', 'in', 'early'); card.hidden = true; if (F) F.ready = false; tall(false); [lights, sky, pad2, hint, tagBox, home, spot, shade].forEach((e) => see01(e, 0)); dim = 0; early = false; veil = 0; nightfall(0, 0); };
 /* how long one picture takes on this device: far too long means it keeps the still picture. Anything in between is settled by pace(), from real frames */
 async function gauge() { const g = F.gl, b = new Uint8Array(4); let best = 1e9; for (let i = 0; i < 4; i++) { const t = performance.now(); F.draw(t); g.bindFramebuffer(g.FRAMEBUFFER, null); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, b); if (i) best = Math.min(best, performance.now() - t); await new Promise((ok) => setTimeout(ok, 0)); } return best; }
 async function begin() {
@@ -328,12 +358,12 @@ function paint(now, dt, gap) {
   if (sharper && u > 3.8 && v === 0) sharper();
   if (u > 2.92) lit = Math.min(1, lit + dt / 2.6); else if (u < 2.88) lit = 0;
   if (free && (u < 3.4 || u > 4.3)) { if (free.home || !free.done) { free = null; close(); back = null; if (town >= 0) { town = -1; press(); speak(-1); near3(-1); } } }
-  laid(now); if (F.tQ && F.qk < 1) F.qk = Math.min(1, F.qk + dt / .9); if (mine && !free && u > 2.9 && u < 5.4) streets(mine, P.S.see);
+  drift(dt, now); laid(now); if (F.tQ && F.qk < 1) F.qk = Math.min(1, F.qk + dt / .9); if (mine && !free && u > 2.9 && u < 5.4) streets(mine, P.S.see);
   set(u); const t = u, r = ease(5.22, 5.86, t), open = !!(mine && mine.price), g = t > 4.98 || day > .5 && kv2() ? 'dark' : day > .5 && veil < .5 ? 'sky' : 'clear'; if (sec.dataset.ground !== g) { sec.dataset.ground = g; bar(); }
-  const rests = covered(), size = F.canvas.clientWidth + 'x' + F.canvas.clientHeight + 'x' + fresh, moves = turning || F.busy || u !== aim || v !== 0 || !!(free && free.t < 1) || lit > 0 && lit < 1 || !!(F.tQ && F.qk < 1) || !!put || size !== sized; sized = size;
+  const rests = covered(), size = F.canvas.clientWidth + 'x' + F.canvas.clientHeight + 'x' + fresh, moves = turning || hand.on || hand.v[0] !== 0 || hand.v[1] !== 0 || G3 && now - hand.t < 900 || F.busy || u !== aim || v !== 0 || !!(free && free.t < 1) || lit > 0 && lit < 1 || !!(F.tQ && F.qk < 1) || !!put || size !== sized; sized = size;
   if (rests) { soften(now); F.t0 = now / 1000; } else if (r >= 1 && open) soften(now); else if (!sharpen(now, moves)) F.draw(now);
   if (!crisp && !rests && gap && gap < 200) { avg = avg * .94 + gap * .06; tuned = tuned || now + 2500; if (now - tuned > 1500) pace(now); }
-  const L = ease(3.30, 3.58, t) * (1 - ease(4.2, 4.5, t)), inn = !card.hidden, S = early && t < 3.7 ? 1 : L * (inn && small ? 0 : 1), T = L * ease(.5, .8, lit) * (free && free.home ? 0 : 1); see01(lights, S); see01(sky, L * (inn ? 0 : 1)); see01(tagBox, T); if (T < .5) see01(spot, 0); see01(shade, (early && t < 3.7 ? 1 : L) * .9); if (early && t > 3.7) { early = false; sec.classList.remove('early'); } if (!(free && free.t < 1)) label(T); if (T > .9) ping(now);
+  const L = ease(3.30, 3.58, t) * (1 - ease(4.2, 4.5, t)), inn = !card.hidden, S = early && t < 3.7 ? 1 : L * (inn && small ? 0 : 1), T = L * ease(.5, .8, lit) * (free && free.home ? 0 : 1); see01(lights, S); see01(sky, L * (inn ? 0 : 1)); see01(pad2, L * (inn ? 0 : 1)); see01(hint, L * (inn ? 0 : 1)); see01(tagBox, T); if (T < .5) see01(spot, 0); see01(shade, (early && t < 3.7 ? 1 : L) * .9); if (early && t > 3.7) { early = false; sec.classList.remove('early'); } if (!(free && free.t < 1)) label(T); if (T > .9) ping(now);
   if (early) full = true; else if (t < 2.9) full = false; if (DAY) { const N = +num.dataset.n, s = Math.round(N * (town < 0 && !full ? ease(0, .92, lit) : 1)).toLocaleString('en-US'); if (s !== told) { told = s; num.textContent = s; } }
   /* the light becomes a window, the window becomes the room */
   if (open && t > 5.0) { const W = F.cw, H = F.ch, p = F.where(mine.e * 1000, mine.n * 1000, mine.g * 1000, .012) || { x: W / 2, y: H / 2 }, R = Math.hypot(Math.max(p.x, W - p.x), Math.max(p.y, H - p.y)) + 4, s = home.style; if (r < 1) { s.setProperty('--x', p.x.toFixed(1) + 'px'); s.setProperty('--y', p.y.toFixed(1) + 'px'); } s.setProperty('--r', (r < 1 ? R * r * r : R * 1.6).toFixed(1) + 'px'); s.setProperty('--f', (1 - ease(5.36, 5.62, t)).toFixed(3)); s.setProperty('--g', (ease(5.20, 5.34, t) * (1 - ease(5.62, 5.86, t))).toFixed(3)); see01(home, 1); inside(t, W, H); } else see01(home, 0);
