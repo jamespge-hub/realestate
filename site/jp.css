@@ -1307,3 +1307,6 @@ main:has(.jp-plain) .md-form.column .input-container ::placeholder{color:transpa
 #app#app .st-w li>a>span{font-size:var(--t3)!important}
 #app#app .jo-stop li>button{font-size:var(--t4)!important}
 @media(min-width:1000px){#app#app .st-w li>a>b{font-size:var(--h1)!important}}
+#app#app h1.address-container .city{font-size:var(--t3)!important}
+#app#app .jo-step .up :is(span,b){font-size:var(--t3)!important}
+@media(min-width:1000px){#app#app .origin-price .price-number{font-size:var(--s2)!important}}
