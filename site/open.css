@@ -148,6 +148,7 @@ html.jo-tall .jo{height:380vh;height:380lvh}
 @keyframes jo-side{from{opacity:0;transform:translateX(36px)}}
 .jo-seek .top{flex:none;display:flex;align-items:center;justify-content:space-between;padding:16px 8px 6px 26px}#app .jo-seek h2{display:flex;align-items:baseline;gap:10px;margin:0!important;font:600 17px/1 var(--sans)!important;color:#fff!important;outline:0!important}.jo-seek .sum{font:600 54px/.95 var(--serif);letter-spacing:-.03em;font-variant-numeric:lining-nums tabular-nums}
 #app .jo-seek .x{width:48px;height:48px;margin:0;padding:0;border:0;background:none;color:#fff;font:400 32px/46px var(--sans);cursor:pointer}
+.jo-seek .swap{flex:none;display:flex;gap:4px;margin:4px 26px 6px}.jo-seek.land :is([data-r=sqft],.hm){display:none}
 .jo-seek .mid{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:10px 26px 14px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.35) transparent}
 .jo-seek .hd{display:flex;justify-content:space-between;align-items:baseline;font:600 15px/22px var(--sans)}.jo-seek output{font:600 15px/22px var(--sans);color:rgba(255,255,255,.78)}.jo-seek .rg.set output{color:#fff}
 .jo-seek .rg{margin:0 0 20px}.jo-seek .bars{display:flex;align-items:flex-end;gap:2px;height:52px;margin:8px 0 0}.jo-seek [data-r=lot] .bars,.jo-seek [data-r=sqft] .bars{height:34px}
@@ -168,6 +169,7 @@ html.jo-tall .jo{height:380vh;height:380lvh}
 .jo.seeks :is(.jo-pad,.jo-sky,.jo-hint){visibility:hidden!important}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.jo-seek,#app .jo-sift{background:rgba(11,14,23,.94)!important}}
 @media(max-width:1179px){.jo-seek{bottom:158px;top:88px}}
+@media(max-width:767px){.jo-seek .swap{margin:2px 20px 4px}}
 @media(max-width:767px){#app .jo-sift{height:52px;margin-top:22px!important;padding:0 18px!important;gap:9px;font-size:16px!important}#app .jo.g3 .jo-try{width:auto;flex:1}@keyframes jo-side{from{opacity:0;transform:translateY(50px)}}.jo-seek{left:0;right:0;width:auto;top:auto;height:58%;max-height:none;margin:0;bottom:calc(58px + var(--bar) + var(--ck,0px))}.jo-seek .top{padding:10px 6px 0 20px}.jo-seek .sum{font-size:42px}.jo-seek .mid{padding:8px 20px}.jo-seek .end{padding:12px 20px 14px}#app .jo-seek [data-k]{height:44px}.jo.seeks .jo-lights{opacity:0!important}}
 @media(max-width:767px) and (max-height:720px){#app .jo-sift{height:48px;margin-top:17px!important}}
 @media(prefers-reduced-motion:reduce){.jo-seek{animation:none}.jo-seek .bars i{transition:none}}
