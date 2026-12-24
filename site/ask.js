@@ -13,7 +13,7 @@ function build() {
     + '<label for="jpaN">Name</label><input id="jpaN" name="fullname" type="text" autocomplete="name" required>'
     + '<label for="jpaE">Email</label><input id="jpaE" name="email" type="email" autocomplete="email" required>'
     + '<label for="jpaP">Phone <i>(optional)</i></label><input id="jpaP" name="phone" type="tel" autocomplete="tel" data-lead-phone>'
-    + '<div class="t"><input id="jpaT" type="checkbox" data-lead-consent="d2" required><label for="jpaT">By checking this box, I agree to the <a href="/site/privacy-terms#terms-of-service" target="_blank">Terms of Service</a> and <a href="/site/privacy-terms#privacy-policy" target="_blank">Privacy Policy</a> of this website.</label></div>'
+    + '<div class="t" data-lead-consents><input id="jpaT" type="checkbox" data-lead-consent="d2"><label for="jpaT">By checking this box, I agree to the <a href="/site/privacy-terms#terms-of-service" target="_blank">Terms of Service</a> and <a href="/site/privacy-terms#privacy-policy" target="_blank">Privacy Policy</a> of this website.</label></div>'
     + '<button type="submit">Send it to James</button></form><p class="e" role="status"></p><p class="o">Or call or text me at <a href="tel:' + TEL + '">' + NUM + '</a></p>';
   document.body.append(box); form = $('form', box);
   const say = (t) => { $('.e', box).textContent = t; }, busy = (on) => { const b = $('button[type=submit]', form); b.textContent = on ? 'Sending\u2026' : 'Send it to James'; b.toggleAttribute('data-busy', on); clearInterval(watch); };
