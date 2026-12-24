@@ -293,3 +293,4 @@ html.jo-hold{touch-action:pan-x pan-y}#app .jo-pad button:disabled{opacity:.4;cu
 .jo-lights{bottom:calc(var(--st) + 10px)}.jo-credit{bottom:calc(var(--st) + 2px)}.jo-sky{bottom:calc(112px + var(--st))}.jo-seek,.jo-card{bottom:calc(96px + var(--st))}.jo-info{bottom:calc(var(--st) + clamp(20px,2.6vw,44px))}.jo-stop{padding-bottom:calc(var(--st) + 40px)}}
 @media(min-width:560px) and (max-height:560px){.jo-room{--st:40px}}
 #app .jo-step b{font:inherit;color:inherit}@media(max-width:767px){#app .jo-step b{display:none}#app .jo-step .up{padding-right:14px}}
+@media(min-width:768px){.jo-step{display:grid;grid-template-columns:1fr auto 1fr}#app .jo-step .up{justify-self:start}#app .jo-step .dn,#app .jo-step .up[hidden]+.dn{grid-column:2;margin:0}}
