@@ -290,7 +290,7 @@ if (listing || path.startsWith('/check-an-address')) part(() => {
   let s = null; try { s = JSON.parse(sessionStorage.getItem('jpSpot') || 'null'); } catch (e) { /* private window */ } if (!s || !s.home || $('.jp-tomap')) return;
   const at = listing ? $('main>.md-header') : $('#caO h2'); if (!at) return; const to = /^\/(test-page\/?)?$/.test(s.at) ? s.at : '/';
   const d = document.createElement('div'), a = document.createElement('a'); d.className = 'jp-tomap' + (listing ? '' : ' in'); a.href = to + '#map'; a.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11.500 5.500L5 12l6.500 6.500"/></svg>Back to map';
-  a.addEventListener('click', (e) => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; const r = document.referrer; if (history.length === s.len + 1 && r && new URL(r).origin === location.origin && new URL(r).pathname === s.at) { e.preventDefault(); history.back(); } });
+  a.addEventListener('click', (e) => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; try { sessionStorage.setItem('jpSpot', JSON.stringify({ ...s, go: 1 })); } catch (x) { /* private window */ } const r = document.referrer; if (history.length === s.len + 1 && r && new URL(r).origin === location.origin && new URL(r).pathname === s.at) { e.preventDefault(); history.back(); } });
   d.append(a); if (listing) at.after(d); else (at.previousElementSibling || at).before(d);
 });
 
