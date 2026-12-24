@@ -1,0 +1,358 @@
+/* jamespagerealtor.com homepage opening: Mt. Bachelor at dusk with the words behind it; night falls, every home for sale comes on as a light, then through a window into one of them. Loaded by jp.js when the page has a .jo block. */
+import { $, $$, calm, BASE, scan, bar, bring, spare } from './jp.js';
+self.JOK = 1;
+const sec = $('.jo'), q = (s) => $(s, sec), room = q('.jo-room'), net = navigator.connection || {}, mm = (s) => matchMedia(s);
+const small = mm('(max-width:820px)').matches, touch = mm('(hover:none)').matches, thin = net.saveData || /2g|3g/.test(net.effectiveType || '') || (navigator.deviceMemory && navigator.deviceMemory < 3);
+const apple = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.platform));
+/* Google's 3D needs a map key. It comes from the block (data-key), or on the hidden test page from this browser alone. Without one the map is flight.js, our own */
+const KEY = sec.dataset.key || (location.pathname.startsWith('/test-page') ? (() => { try { return localStorage.getItem('jp_map_key') || ''; } catch (e) { return ''; } })() : ''), G3 = !!(KEY || self.JO_G3);
+const RAD = Math.PI / 180, E0 = 573, N1 = 4967, VX = G3 ? 1 : 1.9, UP = G3 ? .014 : .05, START = 2.74, HOMES = 3.95, END = 6.4;
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x)), mix = (a, b, t) => a + (b - a) * t, ease = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * t * (t * (t * 6 - 15) + 10); };
+const see01 = (el, o) => { const s = el.style; s.opacity = o; s.visibility = o < .02 ? 'hidden' : 'visible'; };
+
+/* the three framings of the valley: the lens (as if the picture were w wide), where the camera stands and looks, and where a home sits when it is opened. Places in UTM km, heights in km, angles in degrees */
+const SHOT = {
+  w: { w: 2400, f: 2861, see: [641, 4869, 2.5, 331, -7], in: [.42, .25], at: [.60, .30] },
+  m: { w: 1300, f: 1905, see: [642.6, 4866.2, 2.9, 331.5, -8], in: [.46, .27], at: [.62, .33] },
+  t: { w: 900, f: 1802, see: [644, 4863.4, 4.25, 331.4, -21], in: [.46, .29], at: [.60, .36] }
+};
+if (G3) Object.assign(SHOT.w, { see: [640.2, 4876.2, 2.35, 292, -13], in: [.30, .16], at: [.42, .19] }), Object.assign(SHOT.m, { see: [640.8, 4875.8, 2.7, 292, -16], in: [.32, .17], at: [.44, .21] }), Object.assign(SHOT.t, { see: [640.4, 4874.6, 3.1, 303, -29], in: [.32, .19], at: [.42, .24] });
+const kind = () => self.JO_KIND || (mm('(max-width:600px) and (orientation:portrait),(max-aspect-ratio:13/20)').matches ? 't' : mm('(max-aspect-ratio:19/20)').matches ? 'm' : 'w');
+/* a smooth line through [time, ...values] */
+const track = (K) => {
+  const n = K.length, M = K.map((k, i) => { if (!i || i === n - 1) return k.map(() => 0); const a = K[i - 1], b = K[i + 1]; return k.map((v, j) => (b[j] - a[j]) / (b[0] - a[0])); });
+  return (t) => { let i = 0; while (i < n - 2 && t > K[i + 1][0]) i++; const a = K[i], b = K[i + 1], h = b[0] - a[0], s = clamp((t - a[0]) / h, 0, 1), s2 = s * s, s3 = s2 * s; return a.slice(1).map((v, j) => { const k = j + 1; return (2 * s3 - 3 * s2 + 1) * v + (s3 - 2 * s2 + s) * h * M[i][k] + (3 * s2 - 2 * s3) * b[k] + (s3 - s2) * h * M[i + 1][k]; }); };
+};
+const turn = (a, b) => ((b - a + 540) % 360 + 360) % 360 - 180;
+/* latitude and longitude to the map's own metres, and back */
+function utm(la, lo) { const a = 6378137, f = 1 / 298.257223563, k = .9996, e = f * (2 - f), ep = e / (1 - e), p = la * RAD, l = (lo + 123) * RAD, n = a / Math.sqrt(1 - e * Math.sin(p) ** 2), t = Math.tan(p) ** 2, c = ep * Math.cos(p) ** 2, A = l * Math.cos(p), m = a * ((1 - e / 4 - 3 * e * e / 64 - 5 * e ** 3 / 256) * p - (3 * e / 8 + 3 * e * e / 32 + 45 * e ** 3 / 1024) * Math.sin(2 * p) + (15 * e * e / 256 + 45 * e ** 3 / 1024) * Math.sin(4 * p) - 35 * e ** 3 / 3072 * Math.sin(6 * p)); return [(k * n * (A + (1 - t + c) * A ** 3 / 6) + 500000) / 1000, k * (m + n * Math.tan(p) * (A * A / 2 + (5 - t + 9 * c + 4 * c * c) * A ** 4 / 24)) / 1000]; }
+function geo(e, n) { let la = 44, lo = -121.3; for (let i = 0; i < 5; i++) { const p = utm(la, lo); la += (n - p[1]) / 111.1; lo += (e - p[0]) / (111.3 * Math.cos(la * RAD)); } return [la, lo]; }
+
+/* ---------- homes ---------- */
+const COND = { location: { county: ['Deschutes, OR', 'Crook, OR', 'Jefferson, OR'] }, listingstatus: ['Active'], propertytype: ['Single Family Home', 'Condo', 'Townhouse', 'Mobile Home', 'Manufactured Home', 'Multi-Family'] };
+const money = (n) => '$' + Math.round(n).toLocaleString('en-US'), some = (n, w) => n > 0 ? (+n).toLocaleString('en-US') + '\u00a0' + w + (+n === 1 || w !== 'bed' && w !== 'bath' ? '' : 's') : '';
+const plain = (s) => s.replace(/\b(AVE|DR|LOOP|ST|RD|CT|LN|PL|WAY|BLVD|CIR|HWY|TRL|PKWY|TER|PT|RDG|VW)\b/g, (w) => w[0] + w.slice(1).toLowerCase());
+const find = (more, cond) => fetch('/api-site/search/realTimeListings?' + new URLSearchParams({ siteId: 190557, listingSource: 'all listings', uiConfig: '{}', timezone: 'GMT-0800', excludeMlsOrg: true, page: 1, pageSize: 20, condition: JSON.stringify(cond || COND), ...more })).then((r) => r.json()).then((j) => (j.listings && j.listings.length ? j.listings : j.house) || []).then((l) => l.filter((x) => x.listingStatus === 'Active' && x.price > 0 && +x.latitude && x.previewPicture && x.detailUrl).map((x) => { const p = utm(+x.latitude, +x.longitude); return { id: x.id, price: money(x.price), addr: plain(x.address || ''), by: x.listingProvided || '', facts: [some(x.bedrooms, 'bed'), some(x.bathrooms, 'bath'), some(x.sqft, 'sq\u00a0ft')].filter(Boolean).join(', '), url: x.detailUrl, pic: x.previewPicture, e: p[0], n: p[1] }; }));
+const photo = (h, w) => { const i = new Image(); i.alt = 'Photo of ' + h.addr; i.decoding = 'async'; i.src = h.pic.replace('/original_', '/w' + w + '_original_'); i.onerror = () => { i.onerror = null; i.src = h.pic; }; return i; };
+const logo = () => { const l = $('.md-house .house-mls-logo'); if (!l) return ''; const c = l.cloneNode(); c.removeAttribute('class'); c.style.cssText = 'display:block;height:40px;width:auto;box-sizing:border-box;margin:16px 0 0;padding:5px 9px;background:#fff'; return c; };
+
+/* Bend, Redmond and Sisters first, then by population */
+const TOWN = [['bend', 'Bend', [635.2, 4879.7, 265], '163106445/bend'], ['redmond', 'Redmond', [645.7, 4903.8, 250], '163106446/redmond'], ['sisters', 'Sisters', [615.7, 4905.2, 221], '163106448/sisters'], ['prineville', 'Prineville', [672.7, 4907.5, 253], '163106447/prineville'], ['madras', 'Madras', [648.4, 4943.9, 267], '163424392/madras'], ['lapine', 'La Pine', [620.6, 4836.6, 336], '163106449/la-pine'], ['sunriver', 'Sunriver', [625.5, 4859.3, 301], '163106451/sunriver']];
+const BOX = [['madras', 644561, 4937940, 12], ['prineville', 668741, 4901863, 12], ['redmond', 641035, 4897872, 13], ['sisters', 611847, 4901518, 11], ['bend', 629038, 4872417, 15], ['sunriver', 620185, 4851786, 13], ['lapine', 613135, 4831054, 13]];
+/* a computer or phone without a real graphics chip keeps the still picture */
+let can; const able = () => can === undefined ? (can = capable()) : can;
+function capable() { if (thin || calm || !self.WebGL2RenderingContext) return false; if (self.JO_OPT) return true; const g = document.createElement('canvas').getContext('webgl2', { failIfMajorPerformanceCaveat: true }); if (!g) return false; const r = g.getExtension('WEBGL_debug_renderer_info'), x = g.getExtension('WEBGL_lose_context'), soft = r && /swiftshader|llvmpipe|software|basic render/i.test(g.getParameter(r.UNMASKED_RENDERER_WEBGL)); if (x) x.loseContext(); return !soft; }
+/* the map's files. They start coming right away; the page block may have asked for them already */
+const GEO = BASE + 'home/geo/', S0 = small ? 's/' : '', FILES = G3 ? { height: GEO + 'height.webp', night: GEO + 'night.json' } : { height: GEO + 'height.webp', maps: GEO + S0 + 'maps.avif', region: GEO + 'day/' + S0 + 'region.avif', night: GEO + 'night.json', water: GEO + 'water.webp', crest: GEO + 'crest.webp', moon: GEO + 'moon.webp', fine: GEO + S0 + 'sis.avif' };
+let warmed = false;
+function warm() { if (warmed || thin || calm || !self.WebGL2RenderingContext) return; warmed = true; const K = self.JPF = self.JPF || {}; Object.values(FILES).forEach((f) => { if (!K[f]) { K[f] = fetch(f, { priority: 'low' }); K[f].catch(() => 0); } }); (G3 ? ['g3.js'] : ['flight.js', 'lights.js']).forEach((f) => { const l = document.createElement('link'); l.rel = 'modulepreload'; l.href = BASE + f; document.head.append(l); }); }
+if (able()) warm();
+let DAY, LIT = [], mine = null;
+const ask = q('.jo-fly'), tell = (t) => { if (calm || !ask.animate) { ask.textContent = t; return; } ask.animate({ color: ['#0e0e0e', 'rgba(14,14,14,0)'] }, { duration: 140, fill: 'forwards' }).onfinish = (e) => { ask.textContent = t; e.target.cancel(); ask.animate({ color: ['rgba(14,14,14,0)', '#0e0e0e'] }, 260); }; };
+/* today's count of homes for sale, by town and by 400 metre square: one light for each */
+const today = fetch('https://raw.githubusercontent.com/jamespge-hub/realestate/main/data/lights.json').then((r) => r.json()).then((d) => {
+  if (!(d.homes > 500) || Date.now() - new Date(d.checked + 'T12:00:00') > 6 * 864e5) return; DAY = d; tell('See ' + d.homes.toLocaleString('en-US') + ' homes for sale'); let s = 11; const r = () => { s = s * 16807 % 2147483647; return s / 2147483647; }, k = d.cell / 1000;
+  for (let i = 0; i < d.cells.length; i += 3) for (let c = 0; c < d.cells[i + 2]; c++) LIT.push([(d.cells[i] + .08 + r() * .84) * k, (d.cells[i + 1] + .08 + r() * .84) * k, d.cells[i], d.cells[i + 1], c]);
+}).catch(() => 0);
+
+/* ---------- the time of day ---------- */
+/* where the sun stands over Bend, in degrees: [azimuth, height] */
+function sunAt(ms) { const d = ms / 864e5 - 10957.5, g = (357.529 + .98560028 * d) * RAD, L = (280.459 + .98564736 * d + 1.915 * Math.sin(g) + .02 * Math.sin(2 * g)) * RAD, e = 23.439 * RAD, ra = Math.atan2(Math.cos(e) * Math.sin(L), Math.cos(L)), dc = Math.asin(Math.sin(e) * Math.sin(L)), H = ((18.697374558 + 24.06570982441908 * d) * 15 - 121.315) * RAD - ra, la = 44.058 * RAD, up = Math.asin(Math.sin(la) * Math.sin(dc) + Math.cos(la) * Math.cos(dc) * Math.cos(H)); return [(Math.atan2(-Math.cos(dc) * Math.sin(H), Math.sin(dc) * Math.cos(la) - Math.cos(dc) * Math.sin(la) * Math.cos(H)) / RAD + 360) % 360, up / RAD]; }
+/* the clock in Bend, whatever the visitor's own says, as hours since midnight */
+const hourNow = () => { const p = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Los_Angeles', hour: 'numeric', minute: 'numeric', hourCycle: 'h23' }).formatToParts(Date.now()), v = (t) => +p.find((x) => x.type === t).value; return v('hour') % 24 + v('minute') / 60; };
+const H0 = hourNow(), T0 = Date.now(), sunH = (h) => sunAt(T0 + (h - H0) * 36e5), edge = (a, b, up) => { for (let h = a; h < b; h += 1 / 60) if ((sunH(h)[1] > -.83) === up) return h; return up ? 7 : 17; };
+const RISE = edge(3, 12, true), SET = edge(12, 23, false), FROM = RISE - .1, TILL = SET + 1.9;
+/* it opens in the light there is in Bend right now. Before the sun is well up and once it is low, it opens in the late morning instead, so the first look is never a dark one */
+const bright = (h) => sunH(h)[1] > 5 && h > RISE && h < SET, MORNING = (RISE + SET) / 2 - .75;
+let now24 = bright(H0), tod = now24 ? H0 : MORNING, todTo = tod, day = 1, dayWas = null;
+const clock = (h) => { const m = Math.round(h * 60), H = Math.floor(m / 60) % 24; return (H % 12 || 12) + ':' + String(m % 60).padStart(2, '0') + (H < 12 ? ' AM' : ' PM'); };
+const sky = q('.jo-sky'), dial = q('.jo-sky input'), sunny = (h) => sunH(h)[1] > -2.5;
+function drawDial() { const a = clock(todTo), live = now24 && todTo === tod; q('.jo-sky b').textContent = live ? 'Bend right now, ' + a : a; dial.value = Math.round(todTo * 60); dial.setAttribute('aria-valuetext', a + (sunny(todTo) ? '' : ', night')); sky.style.setProperty('--at', (todTo - FROM) / (TILL - FROM)); }
+function hour(h, quick) { now24 = false; todTo = clamp(h, FROM, TILL); if (quick || calm) tod = todTo; drawDial(); busy = performance.now(); wake(); }
+if (sky) {
+  dial.min = Math.ceil(FROM * 60); dial.max = Math.floor(TILL * 60); dial.step = 5; dial.addEventListener('input', () => hour(dial.value / 60));
+  q('.jo-sun').addEventListener('click', () => { hour(bright(hourNow()) ? hourNow() : MORNING); now24 = bright(hourNow()); drawDial(); }); q('.jo-moon').addEventListener('click', () => hour(TILL));
+  setInterval(() => { if (now24 && bright(hourNow())) { tod = todTo = hourNow(); drawDial(); fresh++; wake(); } }, 6e4);
+}
+
+/* ---------- the first screen ---------- */
+const text = q('.jo-text'), dusk = q('.jo-dusk'), pics = $$('.jo-pic', sec), shade = q('.jo-shade'), lights = q('.jo-lights'), num = q('.jo-count'), says = q('#jo-n'), all = q('.jo-all'), fine2 = q('.jo-as'), tip = q('.jo-tip'), nav = q('.jo-nav'), tagBox = q('.jo-tags'), card = q('.jo-card'), home = q('.jo-home'), pic = q('.jo-photo'), spot = q('.jo-spot'), tap = touch ? 'Tap' : 'Click';
+let F, P, state = 0, u = START, raf = 0, near = true, was = 0, lit = 0, free = null, town = -1, hot = -1, told = '', avg = 17, tuned = 0, first = 0, light = null;
+/* some visitors get Lofty's cookie notice above the call bar. Whatever has to be tapped stands clear of it until it is answered */
+let ck = 0; function notice() { const e = document.querySelector('.cookie-authority'), b = e && e.getBoundingClientRect(), H = innerHeight, h = b && innerWidth < 1180 && H >= 640 && b.height > 30 && b.height < H * .45 && b.top > H * .4 && b.top < H ? Math.max(0, Math.round(H - b.top - 58)) : 0; if (h !== ck) { ck = h; sec.style.setProperty('--ck', h + 'px'); if (F) F.lay = ''; } }
+setInterval(() => { if (near && !document.hidden) notice(); }, 700);
+drawDial(); see01(sky, 0); see01(lights, 0); see01(tagBox, 0); see01(home, 0); see01(shade, 0);
+/* the search in the first view hands its words to the one that already answers them further down */
+q('.jo-ask').addEventListener('submit', (e) => { const f = $('#askF'), i = $('#askI'), v = q('#jo-q').value.trim(); if (!f || !i) return; e.preventDefault(); if (!v) { q('#jo-q').focus(); return; } i.value = v; i.dispatchEvent(new Event('input', { bubbles: true })); f.requestSubmit(); $('.ask').scrollIntoView({ block: 'start' }); });
+/* a picture that was turned away is asked for at GitHub */
+const retry = (t) => { if (t.dataset.again || !/jsdelivr/.test(t.currentSrc || t.src)) return; t.dataset.again = 1; [t, ...$$('source', t.parentNode)].forEach((s) => { if (s.srcset) s.srcset = s.srcset.split(', ').map(spare).join(', '); }); t.src = spare(t.src); };
+pics.forEach((t) => { t.addEventListener('error', () => retry(t)); if (t.complete && !t.naturalWidth) retry(t); });
+/* the small print goes under the search */
+{ const n = $('.jo-note'), a = $('.ask-c'); if (n && a) a.append(n); }
+/* night falls: the camera leans in, the words go down behind the mountain, the light goes, and the valley comes up through the dark. The movement itself is written in open.css (.blue, .night), so the phone's compositor runs it and it can't stutter while the map loads. dim, 0 to 1, keeps the time. Until the map has arrived it waits at the blue hour, with the mountain and today's count on the screen */
+const BLUE = .6; let dim = 0, veil = 1, early = false;
+function nightfall(down, dt) {
+  const on = state === 2 && !!first && (!G3 || F.seen), to = !down ? 0 : on ? 1 : BLUE, c = sec.classList; if (dim !== to) dim = calm ? to : dim < to ? Math.min(to, dim + dt / 1.3) : Math.max(to, dim - dt / .85);
+  c.toggle('day', day > .5); c.toggle('blue', !!down); c.toggle('night', !!down && on); const w = on ? 1 - ease(START + .06, START + .52, u) : 1; if (w !== veil) { veil = w; see01(dusk, w); }
+  if (down && !on && dim > .42 && DAY && !early) { early = true; speak(-1); c.add('early'); see01(lights, 1); see01(shade, .9); } if (!down && early && !on) { early = false; see01(lights, 0); see01(shade, 0); }
+}
+
+const dot = () => 'red\u00a0dot';
+function speak(k) {
+  tip.textContent = ''; all.hidden = true; fine2.textContent = ''; if (!DAY) { num.textContent = ''; num.style.minWidth = ''; says.textContent = 'Homes for sale in Central Oregon'; return; }
+  const on = new Date(DAY.checked + 'T12:00:00').toLocaleDateString('en-US', { month: 'long', day: 'numeric' }).replace(' ', '\u00a0'), t = TOWN[k], N = t ? DAY.towns[t[0]] : DAY.homes; num.dataset.n = N;
+  /* the number keeps the room it will need, so nothing beside it moves while it counts */
+  num.style.minWidth = ''; num.textContent = N.toLocaleString('en-US'); num.style.minWidth = Math.ceil(num.offsetWidth) + 'px'; told = '';
+  says.textContent = ''; const sr = document.createElement('span'); sr.style.cssText = 'position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)'; sr.textContent = N.toLocaleString('en-US') + ' '; says.append(sr, t ? 'homes for sale in ' + t[1].replace(' ', '\u00a0') + '.' : 'homes for sale. Each\u00a0' + dot() + '\u00a0is\u00a0one.'); fine2.textContent = (t ? 'As of ' : 'Deschutes, Crook and Jefferson counties as of ') + on + '.';
+  const b = document.createElement('button'), up = state === 2; b.type = 'button'; b.className = 'jo-try'; b.disabled = !up; b.append(document.createElement('i'), up ? tap + ' any ' + dot() + ' to see the home' : 'Finding the homes'); b.addEventListener('click', example); tip.append(b); if (t) { all.href = '/neighborhood/' + t[3] + '/'; all.textContent = 'All homes in ' + t[1]; all.hidden = false; }
+}
+function buttons() {
+  nav.textContent = ''; ['All towns', ...TOWN.map((t) => t[1])].forEach((name, i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = name; b.setAttribute('aria-pressed', i === town + 1); b.addEventListener('click', () => visit(i - 1)); nav.append(b); });
+}
+const press = () => $$('button', nav).forEach((b, i) => { b.setAttribute('aria-pressed', i === town + 1); if (i === town + 1) nav.scrollTo({ left: b.offsetLeft - nav.offsetLeft - nav.clientWidth / 2 + b.offsetWidth / 2, behavior: calm ? 'instant' : 'smooth' }); });
+
+/* ---------- the camera ---------- */
+const eng = (c) => [c[0] - E0, c[2] * VX, N1 - c[1], c[3], c[4]];
+function plan() {
+  const S = SHOT[kind()], V = S.see, b = V[3] * RAD, back = (km) => [V[0] - Math.sin(b) * km, V[1] - Math.cos(b) * km];
+  if (G3) { P = { S, over: track([[START, ...back(5.5), V[2] + 2.4, V[3] - 26, V[4] - 24], [3.30, ...back(1.6), V[2] + .55, V[3] - 9, V[4] - 7], [3.72, ...V], [4.5, ...back(-.5), V[2] - .12, V[3] + 5, V[4] + 1]]) }; return; }
+  P = { S, over: track([[START, ...back(9), V[2] + .95, V[3] - 3, V[4] - 4.6], [3.30, ...back(2.3), V[2] + .16, V[3] - 1, V[4] - 1.1], [3.72, ...V], [4.5, ...back(-.7), V[2] - .03, V[3] + .8, V[4]]]) };
+}
+/* where the horizon stands: high enough on an upright phone for the count, the button and the towns to have the ground under them */
+function lens(w, h) { const k = kind(), S = SHOT[k], s = w / S.w, sv = text.offsetHeight; return { f: s * S.f, h: (k === 't' ? Math.min(0, sv - ck - 338 - 878 * s) + 810 * s + 34 : k === 'm' ? .44 * h : Math.min(.48 * h, sv - 188 - 106 * s)) / h }; }
+/* fly at a home: the distance shrinks by the same share every moment, so the approach never feels sudden */
+function toward(c, h, s, end, y0 = .5) {
+  const de = h.e - c[0], dn = h.n - c[1], d0 = Math.hypot(de, dn), k = d0 * Math.pow(Math.min(1, end[0] / d0), s), a = (c[2] - h.g) * Math.pow(Math.min(1, end[1] / (c[2] - h.g)), s), t = ease(0, .75, s), aim = -Math.atan(a * VX / k) / RAD, base = -Math.atan(2 * (y0 - F.hor) * Math.tan(F.fv / 2)) / RAD;
+  return [h.e - de / d0 * k, h.n - dn / d0 * k, h.g + a, c[3] + turn(c[3], Math.atan2(de, dn) / RAD) * t, mix(c[4], aim - base, t)];
+}
+/* the light of a home whose exact place is known moves there from somewhere in its square */
+const taken = new Set();
+function settle(h, n) {
+  if (!DAY || h.i !== undefined) return h; const k = DAY.cell / 1000, x = h.e - E0, z = N1 - h.n, X = Math.floor(x / k), Z = Math.floor(z / k); let hit = -1;
+  for (let i = 0; i < LIT.length; i++) if (LIT[i][2] === X && LIT[i][3] === Z && !taken.has(i) && (hit < 0 || LIT[i][4] === n)) hit = i;
+  if (hit >= 0) { taken.add(hit); LIT[hit][0] = x; LIT[hit][1] = z; F.settle(hit, x, z); h.i = hit; } return h;
+}
+const place = (h) => { h.g = F.ground(h.e - E0, N1 - h.n); return h; };
+function camera(t, dt) {
+  let c = P.over(Math.min(t, 4.5)); if (t > 4.5 && mine) c = toward(c, mine, clamp((t - 4.5) / .95, 0, 1), P.S.in);
+  if (free) {
+    free.t = calm ? 1 : Math.min(1, free.t + dt / free.d); const s = ease(0, 1, free.t); const to = free.to || c;
+    if (free.home && free.home.to) { const h = free.home, w = 1 - Math.exp(-dt * 3); h.e = mix(h.e, h.to[0], w); h.n = mix(h.n, h.to[1], w); place(h); }
+    const a = free.a, leg = Math.hypot(to[0] - a[0], to[1] - a[1]); c = free.home ? toward(a, free.home, s, P.S.at, small ? .34 : .47) : blend(a, to, s); if (!free.home) c[2] += Math.sin(Math.PI * s) ** 2 * Math.min(1.1, leg * .028);
+    if (free.t >= 1 && free.done) { free = null; }
+  }
+  return c;
+}
+const blend = (a, b, s) => [mix(a[0], b[0], s), mix(a[1], b[1], s), mix(a[2], b[2], s), a[3] + turn(a[3], b[3]) * s, mix(a[4], b[4], s)];
+let last = null;
+/* Google's credit line, as its rules ask */
+function credit(t) { q('.jo-credit span').textContent = t; q('.jo-credit').hidden = false; }
+/* where the camera stands to look over a town: the town in the middle, the mountains behind it */
+function over([e, n, a]) { const wide = kind() === 'w', D = G3 ? (wide ? 3.6 : 3.2) : wide ? 13 : 9.5, up = G3 ? (wide ? 1.05 : 1.25) : wide ? 1.3 : 1.5, r = a * RAD; return [e - Math.sin(r) * D, n - Math.cos(r) * D, F.ground(e - E0, N1 - n) + up, a, -Math.atan(up * VX / D) / RAD + Math.atan(2 * ((wide ? .60 : .45) - F.hor) * Math.tan(F.fv / 2)) / RAD]; }
+function visit(k) { if (state !== 2) return; close(); town = town === k ? -1 : k; near3(town); press(); speak(town); lit = Math.max(lit, .999); free = { a: last, to: town < 0 ? null : over(TOWN[town][2]), t: 0, d: 2.6, done: town < 0 }; }
+/* back out: to the town that was open, or to the whole valley */
+function leave(all) { if (!free || (free.done && !free.home)) return; const k = free.home && !all ? town : -1; close(); if (k >= 0) { town = -1; visit(k); return; } if (town >= 0) { town = -1; press(); speak(-1); } free = { a: last, t: 0, d: all ? 1.1 : 1.7, done: true }; near3(-1); }
+
+/* ---------- a light and the home behind it ---------- */
+let seq = 0, back = null;
+/* the real streets around one home, straight from the survey's photo service: a quick picture first, then a sharper one. Until they arrive the wider photo stays */
+const seen = new Map(); let around = '', put = null;
+async function streets(h, from) {
+  if (G3) return;
+  const r = small ? .44 : .70, a = Math.atan2(h.e - from[0], h.n - from[1]), e = Math.round((h.e + Math.sin(a) * r * .22) * 50) / 50, n = Math.round((h.n + Math.cos(a) * r * .22) * 50) / 50, key = e + ' ' + n; if (key === around) return; around = key; put = null;
+  const get = async (px) => { let b = seen.get(key + px); if (!b) { b = await F.pic('https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?' + new URLSearchParams({ bbox: [e - r, n - r, e + r, n + r].map((v) => Math.round(v * 1000)).join(), bboxSR: 32610, imageSR: 32610, size: px + ',' + px, format: 'jpg', f: 'image' })); seen.set(key + px, b); if (seen.size > 4) { const k = seen.keys().next().value; seen.get(k).close(); seen.delete(k); } } if (key === around && !(put && put[4] > px) && !(F.qx > px && F.qn === key)) put = [b, e - r, n + r, r * 2, px, key]; };
+  const all = await Promise.allSettled((small ? [1200] : [768, 1536]).map(get)); if (key === around && all.every((x) => x.status === 'rejected')) around = '';
+}
+/* handed to the graphics card while nobody is moving, or on the way down */
+function laid(now) { if (!put || (u < 2.9 && now - busy < 400)) return; const [b, e, n, w, px, key] = put; put = null; try { F.close(b, e, n, w, F.qn === key); F.qn = key; F.qx = px; } catch (x) { around = ''; } }
+const been = new Set();
+async function look(h, ask) {
+  const me = ++seq; if (!back) back = document.activeElement; const H = place({ e: h.e, n: h.n }), hop = last ? Math.hypot(H.e - last[0], H.n - last[1]) : 9; if (h.i !== undefined) been.add(h.i); free = { a: last, home: H, t: 0, d: hop < 3 ? 1.5 : 2.5 }; pickAt(H); see01(spot, 0);
+  try { if (ask) { const got = await ask(); if (me !== seq) return; if (!got) throw 0; h = got; H.to = [h.e, h.n]; pickAt(h); } streets(h, free ? free.a : last); show(h); } catch (e) { if (me === seq) { card.innerHTML = '<div><p>I couldn\u2019t open that one. If you\u2019d like to see every home for sale, start here.</p><p class="d"><a href="/listing">See all homes</a></p></div>'; shut(); } }
+}
+function shut() { const b = document.createElement('button'); b.type = 'button'; b.className = 'x'; b.setAttribute('aria-label', 'Close'); b.textContent = '\u00d7'; b.addEventListener('click', () => { leave(); if (back && back.isConnected) back.focus({ preventScroll: true }); back = null; }); card.append(b); card.hidden = false; sec.classList.add('in'); }
+function show(h) {
+  card.textContent = ''; const i = photo(h, 700), v = document.createElement('div'), p = (t, c) => { const e = document.createElement('p'); e.textContent = t; if (c) e.className = c; v.append(e); }, a = document.createElement('a'), n = document.createElement('button'), d = document.createElement('p'); i.className = 'p';
+  p(h.price, 'n'); if (h.facts) p(h.facts); p(h.addr); p(h.by, 'b'); a.href = h.url; a.textContent = 'See this home'; n.type = 'button'; n.className = 'next'; n.textContent = 'Next home'; n.addEventListener('click', next); d.className = 'd'; d.append(a, n); card.append(i, v, d); shut(); $('.x', card).focus({ preventScroll: true });
+}
+function close() { seq++; if (!card.hidden) card.hidden = true; sec.classList.remove('in'); if (F && F.gold) F.gold.pick[3] = 0; }
+const pickAt = (h) => { F.gold.pick = [h.e - E0, N1 - h.n, 0, 0]; light = h; };
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !card.hidden) { leave(); back = null; } });
+/* on to the closest light ahead that hasn't been opened yet */
+function next() {
+  if (!light) return; const x = light.e - E0, z = N1 - light.n, hd = last[3] * RAD; let best = 1e9, hit = -1;
+  for (let i = 0; i < LIT.length; i++) { if (been.has(i)) continue; const dx = LIT[i][0] - x, dz = LIT[i][1] - z, d = Math.hypot(dx, dz); if (d < .06 || d > 40) continue; const off = Math.abs(turn(hd / RAD, Math.atan2(dx, -dz) / RAD)) / 180, w = d * (1 + 3.4 * off * off); if (w < best) { best = w; hit = i; } }
+  if (hit >= 0) open2(hit);
+}
+/* the button under the count opens one of the homes in view, a different one every time */
+function example() { const on = tags.filter((t) => t.on && !been.has(t.h.i)); if (on.length) return look(on[0].h); let i = -1; for (let k = 0; k < 40 && i < 0; k++) i = nearest(F.cw * (.3 + Math.random() * .5), F.ch * (.35 + Math.random() * .3), 60); if (i >= 0) open2(i); }
+/* the light nearest to a point on the screen */
+function nearest(x, y, r) {
+  if (!F || !F.VP) return -1; const m = F.VP, cam = F.cam, A = F.gold.at, W = F.cw, H = F.ch; let best = r * r, hit = -1;
+  for (let i = 0; i < F.gold.n; i++) { const X = A[i * 4], Z = A[i * 4 + 2], dx = X - cam[0], dz = Z - cam[2], Y = A[i * 4 + 1] - (dx * dx + dz * dz) / 12742 * VX, w = m[3] * X + m[7] * Y + m[11] * Z + m[15]; if (w < .2) continue; const a = ((m[0] * X + m[4] * Y + m[8] * Z + m[12]) / w * .5 + .5) * W - x, b = (.5 - (m[1] * X + m[5] * Y + m[9] * Z + m[13]) / w * .5) * H - y, d2 = a * a + b * b; if (d2 < best) { best = d2; hit = i; } }
+  return hit;
+}
+const open2 = (i) => { been.add(i); const l = LIT[i], k = DAY.cell / 1000, e = l[0] + E0, n = N1 - l[1]; look({ e, n }, async () => { const a = geo(l[2] * k + E0, N1 - l[3] * k), b = geo((l[2] + 1) * k + E0, N1 - (l[3] + 1) * k), m = .0006, all = await find({ mapSearch: true, rect: [a[0] + m, a[1] - m, b[0] - m, b[1] + m].map((v) => v.toFixed(5)).join() }); if (!all.length) return null; all.forEach((h) => place(h)); const inside = all.filter((h) => Math.floor((h.e - E0) / k) === l[2] && Math.floor((N1 - h.n) / k) === l[3]).sort((x, y) => x.id - y.id); const got = inside[l[4]]; if (got && !taken.has(i)) { taken.add(i); l[0] = got.e - E0; l[1] = N1 - got.n; F.settle(i, l[0], l[1]); got.i = i; } return got || all.sort((x, y) => Math.hypot(x.e - e, x.n - n) - Math.hypot(y.e - e, y.n - n))[0]; }); };
+const live = () => state === 2 && u > 3.3 && u < 4.7 && lit > .4 && DAY;
+const xy = (e) => { const r = q('.jo-view').getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+let down0 = null;
+/* a ring around the light under the pointer or the finger */
+function ring(i) { hot = i; if (i < 0) { see01(spot, 0); return; } const l = LIT[i], p = F.where((l[0] + E0) * 1000, (N1 - l[1]) * 1000, F.ground(l[0], l[1]) * 1000, UP); if (!p) return; spot.style.transform = 'translate(' + p.x.toFixed(1) + 'px,' + p.y.toFixed(1) + 'px)'; spot.classList.toggle('left', p.x > F.cw - 190); see01(spot, 1); }
+const stage = q('.jo-stage');
+stage.addEventListener('pointerdown', (e) => { down0 = [e.clientX, e.clientY]; if (live() && touch) ring(nearest(...xy(e), 44)); });
+['pointerup', 'pointercancel', 'pointerleave'].forEach((n) => stage.addEventListener(n, () => { if (touch) setTimeout(() => ring(-1), 260); }));
+stage.addEventListener('click', (e) => { if (!live() || !down0 || Math.hypot(e.clientX - down0[0], e.clientY - down0[1]) > 10) return; const i = nearest(...xy(e), touch ? 44 : 34); if (i >= 0) open2(i); else if (!card.hidden) { leave(); back = null; } });
+if (!calm && !touch) sec.addEventListener('pointermove', (e) => { if (!F || e.pointerType === 'touch') return; F.px = e.clientX / innerWidth * 2 - 1; F.py = e.clientY / innerHeight * 2 - 1; if (state === 2) { const i = live() && e.target === q('.jo-view') ? nearest(...xy(e), 34) : -1; ring(i); sec.classList.toggle('hot', i >= 0); } });
+
+/* a photo and a price standing over a few homes in view, one for each part of the width */
+const kept = new Map(); let tags = [], group = null;
+async function near3(k) {
+  if (!DAY || group === k) return; group = k; tags.forEach((t) => { t.on = false; t.b.style.display = 'none'; }); tags = [];
+  try {
+    if (!kept.has(k)) { const c = k < 0 ? null : TOWN[k][2], w = 3.6, r = c ? [...geo(c[0] - w, c[1] + w), ...geo(c[0] + w, c[1] - w)].map((v) => v.toFixed(4)).join() : '44.118,-121.372,44.026,-121.248'; kept.set(k, await find({ mapSearch: true, rect: r, pageSize: small ? 24 : 36 })); }
+    if (group !== k) return; tags = kept.get(k).map((h) => { settle(place(h)); if (!h.b) { const b = document.createElement('button'), s = document.createElement('span'); b.type = 'button'; b.className = 'jo-tag'; s.textContent = h.price; b.append(s, document.createElement('i')); b.setAttribute('aria-label', 'See the home at ' + h.addr + ', ' + h.price); b.style.display = 'none'; b.addEventListener('click', () => look(h)); tagBox.append(b); h.b = b; } return { h, b: h.b, on: false }; });
+  } catch (e) { kept.delete(k); group = null; }
+}
+/* how much of the top the site's own bar covers (72 pixels on a phone, 88 on a computer), measured, so nothing that has to be read ends up under it */
+let roofed = 0, roofH = 0;
+function roof() { const now = performance.now(); if (!roofH || now - roofed > 500) { roofed = now; const e = document.querySelector('.md-header .header-container'), b = e && e.getBoundingClientRect(); roofH = b && b.top < 2 && b.bottom > 40 && b.bottom < 140 ? Math.round(b.bottom) : innerWidth < 1180 ? 72 : 88; } return roofH; }
+let rects = { at: 0 };
+function label(o) {
+  if (o < .02 || !tags.length) return; const now = performance.now(), W = F.cw, wide = W > 1000, cw = wide ? 142 : 108, ch = wide ? 126 : 100, L = wide ? [104, 52, 138, 74, 120, 60] : W > 600 ? [80, 128, 56, 104] : [74, 30, 104];
+  if (now - rects.at > 250) rects = { at: now, said: q('.jo-say').getBoundingClientRect(), nav: nav.getBoundingClientRect(), off: room.getBoundingClientRect() };
+  const { said, off } = rects, top = roof() + (W > 767 ? 10 : 66), foot = (W > 767 ? rects.nav.top - 14 : said.top - 8) - off.top, st = said.top - off.top, sr = said.right - off.left + 16, B = W / L.length, taken = [];
+  const at = (t, k, slack) => { const p = F.where(t.h.e * 1000, t.h.n * 1000, t.h.g * 1000, UP); if (!p || p.hid || !p.on) return null; const x = clamp(p.x - cw * .5, 10, W - cw - 10), y = p.y - L[k] - ch; return p.x > B * k + 8 - slack && p.x < B * (k + 1) - 8 + slack && y > top - slack && p.y < foot + slack && !(x < sr && p.y > st - 6 + slack) ? [x, y, p.x - x] : null; };
+  /* the ones already there keep their place unless they drift into each other; empty places are filled around them */
+  const clash = (g, m) => taken.some((q) => Math.abs(q[0] - g[0]) < cw + m && Math.abs(q[1] - g[1]) < ch + m), kept = L.map((len, k) => { const t = tags.find((t) => t.on === k + 1), g = t && at(t, k, 26); if (t && (!g || clash(g, 0))) { t.on = false; t.b.style.display = 'none'; return 0; } if (t) taken.push(g); return t && [t, g]; });
+  L.forEach((len, k) => { let g = kept[k] && kept[k][1], t = kept[k] && kept[k][0]; if (!t) { t = tags.find((t) => !t.on && !been.has(t.h.i) && (g = at(t, k, 0)) && !clash(g, 8)); if (!t) return; taken.push(g); t.on = k + 1; if (!t.b.firstChild.src) { const b = t.b, i = photo(t.h, wide ? 320 : 260), go = () => b.classList.remove('wait'); b.classList.add('wait'); b.prepend(i); if (i.decode) i.decode().then(go, go); else i.addEventListener('load', go); setTimeout(go, 2500); } t.b.style.display = ''; t.b.style.setProperty('--k', k); }
+    const s = t.b.style; s.transform = 'translate(' + g[0].toFixed(1) + 'px,' + g[1].toFixed(1) + 'px)'; s.setProperty('--l', len + 'px'); s.setProperty('--x', g[2].toFixed(1) + 'px'); });
+}
+/* until someone opens a home, lights here and there send out a ring */
+let pinged = 0; const pings = calm ? [] : [0, 1, 2].map(() => { const i = document.createElement('i'); i.className = 'jo-ping'; tagBox.append(i); return i; });
+function ping(now) {
+  if (!pings.length || been.size || now - pinged < 620) return; pinged = now; const i = nearest(F.cw * (.06 + Math.random() * .88), F.ch * (.34 + Math.random() * .34), 70); if (i < 0) return; const l = LIT[i], p = F.where((l[0] + E0) * 1000, (N1 - l[1]) * 1000, F.ground(l[0], l[1]) * 1000, UP); if (!p || !p.on) return;
+  const e = pings.shift(); pings.push(e); e.style.left = p.x + 'px'; e.style.top = p.y + 'px'; if (e.animate) e.animate([{ transform: 'translate(-50%,-50%) scale(.12)', opacity: 0 }, { transform: 'translate(-50%,-50%) scale(.34)', opacity: 1, offset: .2 }, { transform: 'translate(-50%,-50%) scale(1)', opacity: 0 }], { duration: 1700, easing: 'cubic-bezier(.2,.6,.3,1)' });
+}
+
+/* ---------- the live picture ---------- */
+const html = document.documentElement, TRAVEL = 2;
+/* the section is tall while the flight can run. When it can't, it goes back to one screen without moving what the visitor is looking at */
+function tall(on) { if (html.classList.contains('jo-tall') === on) return; const t = sec.getBoundingClientRect(), a = t.height; html.classList.toggle('jo-tall', on); const b = sec.getBoundingClientRect().height, y = scrollY, top = y + t.top; if (!on && y > top + 4) scrollTo({ top: y >= top + a - innerHeight * .6 ? y + b - a : top, behavior: 'instant' }); else if (on && y > top + b - innerHeight * 1.2 && t.bottom < innerHeight * .75) scrollTo({ top: y + b - a, behavior: 'instant' }); }
+/* no map on this device: the first screen is a picture with a button, and the page goes on under it */
+const flat = () => { state = 3; sec.classList.remove('on', 'in', 'early'); card.hidden = true; if (F) F.ready = false; tall(false); [lights, sky, tagBox, home, spot, shade].forEach((e) => see01(e, 0)); dim = 0; early = false; veil = 0; nightfall(0, 0); };
+/* how long one picture takes on this device: far too long means it keeps the still picture. Anything in between is settled by pace(), from real frames */
+async function gauge() { const g = F.gl, b = new Uint8Array(4); let best = 1e9; for (let i = 0; i < 4; i++) { const t = performance.now(); F.draw(t); g.bindFramebuffer(g.FRAMEBUFFER, null); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, b); if (i) best = Math.min(best, performance.now() - t); await new Promise((ok) => setTimeout(ok, 0)); } return best; }
+async function begin() {
+  state = 1; const c = q('.jo-view');
+  try {
+    if (!able()) throw 0;
+    warm(); let K; if (G3) K = (await bring('g3.js')).default; else { await bring('flight.js'); await bring('lights.js'); K = window.CentralOregonFlight; }
+    F = new K(c, { ...FILES, towns: BOX.map((b) => ({ src: GEO + 'day/' + S0 + b[0] + '.avif', box: [b[1], b[2], b[1] + b[3] * 1000, b[2] + b[3] * 1000] })) }, Object.assign({ pixels: small ? (apple ? 1700000 : 1100000) : 4200000, samples: small ? 2 : 4, inset: small ? 1024 : 2048, later: true, shift: true, hold: true, frame: lens }, G3 ? { key: KEY, small, samples: 0, credit, fail: () => flat() } : {}, self.JO_OPT));
+    /* a computer starts at half of what it may draw and climbs from there while it holds 60 pictures a second */
+    if (!small && !self.JO_OPT) F.scale = .71;
+    F.auto = false; F.show = 99; const me = F; c.addEventListener('webglcontextlost', (e) => { e.preventDefault(); if (F !== me) return; if (document.hidden) { state = 5; F.ready = false; } else if (state === 2) flat(); });
+    const all = F.load(), ready = new Promise((ok) => { const w = setInterval(() => { if (me.ready) { clearInterval(w); ok(); } }, 40); }); all.then(() => { fresh++; wake(); }).catch(() => 0); await Promise.race([all, ready]);
+    const fine = G3 ? 0 : F.pic(F.files.fine).catch(() => 0); F.lightsUp(); const bm = await fine; if (bm) F.finer(bm, 588, 4894, 22, 28); await today; F.homes(LIT); buttons();
+    if (!G3) {
+    const dayPic = (f) => me.pic(GEO + 'day/' + f), ok = () => F === me && me.ready;
+    /* the valley around Bend comes before the map is shown when it can; everything else sharpens once the visitor is there */
+    const V = dayPic(S0 + 'valley.avif').then((b) => { if (ok()) { me.valley(b, 624, 4889, 24); fresh++; wake(); } }).catch(() => 0); if (!self.JO_OPT) await Promise.race([V, new Promise((o) => setTimeout(o, 2500))]); else await V;
+    sharper = async () => { sharper = null; const put = (g) => { if (ok()) { g(); fresh++; wake(); } }; if (!small) await dayPic('region-4k.avif').then((b) => put(() => me.photo(b))).catch(() => 0); for (const i of [2, 3, 1, 0, 6, 5, 4]) await me.pic(me.files.towns[i].src).then((b) => put(() => me.inset(b, i))).catch(() => 0); };
+    }
+    find({ pageSize: 1 }).then((l) => { if (l[0]) enter(l[0]); }).catch(() => 0);
+    /* one frame behind the photo first, so the hand over is not where the work happens */
+    plan(); F.view = (dt) => eng(last = camera(u, dt)); was = 0; set(u); F.draw(performance.now()); set(HOMES); F.draw(performance.now());
+    if (!self.JO_OPT && !G3) { const t = await gauge(); if (t > 150) throw 0; if (t > 12) F.scale *= .8; }
+    await new Promise((ok) => requestAnimationFrame(ok)); if (state !== 1) return; state = 2;
+    const at = () => { if (state !== 2 || first) return; const r = sec.getBoundingClientRect(); if (!html.classList.contains('jo-tall') && r.bottom < innerHeight * .4) return; if (-r.top > room.clientHeight * 1.24) { u = END; dim = 1; lit = 1; there = 1; } first = performance.now(); F.t0 = first / 1000 + .6; tall(true); sec.classList.add('on'); speak(-1); scan(); removeEventListener('scroll', at); setTimeout(() => near3(-1), 1200); }; at(); if (!first) addEventListener('scroll', at, { passive: true }); wake();
+    if (self.JOT) self.JOT({ F, SHOT, plan, set: (t, D, L) => { u = t; v = 0; dim = t > START ? 1 : 0; if (L !== undefined) lit = L; }, get: () => ({ u, v, n: dim, veil, lit, town, free, cam: last, clock: F.clock, tags: tags.filter((t) => t.on).length, lights: LIT.length, mine, scale: F.scale, avg, been: been.size, state, raf: !!raf }), visit, open2, leave, next, example, frame, stay: (x) => { stay = x; wake(); } });
+  } catch (e) { if (self.JOT) console.log('opening', e && e.message || e); flat(); }
+}
+/* the home at the end: his own listing when he has one, otherwise the first on the list */
+function enter(h) {
+  mine = settle(place(h)); pic.textContent = ''; const im = photo(h, 1200); im.addEventListener('load', () => wake()); pic.append(im); q('.jo-price').textContent = h.price; home.style.setProperty('--n', h.price.length); const f = q('.jo-facts'); f.textContent = ''; [h.addr, h.facts, h.by].filter(Boolean).forEach((t) => f.append(t, document.createElement('br'))); const a = document.createElement('a'); a.href = h.url; a.textContent = 'See this home'; f.append(a, logo()); besideW = 0;
+}
+/* everything about one moment of the flight. Black, silver and champagne */
+function set(t) {
+  const G = F.gold, by = ease(4.85, 5.35, t), kv = free && free.home ? ease(.4, 1, free.t) : 0, k1 = Math.max(ease(4.75, 5.2, t), kv); F.clock = 18.6;
+  F.sun = sunH(tod); const e = F.sun[1]; F.day = day = smooth(-1, 5, e);
+  F.near = 1 - .97 * Math.max(ease(4.5, 5.1, t), free && free.home ? ease(0, .8, free.t) : 0); F.bloom = 1 - .85 * day; F.expo = (1 - Math.max(.52 * by, .46 * kv) * (1 - day)) * (1 - .56 * smooth(1, 12, e)); F.sat = .04 * day; F.lux = [1 - smooth(-7, -1.5, e), .30, .12, 1]; F.dip = 0;
+  F.street = DAY ? .10 : 1; F.lamps = DAY ? Math.pow(.10 + .42 * k1, 1.6) : 1; G.gain = 1 - ease(5.0, 5.3, t); G.wave = [62, 87.3, 1 + 104 * Math.pow(clamp(lit, 0, 1), 1.7), 7];
+  const l = light, vis = l && free && free.home ? 1 : 0, g0 = vis ? l : mine, k0 = vis ? ease(.35, 1, free.t) : ease(4.7, 5.3, t); G.pick[3] = vis; F.glow = g0 ? [g0.e - E0, N1 - g0.n, .05, k0 * 1.5 * (1 - day)] : [0, 0, 1, 0];
+  if (day > .5 !== dayWas) { dayWas = day > .5; if (state === 2 && first) { speak(town); full = true; } }
+}
+const kv2 = () => free && free.home && free.t > .3;
+const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+/* smooth while it moves, sharp when it rests: a device that can't hold 60 pictures a second gets a smaller one while things move; one that has only been told to save power keeps its sharpness */
+let slow = 0, sharp = 1, most = 1, saving = false, sized = '', fresh = 0;
+function pace(now) {
+  if (slow) { if (avg > slow * .88) { F.scale = sharp; saving = true; } else most = Math.min(most, sharp * .92); slow = 0; tuned = now; }
+  else if (avg > (saving ? 50 : 20) && F.scale > .5) { slow = avg; sharp = F.scale; F.scale *= .8; tuned = now; }
+  else if (avg < 17.6 && F.scale * 1.1 <= most && now - tuned > 1800 && now - busy > 300) { F.scale *= 1.1; tuned = now; }
+}
+/* 60 pictures a second are plenty on a 120 hertz screen, and 30 on a phone that nobody has touched for a while */
+let sharper = null, busy = 0, moved = 0; ['pointermove', 'pointerdown', 'touchmove', 'keydown', 'scroll'].forEach((e) => addEventListener(e, () => { busy = performance.now(); if (e === 'scroll') { moved = busy; wake(); } }, { passive: true }));
+/* one nudge of the scroll brings the night; it takes its own time, and a little less when the visitor keeps scrolling */
+let full = false, v = 0, aim = START, there = 0, stay = null, kindWas = kind();
+const FAST = [[START, 1.0], [3.1, 1.05], [3.5, .84], [3.95, .66], [4.6, .8], [5.3, .62], [6.4, .8]], pacing = (t) => { let i = 0; while (i < FAST.length - 2 && t > FAST[i + 1][0]) i++; const a = FAST[i], b = FAST[i + 1]; return mix(a[1], b[1], clamp((t - a[0]) / (b[0] - a[0]), 0, 1)); };
+const NUDGE = .035;
+function fly(s, dt, now) {
+  if (u > HOMES - .12) there = there || now; else if (u < 3) there = 0;
+  let go = aim = stay !== null ? stay : s < NUDGE ? START : s < 1.2 || !there || (now - there < 2600 && moved < there + 300) ? HOMES : END; if (free && go !== HOMES) { leave(1); go = aim = HOMES; } if (go > START && u === START && (dim < .2 || G3 && !F.seen)) return;
+  const far = go - u, top = far < 0 ? 2.3 : pacing(u) * (1 + .9 * clamp((s - .35) / 1.2, 0, 1)), want = clamp(far * 3, -top, top);
+  v += (want - v) * (1 - Math.exp(-dt * 5)); u += v * dt; if (Math.abs(far) < .002 && Math.abs(v) < .02 || u < START) { u = Math.max(go, START); v = 0; } else busy = now;
+}
+/* standing still. While the photo covers it nothing is drawn at all. Once the lights are there, the picture is drawn once at the screen's own sharpness and then left alone, which is kinder to the battery too. Its clock stops meanwhile, so nothing jumps when it moves again */
+const FULL = small ? (apple ? 3900000 : 2300000) : 6200000; let settled = 0, crisp = 0, kept2 = null;
+const covered = () => !F.opt.keep && u === START && v === 0;
+function soften(now) { settled = 0; if (!crisp) return; F.t0 += (now - crisp) / 1000; crisp = 0; F.opt.pixels = kept2.p; F.opt.samples = kept2.s; F.scale = kept2.k; }
+function sharpen(now, moves) {
+  if (moves || F.opt.keep) { soften(now); return false; } if (crisp) return true; settled = settled || now; if (now - settled < 260) return false;
+  kept2 = { p: F.opt.pixels, s: F.opt.samples, k: F.scale }; F.opt.pixels = Math.max(FULL, F.opt.pixels); F.opt.samples = Math.min(2, F.opt.samples); F.scale = 1; crisp = now; F.draw(now); return true;
+}
+function frame(now) {
+  raf = near ? requestAnimationFrame(frame) : 0; if (now - (was || 0) < (small && now - busy > 7000 ? 30 : 10)) return; const gap = now - (was || now), dt = Math.min(.1, gap / 1000); was = now;
+  if (G3 && F && state === 2 && !F.begun && html.classList.contains('jo-tall') && -sec.getBoundingClientRect().top > 8) F.start();
+  if (G3 && F && F.begun && !F.seen && state === 2) { F.draw(now); busy = now; }
+  const s = state === 3 || !html.classList.contains('jo-tall') ? 0 : clamp(-sec.getBoundingClientRect().top / room.clientHeight, 0, 3), on = state === 2 && F.ready && first;
+  if (on) fly(s, dt, now); nightfall(s >= NUDGE || on && stay > START ? 1 : 0, dt); if (on) { if (free && free.t < 1 || lit > 0 && lit < 1) busy = now; paint(now, dt, gap); }
+  /* nothing left to move on the first screen: stop until the next touch */
+  if (raf && !dim && s < NUDGE && (!on || covered() && aim === START)) { cancelAnimationFrame(raf); raf = 0; }
+}
+function paint(now, dt, gap) {
+  const turning = tod !== todTo; if (turning) { const g = todTo - tod; tod = Math.abs(g) < .01 ? todTo : tod + clamp(g * (1 - Math.exp(-dt * 7)), -dt * 5, dt * 5); busy = now; if (tod === todTo) drawDial(); }
+  const kk = kind(); if (kk !== kindWas) { kindWas = kk; plan(); }
+  if (sharper && u > 3.8 && v === 0) sharper();
+  if (u > 2.92) lit = Math.min(1, lit + dt / 2.6); else if (u < 2.88) lit = 0;
+  if (free && (u < 3.4 || u > 4.3)) { if (free.home || !free.done) { free = null; close(); back = null; if (town >= 0) { town = -1; press(); speak(-1); near3(-1); } } }
+  laid(now); if (F.tQ && F.qk < 1) F.qk = Math.min(1, F.qk + dt / .9); if (mine && !free && u > 2.9 && u < 5.4) streets(mine, P.S.see);
+  set(u); const t = u, r = ease(5.22, 5.86, t), open = !!(mine && mine.price), g = t > 4.98 || day > .5 && kv2() ? 'dark' : day > .5 && veil < .5 ? 'sky' : 'clear'; if (sec.dataset.ground !== g) { sec.dataset.ground = g; bar(); }
+  const rests = covered(), size = F.canvas.clientWidth + 'x' + F.canvas.clientHeight + 'x' + fresh, moves = turning || F.busy || u !== aim || v !== 0 || !!(free && free.t < 1) || lit > 0 && lit < 1 || !!(F.tQ && F.qk < 1) || !!put || size !== sized; sized = size;
+  if (rests) { soften(now); F.t0 = now / 1000; } else if (r >= 1 && open) soften(now); else if (!sharpen(now, moves)) F.draw(now);
+  if (!crisp && !rests && gap && gap < 200) { avg = avg * .94 + gap * .06; tuned = tuned || now + 2500; if (now - tuned > 1500) pace(now); }
+  const L = ease(3.30, 3.58, t) * (1 - ease(4.2, 4.5, t)), inn = !card.hidden, S = early && t < 3.7 ? 1 : L * (inn && small ? 0 : 1), T = L * ease(.5, .8, lit) * (free && free.home ? 0 : 1); see01(lights, S); see01(sky, L * (inn ? 0 : 1)); see01(tagBox, T); if (T < .5) see01(spot, 0); see01(shade, (early && t < 3.7 ? 1 : L) * .9); if (early && t > 3.7) { early = false; sec.classList.remove('early'); } if (!(free && free.t < 1)) label(T); if (T > .9) ping(now);
+  if (early) full = true; else if (t < 2.9) full = false; if (DAY) { const N = +num.dataset.n, s = Math.round(N * (town < 0 && !full ? ease(0, .92, lit) : 1)).toLocaleString('en-US'); if (s !== told) { told = s; num.textContent = s; } }
+  /* the light becomes a window, the window becomes the room */
+  if (open && t > 5.0) { const W = F.cw, H = F.ch, p = F.where(mine.e * 1000, mine.n * 1000, mine.g * 1000, .012) || { x: W / 2, y: H / 2 }, R = Math.hypot(Math.max(p.x, W - p.x), Math.max(p.y, H - p.y)) + 4, s = home.style; if (r < 1) { s.setProperty('--x', p.x.toFixed(1) + 'px'); s.setProperty('--y', p.y.toFixed(1) + 'px'); } s.setProperty('--r', (r < 1 ? R * r * r : R * 1.6).toFixed(1) + 'px'); s.setProperty('--f', (1 - ease(5.36, 5.62, t)).toFixed(3)); s.setProperty('--g', (ease(5.20, 5.34, t) * (1 - ease(5.62, 5.86, t))).toFixed(3)); see01(home, 1); inside(t, W, H); } else see01(home, 0);
+}
+/* how far across the address and the brokerage reach, so the photo stays clear of them */
+let besideW = 0, besideX = 0;
+function beside(W) { if (besideW !== W) { besideW = W; besideX = q('.jo-facts').getBoundingClientRect().right - room.getBoundingClientRect().left + 24; } return besideX; }
+/* once inside, the photo settles into a frame of its own shape, so nothing in it is cut off (MLS photos carry labels such as "Digitally Altered" in a corner) */
+function inside(t, W, H) { const im = pic.firstElementChild, ar = im && im.naturalWidth ? im.naturalWidth / im.naturalHeight : 1.5, e = ease(5.90, 6.34, t), top = roof(), fw = H > W * .8 ? W : Math.min(W * .74, (H - top) * ar, W - beside(W)), fh = fw / ar, s = im && im.style, m = (a, b) => mix(a, b, e).toFixed(1) + 'px'; if (!s) return; s.setProperty('left', m(0, W - fw)); s.setProperty('top', m(0, top)); s.setProperty('width', m(W, fw), 'important'); s.setProperty('height', m(H, fh), 'important'); s.scale = (1.16 - .16 * ease(5.2, 6.3, t)).toFixed(4); home.style.setProperty('--pt', (top + fh).toFixed(0) + 'px'); home.style.setProperty('--in', ease(6.0, 6.36, t).toFixed(3)); }
+const wake = () => { if (!raf && near) { was = 0; raf = requestAnimationFrame(frame); } };
+/* the button in the first view: down to the homes */
+ask.addEventListener('click', (e) => { if (!html.classList.contains('jo-tall') || state > 2) return; e.preventDefault(); scrollTo({ top: scrollY + sec.getBoundingClientRect().top + room.clientHeight * .62, behavior: calm ? 'instant' : 'smooth' }); });
+
+/* on a phone the picture gives its memory back once the visitor is well into the page, and is there again when they return */
+let away = 0;
+function park() { if (state !== 2 || near) return; const c = q('.jo-view'), n = c.cloneNode(false); state = 4; F.kill(); F = null; n.style.opacity = ''; c.replaceWith(n); }
+new IntersectionObserver((l) => { const n = l[l.length - 1]; near = n.isIntersecting; clearTimeout(away); if (!near && n.boundingClientRect.bottom <= 90 && state === 2) { if (free) { free = null; close(); } u = END; v = 0; dim = 1; lit = 1; there = 1; } if (near) { if (state === 4) restart(); wake(); } else if (small) away = setTimeout(park, 20000); }, { rootMargin: '-73px 0px 0px 0px' }).observe(sec);
+async function restart() { state = 1; try { if (!window.CentralOregonFlight) throw 0; first = 0; group = null; around = ''; put = null; tags = []; kept.forEach((l) => l.forEach((h) => { h.i = undefined; if (h.b) { h.b.remove(); h.b = null; } })); taken.clear(); await begin(); } catch (e) { flat(); } }
+/* phones may drop the picture while another app is open; it is drawn again when the visitor comes back */
+document.addEventListener('visibilitychange', () => { if (!document.hidden && state === 2) { fresh++; wake(); } if (!document.hidden && state === 5) { const c = q('.jo-view'), n = c.cloneNode(false); n.style.opacity = ''; c.replaceWith(n); F = null; restart(); } });
+if (!able()) flat();
+else { const start = () => setTimeout(begin, 60); if (document.readyState === 'complete' || !small) start(); else { let on = 0; const go = () => { if (!on) { on = 1; start(); } }; addEventListener('load', go); addEventListener('touchstart', go, { passive: true, once: true }); setTimeout(go, 2500); } }
+
+/* hidden test page only: a place for James to paste the map key. It stays in his own browser */
+if (location.pathname.startsWith('/test-page') && !KEY) { const f = document.createElement('form'); f.style.cssText = 'position:fixed;z-index:9999;left:50%;top:120px;transform:translateX(-50%);width:min(440px,90vw);box-sizing:border-box;padding:24px;background:#fff;color:#0e0e0e;font:500 16px/24px sans-serif;box-shadow:0 20px 60px rgba(0,0,0,.5)'; f.innerHTML = '<label for="jp-key" style="display:block;margin-bottom:12px">Paste the Google map key here, then press Show the map.</label><input id="jp-key" type="password" autocomplete="off" style="width:100%;height:46px;box-sizing:border-box;padding:0 12px;border:2px solid #0e0e0e;background:#fff;color:#0e0e0e;font-size:16px"><button style="margin-top:12px;width:100%;height:48px;border:0;background:#C8102E;color:#fff;font:600 16px sans-serif">Show the map</button>'; f.addEventListener('submit', (e) => { e.preventDefault(); const v = f.querySelector('input').value.trim(); if (/^AIza[\w-]{30,}$/.test(v)) { localStorage.setItem('jp_map_key', v); location.reload(); } else f.querySelector('label').textContent = 'That does not look like a map key. It starts with AIza. Try copying it again.'; }); document.body.append(f); }
