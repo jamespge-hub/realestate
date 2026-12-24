@@ -23,11 +23,13 @@ const PAGE = {
   '/relocate': 'arrive|Moving', '/moving-to-central-oregon': 'arrive|Move here', '/moving-away': 'arrive|Moving on', '/buying-from-out-of-state': 'arrive|From afar', '/flights-out-of-redmond-airport': 'arrive|RDM', '/move-plan': 'arrive|Move here', '/central-oregon-move-date-planner': 'arrive|Moving day',
   '/tools': 'lights|Tools', '/compare-towns': 'canyon|Compare', '/seller-net-proceeds-calculator': 'dusk|Proceeds', '/cash-to-close-calculator': 'canyon|Cash', '/check-an-address-central-oregon': 'lights|Address', '/central-oregon-utilities-by-town': 'lights|Power on', '/central-oregon-market-snapshot': 'lights|Market', '/central-oregon-home-sales': 'lights|Sold', '/market-report': 'lights|Market',
   '/first-time-home-buyers-bend': 'canyon|First home', '/buying-acreage-central-oregon': 'canyon|Acreage', '/wells-and-septic-central-oregon': 'canyon|Water', '/wildfire-and-home-insurance-central-oregon': 'sisters|Wildfire', '/central-oregon-real-estate-investing': 'canyon|Investing', '/buying-a-vacation-rental-in-bend-oregon': 'sunriver|Rentals',
+  '/site/privacy-terms': 'crest|Privacy', '/site/dsar': 'crest|Privacy', '/accessibility': 'crest|Access', '/sitemap': 'lights|Sitemap', '/property-listings/sitemap': 'lights|Listings',
   '/about': 'crest|Hello', '/reviews': 'sunriver|Reviews', '/contact': 'crest|Call me', '/frequently-asked-questions': 'crest|Questions', '/blog': 'crest|Blog'
 };
 const TOWNS = [['La Pine', 'lapine'], ['Sunriver', 'sunriver'], ['Prineville', 'prineville'], ['Madras', 'madras'], ['Sisters', 'sisters'], ['Redmond', 'redmond'], ['Bend', 'bend']];
 function choose() {
   if (PAGE[path]) return PAGE[path].split('|');
+  if (/^\/agents\//.test(path)) return ['crest', 'Hello'];
   const h = ($('h1') || {}).textContent || document.title, t = TOWNS.find((t) => h.includes(t[0]) || path.endsWith('/' + t[0].toLowerCase().replace(' ', '-')));
   if (/^\/neighborhood\//.test(path) && t) return [t[1], t[0]];
   if (/^\/blog\//.test(path)) return [t ? t[1] : 'crest', t ? t[0] : 'Blog'];
@@ -187,13 +189,21 @@ function forms() {
 }
 /* always from this file's own commit, because the homepage block can name a newer one for the rest */
 const pages = () => { const u = (import.meta.url.startsWith('blob:') ? BASE : new URL('.', import.meta.url).href) + 'pages.js'; import(u).catch(async () => { const r = await fetch(spare(u)); if (r.ok) import(URL.createObjectURL(new Blob([await r.text()], { type: 'text/javascript' }))); }); };
+/* Lofty's own plain pages get the same top as every other page. Added once Lofty has started, like the ending */
+const PLAIN = { '/site/privacy-terms': ['Terms and privacy', 'The terms for using this website, how your information is handled, and what the cookies do.'], '/site/dsar': ['Your personal data', 'What this website stores about you, and how to see it, correct it or delete it.'], '/accessibility': ['Accessibility', 'If anything on this website is hard for you to use, call or text 541.280.3400 and I\u2019ll help you directly.'] };
+function plain() {
+  const v = /^\/agents\/James-Page\b/i.test(path) ? ['James Page', 'Real Estate Advisor. Oregon license 201262438.'] : PLAIN[path], head = $('main>.md-header,#app>.md-header'); if (!v || !head || first()) return;
+  const e = document.createElement('div'); e.className = 'jp jp-plain'; e.innerHTML = '<section class="jp-hero"><div class="jp-wrap"><p class="jp-eyebrow">James Page \u00b7 Engel &amp; V\u00f6lkers Bend</p><h1 class="jp-h1"></h1><p class="jp-lead"></p></div></section>';
+  $('h1', e).textContent = v[0]; $('.jp-lead', e).textContent = v[1]; if (!document.title) document.title = v[0] + ' | James Page';
+  $$('main h1').forEach((h) => h.setAttribute('aria-level', 2)); head.after(e); scene(first(), ...choose());
+}
 async function start() {
   menu(); mark(); zoom(); forms(); pages(); new MutationObserver(zoom).observe(document.head, { childList: true, subtree: true, attributes: true, attributeFilter: ['content'] });
   const home = $('.jh,.jo'), inner = path !== '/' && !home;
   if (home) bring('home.js'); if ($('.jo')) bring('open.js'); if ($('.jb')) bring('buy.js');
   if (inner && !$('main>.md-hero')) scene(first(), ...choose());
   scan();
-  await ready();
+  await ready(); if (inner) plain();
   root.classList.add('jp-ok'); dispatchEvent(new Event('resize'));
   const tend = () => { if (inner || home) ending(); if (now.host && !now.host.isConnected) { const h = first(); if (h) watch(h); } curl(); scan(); give(); dispatchEvent(new Event('jp:tend')); };
   tend(); fit();

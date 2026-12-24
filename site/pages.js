@@ -147,5 +147,21 @@ if (path === '/') addEventListener('submit', (e) => {
   if (/how much/.test(l) && !/cost|price|home|house|condo|\bland\b|\blots?\b|acre|sell|sold|median|average|worth|afford|expensive|cheap|pay|down|rent|tax|insur|market|are |is /.test(l)) { i.value = q.replace(/how much/i, '').trim(); setTimeout(() => { i.value = q; }, 0); }
 }, true);
 
+/* ---------- only James's own pictures: his photos and the town landscapes take the place of the stock photos still named in Lofty ---------- */
+const SITE = import.meta.url.startsWith('blob:') ? 'https://cdn.jsdelivr.net/gh/jamespge-hub/realestate@main/site/' : new URL('.', import.meta.url).href;
+const TOWN = { Bend: 'bend', Redmond: 'redmond', Prineville: 'prineville', Sisters: 'sisters', 'La Pine': 'lapine', Sunriver: 'sunriver', Madras: 'madras' };
+const PEAK = ['img/bachelor-day.webp', 'Mt. Bachelor and the forest west of Bend, Oregon'], RIVER = ['img/bend-river.webp', 'The Deschutes River running through Bend, Oregon'], MILL = ['img/old-mill.webp', 'The Old Mill District in Bend, Oregon at dusk'], view = (k, t) => ['sc/' + k + '-w-b.avif', t];
+const OWN = { '1687451225150': PEAK, '1572824508507': RIVER, '1723404551801': MILL, '1729905451134': RIVER, '1575397283492': RIVER, '1598719265102': PEAK, '1519865760366': view('redmond', 'The land around Redmond, Oregon with the Cascades behind it'), '1718927445954': view('sisters', 'The Three Sisters behind Sisters, Oregon'), '1639976998924': view('sunriver', 'The Deschutes River near Sunriver, Oregon'), '1596326270561': view('sunriver', 'The Deschutes River near Sunriver, Oregon'), '1657215223750': view('dusk', 'Bend, Oregon after dark') };
+part(() => $$('img[src*="images.unsplash.com"],img[src*="staticflickr.com"]').forEach((i) => {
+  const t = i.closest('.md-featured-area') && TOWN[i.alt], v = t ? ['sc/' + t + '-t-b.avif', i.alt] : OWN[(i.src.match(/photo-(\d+)/) || [])[1]]; if (!v) return;
+  i.removeAttribute('srcset'); i.src = SITE + v[0]; i.alt = v[1];
+}));
+/* sold homes open with the same black title bar as homes for sale */
+if (path === '/sold-listing') part(() => { const w = $('main .jp-paper .jp-wrap'); if (!w || $('.jp-bartitle', w)) return; const b = document.createElement('div'); b.className = 'jp-bartitle'; b.setAttribute('aria-hidden', 'true'); b.textContent = 'Recently Sold Homes in Central Oregon'; w.prepend(b); });
+/* Lofty's own sentences in James's words */
+const SAY = [[/\s*\(Free and complete access in 20 seconds\)/, ''], [/^Oops! This area currently has no listings\.$/, 'Nothing matches this search right now.'], [/^\s*Engel & V\u00f6lkers\s*$/, 'Engel & V\u00f6lkers Bend']];
+const speak = (r) => $$('.pop-sign-log h3,.pop-sign-log p,.search-result p,.search-result h2,.search-result h3,.search-result div,.booking-agent *,.agent-info *', r).forEach((e) => e.childNodes.forEach((n) => { if (n.nodeType !== 3 || !n.nodeValue.trim()) return; for (const [a, b] of SAY) if (a.test(n.nodeValue)) n.nodeValue = n.nodeValue.replace(a, b); }));
+part(() => speak(document)); addEventListener('click', () => { for (const t of [60, 400, 1200]) setTimeout(() => speak(document), t); }, true);
+
 const tend = () => every.forEach((f) => { try { f(); } catch (e) { /* the page keeps Lofty's own version of this part */ } });
 addEventListener('jp:tend', tend); tend();

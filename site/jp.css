@@ -1040,10 +1040,11 @@ body ul.autocomplete li.item{white-space:normal!important}
 @media(max-width:767px){
 #app .md-evaluation-banner.standard .cover{padding-top:clamp(230px,34svh,300px)!important}
 #app .md-evaluation-banner .address-body{border-bottom:0!important;gap:12px}
-#app .md-evaluation-banner .left-box input{box-sizing:border-box;background:#fff!important;color:#111!important;padding:0 16px!important}
-#app .md-evaluation-banner .left-box input::placeholder{color:#555!important}
+#app .md-evaluation-banner .left-box input{box-sizing:border-box;background:rgba(10,14,25,.55)!important;color:#fff!important;border:1px solid #fff!important;padding:0 16px!important}
+#app .md-evaluation-banner .left-box input::placeholder{color:#e4e4e4!important}
 #app .md-evaluation-banner :is(.right-box,.submit-btn){width:100%!important}
-#app .md-evaluation-banner .submit-btn{height:56px!important;line-height:56px!important;padding:0!important;background:var(--red)!important}
+#app .md-evaluation-banner .submit-btn{height:56px!important;line-height:56px!important;padding:0!important;background:#fff!important;color:#111!important}
+#app .md-evaluation-banner .submit-btn *{color:#111!important}
 #app .md-evaluation-banner .submit-btn *{line-height:56px!important}
 /* the Buy page: the search shows on the first screen under the flight */
 #app .md-custom-code .jb{--H:clamp(400px,calc(100svh - 260px - env(safe-area-inset-bottom)),900px)!important}
@@ -1061,3 +1062,81 @@ html[data-shut] #app .md-header .jpn .p{visibility:hidden!important;opacity:0!im
 .unfind .invalid-wrap .back-home{background:#111!important;color:#fff!important;border-radius:0!important}
 .jp-lost{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 28px;margin:18px 0 0;font:600 17px/1.2 var(--sans)}.jp-lost a{color:#111;padding:12px 0;text-decoration:none;box-shadow:inset 0 -2px var(--red)}
 #app .blog-header .author-name a{color:inherit!important;text-decoration:underline;text-decoration-color:var(--red);text-underline-offset:4px}
+/* ---------- Brand check, December 23, 2026: one look in every corner, Lofty's own windows and pages included ---------- */
+/* one button: black on light, white on dark. Red is an accent, never a button */
+html body{--g-btn-background:#111!important;--g-btn-color:#fff!important}
+#app :is(.save-search,.search-area .map,.more-list-footer .more-search,.select-button-group-item.active,.btn-search):not(.x){background:#111!important;color:#fff!important;border-color:#111!important}
+#app .jo-seek .go:not([disabled]){background:#fff!important;color:#111!important}
+.pop-sign-log .submit input{background:#111!important;color:#fff!important;border-radius:0!important;font:600 17px/1 var(--sans)!important;opacity:1!important}
+.pop-sign-log .submit.disabled,.pop-sign-log .submit input.disabled{background:#d9d9d9!important;color:#444!important;opacity:1!important}
+.pop-sign-log iframe[title*=third]{filter:grayscale(1)}
+#app .booking-tab .tab-item.active{background:#111!important;border-color:#111!important;color:#fff!important}
+#app .date.selected{background:#111!important;border-color:#111!important}#app .date.selected *{color:#fff!important}
+/* one link: black with the red line */
+:is(.md-dsar,.md-privacy,.md-privacy-terms,.privacy-terms,.site .privacy-content,.attom-desc,.pop-sign-log .disclaimer-content,.pop-sign-log .sign-in) a,.empty-option-list :is(li:not(:has(.reset-filter)),.reset-filter){color:#111!important;text-decoration:none!important;box-shadow:inset 0 -1.5px var(--red)}
+.empty-option-list li{width:max-content;max-width:100%;list-style:none;margin:0 auto 12px!important}
+.search-empty-status .des{font:600 clamp(26px,2vw,32px)/1.2 var(--serif)!important;color:#111!important}
+.search-empty-status>img{filter:grayscale(1)}
+/* one ink: Lofty's navy and lavender become black, grey and white */
+#app :is(.property-date,.property-status,.property-price .price,.md-sitemap *,.md-search-seo h2,.md-blog-list .category-list *,.md-blog-article .category-list *){color:#111!important}
+#app :is(.md-search-seo .anchor,.seo-module-box .anchor,.property-source,.list-header *,.list-sub-header,.comp-pagination a,.address-container .city){color:#555!important}
+#app .list-sub-header{background:#f3f3f3!important}
+#app .md-sitemap h2{font:600 clamp(26px,2vw,32px)/1.2 var(--serif)!important}
+/* one corner: square */
+main :is(.page,.thumb,.img-container,.container-wrap,.md-testimonial .even,.md-testimonial .odd,.md-content img,.md-content .img-box,.md-agent-contact img,.md-blog-article img):not(.x){border-radius:0!important}
+/* one map: grey, like the maps on the town and contact pages */
+.md-search .site-map canvas{filter:grayscale(1)}
+/* sold homes: the same title bar as homes for sale */
+.sold-listing #app .jp-paper:has(.jp-bartitle),#app .jp-paper:has(.jp-bartitle){background:var(--coal)!important;color:#fff!important;padding:0!important}
+#app .jp-paper .jp-wrap:has(.jp-bartitle){display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,36em) auto;align-items:center;gap:14px clamp(20px,2.5vw,40px);max-width:none!important;margin:0!important;padding:16px 20px!important;background:none!important}
+#app .jp-bartitle{font:600 30px/1.15 var(--serif);letter-spacing:-.01em;color:#fff}
+#app .jp-wrap:has(>.jp-bartitle) p{font:500 14px/1.5 var(--sans)!important;color:#e4e4e4!important;margin:0!important;max-width:none!important}
+#app .jp-wrap:has(>.jp-bartitle) .jp-btn{background:#fff!important;color:#111!important;min-height:44px!important;height:44px!important;padding:0 18px!important;font-size:15px!important;margin:0!important;white-space:nowrap}
+main:has(.jp-bartitle) .search-result-header{position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(max-width:999px){#app .jp-paper .jp-wrap:has(.jp-bartitle){grid-template-columns:1fr;gap:10px}#app .jp-bartitle{font-size:24px}#app .jp-wrap:has(>.jp-bartitle) .jp-btn{width:max-content}}
+/* Lofty's page about James */
+main:has(.jp-plain) .md-agent-banner .banner-comp,main:has(.jp-plain) .md-agent-banner :is(.agent-name,.agent-info){display:none!important}
+.md-agent-banner.standard,.md-agent-banner .info-content{background:#fff!important;padding:0!important;height:auto!important;margin:0!important}
+.md-agent-banner .mg-container{max-width:none!important;width:auto!important;margin:0!important;padding:0 var(--pad)!important}
+.md-agent-banner .agent-card{background:none!important;box-shadow:none!important;padding:clamp(56px,6vw,96px) 0 0!important;margin:0!important;display:flex;gap:var(--gut);align-items:flex-start}
+.md-agent-banner .agent-headshot{position:static!important;flex:none;width:clamp(200px,26vw,400px)!important;height:auto!important;margin:0!important;transform:none!important}
+.md-agent-banner .agent-headshot :is(.img-box,.img-content,img){border-radius:0!important}
+.md-agent-banner .info-container{padding:0!important;margin:0!important;width:auto!important;flex:1;min-width:0}
+.md-agent-banner .agent-intro,.md-agent-banner .view-more-content{max-height:none!important;height:auto!important}.md-agent-banner .more-btn,.md-agent-banner .agent-share-bar{display:none!important}
+.md-agent-banner .agent-intro p{font:500 18px/1.65 var(--sans)!important;color:#111!important;max-width:40em;margin:0 0 1.2em!important}
+.md-agent-banner .md-agent-contact.standard{background:none!important;padding:clamp(40px,4vw,64px) 0!important;margin:0!important}
+.md-agent-banner .md-agent-contact.standard>.mg-container{padding:0!important}
+.md-agent-banner .agent-contact-content{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;width:auto!important;margin:0!important}
+.md-agent-banner .agent-contact-content .contact{width:auto!important;height:auto!important;margin:0!important;padding:18px 0 0!important;background:none!important;border:0!important;border-top:1px solid #111!important;text-align:left!important;box-shadow:none!important}
+.md-agent-banner .agent-contact-content .logo{display:none!important}
+.md-agent-banner .agent-contact-content .title{font:600 24px/1.2 var(--serif)!important;color:#111!important;margin:0 0 6px!important;text-align:left!important}
+.md-agent-banner .agent-contact-content .content,.md-agent-banner .agent-contact-content .content a{font:500 17px/1.5 var(--sans)!important;color:#111!important;text-align:left!important;margin:0!important}
+.md-agent-house .mg-container{max-width:none!important;width:auto!important;margin:0!important;padding-inline:var(--pad)!important}
+.md-agent-house .mg-title{text-align:left!important;margin:0 0 28px!important}
+.md-agent-house .mg-title h2{font:600 var(--h2)/1.04 var(--serif)!important;letter-spacing:-.02em;color:#111!important;text-transform:lowercase!important;text-align:left!important}
+.md-agent-house .mg-title h2::first-letter{text-transform:uppercase!important}
+.md-agent-house .house-list :is(.header p,h3,p,span,a){font-family:var(--sans)!important;color:#111!important}
+@media(max-width:767px){.md-agent-banner .agent-card{display:block;padding-top:40px!important}.md-agent-banner .agent-headshot{width:100%!important;margin:0 0 28px!important}.md-agent-banner .agent-contact-content{grid-template-columns:1fr}}
+/* his own listing's page: the same type as the rest */
+.md-pp-banner :is(.number,.info-price){font:600 clamp(32px,2.8vw,46px)/1.1 var(--serif)!important}
+.md-pp-banner :is(.unit,.view-more-content,.view-more-content *,.house-provided){font-family:var(--sans)!important}
+.md-pp-banner .view-more-content{font-size:17px!important;line-height:1.65!important}
+.md-pp-detail,.md-pp-detail .detail-container{background:#fff!important}
+.md-pp-detail .detail-title{font:600 26px/1.2 var(--serif)!important;text-transform:none!important;color:inherit!important}
+.md-pp-detail .detail-container .detail-title{color:#111}
+.md-pp-detail :is(.info-title,.info-data){font:500 16px/1.5 var(--sans)!important}
+.md-pp-detail .detail-container .info-data{color:#444!important}
+.md-pp-detail .detail-left{background:var(--coal)!important}
+/* ratings by strangers are not his words: the school lists stay, the scores go */
+.md-school-map .score{display:none!important}
+/* the Bend guide keeps James's own film and sets its words like the other town guides */
+@media(min-width:1000px){
+#app .md-hero.layout2 .media-content-v2{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(320px,31%);column-gap:var(--gut);align-content:end;padding-right:calc(var(--pad) + 62px)!important}
+#app .md-hero.layout2 :is(.media-info,.title-text){display:contents!important}
+#app .md-hero.layout2 .media-info .site-title:has(h1){grid-column:1;grid-row:1/span 6;align-self:start}
+#app .md-hero.layout2 .media-info .site-title+.site-title{grid-column:2;margin:0 0 28px!important;max-width:none!important}
+#app .md-hero.layout2 .banner-button-v2{grid-column:2;margin:0!important}
+}
+/* the longer pages Lofty writes */
+main:has(.jp-plain)>:is(.md-dsar,[class*=privacy],[class*=accessib]){max-width:1000px;margin-inline:0!important;padding:clamp(48px,5vw,80px) var(--pad)!important;box-sizing:border-box}
+
