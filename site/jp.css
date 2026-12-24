@@ -1007,3 +1007,24 @@ html[data-gone] .listing-detail #app .save-share-container::before{opacity:1;tra
 
 /* Lofty's title box cuts everything under its last line, so the g in Blog and the J in James lost their tails */
 #app .md-banner .text:has(h1),#app .layout4-title-wrap:has(h1){overflow:visible!important}
+
+/* tablets have the menu button, so the row of menu words stays out of sight; it was printing over the logo */
+@media(max-width:1179px){#app .md-header .left-menu{display:none!important}}
+/* home value, step 2 (map and form side by side) needs 700 px on a computer: give it the room instead of cutting it off */
+#app .md-evaluation-banner .evaluation-register{box-sizing:border-box;max-width:100%!important;border-radius:0!important}
+#app .md-evaluation-banner .evaluation-register :is(input:not([type=checkbox]),.input-container input){color:#111!important;font-size:17px!important}
+#app .md-evaluation-banner .evaluation-register ::placeholder{color:#555!important;opacity:1}
+#app .md-evaluation-banner .evaluation-register :is(.disclaimer-content,.disclaimer-content p,.form-title,.form-subtitle,.title,.subtitle){color:#444!important}
+@media(min-width:1180px){#app .md-evaluation-banner .cover:has(.evaluation-register){grid-template-columns:minmax(0,1fr) 700px!important}#app .md-evaluation-banner .cover:has(.evaluation-register)>.main-title{align-self:start!important}}
+@media(min-width:1000px) and (max-width:1179px){#app .md-evaluation-banner .cover:has(.evaluation-register){display:block!important}}
+/* the address boxes on Sell and Home value: the clear button beside Next instead of on it, and suggestions people can read */
+#app :is(.md-sell-banner,.md-evaluation-banner) .close-box{left:auto!important;right:78px!important;top:50%!important;transform:translateY(-50%);width:28px!important;height:28px!important;color:#fff!important;background:none!important}
+#app :is(.md-sell-banner,.md-evaluation-banner) .left-box input{padding-right:44px!important}
+body ul.autocomplete{border-radius:0!important;padding:0!important}
+body ul.autocomplete li.item{box-sizing:border-box;min-height:48px;height:auto!important;padding:13px 18px!important;font:500 16px/1.4 var(--sans)!important;color:#111!important}
+/* under a send button that is still grey: which box it waits for */
+.jp-tick{display:block;margin:12px 0 0;font:500 15px/1.4 var(--sans);color:#111}.jp-tick[hidden]{display:none}
+/* the question form under every post and guide: Lofty stores its title and button in capitals */
+#app .md-form.get-more-info-v4 .title h2{font:600 clamp(28px,2.3vw,38px)/1.1 var(--serif)!important;letter-spacing:-.02em!important;text-transform:lowercase!important;margin:0 0 14px!important}
+#app .md-form.get-more-info-v4 button.submit{text-transform:lowercase!important}
+#app .md-form.get-more-info-v4 .title h2::first-letter,#app .md-form.get-more-info-v4 button.submit::first-letter{text-transform:uppercase}

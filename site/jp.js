@@ -168,8 +168,20 @@ function menu() {
   let n = 0; const back = () => { if (!$('.jpn', head) && n++ < 30) dispatchEvent(new Event('resize')); };
   new MutationObserver(back).observe(head, { childList: true, subtree: true }); back();
 }
+/* the forms. Lofty keeps the send button grey until the terms box (the last one) is ticked and never says so: say it. And everything a visitor answered goes into the message itself, because Follow Up Boss shows Lofty's extra questions under code names */
+function forms() {
+  const put = (e, v) => { Object.getOwnPropertyDescriptor(e.tagName === 'TEXTAREA' ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype, 'value').set.call(e, v.slice(0, e.maxLength > 0 ? e.maxLength : 2000)); e.dispatchEvent(new Event('input', { bubbles: true })); };
+  const look = () => $$('form').forEach((f) => { const b = $('button.submit', f), m = $('input[type=email],input[name=email]', f), box = $$('[role=checkbox]', f).pop(); if (!b || !m || !box) return; let t = $('.jp-tick', f); const need = /.@.+\../.test(m.value) && box.getAttribute('aria-checked') !== 'true'; if (!t) { if (!need) return; t = document.createElement('small'); t.className = 'jp-tick'; t.setAttribute('role', 'status'); b.after(t); t.textContent = $$('[role=checkbox]', f).length > 1 ? 'To send this, check the second box below. The first one is up to you.' : 'To send this, check the box below.'; } t.hidden = !need; });
+  let w; ['input', 'change', 'click', 'focusout'].forEach((n) => addEventListener(n, () => { clearTimeout(w); w = setTimeout(look, 120); }));
+  addEventListener('click', (e) => {
+    const b = e.target.closest && e.target.closest('form button.submit'), f = b && b.form, q = f && f.question; if (!q || b.disabled) return;
+    const said = q.value.trim(), more = $$('input[name^=singleLineText],textarea[name^=singleLineText]', f).filter((i) => i.value.trim()).map((i) => (i.placeholder || i.getAttribute('aria-label') || '').replace(/\*$/, '') + ' ' + i.value.trim());
+    if (more.length && !said.includes(more[0])) put(q, [said, ...more].filter(Boolean).join(' | '));
+    else if (said && $('#jpt') && /breakdown/i.test(b.textContent) && !said.includes('My comparison:')) { put(q, ''); b.dispatchEvent(new MouseEvent('mousedown', { bubbles: true })); put(q, q.value ? said + ' | ' + q.value : said); }
+  }, true);
+}
 async function start() {
-  menu(); mark(); zoom(); new MutationObserver(zoom).observe(document.head, { childList: true, subtree: true, attributes: true, attributeFilter: ['content'] });
+  menu(); mark(); zoom(); forms(); new MutationObserver(zoom).observe(document.head, { childList: true, subtree: true, attributes: true, attributeFilter: ['content'] });
   const home = $('.jh,.jo'), inner = path !== '/' && !home;
   if (home) bring('home.js'); if ($('.jo')) bring('open.js'); if ($('.jb')) bring('buy.js');
   if (inner && !$('main>.md-hero')) scene(first(), ...choose());
