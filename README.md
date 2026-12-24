@@ -86,3 +86,5 @@ The land is U.S. Geological Survey elevation and aerial imagery with the mountai
 ## The Google key on the homepage (read before replacing the homepage's opening block)
 
 The first line of the opening block is `<i id="jo-key" data-key="..." hidden></i>`. On the live homepage James has typed his Google map key there. `site/embed/front.html` only has the placeholder `PASTEKEYHERE`, and the key must never be saved in this repo. **Whoever replaces the live block has to keep the key that is in it**, or the map falls back to the drawn one (`flight.js`). `open.js` brings its own helpers and takes its files from the commit named in the block (`JPB`), so the block can move ahead of the site-wide `jp.js`.
+
+Lofty's own pages (`/mortgage-calculator`, `/mortgage-lender`, `/snapshot`, `/agents`, `/sitemap`, missing pages) get their page top from `PLAIN` in `site/jp.js`. The calculator opens at the 30 year rate in `data/rates.json` instead of Lofty's 3.85%.

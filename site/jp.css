@@ -1184,3 +1184,7 @@ main:has(.jp-plain)>.md-form.column{background:#fff!important;margin:0!important
 .md-team.multi-column-info-under-img{padding-top:clamp(40px,4vw,64px)!important}
 main:has(.jp-plain) .md-form.column .input-container ::placeholder{color:transparent!important}
 .aggregation-content>div:has(>h2 a[href$="/owner"]){display:none!important}
+#app .mortgage-lead-form a.privacy-link{color:#fff!important;text-decoration:none!important}
+#app .mortgage-lead-form input.submit{background:#fff!important;color:#111!important;border-radius:0!important;opacity:1!important}
+#app .mortgage-lead-form input.submit-disabled{background:#8c8c8c!important;color:#111!important}
+.snapshot :is(.mr-snap-title,.md-market-trends) .mg-title{display:block;text-transform:lowercase!important}.snapshot :is(.mr-snap-title,.md-market-trends) .mg-title::first-letter{text-transform:uppercase!important}
