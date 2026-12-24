@@ -24,7 +24,7 @@ If a source fails or returns an unlikely number, the last good value stays and G
 
 | File | What it does |
 |---|---|
-| `jp.css` | The look of every page: header, page tops, headings, forms, tables, questions, listings, footer |
+| `jp.css` | The look of every page: header, page tops, headings, forms, tables, questions, listings, footer. The header shows Engel & Völkers Bend under his name (Oregon advertising rule OAR 863-015-0125): keep it |
 | `jp.js` | The landscape and big word at the top of every page, the header ink, the ending with the phone number, the browser tab mark |
 | `pages.js` | What single pages need on top of the look, from the Site Inspector report of December 23, 2026: keyboard and screen reader help for the menu, photo viewer keys, Back on the search results, texts that name the home, acres for land, the Start button on the tools, retries for the address report, the page for wrong addresses, and snow and wildfire answers in the homepage's question box. `jp.js` loads it from its own commit and sends `jp:tend` when it has gone over a page. The matching styles are at the end of `jp.css` (the height of the Buy page's flight on phones is set there too, over the one in `buy.css`) |
 | `addr.js` | Street names in normal capitals, and the NW, NE, SW or SE the MLS feed leaves out. The direction comes from the state's address points and is added only when number, street and ZIP all match and agree. About 1 home in 5 has no match there and keeps the feed's address. Answers are kept in the visitor's browser (`jpAddr`) |

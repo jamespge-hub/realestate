@@ -1326,3 +1326,17 @@ main:has(.jp-plain) .md-form.column .input-container ::placeholder{color:transpa
 #app#app#app :is(.md-form,.md-nbr-form,.md-detail-info,.md-sold-detail) .submit,#app#app#app form .submit{height:56px!important;min-height:0!important;padding-top:0!important;padding-bottom:0!important;box-sizing:border-box!important}
 #app#app#app :is(.person-tour.schedule-button,.person-tour,#jpt .ghost,#jpt .lend-btn){height:44px!important;min-height:0!important;padding-top:0!important;padding-bottom:0!important;box-sizing:border-box!important;line-height:42px!important}
 @media(min-width:1000px){#app#app :is(.jo-fly,.jo-try){height:56px!important;min-height:0!important;padding-top:0!important;padding-bottom:0!important;box-sizing:border-box!important}}
+/* the registered business name stands under his name on every page: OAR 863-015-0125(4) wants it noticeable at once */
+#app .md-header .logo-menu{position:relative}
+#app .md-header .logo::after{line-height:26px;padding-bottom:18px}
+#app .md-header .logo-menu::after{content:"Engel & V\0000F6lkers Bend";position:absolute;left:208px;top:50%;margin-top:4px;font:500 var(--t1)/18px var(--sans);letter-spacing:0;color:var(--hi);white-space:nowrap;pointer-events:none}
+@media(max-width:1179px){
+#app .md-header .logo::after{line-height:24px;padding-bottom:17px}
+#app .md-header .logo-menu::after{left:150px;margin-top:3px}
+}
+@media(max-width:359px){#app .md-header .logo-menu::after{font-size:11px;letter-spacing:-.02em}}
+.landing-page #app .md-pp-header .logo{position:relative}
+.landing-page #app .md-pp-header .logo::after{line-height:24px;padding-bottom:17px}
+.landing-page #app .md-pp-header .logo::before{content:"Engel & V\0000F6lkers Bend";position:absolute;left:157px;top:50%;margin-top:3px;font:500 var(--t1)/18px var(--sans);letter-spacing:0;color:#fff;white-space:nowrap}
+@media(min-width:768px){.landing-page #app .md-pp-header .logo img{width:128px!important;height:auto!important}}
+@media(max-width:767px){.landing-page #app .md-pp-header .logo::before{left:141px;font-size:12px}}
