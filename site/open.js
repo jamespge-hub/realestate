@@ -198,15 +198,41 @@ async function look(h, ask) {
 }
 function shut() { const b = document.createElement('button'); b.type = 'button'; b.className = 'x'; b.setAttribute('aria-label', 'Close'); b.textContent = '\u00d7'; b.addEventListener('click', () => { leave(); if (back && back.isConnected) back.focus({ preventScroll: true }); back = null; }); card.append(b); card.hidden = false; sec.classList.add('in'); }
 /* what the way back needs, kept the moment a link on the card is used */
-card.addEventListener('click', (e) => { const a = e.target.closest('a[href^="/"],a[href^="http"]'); if (!a || !shown || e.metaKey || e.ctrlKey || e.shiftKey) return; try { sessionStorage.setItem('jpSpot', JSON.stringify({ home: { ...shown, i: undefined, b: undefined }, back: hand.back, town, tod: now24 ? -1 : todTo, at: location.pathname, len: history.length })); } catch (x) { /* private window */ } });
+card.addEventListener('click', (e) => {
+  const a = e.target.closest('a[href^="/"],a[href^="http"]'); if (!a || !shown || e.metaKey || e.ctrlKey || e.shiftKey || e.defaultPrevented) return;
+  try { sessionStorage.setItem('jpSpot', JSON.stringify({ home: { ...shown, i: undefined, b: undefined }, back: hand.back, town, tod: now24 ? -1 : todTo, at: location.pathname, len: history.length })); } catch (x) { /* private window */ }
+  if (new URL(a.href).origin === location.origin) { e.preventDefault(); lay(a.href, shown); }
+});
+/* ---------- a home's page on top of the map ---------- */
+/* The map never leaves: the page opens in a layer over it and "Back to map" only takes the layer away, so nothing loads again (a reload cost seconds, and one of the paid map loads). The address bar shows the home's own address, so a refresh or a shared link opens the real page. Homes and the two tools stay in the layer; every other link takes over the whole window */
+const STAYS = /^\/(listing-detail\/|check-an-address|cash-to-close)/; let over3 = null;
+function lay(url, h) {
+  if (over3) lift(); const d = document.createElement('div'), b = document.createElement('button'), f = document.createElement('iframe'), w = document.createElement('p'), home0 = location.pathname + location.search, name0 = document.title, y = scrollY;
+  d.className = 'jo-over'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', h ? h.addr : 'Home for sale'); b.type = 'button'; b.className = 'bk'; b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11.5 5.5L5 12l6.5 6.5"/></svg>Back to map'; w.className = 'wt'; w.textContent = 'Opening ' + (h ? h.addr.split(',')[0] : 'the page'); f.title = h ? h.addr : 'Home for sale';
+  d.append(b, w, f); over3 = { d, f, y, home0, name0, at: url, len: 0 }; const me = over3; if (!(history.state && history.state.jpOver)) history.pushState({ jpOver: url }, '', url); me.len = history.length;
+  b.addEventListener('click', () => { /* photos opened inside leave steps of their own in the history: then the address is put back by hand */ if (history.length === me.len) history.back(); else { history.replaceState(null, '', me.home0); lift(); } });
+  const seen4 = () => { if (me === over3 && !d.classList.contains('on')) { d.classList.add('on'); try { f.contentWindow.focus(); } catch (x) { /* not ours */ } } };
+  const t = setInterval(() => { if (me !== over3) { clearInterval(t); return; } try { if (f.contentDocument.documentElement.classList.contains('jp-ok')) { clearInterval(t); seen4(); } } catch (x) { clearInterval(t); } }, 60);
+  f.addEventListener('load', () => {
+    if (me !== over3) return; seen4(); let u, D; try { u = f.contentWindow.location; D = f.contentDocument; if (u.href === 'about:blank') return; } catch (x) { return; } if (!STAYS.test(u.pathname)) { location.assign(u.href); return; }
+    if (u.pathname !== new URL(me.at, location).pathname) { me.at = u.href; history.replaceState({ jpOver: u.href }, '', u.href); } document.title = D.title || name0; D.documentElement.style.overscrollBehavior = 'none';
+    D.addEventListener('click', (e) => { const a = e.target.closest && e.target.closest('a[href]'); if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || a.target && a.target !== '_self') return; const v = new URL(a.href, u.href); if (!/^http/.test(v.protocol) || v.pathname === u.pathname && v.hash || v.origin === location.origin && STAYS.test(v.pathname)) return; e.preventDefault(); location.assign(v.href); });
+  });
+  f.src = url; document.body.append(d); b.focus({ preventScroll: true });
+}
+function lift() {
+  const o = over3; if (!o) return; over3 = null; if (Math.abs(scrollY - o.y) > 1) scrollTo({ top: o.y, behavior: 'instant' }); o.d.remove(); document.title = o.name0; try { sessionStorage.removeItem('jpSpot'); } catch (x) { /* private window */ }
+  hand.t = -1e4; was = 0; fresh++; busy = performance.now(); wake(); const a = $('.d a', card); if (a) a.focus({ preventScroll: true });
+}
+addEventListener('popstate', (e) => { const u = e.state && e.state.jpOver; if (u && !over3 && state === 2) lay(u, shown); else if (!u && over3) lift(); });
 let shown = null;
 /* back again: first the view the home was picked from, then the home. A filter goes on before the home opens, so "Next home" keeps to it */
 function retake() {
-  const r = RET, t0 = Date.now(); let set0 = false; const w = setInterval(() => {
-    if (Date.now() - t0 > 30000) { RET = null; clearInterval(w); return; } if (!first || !last || G3 && !F.seen || !live() || free && free.home) return;
+  const r = RET, t0 = Date.now(); let set0 = false, set1 = false; const w = setInterval(() => {
+    if (Date.now() - t0 > 30000) { RET = null; clearInterval(w); return; } if (!first || !last || !live() || free && free.home) return; const wait = !!again || tried && !FIL && used(want) > 0; if (wait && G3 && !F.seen) return;
     if (!set0) { set0 = true; if (r.back) { hand.goal = r.back.slice(); hand.cur = r.back.slice(); hand.still = 1; free = { a: hand.goal, to: hand.cur, t: 1, d: 1, done: false, hand: true }; } else if (r.town >= 0) { town = r.town; near3(town); press(); speak(town); free = { a: last, to: over(frame3(town)), t: 1, d: 1, done: false }; } wake(); return; }
-    if (again || tried && !FIL && used(want) && Date.now() - t0 < 20000) return;
-    RET = null; clearInterval(w); const h = ALL && ALL.find((x) => x.id === r.home.id) || settle(place({ ...r.home })); look(h); if (free) free.d = Math.min(free.d, 1.3);
+    if (wait && Date.now() - t0 < 20000) { set1 = true; return; }
+    RET = null; clearInterval(w); const h = ALL && ALL.find((x) => x.id === r.home.id) || settle(place({ ...r.home })); look(h); if (free) { if (wait || set1) free.d = 1.3; else free.t = 1; } wake();
   }, 120);
 }
 function show(h) {
@@ -221,7 +247,7 @@ function show(h) {
 }
 function close() { seq++; if (!card.hidden) card.hidden = true; sec.classList.remove('in'); if (F && F.gold) F.gold.pick[3] = 0; }
 const pickAt = (h) => { F.gold.pick = [h.e - E0, N1 - h.n, 0, 0]; light = h; };
-document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !card.hidden) { leave(); back = null; } });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && over3) { $('.bk', over3.d).click(); return; } if (e.key === 'Escape' && !card.hidden) { leave(); back = null; } });
 /* on to the closest light ahead that hasn't been opened yet */
 function next() {
   if (!light) return; const x = light.e - E0, z = N1 - light.n, hd = last[3] * RAD; let best = 1e9, hit = -1;
@@ -525,7 +551,7 @@ function sharpen(now, moves) {
   kept2 = { p: F.opt.pixels, s: F.opt.samples, k: F.scale }; F.opt.pixels = Math.max(FULL, F.opt.pixels); F.opt.samples = Math.min(2, F.opt.samples); F.scale = 1; crisp = now; F.draw(now); return true;
 }
 function frame(now) {
-  raf = near ? requestAnimationFrame(frame) : 0; if (now - (was || 0) < (small && now - busy > 7000 ? 30 : 10)) return; const gap = now - (was || now), dt = Math.min(.1, gap / 1000); was = now;
+  if (over3) { raf = 0; return; } raf = near ? requestAnimationFrame(frame) : 0; if (now - (was || 0) < (small && now - busy > 7000 ? 30 : 10)) return; const gap = now - (was || now), dt = Math.min(.1, gap / 1000); was = now;
   if (G3 && F && state === 2 && !F.begun && html.classList.contains('jo-tall') && -sec.getBoundingClientRect().top > 8) F.start();
   if (G3 && F && F.begun && !F.seen && state === 2) { F.draw(now); busy = now; }
   const s = state === 3 || !html.classList.contains('jo-tall') ? 0 : clamp(-sec.getBoundingClientRect().top / room.clientHeight, 0, 5), on = state === 2 && F.ready && first;
@@ -555,7 +581,7 @@ let besideW = 0, besideX = 0;
 function beside(W) { if (besideW !== W) { besideW = W; besideX = q('.jo-facts').getBoundingClientRect().right - room.getBoundingClientRect().left + 24; } return besideX; }
 /* once inside, the photo settles into a frame of its own shape, so nothing in it is cut off (MLS photos carry labels such as "Digitally Altered" in a corner) */
 function inside(t, W, H) { const im = pic.firstElementChild, ar = im && im.naturalWidth ? im.naturalWidth / im.naturalHeight : 1.5, e = ease(5.90, 6.34, t), top = roof(), fw = H > W * .8 ? W : Math.min(W * .74, (H - top) * ar, W - beside(W)), fh = fw / ar, s = im && im.style, m = (a, b) => mix(a, b, e).toFixed(1) + 'px'; if (!s) return; s.setProperty('left', m(0, W - fw)); s.setProperty('top', m(0, top)); s.setProperty('width', m(W, fw), 'important'); s.setProperty('height', m(H, fh), 'important'); s.scale = (1.16 - .16 * ease(5.2, 6.3, t)).toFixed(4); home.style.setProperty('--pt', (top + fh).toFixed(0) + 'px'); home.style.setProperty('--in', ease(6.0, 6.36, t).toFixed(3)); }
-const wake = () => { if (!raf && near) { was = 0; raf = requestAnimationFrame(frame); } };
+const wake = () => { if (!raf && near && !over3) { was = 0; raf = requestAnimationFrame(frame); } };
 /* the button in the first view: down to the homes */
 ask.addEventListener('click', (e) => { if (!html.classList.contains('jo-tall') || state > 2) return; e.preventDefault(); scrollTo({ top: scrollY + sec.getBoundingClientRect().top + room.clientHeight * .62, behavior: calm ? 'instant' : 'smooth' }); });
 
@@ -565,7 +591,7 @@ function park() { if (state !== 2 || near) return; const c = q('.jo-view'), n = 
 /* a phone keeps the homepage at its own size, and goes back to it if it was blown up. (A tag of its own: jp.js looks after the site's) */
 const lens2 = touch ? document.createElement('meta') : null; if (lens2) lens2.name = 'Viewport';
 function hold(on) { if (!lens2 || !G3) return; html.classList.toggle('jo-hold', on); const c = 'width=device-width, initial-scale=1' + (on ? ', minimum-scale=1, maximum-scale=1' : ', maximum-scale=5'); if (lens2.content !== c) lens2.content = c; if (!lens2.isConnected) document.head.append(lens2); }
-new IntersectionObserver((l) => { const n = l[l.length - 1]; near = n.isIntersecting; hold(true); clearTimeout(away); if (!near && n.boundingClientRect.bottom <= 90 && state === 2) { if (free) { free = null; close(); } u = END; v = 0; dim = 1; lit = 1; there = 1; } if (near) { if (state === 4) restart(); wake(); } else if (small) away = setTimeout(park, 20000); }, { rootMargin: '-73px 0px 0px 0px' }).observe(sec);
+new IntersectionObserver((l) => { if (over3) return; const n = l[l.length - 1]; near = n.isIntersecting; hold(true); clearTimeout(away); if (!near && n.boundingClientRect.bottom <= 90 && state === 2) { if (free) { free = null; close(); } u = END; v = 0; dim = 1; lit = 1; there = 1; } if (near) { if (state === 4) restart(); wake(); } else if (small) away = setTimeout(park, 20000); }, { rootMargin: '-73px 0px 0px 0px' }).observe(sec);
 async function restart() { state = 1; try { if (!window.CentralOregonFlight) throw 0; first = 0; group = null; around = ''; put = null; tags = []; kept.forEach((l) => l.forEach((h) => { h.i = undefined; if (h.b) { h.b.remove(); h.b = null; } })); taken.clear(); await begin(); } catch (e) { flat(); } }
 /* phones may drop the picture while another app is open; it is drawn again when the visitor comes back */
 document.addEventListener('visibilitychange', () => { if (!document.hidden && state === 2) { fresh++; wake(); } if (!document.hidden && state === 5) { const c = q('.jo-view'), n = c.cloneNode(false); n.style.opacity = ''; c.replaceWith(n); F = null; restart(); } });
