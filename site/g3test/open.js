@@ -16,7 +16,7 @@ const SHOT = {
   m: { w: 1300, f: 1905, see: [642.6, 4866.2, 2.9, 331.5, -8], in: [.46, .27], at: [.62, .33] },
   t: { w: 900, f: 1802, see: [644, 4863.4, 4.25, 331.4, -21], in: [.46, .29], at: [.60, .36] }
 };
-if (G3) Object.assign(SHOT.w, { see: [640.2, 4876.2, 2.35, 292, -13], in: [.30, .16], at: [.42, .19] }), Object.assign(SHOT.m, { see: [640.8, 4875.8, 2.7, 292, -16], in: [.32, .17], at: [.44, .21] }), Object.assign(SHOT.t, { see: [640.4, 4874.6, 3.1, 303, -29], in: [.32, .19], at: [.42, .24] });
+if (G3) Object.assign(SHOT.w, { f: 3500, see: [642.8, 4879.0, 2.8, 271, -6.5], in: [.38, .20], at: [.52, .24] }), Object.assign(SHOT.m, { see: [642.0, 4879.0, 2.6, 272, -12.5], in: [.32, .17], at: [.44, .21] }), Object.assign(SHOT.t, { see: [641.6, 4878.8, 2.72, 277, -13.5], in: [.32, .19], at: [.42, .24] });
 const kind = () => self.JO_KIND || (mm('(max-width:600px) and (orientation:portrait),(max-aspect-ratio:13/20)').matches ? 't' : mm('(max-aspect-ratio:19/20)').matches ? 'm' : 'w');
 /* a smooth line through [time, ...values] */
 const track = (K) => {
@@ -148,7 +148,7 @@ let last = null;
 /* Google's credit line, as its rules ask */
 function credit(t) { q('.jo-credit span').textContent = t; q('.jo-credit').hidden = false; }
 /* where the camera stands to look over a town: the town in the middle, the mountains behind it */
-function over([e, n, a]) { const wide = kind() === 'w', D = G3 ? (wide ? 3.6 : 3.2) : wide ? 13 : 9.5, up = G3 ? (wide ? 1.05 : 1.25) : wide ? 1.3 : 1.5, r = a * RAD; return [e - Math.sin(r) * D, n - Math.cos(r) * D, F.ground(e - E0, N1 - n) + up, a, -Math.atan(up * VX / D) / RAD + Math.atan(2 * ((wide ? .60 : .45) - F.hor) * Math.tan(F.fv / 2)) / RAD]; }
+function over([e, n, a]) { const wide = kind() === 'w', D = G3 ? (wide ? 5.6 : 4.2) : wide ? 13 : 9.5, up = G3 ? (wide ? 1.05 : 1.15) : wide ? 1.3 : 1.5, r = a * RAD; return [e - Math.sin(r) * D, n - Math.cos(r) * D, F.ground(e - E0, N1 - n) + up, a, -Math.atan(up * VX / D) / RAD + Math.atan(2 * ((wide ? .60 : .45) - F.hor) * Math.tan(F.fv / 2)) / RAD]; }
 function visit(k) { if (state !== 2) return; close(); town = town === k ? -1 : k; near3(town); press(); speak(town); lit = Math.max(lit, .999); free = { a: last, to: town < 0 ? null : over(TOWN[town][2]), t: 0, d: 2.6, done: town < 0 }; }
 /* back out: to the town that was open, or to the whole valley */
 function leave(all) { if (!free || (free.done && !free.home)) return; const k = free.home && !all ? town : -1; close(); if (k >= 0) { town = -1; visit(k); return; } if (town >= 0) { town = -1; press(); speak(-1); } free = { a: last, t: 0, d: all ? 1.1 : 1.7, done: true }; near3(-1); }
@@ -216,11 +216,13 @@ async function near3(k) {
 /* how much of the top the site's own bar covers (72 pixels on a phone, 88 on a computer), measured, so nothing that has to be read ends up under it */
 let roofed = 0, roofH = 0;
 function roof() { const now = performance.now(); if (!roofH || now - roofed > 500) { roofed = now; const e = document.querySelector('.md-header .header-container'), b = e && e.getBoundingClientRect(); roofH = b && b.top < 2 && b.bottom > 40 && b.bottom < 140 ? Math.round(b.bottom) : innerWidth < 1180 ? 72 : 88; } return roofH; }
+/* where the horizon crosses the middle of the picture, so photos of homes never stand in front of the mountains */
+const skyline = () => { const v = F.fv / 2, p = last ? last[4] * RAD : 0; return F.ch * F.hor + F.ch / 2 / Math.tan(v) * Math.tan(p); };
 let rects = { at: 0 };
 function label(o) {
-  if (o < .02 || !tags.length) return; const now = performance.now(), W = F.cw, wide = W > 1000, cw = wide ? 142 : 108, ch = wide ? 126 : 100, L = wide ? [104, 52, 138, 74, 120, 60] : W > 600 ? [80, 128, 56, 104] : [74, 30, 104];
+  if (o < .02 || !tags.length) return; const now = performance.now(), W = F.cw, wide = W > 1000, cw = wide ? 142 : 108, ch = wide ? 126 : 100, L = G3 ? (wide ? [46, 24, 62, 34, 54, 28] : W > 600 ? [40, 60, 28, 50] : [34, 16, 48]) : wide ? [104, 52, 138, 74, 120, 60] : W > 600 ? [80, 128, 56, 104] : [74, 30, 104];
   if (now - rects.at > 250) rects = { at: now, said: q('.jo-say').getBoundingClientRect(), nav: nav.getBoundingClientRect(), off: room.getBoundingClientRect() };
-  const { said, off } = rects, top = roof() + (W > 767 ? 10 : 66), foot = (W > 767 ? rects.nav.top - 14 : said.top - 8) - off.top, st = said.top - off.top, sr = said.right - off.left + 16, B = W / L.length, taken = [];
+  const { said, off } = rects, top = Math.max(roof() + (W > 767 ? 10 : 66), G3 ? skyline() + 14 : 0), foot = (W > 767 ? rects.nav.top - 14 : said.top - 8) - off.top, st = said.top - off.top, sr = said.right - off.left + 16, B = W / L.length, taken = [];
   const at = (t, k, slack) => { const p = F.where(t.h.e * 1000, t.h.n * 1000, t.h.g * 1000, UP); if (!p || p.hid || !p.on) return null; const x = clamp(p.x - cw * .5, 10, W - cw - 10), y = p.y - L[k] - ch; return p.x > B * k + 8 - slack && p.x < B * (k + 1) - 8 + slack && y > top - slack && p.y < foot + slack && !(x < sr && p.y > st - 6 + slack) ? [x, y, p.x - x] : null; };
   /* the ones already there keep their place unless they drift into each other; empty places are filled around them */
   const clash = (g, m) => taken.some((q) => Math.abs(q[0] - g[0]) < cw + m && Math.abs(q[1] - g[1]) < ch + m), kept = L.map((len, k) => { const t = tags.find((t) => t.on === k + 1), g = t && at(t, k, 26); if (t && (!g || clash(g, 0))) { t.on = false; t.b.style.display = 'none'; return 0; } if (t) taken.push(g); return t && [t, g]; });
@@ -279,6 +281,7 @@ function set(t) {
   F.near = 1 - .97 * Math.max(ease(4.5, 5.1, t), free && free.home ? ease(0, .8, free.t) : 0); F.bloom = 1 - .85 * day; F.expo = (1 - Math.max(.52 * by, .46 * kv) * (1 - day)) * (1 - .56 * smooth(1, 12, e)); F.sat = .04 * day; F.lux = [1 - smooth(-7, -1.5, e), .30, .12, 1]; F.dip = 0;
   F.street = DAY ? .10 : 1; F.lamps = DAY ? Math.pow(.10 + .42 * k1, 1.6) : 1; G.gain = 1 - ease(5.0, 5.3, t); G.wave = [62, 87.3, 1 + 104 * Math.pow(clamp(lit, 0, 1), 1.7), 7];
   const l = light, vis = l && free && free.home ? 1 : 0, g0 = vis ? l : mine, k0 = vis ? ease(.35, 1, free.t) : ease(4.7, 5.3, t); G.pick[3] = vis; F.glow = g0 ? [g0.e - E0, N1 - g0.n, .05, k0 * 1.5 * (1 - day)] : [0, 0, 1, 0];
+  if (G3) sec.classList.toggle('gold', e > -6 && day <= .5);
   if (day > .5 !== dayWas) { dayWas = day > .5; if (state === 2 && first) { speak(town); full = true; } }
 }
 const kv2 = () => free && free.home && free.t > .3;

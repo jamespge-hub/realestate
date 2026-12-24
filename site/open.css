@@ -135,6 +135,8 @@ html.jo-tall .jo{height:300vh;height:300lvh}
 
 /* by day the photo gives way to a bright sky instead of the dark, and only the words at the bottom have shade behind them */
 .jo.day .jo-dark{background:#a9c6e2}
+/* at sunset the sky keeps its color; only a breath of shade behind the header */
+.jo.gold .jo-shade{background:linear-gradient(0deg,rgba(9,10,13,.88) 0,rgba(9,10,13,.76) 150px,rgba(9,10,13,.46) 250px,rgba(9,10,13,.12) 340px,rgba(9,10,13,0) 400px),linear-gradient(rgba(20,18,30,.42),rgba(20,18,30,0) 120px)}
 .jo.day .jo-shade{background:linear-gradient(0deg,rgba(9,10,13,.86) 0,rgba(9,10,13,.74) 150px,rgba(9,10,13,.46) 250px,rgba(9,10,13,.12) 340px,rgba(9,10,13,0) 400px)}
 
 .jo-card{position:absolute;z-index:3;right:var(--pad);bottom:104px;width:min(400px,calc(100% - var(--pad)*2));background:#fff;color:#0e0e0e;box-shadow:0 24px 70px rgba(0,0,0,.6);animation:jo-rise .5s cubic-bezier(.2,.8,.25,1)}

@@ -16,11 +16,11 @@ const lean = (x, z) => { const g = geo(x + E0, N1 - z), a = axes(...g).map((v) =
 
 /* sky, haze and light by how high the sun is: [height, top of the sky, horizon, glow at the sun, light on the ground, how bright, colour kept] */
 const KEY = [
-  [-16, [.004, .007, .018], [.016, .026, .055], [0, 0, 0], [.30, .42, .80], .085, .35],
-  [-8, [.010, .024, .068], [.048, .070, .140], [.20, .07, .02], [.42, .52, .95], .15, .5],
-  [-3, [.030, .075, .200], [.150, .165, .270], [.62, .24, .08], [.66, .66, 1.0], .34, .75],
-  [0, [.060, .150, .340], [.360, .320, .360], [1.0, .46, .16], [1.0, .74, .62], .56, .95],
-  [4, [.090, .230, .500], [.560, .520, .500], [1.0, .62, .30], [1.22, .95, .72], .84, 1.06],
+  [-16, [.004, .008, .022], [.022, .034, .072], [0, 0, 0], [.42, .56, 1.0], .17, .45],
+  [-8, [.012, .028, .080], [.110, .100, .170], [.34, .11, .03], [.52, .60, 1.05], .23, .6],
+  [-3, [.046, .090, .230], [.480, .250, .230], [.95, .32, .09], [.86, .74, .98], .46, .9],
+  [0, [.100, .190, .400], [.840, .470, .290], [1.2, .50, .14], [1.20, .86, .70], .74, 1.08],
+  [4, [.110, .260, .540], [.820, .640, .460], [1.0, .56, .24], [1.24, .99, .76], .92, 1.12],
   [12, [.110, .310, .680], [.540, .680, .820], [.50, .42, .30], [1.08, 1.0, .92], .98, 1.05],
   [26, [.110, .330, .740], [.560, .730, .900], [.26, .25, .22], [1.0, 1.0, 1.0], 1.02, 1.05]
 ];
@@ -36,10 +36,10 @@ void main(){float z=texture(tD,uv0).r;vec4 p=uIP*vec4(uv0*2.-1.,z*2.-1.,1.);vec3
  if(z>=.999999){c=sky(v);if(uNight>.01){vec3 g=floor(v*260.);float s=hs(g);c+=vec3(.8,.88,1.)*step(.9985,s)*fract(s*7919.)*uNight*smoothstep(.02,.25,dot(v,uUp))*.8;}}
  else{c=texture(tC,uv0).rgb;float l=dot(c,vec3(.25,.62,.13));c=mix(vec3(l),c,uSat)*uTint*uGain;c+=texture(tL,uv0).rgb*uNight;vec3 f=normalize(v-uUp*(dot(v,uUp)-.015));c=mix(c,sky(f),1.-exp(-pow(D*uHaze,1.35)));}
  c*=1.-.16*smoothstep(.45,1.1,length((uv0-.5)*vec2(1.4,1.)));c=mix(c,c/(1.+max(c-.75,0.)),1.);o=vec4(pow(clamp(c,0.,1.),vec3(1./2.2))+(h1(gl_FragCoord.xy)-.5)/255.,1.);}`;
-const DOTV = `in vec4 pos;in float rnd;uniform vec3 uUp;uniform vec4 uWave,uPick;uniform float uPx,uGain;out float sz,al;void main(){vec4 m=modelViewMatrix*vec4(position,1.);float d=-m.z/1000.;m.xyz*=1.-min(.035,.045/max(d,.3));gl_Position=projectionMatrix*m;float on=clamp((uWave.z-length(pos.xz-uWave.xy)-rnd*uWave.w)/1.1,0.,1.),pop=1.+.8*exp(-pow((on-.45)/.22,2.));on=smoothstep(0.,.5,on);float pk=uPick.w*step(distance(pos.xz,uPick.xy),.0005);sz=clamp(5.+34./max(d,.6),5.6,19.)*uPx*(1.+.7*pk)*pop;al=on*min(1.,uGain);if(on<.01||d<.01){gl_Position=vec4(2.,2.,2.,1.);sz=0.;}gl_PointSize=sz+2.;}`;
+const DOTV = `in vec4 pos;in float rnd;uniform vec3 uUp;uniform vec4 uWave,uPick;uniform float uPx,uGain;out float sz,al;void main(){vec4 m=modelViewMatrix*vec4(position,1.);float d=-m.z/1000.;m.xyz*=1.-min(.12,.17/max(d,.3));gl_Position=projectionMatrix*m;float on=clamp((uWave.z-length(pos.xz-uWave.xy)-rnd*uWave.w)/1.1,0.,1.),pop=1.+.8*exp(-pow((on-.45)/.22,2.));on=smoothstep(0.,.5,on);float pk=uPick.w*step(distance(pos.xz,uPick.xy),.0005);sz=clamp(5.+34./max(d,.6),5.6,19.)*uPx*(1.+.7*pk)*pop;al=on*min(1.,uGain);if(on<.01||d<.01){gl_Position=vec4(2.,2.,2.,1.);sz=0.;}gl_PointSize=sz+2.;}`;
 const DOTF = 'precision highp float;in float sz,al;out vec4 o;void main(){float r=length(gl_PointCoord-.5)*(sz+2.),R=sz*.5,e=max(1.,sz*.11),a=clamp(R-r+.5,0.,1.),k=clamp(R-e-r+.5,0.,1.);o=vec4(mix(vec3(1.),vec3(.7843,.0627,.1804),k)*a,a)*al;}';
-const LAMPV = 'in vec2 lm;uniform float uPx;out vec3 col;void main(){vec4 m=modelViewMatrix*vec4(position,1.);float d=-m.z/1000.;m.xyz*=1.-min(.03,.02/max(d,.3));gl_Position=projectionMatrix*m;float r=uPx*9./max(d,.35),s=clamp(r,1.6,26.),e=min(1.,r*r/(s*s));col=(lm.y<.5?vec3(1.,.50,.17):lm.y<1.5?vec3(1.,.70,.38):vec3(.8,.89,1.))*lm.x*e*.85*exp(-d*.012);gl_PointSize=s;}';
-const LAMPF = 'precision highp float;in vec3 col;out vec4 o;void main(){vec2 q=gl_PointCoord*2.-1.;float r=dot(q,q);if(r>1.)discard;o=vec4(col*(exp(-r*7.)*1.3+exp(-r*2.2)*.2*(1.-r)),1.);}';
+const LAMPV = 'in vec2 lm;uniform float uPx;out vec3 col;void main(){vec4 m=modelViewMatrix*vec4(position,1.);float d=-m.z/1000.;m.xyz*=1.-min(.03,.02/max(d,.3));gl_Position=projectionMatrix*m;float r=uPx*19./max(d,.35),s=clamp(r,2.2,44.),e=min(1.,r*r/(s*s));col=(lm.y<.5?vec3(1.,.50,.17):lm.y<1.5?vec3(1.,.70,.38):vec3(.8,.89,1.))*lm.x*e*1.7*exp(-d*.010);gl_PointSize=s;}';
+const LAMPF = 'precision highp float;in vec3 col;out vec4 o;void main(){vec2 q=gl_PointCoord*2.-1.;float r=dot(q,q);if(r>1.)discard;o=vec4(col*(exp(-r*11.)*1.8+exp(-r*2.4)*.22*(1.-r)),1.);}';
 const shader = (vs, fs, u, more) => new ShaderMaterial({ glslVersion: GLSL3, vertexShader: vs, fragmentShader: fs, uniforms: Object.fromEntries(Object.entries(u).map(([k, v]) => [k, { value: v }])), ...more });
 
 export default class G3 {
@@ -93,7 +93,7 @@ export default class G3 {
     const t = this.tiles; if (t) { t.setResolution(k, this.cw * Math.min(1.5, this.ratio), this.ch * Math.min(1.5, this.ratio)); t.update(); const s = t.stats; this.busy = s.downloading + s.parsing + (s.queued || 0) > 0; if (!this.seen && (this.count || 0) > 12 && (!this.busy || now - this.begun > 4500)) this.seen = true; } else if (this.opt.standin && this.begun) this.seen = true;
     const e = this.sun[1], K = key(e), U = this.fin.uniforms, night = 1 - smooth(-7, 1, e), az = this.sun[0] * RAD - GRID, al = e * RAD, S = gn.clone().multiplyScalar(Math.cos(az) * Math.cos(al)).addScaledVector(ge, Math.sin(az) * Math.cos(al)).addScaledVector(up, Math.sin(al));
     const R = this.r; R.setRenderTarget(this.rt); R.setClearColor(0, 1); R.clear(); R.render(this.scene, k); R.setRenderTarget(this.lt2); R.setClearColor(0, 0); R.clear(true, false, false); if (night > .01 && this.lm) { this.lm.uniforms.uPx.value = this.ratio * this.ch / 900; R.render(this.lampScene, k); }
-    U.tC.value = this.rt.texture; U.tD.value = this.rt.depthTexture; U.tL.value = this.lt2.texture; U.uIP.value.copy(k.projectionMatrixInverse); U.uIV.value.copy(k.matrixWorld); U.uUp.value.copy(up); U.uSun.value.copy(S); U.uZen.value.set(...K[0]); U.uHor.value.set(...K[1]); U.uGlo.value.set(...K[2]); U.uTint.value.set(...K[3]); U.uGain.value = K[4]; U.uSat.value = K[5]; U.uHaze.value = 1 / mix(52000, 78000, this.day); U.uNight.value = night; U.uSunE.value = e;
+    U.tC.value = this.rt.texture; U.tD.value = this.rt.depthTexture; U.tL.value = this.lt2.texture; U.uIP.value.copy(k.projectionMatrixInverse); U.uIV.value.copy(k.matrixWorld); U.uUp.value.copy(up); U.uSun.value.copy(S); U.uZen.value.set(...K[0]); U.uHor.value.set(...K[1]); U.uGlo.value.set(...K[2]); U.uTint.value.set(...K[3]); U.uGain.value = K[4]; U.uSat.value = K[5]; U.uHaze.value = 1 / mix(88000, 150000, this.day); U.uNight.value = night; U.uSunE.value = e;
     R.setRenderTarget(null); R.setClearColor(0, 1); R.clear(); R.render(this.last, k); if (this.dm && this.gold.gain > .003) { const d = this.dm.uniforms, g = this.gold; d.uWave.value.set(...g.wave); d.uPick.value.set(...g.pick); d.uPx.value = this.ratio; d.uGain.value = g.gain; this.keepDepth(); R.render(this.dotScene, k); }
     if (t && this.opt.credit && now - (this.said || 0) > 900) { this.said = now; const a = t.getAttributions([]).map((q) => q.value).join('; '); if (a !== this.was) { this.was = a; this.opt.credit(a); } }
   }
