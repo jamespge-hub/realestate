@@ -1324,5 +1324,5 @@ main:has(.jp-plain) .md-form.column .input-container ::placeholder{color:transpa
 #app#app#app .md-sold-detail~* .page-num a,#app#app#app .mg-container>.title>.sub-title{font-size:var(--t2)!important}
 /* two button heights: 56 for the main action, 44 for the rest */
 #app#app#app :is(.md-form,.md-nbr-form,.md-detail-info,.md-sold-detail) .submit,#app#app#app form .submit{height:56px!important;min-height:0!important;padding-top:0!important;padding-bottom:0!important;box-sizing:border-box!important}
-#app#app#app :is(.person-tour.schedule-button,.person-tour,#jpt .ghost,#jpt .lend-btn){height:44px!important;min-height:0!important;padding-top:0!important;padding-bottom:0!important;box-sizing:border-box!important;display:inline-flex;align-items:center;justify-content:center}
+#app#app#app :is(.person-tour.schedule-button,.person-tour,#jpt .ghost,#jpt .lend-btn){height:44px!important;min-height:0!important;padding-top:0!important;padding-bottom:0!important;box-sizing:border-box!important;line-height:42px!important}
 @media(min-width:1000px){#app#app :is(.jo-fly,.jo-try){height:56px!important;min-height:0!important;padding-top:0!important;padding-bottom:0!important;box-sizing:border-box!important}}
