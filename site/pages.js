@@ -197,11 +197,11 @@ import(new URL('addr.js', import.meta.url)).then(({ LINE, tidy }) => {
   let spot; if (listing) { const id = path.split('/')[2], q = decodeURIComponent(path.split('/')[3] || '').replace(/-/g, ' '), n = parseInt(q, 10); spot = n && fetch('/api-site/search/realTimeListings?' + new URLSearchParams({ siteId: 190557, listingSource: 'all listings', uiConfig: '{}', timezone: 'GMT-0800', page: 1, pageSize: 30, condition: JSON.stringify({ keyword: [q.replace(/ OR$/, '')] }) })).then((r) => r.json()).then((j) => { const h = ((j.listings && j.listings.length ? j.listings : j.house) || []).find((x) => String(x.id) === id); return h && +h.latitude ? { x: +h.longitude, y: +h.latitude } : null; }).catch(() => null); }
   const run = async () => {
     const found = [];
-    $$(PLACE).forEach((box) => { const w = document.createTreeWalker(box, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) { const t = n.nodeValue; if (t.length < 7 || t.length > 120 || seen.get(n) === t || !LINE.test(t)) continue; found.push({ n, text: t, zip: /, OR/.test(t) ? '' : zipNear(n.parentElement) }); } });
+    $$(PLACE).forEach((box) => { const w = document.createTreeWalker(box, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) { const raw = n.nodeValue; if (raw.length < 7 || raw.length > 120 || seen.get(n) === raw) continue; const t = raw.replace(/ {2,}/g, ' '); if (!LINE.test(t)) continue; found.push({ n, raw, text: t, zip: /, OR/.test(t) ? '' : zipNear(n.parentElement) }); } });
     $$('main a[aria-label],main [title],main img[alt]').forEach((e) => ['aria-label', 'title', 'alt'].forEach((k) => { const t = e.getAttribute(k); if (t && LINE.test(t)) found.push({ e, k, text: t }); }));
     if (LINE.test(titleLine())) found.push({ title: 1, text: titleLine() });
     if (!found.length) return;
-    const show = (j, v) => { if (!v) return; if (j.n) { if (j.n.nodeValue !== j.text && j.n.nodeValue !== j.now) return; if (j.n.nodeValue !== v) j.n.nodeValue = v; seen.set(j.n, v); } else if (j.e) { const c = j.e.getAttribute(j.k); if (c === j.text || c === j.now) j.e.setAttribute(j.k, v.replace(/\u00a0/g, ' ')); } else if (j.title) { const c = titleLine(); if (c) document.title = document.title.replace(c, v.replace(/\u00a0/g, ' ')); } };
+    const show = (j, v) => { if (!v) return; if (j.n) { if (j.n.nodeValue !== j.raw && j.n.nodeValue !== j.now) return; if (j.n.nodeValue !== v) j.n.nodeValue = v; seen.set(j.n, v); } else if (j.e) { const c = j.e.getAttribute(j.k); if (c === j.text || c === j.now) j.e.setAttribute(j.k, v.replace(/\u00a0/g, ' ')); } else if (j.title) { const c = titleLine(); if (c) document.title = document.title.replace(c, v.replace(/\u00a0/g, ' ')); } };
     if (spot) { const at = await spot; if (at) found.forEach((f) => { if (f.n && f.n.parentElement.closest('.md-detail-info') || f.title) f.at = at; }); }
     const { jobs, done } = tidy(found); jobs.forEach((j) => show(j, j.now)); (await done).forEach((j) => { if (j.end) { show(j, j.end); if (j.n && j.n.parentElement.closest('.md-detail-info')) carry(j.text, j.end); } else if (j.now && j.n && j.n.parentElement.closest('.md-detail-info')) carry(j.text, j.now); });
   };
@@ -212,9 +212,9 @@ import(new URL('addr.js', import.meta.url)).then(({ LINE, tidy }) => {
 }).catch(() => 0);
 
 /* ---------- a home's page: facts, payment, tour dates ---------- */
-if (listing) {
+if (listing || path.startsWith('/sold-listing/detail/')) {
   const fact = (re) => { const p = $$('.info-content').find((x) => re.test((($('.info-title', x) || {}).textContent || '').trim())); return p ? ($('.info-data', p) || {}).textContent.trim() : ''; }, amount = (t) => parseFloat(String(t).replace(/[^0-9.]/g, '')) || 0;
-  let rate = 0; fetch('https://raw.githubusercontent.com/jamespge-hub/realestate/main/data/rates.json').then((r) => r.json()).then((j) => { const r = j.loans['30'].rate; if (r > 2 && r < 15) { rate = r; tend(); } }).catch(() => 0);
+  let rate = 0; if (listing) fetch('https://raw.githubusercontent.com/jamespge-hub/realestate/main/data/rates.json').then((r) => r.json()).then((j) => { const r = j.loans['30'].rate; if (r > 2 && r < 15) { rate = r; tend(); } }).catch(() => 0);
   const month = (loan, r) => { const m = r / 1200, k = Math.pow(1 + m, 360); return loan * m * k / (k - 1); };
   part(() => {
     const row = (re) => $$('.detail-info-group .info-content').filter((x) => re.test((($('.info-title', x) || {}).textContent || '').trim())), val = (x) => (($('.info-data', x) || {}).textContent || '').trim(), hide = (x) => { x.classList.add('jp-no'); };
@@ -231,7 +231,7 @@ if (listing) {
     if (t && d && /^UPDATED:?$/i.test(t.textContent.trim())) { const m = /(\d+)\/(\d+)\/(\d+)/.exec(d.textContent); if (m) { t.style.display = 'none'; d.textContent = 'Updated ' + new Date(+m[3], m[1] - 1, +m[2]).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }); } if (s) { const n = /(\d+) days?/.exec(s.textContent); if (n) s.textContent = 'On the market ' + n[1] + (n[1] === '1' ? ' day' : ' days'); } }
   });
   /* the payment uses the same rate as the rest of the site. The MLS feed never says how often an HOA fee is due, so it stands beside the payment and is not added */
-  part(() => {
+  if (listing) part(() => {
     const price = amount(($('.md-detail-info .price-number') || {}).textContent), tax = amount(fact(/^(Annual Tax Amount|Yearly property tax)$/)), fee = fact(/^HOA fee/i), box = $('.detail-info-header .caculator-container>div') || $$('.detail-info-header .house-status-container>div').find((x) => $('.payment-text', x)); if (!box) return;
     const l = $('label', box); if (l && rate && price > 0 && tax > 0) { const v = '$' + Math.round(month(price * .8, rate) + tax / 12 + 125).toLocaleString('en-US'); if (l.textContent !== v) l.textContent = v; box.title = '20% down, ' + rate.toFixed(2) + '% for 30 years (Freddie Mac average), property tax and $1,500 a year for insurance. An estimate, not a quote.'; }
     const n = amount(fee) > 0 ? 'plus HOA fee of ' + fee.replace(/\.00$/, '') : ''; if (box.dataset.fee !== n) { box.dataset.fee = n; box.classList.add('jp-pay'); }
@@ -247,13 +247,13 @@ if (listing) {
     const b = new Date(new Date().toLocaleString('en-US', { timeZone: 'America/Los_Angeles' })); if (b.getHours() < 17 || +($('.date-day', d[0]) || {}).textContent !== b.getDate()) return; d[1].click(); d[0].style.display = 'none';
   });
   /* on a computer the facts are open from the start */
-  let open = 0; part(() => { const m = $('.detail-info-group~.read-more span,.detail-info .read-more span'); if (open || !m || phone() || !/^Read More$/i.test(m.textContent.trim())) return; open = 1; m.click(); });
+  let open = 0; part(() => { const m = $('.detail-info .read-more>span'); if (open || !m || phone() || !/^Read More$/i.test(m.textContent.trim())) return; open = 1; m.click(); });
 }
 
 /* ---------- a sold home's page: his words, no promises, and no automatic price guess under his name ---------- */
 if (path.startsWith('/sold-listing/detail/')) {
-  const W = [[/^Our team is ready to help you sell your home for the highest possible price ASAP$/, 'Own a home near here? I\u2019ll go through the most recent sales with you and tell you what they mean for yours.'], [/^Request a (FREE|Pricing) Analysis$/i, 'Ask about your home'], [/^What is Your Home Worth\?$/i, 'What is your home worth?'], [/^Recent Sold Listings$/i, 'Recently sold nearby'], [/^Similar Homes For Sale$/i, 'Similar homes for sale'], [/^Property History$/i, 'Property history'], [/^Get more information$/i, 'Ask me about this sale']];
-  part(() => { const w = document.createTreeWalker($('main') || document.body, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) { const t = n.nodeValue.trim(); if (!t) continue; for (const [a, b] of W) if (a.test(t) && t !== b) { n.nodeValue = b; break; } } });
+  const W = [[/^Our team is ready to help you sell your home for the highest possible price ASAP$/, 'Own a home near here? I\u2019ll go through the most recent sales with you and tell you what they mean for yours.'], [/^Request a (FREE|Pricing) Analysis$/i, 'Ask about your home'], [/^What is Your Home Worth\?$/i, 'What is your home worth?'], [/^Recent Sold Listings$/i, 'More recent sales'], [/^Want to know what your home might be worth\?.*$/i, 'Put in your address and I\u2019ll look at the recent sales near you.'], [/^Similar Homes For Sale$/i, 'Similar homes for sale'], [/^Property History$/i, 'Property history'], [/^Get more information$/i, 'Ask me about this sale']];
+  part(() => { const w = document.createTreeWalker($('main') || document.body, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) { const t = n.nodeValue.trim(); if (!t) continue; for (const [a, b] of W) if (a.test(t) && t !== b) { n.nodeValue = b; break; } const m = /^SOLD DATE ?: ?(\d+)\/(\d+)\/(\d+)$/i.exec(t); if (m) n.nodeValue = 'Sold ' + new Date(+m[3], m[1] - 1, +m[2]).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }); } });
 }
 
 /* ---------- search: a misspelled town still finds the town ---------- */

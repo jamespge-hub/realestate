@@ -1257,13 +1257,20 @@ main:has(.jp-plain) .md-form.column .input-container ::placeholder{color:transpa
 #app #jpt h2.serif{font-size:var(--h2)!important}#app #jpt h3.serif{font-size:var(--s2)!important}
 #app #jpt :is(.seg-btn,.chip){min-height:44px!important}
 
-#app .md-detail-info .jp-no.jp-no{display:none!important}
-#app .md-detail-info .detail-info-group .key-info .content{display:grid!important;grid-template-columns:minmax(0,1fr);gap:10px 32px;margin:0!important}
-#app .md-detail-info .detail-info-group .key-info .info-content:has(.info-title){display:grid!important;grid-template-columns:minmax(120px,11em) minmax(0,1fr);gap:0 16px;width:auto!important;max-width:none!important;padding:0!important;margin:0!important;float:none!important;height:auto!important}
-#app .md-detail-info .detail-info-group .key-info .info-content :is(.info-title,.info-data){width:auto!important;max-width:none!important;padding:0!important;margin:0!important;white-space:normal!important;overflow:visible!important;font:500 var(--t2)/1.5 var(--sans)!important}
-#app .md-detail-info .detail-info-group .key-info .info-content .info-title{color:#555!important}#app .md-detail-info .detail-info-group .key-info .info-content .info-data{color:#111!important}
-@media(min-width:1000px){#app .md-detail-info .detail-info-group .key-info .two-columns.content{grid-template-columns:repeat(2,minmax(0,1fr))}}
-#app .md-detail-info .detail-info-group>.key-info:not(.on-site){border-top:1px solid #ddd;padding:22px 0!important;margin:0!important}
-#app .md-detail-info .detail-info-group>.key-info:not(.on-site) .detail-title{font:600 var(--s1)/1.2 var(--serif)!important;margin:0 0 12px!important}
-@media(min-width:1000px){#app .md-detail-info .detail-info-group>.key-info:not(.on-site):not(.jp-no){display:grid!important;grid-template-columns:minmax(0,3fr) minmax(0,9fr);gap:0 24px}}
+#app :is(.md-detail-info,.md-sold-detail) .jp-no.jp-no{display:none!important}
+#app :is(.md-detail-info,.md-sold-detail) .detail-info-group .key-info .content{display:grid!important;grid-template-columns:minmax(0,1fr);gap:10px 32px;margin:0!important}
+#app :is(.md-detail-info,.md-sold-detail) .detail-info-group .key-info .info-content:has(.info-title):not(.jp-no){display:grid!important;grid-template-columns:minmax(120px,11em) minmax(0,1fr);gap:0 16px;width:auto!important;max-width:none!important;padding:0!important;margin:0!important;float:none!important;height:auto!important}
+#app :is(.md-detail-info,.md-sold-detail) .detail-info-group .key-info .info-content :is(.info-title,.info-data){width:auto!important;max-width:none!important;padding:0!important;margin:0!important;white-space:normal!important;overflow:visible!important;font:500 var(--t2)/1.5 var(--sans)!important}
+#app :is(.md-detail-info,.md-sold-detail) .detail-info-group .key-info .info-content .info-title{color:#555!important}#app :is(.md-detail-info,.md-sold-detail) .detail-info-group .key-info .info-content .info-data{color:#111!important}
+@media(min-width:1000px){#app :is(.md-detail-info,.md-sold-detail) .detail-info-group .key-info .two-columns.content{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#app :is(.md-detail-info,.md-sold-detail) .detail-info-group>.key-info:not(.on-site){border-top:1px solid #ddd;padding:22px 0!important;margin:0!important}
+#app :is(.md-detail-info,.md-sold-detail) .detail-info-group>.key-info:not(.on-site) .detail-title{font:600 var(--s1)/1.2 var(--serif)!important;margin:0 0 12px!important}
+@media(min-width:1000px){#app :is(.md-detail-info,.md-sold-detail) .detail-info-group>.key-info:not(.on-site):not(.jp-no){display:grid!important;grid-template-columns:minmax(0,3fr) minmax(0,9fr);gap:0 24px}}
 .pop-calc .form-item:has(.jp-hoa){position:relative;padding-bottom:0!important}.pop-calc .form-item .jp-hoa{clear:both;width:100%;font-size:var(--t1)!important;padding-top:4px}.pop-calc .form-item:has(.jp-hoa)::after{bottom:auto!important;top:36px!important}
+
+.md-sold-detail :is(.request,button,.address-button)::after{content:none!important}
+.md-sold-detail .est-request-container{border-top-color:#111!important;box-shadow:none!important;border:1px solid #ddd!important}
+.md-sold-detail :is(.bottom-tip,.address-tip){font:500 var(--t2)/1.5 var(--sans)!important;color:#555!important}
+.md-sold-detail .sold-date{font:500 var(--t2)/1.4 var(--sans)!important;text-transform:none!important}
+.md-sold-detail .count-logo{display:none!important}
+.md-sold-detail :is(.number){font:600 var(--s1)/1.1 var(--serif)!important}
