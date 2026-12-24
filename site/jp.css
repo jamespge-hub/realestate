@@ -1274,3 +1274,17 @@ main:has(.jp-plain) .md-form.column .input-container ::placeholder{color:transpa
 .md-sold-detail .sold-date{font:500 var(--t2)/1.4 var(--sans)!important;text-transform:none!important}
 .md-sold-detail .count-logo{display:none!important}
 .md-sold-detail :is(.number){font:600 var(--s1)/1.1 var(--serif)!important}
+#app .md-sold-detail .est-request .est-request-container,#app .md-sold-detail .est-request-container :is(.banner,.box){border-top-color:#ddd!important}
+.house .house-preview .img-content img{object-position:0 0!important}
+/* the homepage's own blocks on the same eight sizes */
+#app :is(.jo-word b,.jo-ask label,.jo-as,.jo-note,.jo-note *,.tb-n,.tb-n *,.ask-s,.ask-s a){font-size:var(--t2)!important}
+#app :is(.jo-nav button,.tl-k,.jo-word span,.jo-ask button,.jo-info h2,.ask-f button,.st-s p,#tbP,.md-cta-tc-sc p,.md-cta-tc-sc p span){font-size:var(--t3)!important}
+#app .md-featured-area .item-bottom .site-title{font-size:var(--s2)!important}
+#app #jo-st,#app .md-blog .blog-title,#app .md-blog-list .blog-title{font-size:var(--s2)!important}
+#app #jpt :is(.jp-static p,.lender-t span,.hc-go,.lender-t p span){font-size:var(--t2)!important}#app #jpt .lender-t b{font-size:var(--t3)!important}
+@media(min-width:1000px){#app .md-featured-area .item-box:first-child .item-bottom .site-title{font-size:var(--h2)!important}}
+@media(orientation:landscape) and (max-height:520px){
+#app .md-evaluation-banner.standard .cover{padding-top:92px!important;padding-bottom:96px!important}
+#app .md-evaluation-banner.standard :is(h1,.site-title){font-size:32px!important}
+.jo-room .jo-fly{transform:translateY(15px);height:42px!important;min-height:0!important;line-height:42px!important;padding-top:0!important;padding-bottom:0!important}
+}

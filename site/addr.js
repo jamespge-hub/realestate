@@ -30,7 +30,7 @@ function side(num, street, zip, at) {
   const far = (g) => g ? Math.hypot((g.x - at.x) * 80000, (g.y - at.y) * 111000) : 1e9, best = use.slice().sort((a, b) => far(a.p.g) - far(b.p.g))[0]; return far(best.p.g) < 150 ? best.d : null;
 }
 /* the capitals right away; the direction once it is known */
-const put = (m, d) => { const s = m[3].trim(), has = DIR[s.split(' ')[0].toLowerCase()] && s.includes(' '); return m[1] + m[2] + ' ' + (d && !has ? d + ' ' : '') + s + '\u00a0' + nice(m[4]) + m[5].replace(/#(?:UNIT|APT|STE) ?/i, '#') + m[6] + m[8]; };
+const put = (m, d) => { const s = m[3].trim(), has = DIR[s.split(' ')[0].toLowerCase()] && s.includes(' '); return m[1] + m[2] + ' ' + (d && !has ? d + ' ' : '') + s + '\u00a0' + nice(m[4]) + m[5].replace(/#(?:UNIT|APT|STE|LOT) ?#?/i, '#') + m[6] + m[8]; };
 /* items: [{ text, zip, at }] in, the same list with .now (at once) and a promise of the final words */
 export function tidy(items) {
   const jobs = items.map((i) => { const m = LINE.exec(i.text); if (!m) return { ...i, m: null }; const zip = m[7] || i.zip || '', key = m[2] + ' ' + words(m[3] + ' ' + m[4]).join(' ') + ' ' + zip; return { ...i, m, zip, key, now: put(m, store[key] || '') }; });
