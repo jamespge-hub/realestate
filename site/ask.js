@@ -48,5 +48,5 @@ addEventListener('click', (e) => { const a = e.target.closest && e.target.closes
   const h = location.pathname.startsWith('/listing-detail/') && $('h1'); if (h) b.dataset.ask = document.title.replace(/^Homes for sale - /i, '').split(/ [\u2013|] /)[0].trim();
   document.body.append(b); root.classList.add('jp-asks');
   /* phones and tablets: the bar at the bottom has it in the place of Text, and there is no floating button. The link still sends a text if this file doesn't load */
-  const bar = $('#jp-mbar .t'); if (bar) { bar.classList.add('ask'); bar.dataset.ask = b.dataset.ask; bar.textContent = 'Ask James'; bar.parentElement.setAttribute('aria-label', 'Contact James'); }
+  const bar = $('#jp-mbar .t'); if (bar) { bar.classList.add('jp-askm'); bar.dataset.ask = b.dataset.ask; bar.textContent = 'Ask James'; bar.parentElement.setAttribute('aria-label', 'Contact James'); }
 })(0);
