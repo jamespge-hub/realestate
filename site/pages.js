@@ -166,10 +166,28 @@ if (/^\/neighborhood\//.test(path)) part(() => {
 /* sold homes open with the same black title bar as homes for sale */
 if (path === '/sold-listing') part(() => { const w = $('main .jp-paper .jp-wrap'); if (!w || $('.jp-bartitle', w)) return; const b = document.createElement('div'); b.className = 'jp-bartitle'; b.setAttribute('aria-hidden', 'true'); b.textContent = 'Recently Sold Homes in Central Oregon'; w.prepend(b); });
 /* Lofty's own sentences in James's words */
-const SAY = [[/\s*\(Free and complete access in 20 seconds\)/, ''], [/^Oops! This area currently has no listings\.$/, 'Nothing matches this search right now.'], [/^\s*Engel & V\u00f6lkers\s*$/, 'Engel & V\u00f6lkers Bend']];
-const speak = (r) => $$('.pop-sign-log h3,.pop-sign-log p,.search-result p,.search-result h2,.search-result h3,.search-result div,.booking-agent *,.agent-info *', r).forEach((e) => e.childNodes.forEach((n) => { if (n.nodeType !== 3 || !n.nodeValue.trim()) return; for (const [a, b] of SAY) if (a.test(n.nodeValue)) n.nodeValue = n.nodeValue.replace(a, b); }));
+const SAY = [[/\s*\(Free and complete access in 20 seconds\)/, ''], [/^Oops! This area currently has no listings\.$/, 'Nothing matches this search right now.'], [/^Get more info from a local expert!$/, 'Want help with the numbers?'], [/^\s*Engel & V\u00f6lkers\s*$/, 'Engel & V\u00f6lkers Bend']];
+const speak = (r) => $$('.pop-sign-log h3,.pop-sign-log p,.search-result p,.search-result h2,.search-result h3,.search-result div,.booking-agent *,.agent-info *,.md-calculator *', r).forEach((e) => e.childNodes.forEach((n) => { if (n.nodeType !== 3 || !n.nodeValue.trim()) return; for (const [a, b] of SAY) if (a.test(n.nodeValue)) n.nodeValue = n.nodeValue.replace(a, b); }));
 if (document.body.matches('.listing-detail')) part(() => { const w = document.createTreeWalker($('main') || document.body, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) if (/^\s*Engel & V\u00f6lkers\s*$/.test(n.nodeValue)) n.nodeValue = 'Engel & V\u00f6lkers Bend'; });
 part(() => speak(document)); addEventListener('click', () => { for (const t of [60, 400, 1200]) setTimeout(() => speak(document), t); }, true);
+
+/* ---------- Lofty's own mortgage calculator: today's average rate instead of 3.85%, and words that match what it does ---------- */
+if (path === '/mortgage-calculator') {
+  let done = 0;
+  part(() => {
+    const c = $('.md-calculator'), i = c && $('input[name="interestRate"]', c); if (!i || done) return; done = 1;
+    const d = $('.description-container div', c); if (d) d.textContent = 'Put in the price, the down payment and the rate your lender gave you. Open Advanced to add property tax, insurance and HOA dues. This is an estimate, not a rate quote.';
+    const h = $$('.md-content.richtext h3').find((x) => x.textContent.trim() === 'Interest Rate'), p = h && h.nextElementSibling, note = (t) => { if (p) p.textContent = t; };
+    note('Use the rate your lender gives you. It depends on your credit, your down payment and the type of loan.');
+    const x = $$('.md-content.richtext h3').find((x) => x.textContent.trim() === 'Property Tax Rate'); if (x && x.nextElementSibling) x.nextElementSibling.textContent = 'Property tax starts at zero here. Add it under Advanced to see the whole payment.';
+    fetch('https://raw.githubusercontent.com/jamespge-hub/realestate/main/data/rates.json').then((r) => r.json()).then((j) => {
+      const r = j.loans['30']; if (!r || !(r.rate > 2 && r.rate < 15) || +i.value !== 3.85) return;
+      type(i, r.rate.toFixed(2)); setTimeout(() => { const b = $('button.submit', c); if (b) b.click(); }, 300);
+      note('It starts at ' + r.rate.toFixed(2) + '%, the national average for a 30 year fixed loan from ' + r.source + ' on ' + new Date(r.date + 'T12:00').toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) + '. Yours depends on your credit, your down payment and the type of loan.');
+    }).catch(() => 0);
+  });
+}
+if (path === '/agents') part(() => $$('.md-banner p,.md-banner h1,.md-banner h2,.md-banner span').forEach((e) => { if (!e.children.length && e.textContent.trim() === 'My Team') e.textContent = 'James Page'; }));
 
 const tend = () => every.forEach((f) => { try { f(); } catch (e) { /* the page keeps Lofty's own version of this part */ } });
 addEventListener('jp:tend', tend); tend();
