@@ -156,6 +156,13 @@ part(() => $$('img[src*="images.unsplash.com"],img[src*="staticflickr.com"]').fo
   const t = i.closest('.md-featured-area') && TOWN[i.alt], v = t ? ['sc/' + t + '-t-b.avif', i.alt] : OWN[(i.src.match(/photo-(\d+)/) || [])[1]]; if (!v) return;
   i.removeAttribute('srcset'); i.src = SITE + v[0]; i.alt = v[1];
 }));
+/* a town page with a long introduction keeps its first paragraph in the picture; the rest is read below it, like the town guides */
+if (/^\/neighborhood\//.test(path)) part(() => {
+  const n = $('.md-nbr-info'), d = n && $('.view-more-content', n), h = d && $('h2,h3', d); if (!h || $('.jp-more')) return;
+  const e = document.createElement('section'); e.className = 'jp jp-section jp-more'; e.innerHTML = '<div class="jp-wrap"></div>'; let box;
+  for (let x = h; x; x = x.nextElementSibling) { const c = x.cloneNode(true); if (/^H[23]$/.test(x.tagName)) { box = document.createElement('div'); e.firstChild.append(box); const t = document.createElement('h2'); t.textContent = c.textContent; box.append(t); } else box.append(c); }
+  d.classList.add('jp-cut'); n.after(e); dispatchEvent(new Event('resize'));
+});
 /* sold homes open with the same black title bar as homes for sale */
 if (path === '/sold-listing') part(() => { const w = $('main .jp-paper .jp-wrap'); if (!w || $('.jp-bartitle', w)) return; const b = document.createElement('div'); b.className = 'jp-bartitle'; b.setAttribute('aria-hidden', 'true'); b.textContent = 'Recently Sold Homes in Central Oregon'; w.prepend(b); });
 /* Lofty's own sentences in James's words */
