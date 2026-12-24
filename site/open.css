@@ -177,7 +177,7 @@ html.jo-tall .jo{height:380vh;height:380lvh}
 #app .jo.g3 .jo-pad button,#app .jo.g3 .jo-hint{background:rgba(12,15,24,.6);-webkit-backdrop-filter:blur(16px) saturate(1.5);backdrop-filter:blur(16px) saturate(1.5);color:#fff!important}@media(hover:hover){#app .jo.g3 .jo-pad button:hover{background:var(--red)}}
 
 /* Google's name and its credit line, always readable while its map shows */
-.jo-credit{position:absolute;z-index:2;left:var(--pad);bottom:2px;max-width:min(720px,60%);color:#fff;font:500 11px/16px var(--sans);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.jo-credit b{margin-right:6px;font:500 13px/16px Roboto,Arial,sans-serif}.jo-credit[hidden]{display:none}
+.jo-credit{position:absolute;z-index:2;left:var(--pad);bottom:2px;max-width:min(720px,60%);color:#fff;font:500 11px/16px var(--sans);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.jo-credit b{margin-right:6px;font:500 13px/16px Roboto,Arial,sans-serif}.jo-credit[hidden]{display:none}.jo:not(.blue) .jo-credit{visibility:hidden}
 @media(max-width:1179px){.jo-credit{bottom:calc(59px + var(--bar));max-width:calc(100% - 2*var(--pad))}}
 
 /* by day the photo gives way to a bright sky instead of the dark, and only the words at the bottom have shade behind them */
