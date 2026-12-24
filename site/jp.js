@@ -171,7 +171,12 @@ function menu() {
 /* the forms. Lofty keeps the send button grey until the terms box (the last one) is ticked and never says so: say it. And everything a visitor answered goes into the message itself, because Follow Up Boss shows Lofty's extra questions under code names */
 function forms() {
   const put = (e, v) => { Object.getOwnPropertyDescriptor(e.tagName === 'TEXTAREA' ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype, 'value').set.call(e, v.slice(0, e.maxLength > 0 ? e.maxLength : 2000)); e.dispatchEvent(new Event('input', { bubbles: true })); };
-  const look = () => $$('form').forEach((f) => { const b = $('button.submit', f), m = $('input[type=email],input[name=email]', f), box = $$('[role=checkbox]', f).pop(); if (!b || !m || !box) return; let t = $('.jp-tick', f); const need = /.@.+\../.test(m.value) && box.getAttribute('aria-checked') !== 'true'; if (!t) { if (!need) return; t = document.createElement('small'); t.className = 'jp-tick'; t.setAttribute('role', 'status'); b.after(t); t.textContent = $$('[role=checkbox]', f).length > 1 ? 'To send this, check the second box below. The first one is up to you.' : 'To send this, check the box below.'; } t.hidden = !need; });
+  const look = () => $$('form').forEach((f) => { const b = $('button.submit', f), m = $('input[type=email],input[name=email]', f), box = $$('[role=checkbox]', f).pop(); if (!b || !m || !box) return; let t = $('.jp-tick', f); auto(f); const need = box.getAttribute('aria-checked') !== 'true'; if (!t) { if (!need) return; t = document.createElement('small'); t.className = 'jp-tick'; t.setAttribute('role', 'status'); b.after(t); t.textContent = $$('[role=checkbox]', f).length > 1 ? 'To send this, check the second box below. The first one is up to you.' : 'To send this, check the box below.'; } t.hidden = !need; });
+  /* let the phone offer the visitor's own name, email and number */
+  const auto = (f) => { for (const [q, v] of [['input[type=email]', 'email'], ['input[type=tel]', 'tel'], ['input[name=fullname]', 'name']]) $$(q, f).forEach((i) => { if (i.autocomplete !== v) i.autocomplete = v; }); };
+  /* the words beside a consent box tick that box, and only that one. Nothing is ever ticked for the visitor */
+  addEventListener('click', (e) => { const p = e.target.closest && e.target.closest('form .consent-item .disclaimer-content'); if (!p || e.target.closest('a') || String(getSelection())) return; const b = $$('[role=checkbox]', p.closest('.consent-item')); if (b.length === 1) b[0].click(); });
+  addEventListener('jp:tend', look);
   let w; ['input', 'change', 'click', 'focusout'].forEach((n) => addEventListener(n, () => { clearTimeout(w); w = setTimeout(look, 120); }));
   addEventListener('click', (e) => {
     const b = e.target.closest && e.target.closest('form button.submit'), f = b && b.form, q = f && f.question; if (!q || b.disabled) return;
@@ -180,15 +185,17 @@ function forms() {
     else if (said && $('#jpt') && /breakdown/i.test(b.textContent) && !said.includes('My comparison:')) { put(q, ''); b.dispatchEvent(new MouseEvent('mousedown', { bubbles: true })); put(q, q.value ? said + ' | ' + q.value : said); }
   }, true);
 }
+/* always from this file's own commit, because the homepage block can name a newer one for the rest */
+const pages = () => { const u = (import.meta.url.startsWith('blob:') ? BASE : new URL('.', import.meta.url).href) + 'pages.js'; import(u).catch(async () => { const r = await fetch(spare(u)); if (r.ok) import(URL.createObjectURL(new Blob([await r.text()], { type: 'text/javascript' }))); }); };
 async function start() {
-  menu(); mark(); zoom(); forms(); new MutationObserver(zoom).observe(document.head, { childList: true, subtree: true, attributes: true, attributeFilter: ['content'] });
+  menu(); mark(); zoom(); forms(); pages(); new MutationObserver(zoom).observe(document.head, { childList: true, subtree: true, attributes: true, attributeFilter: ['content'] });
   const home = $('.jh,.jo'), inner = path !== '/' && !home;
   if (home) bring('home.js'); if ($('.jo')) bring('open.js'); if ($('.jb')) bring('buy.js');
   if (inner && !$('main>.md-hero')) scene(first(), ...choose());
   scan();
   await ready();
   root.classList.add('jp-ok'); dispatchEvent(new Event('resize'));
-  const tend = () => { if (inner || home) ending(); if (now.host && !now.host.isConnected) { const h = first(); if (h) watch(h); } curl(); scan(); give(); };
+  const tend = () => { if (inner || home) ending(); if (now.host && !now.host.isConnected) { const h = first(); if (h) watch(h); } curl(); scan(); give(); dispatchEvent(new Event('jp:tend')); };
   tend(); fit();
   new MutationObserver(() => { clearTimeout(wait); wait = setTimeout(tend, 250); }).observe($('main') || document.body, { childList: true, subtree: true });
   if (HTMLScriptElement.supports && HTMLScriptElement.supports('speculationrules')) { const s = document.createElement('script'); s.type = 'speculationrules'; s.textContent = JSON.stringify({ prefetch: [{ where: { and: [{ href_matches: '/*' }, { not: { href_matches: '/listing*' } }, { not: { href_matches: '/*\\?*' } }] }, eagerness: 'moderate' }] }); document.head.append(s); }
