@@ -161,6 +161,7 @@ if (path === '/sold-listing') part(() => { const w = $('main .jp-paper .jp-wrap'
 /* Lofty's own sentences in James's words */
 const SAY = [[/\s*\(Free and complete access in 20 seconds\)/, ''], [/^Oops! This area currently has no listings\.$/, 'Nothing matches this search right now.'], [/^\s*Engel & V\u00f6lkers\s*$/, 'Engel & V\u00f6lkers Bend']];
 const speak = (r) => $$('.pop-sign-log h3,.pop-sign-log p,.search-result p,.search-result h2,.search-result h3,.search-result div,.booking-agent *,.agent-info *', r).forEach((e) => e.childNodes.forEach((n) => { if (n.nodeType !== 3 || !n.nodeValue.trim()) return; for (const [a, b] of SAY) if (a.test(n.nodeValue)) n.nodeValue = n.nodeValue.replace(a, b); }));
+if (document.body.matches('.listing-detail')) part(() => { const w = document.createTreeWalker($('main') || document.body, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) if (/^\s*Engel & V\u00f6lkers\s*$/.test(n.nodeValue)) n.nodeValue = 'Engel & V\u00f6lkers Bend'; });
 part(() => speak(document)); addEventListener('click', () => { for (const t of [60, 400, 1200]) setTimeout(() => speak(document), t); }, true);
 
 const tend = () => every.forEach((f) => { try { f(); } catch (e) { /* the page keeps Lofty's own version of this part */ } });
