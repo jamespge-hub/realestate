@@ -54,7 +54,10 @@ if (listing) {
 
 /* ---------- coming from a home: land on the answer ---------- */
 const ANSWER = { '/check-an-address-central-oregon': /^What the maps say/, '/cash-to-close-calculator': /^Cash you.d need/ }[path];
-if (ANSWER && fromHome) until(() => $$('main p,main h2').find((e) => ANSWER.test(e.textContent.trim()) && e.offsetHeight), (h) => { if (scrollY < 60) { h.style.scrollMarginTop = '96px'; h.scrollIntoView({ behavior: calm ? 'auto' : 'smooth' }); } }, 25000);
+/* the address tool also starts by itself with an address in its link (the homepage map, a shared report): nobody typed, so the page goes to the answer */
+const fromMap = path.startsWith('/check-an-address') && !!kept('jpMap'); if (fromMap) keep('jpMap');
+let typed = false; addEventListener('input', (e) => { if (e.isTrusted) typed = true; }, true);
+if (ANSWER && (fromHome || path.startsWith('/check-an-address'))) until(() => $$('main p,main h2').find((e) => ANSWER.test(e.textContent.trim()) && e.offsetHeight), (h) => { if (scrollY < 60 && (fromHome || !typed)) { h.style.scrollMarginTop = '96px'; h.scrollIntoView({ behavior: calm ? 'auto' : 'smooth' }); } }, 25000);
 
 /* ---------- search results: Back returns to the same home on a phone ---------- */
 if (path === '/listing') {
@@ -112,7 +115,7 @@ if (path === '/check-an-address-central-oregon') {
   };
   part(() => {
     $$('#caO .ca-v').forEach((v) => { if (!/didn.t answer/.test(v.textContent) || v.parentElement.querySelector('.jp-again')) return; const b = document.createElement('button'); b.type = 'button'; b.className = 'jp-again'; b.textContent = 'Try again'; b.addEventListener('click', () => { const i = $('#caI'), h = $('#caO h2'), f = i && i.form; if (!f) return; if (h) i.value = h.textContent.trim(); f.requestSubmit(); }); v.parentElement.append(b); });
-    const p = kept('jpPrice'), i = $('#caO input[placeholder="Type the price"]') || $('main input[placeholder="Type the price"]'); if (fromHome && p && i && !i.value) { keep('jpPrice'); type(i, (+p).toLocaleString('en-US')); }
+    const p = kept('jpPrice'), i = $('#caO input[placeholder="Type the price"]') || $('main input[placeholder="Type the price"]'); if ((fromHome || fromMap) && p && i && !i.value) { keep('jpPrice'); type(i, (+p).toLocaleString('en-US')); }
   });
 }
 /* Compare Cities in the bottom bar goes nowhere on its own page */
@@ -279,4 +282,9 @@ if (path === '/sold-listing') part(() => $$('.search-sort span').forEach((s) => 
 part(() => $$('.md-house-listing :is(p,h2,div)').forEach((e) => { if (!e.children.length && /^Hot listings$/i.test(e.textContent.trim())) e.textContent = 'More homes for sale'; }));
 
 const tend = () => every.forEach((f) => { try { f(); } catch (e) { /* the page keeps Lofty's own version of this part */ } });
+/* three places on the homepage where a question comes up, each with its own words. The buttons open the form in ask.js */
+if (path === '/') part(() => [['.ask-c', 'See a home you like on the map? I can tell you more about it.', 'Ask me about a home'], ['.tb-w', 'Want to know what yours would sell for?', 'Ask me what it\u2019s worth'], ['.tl-w', 'Have your numbers and want to talk them through?', 'Ask me a question']].forEach(([w, t, b]) => { const e = $('#app ' + w); if (!e || $('.jp-line', e)) return; const p = document.createElement('p'), k = document.createElement('button'); p.className = 'jp-line'; p.append(t + ' '); k.type = 'button'; k.dataset.ask = ''; k.textContent = b; p.append(k); const s = w === '.ask-c' ? $('.ask-s', e) : w === '.tb-w' ? $('.tb-n', e) : null; if (s) s.before(p); else e.append(p); }));
+
 addEventListener('jp:tend', tend); tend();
+/* the Ask James button and its form */
+import(SITE + 'ask.js').catch(async () => { const r = await fetch('https://raw.githubusercontent.com/jamespge-hub/realestate/' + ((SITE.match(/realestate[@/]([\w-]+)/) || [])[1] || 'main') + '/site/ask.js'); if (r.ok) import(URL.createObjectURL(new Blob([await r.text()], { type: 'text/javascript' }))); });

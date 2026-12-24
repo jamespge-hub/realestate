@@ -195,7 +195,12 @@ async function look(h, ask) {
 function shut() { const b = document.createElement('button'); b.type = 'button'; b.className = 'x'; b.setAttribute('aria-label', 'Close'); b.textContent = '\u00d7'; b.addEventListener('click', () => { leave(); if (back && back.isConnected) back.focus({ preventScroll: true }); back = null; }); card.append(b); card.hidden = false; sec.classList.add('in'); }
 function show(h) {
   card.textContent = ''; const i = photo(h, 700), v = document.createElement('div'), p = (t, c) => { const e = document.createElement('p'); e.textContent = t; if (c) e.className = c; v.append(e); }, a = document.createElement('a'), n = document.createElement('button'), d = document.createElement('p'); i.className = 'p';
-  p(h.price, 'n'); if (h.facts) p(h.facts); p(h.addr); p(h.by, 'b'); a.href = h.url; a.textContent = h.land ? 'See this land' : 'See this home'; n.type = 'button'; n.className = 'next'; n.textContent = h.land ? 'Next one' : 'Next home'; n.addEventListener('click', next); d.className = 'd'; d.append(a, n); card.append(i, v, d); shut(); $('.x', card).focus({ preventScroll: true });
+  p(h.price, 'n'); if (h.facts) p(h.facts); p(h.addr); p(h.by, 'b'); a.href = h.url; a.textContent = h.land ? 'See this land' : 'See this home'; n.type = 'button'; n.className = 'next'; n.textContent = (h.land ? 'Next one' : 'Next home') + ' \u2192'; n.addEventListener('click', next); d.className = 'd'; d.append(a);
+  /* the address tool needs a house number, so land without one only gets the question link */
+  const at = h.addr.replace(/\u00a0/g, ' ').trim(), m = document.createElement('p'), t = document.createElement('a'); if (/^[1-9]\d*\s+\S/.test(at)) { const c = document.createElement('a'); c.className = 'chk'; c.href = '/check-an-address-central-oregon#a=' + encodeURIComponent(at); c.textContent = 'Check this address'; c.addEventListener('click', () => { try { sessionStorage.setItem('jpMap', '1'); const v = +h.price.replace(/\D/g, ''); if (v) sessionStorage.setItem('jpPrice', v); } catch (e) { /* private window */ } }); d.append(c); }
+  /* a text message on a phone; ask.js opens the short form everywhere else */
+  t.href = 'sms:+15412803400?body=' + encodeURIComponent('Hi James, I have a question about ' + at + ' (' + h.price + ').'); t.dataset.ask = at; t.textContent = (matchMedia('(hover:none) and (pointer:coarse)').matches ? 'Text' : 'Ask') + ' James about this ' + (h.land ? 'land' : 'home'); m.className = 'm'; m.append(t, n);
+  card.append(i, v, d, m); shut(); $('.x', card).focus({ preventScroll: true });
 }
 function close() { seq++; if (!card.hidden) card.hidden = true; sec.classList.remove('in'); if (F && F.gold) F.gold.pick[3] = 0; }
 const pickAt = (h) => { F.gold.pick = [h.e - E0, N1 - h.n, 0, 0]; light = h; };
