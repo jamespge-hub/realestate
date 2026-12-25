@@ -58,7 +58,7 @@ void main(){vec2 p=vec2(gl_FragCoord.x,uRes.y-gl_FragCoord.y)/uPx;float w=uRes.x
  float disc=(smoothstep(uGo*1.02,uGo*.62,R)+.42*exp(-max(R-uGo*.8,0.)/(uGo*.75)))*uSunI;disc=min(disc,1.);
  if(uCover>.02){float y=max(.055,(uHor-p.y)/w+.03);vec2 q=vec2((p.x/w-.5)/y*.55,.34/y)+uDrift;q.x+=.6*vn(q*.35);float n=fbm(q*1.15),th=mix(.72,.20,uCover);float a=smoothstep(th,th+.26,n);
   if(a>.002){vec2 l=normalize(uSun-p+1e-3);float n2=fbm(q*1.15+vec2(l.x,-l.y)*.20);float lit=clamp(.55+(n-n2)*2.6,0.,1.);vec3 hi=mix(uS[1],vec3(1.),.62*uDay)+uGlow*.38*uWarm+uGlow*exp(-r*4.)*.5*uSunI,lo=mix(uS[4],uS[2],.35)*mix(.55,.92,uDay);vec3 cc=mix(lo,hi,lit*mix(1.,.45,smoothstep(.7,1.,uCover)));float fade=smoothstep(-.02,.10,t);c=mix(c,cc,a*fade*mix(.9,.75,uDay));disc*=1.-a;}}
- {float hi=smoothstep(uHor-w*.03,uTop+40.,p.y)*uIn,l=dot(c,vec3(.25,.65,.1)),lb=dot(b0,vec3(.25,.65,.1)),lim=max(lb,mix(.62,.44,hi));if(l>lim)c=mix(c,b0*1.05,.68*hi*(l-lim)/max(l-lb,.001));c*=mix(1.,mix(.80,1.,smoothstep(20.,200.,p.y)),uIn);}
+ {float hi=smoothstep(uHor-w*.03,uTop+40.,p.y)*uIn,l=dot(c,vec3(.25,.65,.1)),lb=dot(b0,vec3(.25,.65,.1)),lim=max(lb,mix(.62,.44,hi));if(l>lim)c=mix(c,b0,.68*hi*(l-lim)/max(l-lb,.001));c*=mix(1.,mix(.80,1.,smoothstep(20.,200.,p.y)),uIn);}
  c=mix(c,mix(vec3(1.,.82,.55),vec3(1.,.99,.95),uDay),disc*.97);
  c=mix(c,mix(uS[0],uS[1],.5),uFog*(1.-smoothstep(0.,.32,t))*.80);
  c+=(hash(gl_FragCoord.xy+fract(uT)*61.)-.5)/170.;o=vec4(c,1.);}`;
@@ -73,7 +73,7 @@ void main(){vec2 p=vec2(gl_FragCoord.x,uRes.y-gl_FragCoord.y)/uPx;float w=uRes.x
   if(uCover>.05&&uDay>.05){vec2 g=vec2((q.x-.5)/(.30+q.y),1./(.30+q.y))*2.3+uDrift*1.5;float n=fbm(g),k=smoothstep(.40,.62,n)*(1.-smoothstep(.65,.95,uCover));c*=1.-.46*k*uDay*smoothstep(.05,.3,uCover);c*=1.-.30*smoothstep(.6,1.,uCover)*uDay;}
   if(uSnow>.01){float br=smoothstep(.02,.16,y)*.5+.12;c=mix(c,vec3(.66,.72,.80)*mix(.05,.80,uDay),br*uSnow*.80);}
   float r=length((p-uSun)/w*vec2(1.,1.25));vec3 v=pow(max(c,0.),vec3(1./2.2));
-  float far=1.-smoothstep(.0,.50,uv.y);v=mix(v,uAir,far*uHaze);v=mix(v,uAir,smoothstep(.34,.50,s.r)*smoothstep(.02,.12,s.r-s.b)*step(q.x,.20)*step(q.y,.36));
+  float far=1.-smoothstep(.0,.50,uv.y);v=mix(v,uAir,far*uHaze);v=mix(v,uAir,smoothstep(.34,.46,s.b)*smoothstep(.02,.12,s.r-s.b)*(1.-smoothstep(.17,.21,q.x))*(1.-smoothstep(.31,.355,q.y)));
   v+=uGlow*exp(-r*7.)*.30*uSunI*far;
   if(uMist+uFog>.01){float n=fbm(vec2(q.x*5.+uDrift.x*.5,q.y*13.-uT*.004));float band=exp(-pow((q.y-.36)/.13,2.));v=mix(v,uAir,clamp(uMist*band*smoothstep(.28,.75,n)*.85+uFog*mix(.95,.35,smoothstep(.1,.9,uv.y))*(.7+.5*n),0.,.96));}
   res=vec4(clamp(v,0.,1.),1.)*a;}
