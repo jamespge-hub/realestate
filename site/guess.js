@@ -195,6 +195,8 @@ const LOOK = `&{display:block;width:100%;margin:0;box-sizing:border-box;backgrou
 @media(min-width:900px){&.on>div{grid-template:auto 1fr/minmax(0,1.35fr) minmax(400px,1fr)}&.on figure{grid-area:1/1/3/2;aspect-ratio:auto;min-height:clamp(520px,44vw,680px)}& .hd{padding:64px var(--pad) 0 56px}& .q{align-self:end;padding:36px var(--pad) 56px 56px}& h2{font-size:clamp(56px,5vw,84px)!important}& .ask-m{font-size:clamp(36px,2.9vw,48px)!important}&:not(.on) :is(.hd,.q){padding-left:var(--pad)}&:not(.on) .one{width:260px}}
 `.replace(/&(?=[ :.>{])/g, '#app .jp-gband.jp-gband');
 const arrow = (d) => '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + d + '"/></svg>', btn = (c, way, x, d) => { const b = el('button', c); b.type = 'button'; b.dataset.guess = way; if (d) b.innerHTML = arrow(d); b.append(x); return b; };
+/* the address goes to the map first: it flies to the house, and the form comes after (myhome.js) */
+const home = () => { const b = el('button', 'one', 'Guess my home\u2019s price'); b.type = 'button'; b.addEventListener('click', () => { location.hash = '#my-house'; }); return b; };
 const line = (h) => { const n = h.a * (+h.id.slice(-1) % 2 ? 1.22 : .8), s = n < 1e6 ? 25000 : n < 3e6 ? 100000 : 250000; return Math.round(n / s) * s; };
 /* (known by its prices by town, so it also shows in Lofty's editor) */
 (function band(n) {
@@ -202,7 +204,7 @@ const line = (h) => { const n = h.a * (+h.id.slice(-1) % 2 ? 1.22 : .8), s = n <
   const s = el('style'), b = el('section', 'jp-gband'), i = el('div'); s.textContent = LOOK; b.setAttribute('aria-label', 'Guess the Price'); b.style.order = getComputedStyle(at).order; b.append(i); document.head.append(s); at.before(b);
   redo = () => {
     const m = mem(), done = m.day === today() && m.rows, hd = el('div', 'hd'), q = el('div', 'q'); i.textContent = ''; b.classList.toggle('on', !done && !!lead);
-    if (done) { const k = m.rows.filter((r) => hit(r.g, r.a)).length; hd.append(el('h2', '', 'Guess the Price')); q.append(el('p', 'num', k + ' out of ' + m.rows.length), el('p', 'fx', (m.run > 1 ? 'That\u2019s ' + m.run + ' days in a row. ' : '') + 'Now it\u2019s my turn. Give me your address and I\u2019ll guess what your home would list for.'), btn('one', 'stump', 'Guess my home\u2019s price'), btn('see', '', 'See my score and share it'), el('p', 'by', 'There are five new homes tomorrow morning.')); i.append(hd, q); return; }
+    if (done) { const k = m.rows.filter((r) => hit(r.g, r.a)).length; hd.append(el('h2', '', 'Guess the Price')); q.append(el('p', 'num', k + ' out of ' + m.rows.length), el('p', 'fx', (m.run > 1 ? 'That\u2019s ' + m.run + ' days in a row. ' : '') + 'Now it\u2019s my turn. Give me your address and I\u2019ll guess what your home would list for.'), home(), btn('see', '', 'See my score and share it'), el('p', 'by', 'There are five new homes tomorrow morning.')); i.append(hd, q); return; }
     hd.append(el('h2', '', 'Guess the Price'));
     if (!lead) { q.append(el('p', '', 'Five homes for sale in Central Oregon, new ones every morning. How close can you get to the asking price?'), btn('one', '', 'Play today\u2019s five')); i.append(hd, q); return; }
     hd.append(el('p', '', 'Here\u2019s the first of today\u2019s five.'));

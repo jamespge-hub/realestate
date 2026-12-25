@@ -59,7 +59,7 @@ dialog.jp-ask.mh-a{inset:max(110px,18vh) 0 auto 0;margin:0 auto;width:min(560px,
 `; document.head.append(css);
 
 /* ---------- asking for the address ---------- */
-let A, B, panel, pin, now = null, run = 0;
+let A, B, panel, pin, now = null, run = 0, was = -1;
 const shell = (c, t) => { const d = el('dialog', 'jp-ask mh-d ' + c), x = el('button', 'x', '\u00d7'), h = el('h2', '', t); x.type = 'button'; x.setAttribute('aria-label', 'Close'); x.addEventListener('click', () => d.close()); h.id = c + 'H'; h.tabIndex = -1; d.setAttribute('aria-labelledby', h.id); d.append(x, h); document.body.append(d); return d; };
 function askFor() {
   if (!A) {
@@ -91,7 +91,7 @@ function write(h, p, more) {
 }
 const button = (c, x, f) => { const b = el('button', c, x); b.type = 'button'; b.addEventListener('click', f); return b; };
 async function fly(o) {
-  const me = ++run; now = { ...o, name: o.line + (o.town ? ', ' + o.town : '') }; A.close();
+  const me = ++run; was = -1; now = { ...o, name: o.line + (o.town ? ', ' + o.town : '') }; A.close();
   const map = await until(() => { if (!self.JOH) return !$('.jo') && 'no'; if (JOH.flat()) return 'no'; JOH.map(); return JOH.ready() && 'yes'; }, 20000); if (me !== run) return;
   if (map !== 'yes') { still(); return; }
   now.h = JOH.place(o.y, o.x); if (!JOH.inside(now.h)) { still(); return; }
@@ -138,6 +138,6 @@ function want(alone) {
 }
 
 /* ---------- coming and going ---------- */
-function bye() { run++; now = null; const s = $('.jo'); if (s) s.classList.remove('mh'); if (panel) { panel.remove(); pin.remove(); panel = pin = null; } if (self.JOH && JOH.panel) JOH.off(); if (location.hash === '#my-house') history.replaceState(history.state, '', location.pathname + location.search); }
-const start = () => { if (location.hash === '#my-house' && !now) { askFor(); if (self.JOH && !JOH.flat()) JOH.map(); else until(() => self.JOH, 15000).then((j) => { if (j && !JOH.flat()) JOH.map(); }); } };
+function bye() { run++; now = null; const s = $('.jo'); if (s) s.classList.remove('mh'); if (panel) { panel.remove(); pin.remove(); panel = pin = null; } if (self.JOH && JOH.panel) JOH.off(); if (location.hash === '#my-house') history.replaceState(history.state, '', location.pathname + location.search); /* closed without flying: back to where they were on the page */ if (was >= 0) scrollTo({ top: was, behavior: 'instant' }); was = -1; }
+const start = () => { if (location.hash === '#my-house' && !now) { was = scrollY; askFor(); if (self.JOH && !JOH.flat()) JOH.map(); else until(() => self.JOH, 15000).then((j) => { if (j && !JOH.flat()) JOH.map(); }); } };
 addEventListener('hashchange', start); start();

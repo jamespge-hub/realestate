@@ -584,18 +584,23 @@ ask.addEventListener('click', (e) => { if (!html.classList.contains('jo-tall') |
 
 /* on a phone the picture gives its memory back once the visitor is well into the page, and is there again when they return */
 let away = 0;
-function park() { if (state !== 2 || near) return; const c = q('.jo-view'), n = c.cloneNode(false); state = 4; F.kill(); F = null; n.style.opacity = ''; c.replaceWith(n); }
+/* Google's map isn't thrown away: a new one would count as another map load. It is pointed at the empty sky, so the engine lets go of the streets and houses the usual way, and the picture shrinks. The next look brings them back with the same session */
+function doze() {
+  const me = F, t = F.tiles, L = t && t.lruCache, k = F.c3, p = F.opt.pixels, s = F.scale; soften(performance.now()); F.opt.pixels = 40000; F.scale = 1; F.resize(); F.opt.pixels = p; F.scale = s; fresh++; if (!L || !k) return;
+  const a = L.minBytesSize, b = L.maxBytesSize; L.minBytesSize = 4e7; L.maxBytesSize = 6e7; let n = 0; const w = setInterval(() => { if (F !== me || near || ++n > 14) { clearInterval(w); L.minBytesSize = a; L.maxBytesSize = b; return; } k.matrixWorld.makeRotationX(Math.PI).setPosition(0, 0, 2e5); k.matrixWorldInverse.copy(k.matrixWorld).invert(); t.update(); }, 100);
+}
+function park() { if (state !== 2 || near) return; if (G3) { doze(); return; } const c = q('.jo-view'), n = c.cloneNode(false); state = 4; F.kill(); F = null; n.style.opacity = ''; c.replaceWith(n); }
 /* a phone keeps the homepage at its own size, and goes back to it if it was blown up. (A tag of its own: jp.js looks after the site's) */
 const lens2 = touch ? document.createElement('meta') : null; if (lens2) lens2.name = 'Viewport';
 function hold(on) { if (!lens2 || !G3) return; html.classList.toggle('jo-hold', on); const c = 'width=device-width, initial-scale=1' + (on ? ', minimum-scale=1, maximum-scale=1' : ', maximum-scale=5'); if (lens2.content !== c) lens2.content = c; if (!lens2.isConnected) document.head.append(lens2); }
 new IntersectionObserver((l) => { if (over3) return; const n = l[l.length - 1]; near = n.isIntersecting; hold(true); clearTimeout(away); if (!near && n.boundingClientRect.bottom <= 90 && state === 2) { if (free) { free = null; close(); } u = HOMES; v = 0; dim = 1; lit = 1; there = 1; } if (near) { if (state === 4) restart(); wake(); } else if (small) away = setTimeout(park, 20000); }, { rootMargin: '-73px 0px 0px 0px' }).observe(sec);
-async function restart() { state = 1; try { if (!window.CentralOregonFlight) throw 0; first = 0; group = null; around = ''; put = null; tags = []; kept.forEach((l) => l.forEach((h) => { h.i = undefined; if (h.b) { h.b.remove(); h.b = null; } })); taken.clear(); await begin(); } catch (e) { flat(); } }
+async function restart() { state = 1; try { if (!G3 && !window.CentralOregonFlight) throw 0; first = 0; group = null; around = ''; put = null; tags = []; kept.forEach((l) => l.forEach((h) => { h.i = undefined; if (h.b) { h.b.remove(); h.b = null; } })); taken.clear(); await begin(); } catch (e) { flat(); } }
 /* phones may drop the picture while another app is open; it is drawn again when the visitor comes back */
 document.addEventListener('visibilitychange', () => { if (!document.hidden && state === 2) { fresh++; wake(); } if (!document.hidden && state === 5) { const c = q('.jo-view'), n = c.cloneNode(false); n.style.opacity = ''; c.replaceWith(n); F = null; restart(); } });
 /* ---------- a visitor's own house (myhome.js, at /#my-house) ---------- */
 /* The map somebody already has open does the flying, so a house costs nothing extra at Google. down: close over the roof. round: back out and around, until the homes for sale nearby are in the picture; from there on the hand has the map again. y is where the house sits on the screen, 0 to 1 */
 JOH = self.JOH = {
-  ready: () => !!live() && (!G3 || F.seen), flat: () => state === 3, map: () => { if (scrollY + 1 < from0() + room.clientHeight * .5 || !live()) scrollTo({ top: from0() + room.clientHeight * .62, behavior: 'instant' }); },
+  ready: () => near && !!live() && (!G3 || F.seen), flat: () => state === 3, map: () => { const y = scrollY - from0(), H = room.clientHeight; if (y + 1 < H * .5 || y > sec.offsetHeight - H + 8) scrollTo({ top: from0() + room.clientHeight * .62, behavior: 'instant' }); },
   place: (la, lo) => { const p = utm(la, lo); return place({ e: p[0], n: p[1] }); }, inside: (h) => inside3(h), homes: () => everyHome().then(() => ALL), look, busy: () => !!F.busy, going: () => !!(free && free.house && (free.t < 1 || free.wait)),
   daylight: () => { if (!bright(todTo)) hour(MORNING); }, where: (h) => F && F.where(h.e * 1000, h.n * 1000, h.g * 1000, UP), size: () => [F.cw, F.ch], roof,
   down(h, y, then) { close(); town = -1; press(); tags.forEach((t) => { t.on = false; t.b.style.display = 'none'; }); tags = []; group = 'house'; const a = last.slice(), o = F.off || [0, 0]; a[3] += o[0]; a[4] += o[1]; hand.still = 1; const D = Math.hypot(h.e - a[0], h.n - a[1]), end = small ? [.27, .24] : [.36, .25]; free = { house: h, a, t: 0, d: clamp(2.8 + Math.log2(1 + D) * .62, 3, 6), way: (s) => toward(a, h, s, end, y), then, wait: true }; busy = performance.now(); wake(); },
