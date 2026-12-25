@@ -1493,3 +1493,6 @@ html.jo-tall #app .jo{height:230vh;height:230lvh}@media(max-width:767px){html.jo
 @media(hover:hover) and (prefers-reduced-motion:no-preference){#app#app:has(.jo) .md-house .house-preview img{transform-origin:0 0;transition:scale .9s cubic-bezier(.2,.8,.2,1)}#app#app:has(.jo) .md-house article:hover .house-preview img{scale:1.035}}
 /* the game says its name out loud */
 #app#app#app .jp-gband h2{font-size:clamp(58px,8.6vw,156px)!important;line-height:.92!important;letter-spacing:-.04em!important;margin-bottom:clamp(14px,1.4vw,24px)!important}
+
+/* the Old Mill photo fades out before the bottom edge of the section, so no line of it can show there */
+#app#app:has(.jo) .md-testimonial.layout11::before{-webkit-mask-image:linear-gradient(#000 48%,transparent 78%);mask-image:linear-gradient(#000 48%,transparent 78%)}
