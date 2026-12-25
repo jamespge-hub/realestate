@@ -4,12 +4,12 @@ Only the listing's number, its town and a wide price band are saved, never an ad
 The page looks each home up in the site's own feed, so what visitors see is always the listing as it stands now.
 Homes are picked by town and price range only, at random. If the feed fails, the old file stays; it already holds the next days.
 """
-import datetime as dt, json, pathlib, random, re, time, urllib.parse
-from update_lights import API, HOME, page
+import datetime as dt, json, pathlib, random, re, tempfile, urllib.parse, urllib.request
+import update_lights
+from update_lights import API, HOME
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / "data" / "guess.json"
-SMALL = ["Redmond", "Prineville", "Madras", "La Pine"]
 SLOTS = [(["Redmond"], 300e3, 650e3), (["Bend"], 400e3, 950e3), (["La Pine", "Prineville", "Madras"], 200e3, 600e3),
          (["Sisters", "Sunriver", "Bend"], 650e3, 1.8e6), (["Bend", "Sisters", "Sunriver", "Redmond", "Prineville"], 2.4e6, 2e7)]
 
@@ -35,14 +35,10 @@ def band(price):
 
 
 def main():
-    rows = {}
-    for n in range(1, 40):
-        j = page(n)
-        for x in j.get("listings") or []:
-            rows[str(x["id"])] = x
-        if not j.get("listings") or n >= (j.get("totalPage") or 0):
-            break
-        time.sleep(0.4)
+    got = pathlib.Path(tempfile.gettempdir(), "jp-homes.json")
+    if not got.exists():
+        update_lights.main()
+    rows = {str(x["id"]): x for x in json.loads(got.read_text())}
     homes = {i: x for i, x in rows.items() if fair(x)}
     if len(homes) < 500:
         raise ValueError(f"only {len(homes)} homes to pick from")
@@ -72,14 +68,17 @@ def main():
     print("guess:", len(homes), "homes to pick from,", {d: [h["city"] for h in v] for d, v in days.items()})
     # does the site's search find one home by town and price, the way the page will ask for it?
     h = days[today.isoformat()][0]
-    import urllib.request
     q = {"siteId": 190557, "listingSource": "all listings", "uiConfig": "{}", "timezone": "GMT-0800", "excludeMlsOrg": "true", "page": 1, "pageSize": 100,
          "condition": json.dumps({"location": {"city": [h["city"] + ", OR"]}, "listingstatus": ["Active"], "price": f'{h["band"][0]},{h["band"][1]}'})}
     r = json.loads(urllib.request.urlopen(urllib.request.Request(API + urllib.parse.urlencode(q, quote_via=urllib.parse.quote),
         headers={"User-Agent": "jamespagerealtor-market-feed/1.0", "Accept": "application/json"}), timeout=60).read().decode("utf-8-sig"))
     l = r.get("listings") or []
-    print("lookup:", len(l), "homes in the band, found:", any(str(x["id"]) == h["id"] for x in l), "| fields:", sorted(l[0])[:0] if not l else [k for k in ("previewPicture", "listingProvided", "detailUrl", "builtYear", "lotSize", "address") if l[0].get(k)])
+    print("::notice::lookup:", len(l), "homes in the band, found:", any(str(x["id"]) == h["id"] for x in l), "| fields:", sorted(l[0])[:0] if not l else [k for k in ("previewPicture", "listingProvided", "detailUrl", "builtYear", "lotSize", "address") if l[0].get(k)])
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except Exception as e:
+        print(f"::error::price game: {type(e).__name__}: {e}")
+        raise

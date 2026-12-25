@@ -297,3 +297,5 @@ if (self === top && (listing || path.startsWith('/check-an-address'))) part(() =
 addEventListener('jp:tend', tend); tend();
 /* the Ask James button and its form */
 import(SITE + 'ask.js').catch(async () => { const r = await fetch('https://raw.githubusercontent.com/jamespge-hub/realestate/' + ((SITE.match(/realestate[@/]([\w-]+)/) || [])[1] || 'main') + '/site/ask.js'); if (r.ok) import(URL.createObjectURL(new Blob([await r.text()], { type: 'text/javascript' }))); });
+/* the price game at #guess and its band on the homepage */
+import(SITE + 'guess.js').catch(async () => { const r = await fetch('https://raw.githubusercontent.com/jamespge-hub/realestate/' + ((SITE.match(/realestate[@/]([\w-]+)/) || [])[1] || 'main') + '/site/guess.js'); if (r.ok) import(URL.createObjectURL(new Blob([await r.text()], { type: 'text/javascript' }))); });

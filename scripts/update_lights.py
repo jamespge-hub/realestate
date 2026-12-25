@@ -3,7 +3,7 @@
 The homepage lights one lamp per home from this file. Only counts are saved, never a listing.
 If the feed does not answer or the result looks wrong, yesterday's file stays.
 """
-import collections, datetime as dt, json, math, pathlib, re, time, urllib.parse, urllib.request
+import collections, datetime as dt, json, math, pathlib, re, tempfile, time, urllib.parse, urllib.request
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / "data" / "lights.json"
@@ -56,6 +56,7 @@ def main():
         time.sleep(0.4)
     if len(rows) < total * 0.97:
         raise ValueError(f"only {len(rows)} of {total} listings came back")
+    pathlib.Path(tempfile.gettempdir(), "jp-homes.json").write_text(json.dumps(list(rows.values())))  # update_guess.py picks from the same list, so the site is asked once
     cells, towns = collections.Counter(), collections.Counter()
     for x in rows.values():
         if x.get("listingStatus") != "Active" or not HOME.search(x.get("propertyType") or "") or "land" in (x.get("propertyType") or "").lower():
