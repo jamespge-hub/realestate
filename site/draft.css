@@ -1,2 +1,1 @@
-/* draft: the Old Mill photo fades out before the bottom edge of the section, so no line of it can show there */
-#app#app:has(.jo) .md-testimonial.layout11::before{-webkit-mask-image:linear-gradient(#000 48%,transparent 78%);mask-image:linear-gradient(#000 48%,transparent 78%)}
+/* no draft */
