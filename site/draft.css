@@ -4,7 +4,8 @@
 #app#app#app:has(.jo) .md-house :has(>*>article){display:grid!important;grid-template-columns:1fr 1fr!important;gap:clamp(40px,4vw,72px) clamp(20px,2.2vw,40px)!important;width:100%!important;margin:0!important;padding:0!important}
 #app#app#app:has(.jo) .md-house :has(>*>article)>*{width:auto!important;max-width:none!important;min-width:0!important;margin:0!important;padding:0!important;float:none!important}
 #app#app#app:has(.jo) .md-house article{width:100%!important;max-width:none!important;margin:0!important}
-#app#app#app:has(.jo) .md-house .house-preview{position:relative!important;width:100%!important;height:auto!important;padding:0!important;aspect-ratio:3/2;overflow:hidden}
+#app#app#app:has(.jo) .md-house .house-preview{position:relative!important;width:100%!important;height:auto!important;padding:0!important;aspect-ratio:4/3;overflow:hidden}
+#app#app#app:has(.jo) .md-house .house-preview img{object-position:0 0!important}
 #app#app#app:has(.jo) .md-house .house-price,#app#app#app:has(.jo) .md-house .house-price *{font-size:var(--h2)!important;line-height:1!important}
 }
 /* reviews: Bend's Old Mill at dusk behind the words, sinking into the black below */
@@ -13,7 +14,7 @@
 #app#app:has(.jo) .md-testimonial.layout11::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(rgba(14,14,14,.86),rgba(14,14,14,.6) 34%,rgba(14,14,14,.72) 70%,#0e0e0e)}
 #app#app:has(.jo) .md-testimonial.layout11 .reviews-container{position:relative;background:none!important}
 /* James: the portrait runs to the edges and his name is the size it should be */
-#app#app#app:has(.jo) .md-cta-tc-sc :is(.title,.title *){font-size:clamp(60px,7.4vw,132px)!important;line-height:.9!important;letter-spacing:-.035em!important}
+#app#app#app:has(.jo) .md-cta-tc-sc :is(.title,.title *){font-size:clamp(60px,7.4vw,132px)!important;line-height:1.04!important;letter-spacing:-.035em!important;overflow:visible!important;height:auto!important}
 #app#app#app:has(.jo) .md-cta-tc-sc .title{margin:0 0 clamp(20px,2vw,34px)!important}
 @media(min-width:1000px){
 #app#app#app:has(.jo) .md-cta-tc-sc{padding:0!important}
@@ -33,3 +34,5 @@
 @keyframes jp-grow{from{transform:scaleX(0)}}
 }}
 @media(hover:hover) and (prefers-reduced-motion:no-preference){#app#app:has(.jo) .md-house .house-preview img{transform-origin:0 0;transition:scale .9s cubic-bezier(.2,.8,.2,1)}#app#app:has(.jo) .md-house article:hover .house-preview img{scale:1.035}}
+/* the game says its name out loud */
+#app#app#app .jp-gband h2{font-size:clamp(58px,8.6vw,156px)!important;line-height:.92!important;letter-spacing:-.04em!important}
