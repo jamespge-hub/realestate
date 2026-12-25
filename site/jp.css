@@ -1466,9 +1466,9 @@ html.jo-tall #app .jo{height:230vh;height:230lvh}@media(max-width:767px){html.jo
 #app#app#app:has(.jo) .md-house .house-price,#app#app#app:has(.jo) .md-house .house-price *{font-size:var(--h2)!important;line-height:1!important}
 }
 /* reviews: Bend's Old Mill at dusk behind the words, sinking into the black below */
-#app#app:has(.jo) .md-testimonial.layout11{position:relative!important;overflow:clip!important;isolation:isolate}
+#app#app:has(.jo) .md-testimonial.layout11{position:relative!important;overflow:clip!important;isolation:isolate;box-shadow:0 2px 0 #0e0e0e!important}
 #app#app:has(.jo) .md-testimonial.layout11::before{content:"";position:absolute;inset:-14% 0;z-index:-1;background:url(img/old-mill.webp) 50% 42%/cover no-repeat}
-#app#app:has(.jo) .md-testimonial.layout11::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(rgba(14,14,14,.86),rgba(14,14,14,.6) 34%,rgba(14,14,14,.72) 70%,#0e0e0e)}
+#app#app:has(.jo) .md-testimonial.layout11::after{content:"";position:absolute;inset:-2px;z-index:-1;pointer-events:none;background:linear-gradient(rgba(14,14,14,.86),rgba(14,14,14,.6) 34%,rgba(14,14,14,.72) 70%,#0e0e0e)}
 #app#app:has(.jo) .md-testimonial.layout11 .reviews-container{position:relative;background:none!important}
 /* James: the portrait runs to the edges and his name is the size it should be */
 #app#app#app:has(.jo) .md-cta-tc-sc :is(.title,.title *){font-size:clamp(60px,7.4vw,132px)!important;line-height:1.04!important;letter-spacing:-.035em!important;overflow:visible!important;height:auto!important}
