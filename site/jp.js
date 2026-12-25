@@ -82,6 +82,7 @@ function ending() {
   const shown = (e) => e && e.getBoundingClientRect().height > 30;
   let e = $$('main .jp-dark').filter((x) => !x.closest('.jp-hero') && !x.matches('.jp-hero') && x.querySelector('a[href^="tel"]') && !x.querySelector('blockquote,table,details')).pop(), after = false;
   if (e) { let m = e.closest('.md-custom-code') || e; for (let n = m.nextElementSibling; n && n !== foot; n = n.nextElementSibling) if (shown(n)) after = true; for (let n = e.parentElement; n && n !== m; n = n.parentElement) for (let s = n.nextElementSibling; s; s = s.nextElementSibling) if (shown(s)) after = true; for (let s = e.nextElementSibling; s; s = s.nextElementSibling) if (shown(s)) after = true; }
+  if (e && $('.jo,.jh')) after = false; /* the homepage's order is set in the styles, so what follows in the code isn't what follows on screen */
   const all = $$('main>*').filter((x) => x !== foot && shown(x)), last = all[all.length - 1];
   let own = '';
   if ((!e || after) && last && last.matches('.md-cta.layout15')) {
@@ -212,7 +213,9 @@ async function start() {
   { const t = /^\/agents\/James-Page\b/i.test(path) ? 'James Page | Real Estate Advisor, Engel & V\u00f6lkers Bend' : { '/mortgage-calculator': 'Mortgage Calculator | James Page', '/mortgage-lender': 'Questions About a Loan | James Page', '/snapshot': 'Market Snapshot | James Page', '/agents': 'James Page | Real Estate Advisor, Engel & V\u00f6lkers Bend', '/sitemap': 'Sitemap | James Page', '/property-listings/sitemap': 'All Homes for Sale | James Page', '/3610-badger-ave': '3610 SW Badger Ave, Redmond | James Page' }[path]; if (t) document.title = t; }
   root.classList.add('jp-ok'); dispatchEvent(new Event('resize'));
   /* My Listings on the homepage: Lofty points the row's link back at the same homes and has no setting for its address, so it is sent to the whole search. The words change with it, so the two always agree */
-  const wide = () => { for (const a of home ? $$('main a[href*="/listing?searchId="]') : []) { const t = document.createTreeWalker(a, 4); while (t.nextNode()) if (t.currentNode.data.trim()) { t.currentNode.data = 'See all homes for sale'; break; } a.href = '/listing'; a.dataset.all = 1; } };
+  /* active homes and no land, like the homepage's count (which also has the few multi-family homes in it) */
+  const ALL = '/listing?listingSource=all%20listings&condition=' + encodeURIComponent(JSON.stringify({ location: { county: ['Deschutes, OR', 'Crook, OR', 'Jefferson, OR'] }, listingstatus: ['Active'], propertytype: ['Single Family Home', 'Condo', 'Townhouse', 'Mobile Home', 'Manufactured Home'] })) + '&page=1';
+  const wide = () => { for (const a of home ? $$('main a[href*="/listing?searchId="]') : []) { const t = document.createTreeWalker(a, 4); while (t.nextNode()) if (t.currentNode.data.trim()) { t.currentNode.data = 'See all homes for sale'; break; } a.href = ALL; a.dataset.all = 1; } };
   document.addEventListener('click', (e) => { const a = e.target.closest && e.target.closest('a[data-all]'); if (a) { a.href = '/listing'; e.stopImmediatePropagation(); } }, true);
   const tend = () => { wide(); if (inner || home) ending(); if (now.host && !now.host.isConnected) { const h = first(); if (h) watch(h); } curl(); scan(); give(); dispatchEvent(new Event('jp:tend')); };
   tend(); fit();

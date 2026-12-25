@@ -77,6 +77,9 @@ if (path === '/listing') {
   if (s && phone() && nav && nav.type === 'back_forward' && s.y > 200) back(s);
   /* the count under this sentence has land and homes with an offer in it */
   part(() => { const w = document.createTreeWalker($('main') || document.body, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) if (n.nodeValue.includes('You can search every active listing in Central Oregon right here.')) n.nodeValue = n.nodeValue.replace('You can search every active listing in Central Oregon right here.', 'Homes and land across Central Oregon, including places that already have an offer.'); });
+  /* and how many of them are the homes the homepage counts, from the same daily file, so the two numbers explain each other. Left out when the file is old */
+  let homes = 0; fetch('https://raw.githubusercontent.com/jamespge-hub/realestate/main/data/lights.json').then((r) => r.json()).then((d) => { if (d.homes > 500 && Date.now() - new Date(d.checked + 'T12:00:00') < 3 * 864e5) { homes = d.homes; tend(); } }).catch(() => 0);
+  part(() => { const old = 'including places that already have an offer.'; if (!homes) return; const w = document.createTreeWalker($('main') || document.body, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) if (n.nodeValue.includes(old) && !n.nodeValue.includes('active homes for sale')) n.nodeValue = n.nodeValue.replace(old, old + ' ' + homes.toLocaleString('en-US') + ' of them are active homes for sale.'); });
 }
 
 /* ---------- the tools ---------- */
