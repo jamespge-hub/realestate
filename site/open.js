@@ -78,6 +78,8 @@ let now24 = true, tod = H0, todTo = tod, day = 1, dayWas = null;
 const clock = (h) => { const m = Math.round(h * 60), H = Math.floor(m / 60) % 24; return (H % 12 || 12) + ':' + String(m % 60).padStart(2, '0') + (H < 12 ? ' AM' : ' PM'); };
 const sky = q('.jo-sky'), dial = q('.jo-sky input'), sunny = (h) => sunH(h)[1] > -2.5;
 function drawDial() { const a = clock(todTo), live = now24; q('.jo-sky b').textContent = live ? 'Bend right now, ' + a : a; q('.jo-now').hidden = live; dial.value = Math.round(todTo * 60); dial.setAttribute('aria-valuetext', a + (sunny(todTo) ? '' : ', night')); sky.style.setProperty('--at', (todTo - FROM) / (TILL - FROM)); const h = q('.jo-hour'); h.classList.toggle('night', !sunny(todTo)); h.setAttribute('aria-label', 'Time of day on the map, ' + a); }
+/* the first screen has a slider of its own (sky.js): the map opens at the hour it was left on */
+addEventListener('jp-hour', (e) => { if (e.detail < 0) q('.jo-now').click(); else hour(e.detail, true); });
 function hour(h, quick) { now24 = false; todTo = clamp(h, FROM, TILL); if (quick || calm) tod = todTo; drawDial(); busy = performance.now(); wake(); }
 if (sky) {
   dial.min = Math.ceil(FROM * 60); dial.max = Math.floor(TILL * 60); dial.step = 5; dial.addEventListener('input', () => hour(dial.value / 60));

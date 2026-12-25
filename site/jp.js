@@ -205,7 +205,7 @@ async function start() {
   menu(); mark(); zoom(); forms(); pages(); new MutationObserver(zoom).observe(document.head, { childList: true, subtree: true, attributes: true, attributeFilter: ['content'] });
   /* a block can reach the page after this file has started (seen in Lofty's editor on December 25, 2026), so keep looking for a while. Each file is loaded once */
   let home = $('.jh,.jo'); const inner = path !== '/' && !home, had = {}, once = (s, f) => { if (!had[f] && $(s)) { had[f] = 1; near(f); } };
-  const seek = () => { home = home || $('.jh,.jo'); once('.jh,.jo', 'home.js'); once('.jo', 'open.js'); once('.jb', 'buy.js'); }; seek();
+  const seek = () => { home = home || $('.jh,.jo'); once('.jh,.jo', 'home.js'); once('.jo', 'open.js'); once('.jo', 'sky.js'); once('.jb', 'buy.js'); }; seek();
   if (!had['open.js']) { const o = new MutationObserver(() => { seek(); if (had['open.js']) o.disconnect(); }); o.observe(document.documentElement, { childList: true, subtree: true }); setTimeout(() => o.disconnect(), 30000); }
   if (inner && !$('main>.md-hero')) scene(first(), ...choose());
   scan();
