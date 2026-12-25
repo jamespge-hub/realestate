@@ -169,7 +169,8 @@ addEventListener('click', (e) => { const a = e.target.closest && e.target.closes
 addEventListener('popstate', () => setTimeout(look));
 
 /* the homepage: a band above the prices by town */
-if (location.pathname === '/' || self.JPGBAND) (function band(n) {
+/* (known by its prices by town, so it also shows in Lofty's editor) */
+(function band(n) {
   const w = $('#app .tb-w'); let at = w && w.closest('.md-custom-code'); if (!w) { if (n < 40) setTimeout(band, 500, n + 1); return; } at = at || w; if ($('.jp-gband')) return;
   const s = el('style'), b = el('section', 'jp-gband'), i = el('div'), t = el('div'), g = el('button', '', 'Play today\u2019s five'); s.textContent = '#app .jp-gband.jp-gband{display:block;width:100%;margin:0;padding:clamp(52px,7vw,104px) var(--pad);box-sizing:border-box;background:var(--red);color:#fff}.jp-gband>div{display:flex;flex-wrap:wrap;gap:28px 72px;align-items:end;justify-content:space-between}#app .jp-gband h2{margin:0!important;color:#fff!important;font:400 clamp(56px,9vw,136px)/.9 var(--serif)!important;letter-spacing:-.02em!important}#app .jp-gband p{max-width:34em;margin:20px 0 0!important;color:#fff!important;font:400 18px/1.5 var(--sans)!important}#app .jp-gband button{min-height:58px;padding:0 34px;border:0;border-radius:0;background:#fff;color:#0e0e0e;font:600 17px/1 var(--sans);cursor:pointer}@media(hover:hover){#app .jp-gband button:hover{background:#0e0e0e;color:#fff}}@media(max-width:767px){#app .jp-gband button{width:100%}}';
   t.append(el('h2', '', 'Guess the Price'), el('p', '', 'Five homes for sale in Central Oregon, new ones every morning. How close can you get to the asking price?')); g.type = 'button'; g.dataset.guess = ''; i.append(t, g); b.append(i); b.style.order = getComputedStyle(at).order; document.head.append(s); at.before(b);
