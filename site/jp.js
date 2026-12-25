@@ -187,8 +187,9 @@ function forms() {
     else if (said && $('#jpt') && /breakdown/i.test(b.textContent) && !said.includes('My comparison:')) { put(q, ''); b.dispatchEvent(new MouseEvent('mousedown', { bubbles: true })); put(q, q.value ? said + ' | ' + q.value : said); }
   }, true);
 }
-/* always from this file's own commit, because the homepage block can name a newer one for the rest */
-const pages = () => { const u = (import.meta.url.startsWith('blob:') ? BASE : new URL('.', import.meta.url).href) + 'pages.js'; import(u).catch(async () => { const r = await fetch(spare(u)); if (r.ok) import(URL.createObjectURL(new Blob([await r.text()], { type: 'text/javascript' }))); }); };
+/* the scripts come from beside this file, whatever commit the homepage block names. home.js imports jp.js, so from another commit it would wait forever on the guard at the top (that happened on December 24, 2026). The block, which holds the map key, then only has to change when its own HTML or CSS does */
+const near = (f) => { const u = (import.meta.url.startsWith('blob:') ? BASE : new URL('.', import.meta.url).href) + f; import(u).catch(async () => { const r = await fetch(spare(u)); if (r.ok) import(URL.createObjectURL(new Blob([(await r.text()).replace("'./jp.js'", JSON.stringify(import.meta.url))], { type: 'text/javascript' }))); }); };
+const pages = () => near('pages.js');
 /* Lofty's own plain pages get the same top as every other page. Added once Lofty has started, like the ending */
 const PLAIN = { '/mortgage-calculator': ['Mortgage calculator', 'A quick estimate of the monthly payment. Your lender will give you the real one.'], '/mortgage-lender': ['Questions about a loan?', 'I\u2019m not a lender, but I work with local ones and can introduce you. Tell me what you\u2019re trying to buy and I\u2019ll call you back.'], '/snapshot': ['Market snapshot', 'Type a town, county or neighborhood to see what\u2019s for sale and what sold in the last 30 days.'], '/site/privacy-terms': ['Terms and privacy', 'The terms for using this website, how your information is handled, and what the cookies do.'], '/site/dsar': ['Your personal data', 'What this website stores about you, and how to see it, correct it or delete it.'], '/accessibility': ['Accessibility', 'If anything on this website is hard for you to use, call or text 541.280.3400 and I\u2019ll help you directly.'] };
 function plain() {
@@ -200,7 +201,7 @@ function plain() {
 async function start() {
   menu(); mark(); zoom(); forms(); pages(); new MutationObserver(zoom).observe(document.head, { childList: true, subtree: true, attributes: true, attributeFilter: ['content'] });
   const home = $('.jh,.jo'), inner = path !== '/' && !home;
-  if (home) bring('home.js'); if ($('.jo')) bring('open.js'); if ($('.jb')) bring('buy.js');
+  if (home) near('home.js'); if ($('.jo')) near('open.js'); if ($('.jb')) near('buy.js');
   if (inner && !$('main>.md-hero')) scene(first(), ...choose());
   scan();
   await ready(); if (inner) plain();
