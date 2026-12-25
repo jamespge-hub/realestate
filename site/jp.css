@@ -1381,3 +1381,5 @@ dialog.jp-ask h2:focus-visible{outline:0!important}
 @media(hover:hover){#app .jp-tomap a:hover{text-decoration:underline!important;text-decoration-color:var(--red)!important;text-decoration-thickness:2px!important;text-underline-offset:6px}}
 #app .jp-tomap a:focus-visible{outline:2px solid currentColor!important;outline-offset:-4px}
 #app .jp-tomap.in{padding:0;background:none}#app .jp-tomap.in a{color:#111!important}
+/* what the homepage block shows until its script has run: the old menu ("Where would you like to go next?", taken out on December 24, 2026) and the time of day button. Hidden here, because this file is there before the page is drawn and the script isn't */
+#app .jo .jo-stop,#app .jo:not(.on) .jo-hour{display:none!important}
