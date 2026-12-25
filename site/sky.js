@@ -1,5 +1,7 @@
 /* jamespagerealtor.com, the first screen alive: the photo of Mt. Bachelor under the sky Bend has right now. The hour is real, the clouds, snow, rain, fog and wind come from the Bend Airport weather station (National Weather Service), and a visitor can slide through the day. The picture in the page stays what loads first; this fades in over it once the page has finished, only on devices with a graphics chip. Loaded by jp.js. Plain WebGL2, no libraries. */
-const $ = (s, r) => (r || document).querySelector(s), room = $('.jo-room'), sec = $('.jo'), dusk = $('.jo-dusk'), pic = $('.jo-pic'), T = self.JP_SKY || {};
+const $ = (s, r) => (r || document).querySelector(s), T = self.JP_SKY || {}; let room, sec, dusk, pic;
+/* looked up when it starts, not when the file arrives: Lofty can rebuild the page in between */
+const find = () => { room = $('.jo-room'); sec = $('.jo'); dusk = $('.jo-dusk'); pic = $('.jo-pic'); return !!(room && sec && dusk && pic); };
 /* inside Lofty's editor it always runs, so it can be checked there */
 if (self !== top && /\/\/evrealestatecrm\.com/.test((location.ancestorOrigins && location.ancestorOrigins[0]) || document.referrer)) T.any = 1;
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, small = matchMedia('(max-width:820px)').matches, net = navigator.connection || {}, thin = net.saveData || /2g|3g/.test(net.effectiveType || '') || (navigator.deviceMemory && navigator.deviceMemory < 3);
@@ -116,7 +118,7 @@ const CSS = `.jo-dusk>.jo-air,.jo-dusk>.jo-front{position:absolute;left:0;top:0;
 @media(max-width:767px){.jo-text:has(.jo-day){flex-wrap:wrap;align-content:flex-end;gap:10px}.jo-day{order:-1;width:100%;margin:0}#app#app .jo-day p{font-size:16px!important}}
 @media(max-width:767px) and (max-height:600px),(max-height:520px){.jo-day{display:none}}`;
 
-let sky, land, day, box, G = {}, tod = H0, goal = H0, live = true, k0 = 0, born = 0, raf = 0, last = 0, seen = true, mx = 0, my = 0, ox = 0, oy = 0, touched = 0, dead = false, q = 1, avg = 12, clock = 0, drift = [3.1, 1.7], bad = 0, frames = 0;
+let sky, land, day, box, G = {}, tod = H0, goal = H0, live = true, k0 = 0, born = 0, raf = 0, last = 0, seen = true, mx = 0, my = 0, ox = 0, oy = 0, touched = 0, dead = false, q = 1, avg = 12, clock = 0, drift = [3.1, 1.7], bad = 0, frames = 0, show = null, tries = 0, eyes = [];
 const words = (h) => { let m = Math.round(h * 60) % 1440, a = Math.floor(m / 60); m %= 60; return (a % 12 || 12) + ':' + String(m).padStart(2, '0') + (a < 12 ? ' AM' : ' PM'); };
 function measure() {
   const w = dusk.clientWidth, h = dusk.clientHeight, tag = $('.jo-word span', dusk), tr = room.getBoundingClientRect(); if (!w || !h) return; const P = [pic.offsetLeft, pic.offsetTop, pic.offsetWidth, pic.offsetHeight], tall = P[3] / P[2] > .55, u = P[2] / (tall ? 2300 : 3840), fy = tall ? .0208696 : .0125, sy = P[1] + fy * P[2];
@@ -140,10 +142,10 @@ function paint() {
   if (self.JP_SKY_SEE) self.JP_SKY_SEE({ z, q, avg, G, k0, tod });
 }
 function tell() {
-  if (!day) return; const h = goal, b = $('b', day), s = $('span', day), i = $('input', day), n = sun(h).up < -.83; b.textContent = words(h) + (live ? ' in Bend' : ''); s.textContent = live ? WX.say : ''; $('button', day).hidden = live; i.value = Math.round(h * 60); i.setAttribute('aria-valuetext', words(h) + (n ? ', night' : ''));
+  if (!day) return; const h = show ? tod : goal, b = $('b', day), s = $('span', day), i = $('input', day), n = sun(h).up < -.83; b.textContent = words(h) + (live ? ' in Bend' : ''); s.textContent = live && !show ? WX.say : ''; $('button', day).hidden = live; i.value = Math.round(h * 60); i.setAttribute('aria-valuetext', words(h) + (n ? ', night' : ''));
   day.style.setProperty('--ball', n ? '#dfe7f5' : '#fff'); day.style.setProperty('--halo', n ? '0 0 0 6px rgba(160,185,235,.24)' : '0 0 0 6px rgba(255,214,150,.30)');
 }
-function go(h, mine) { goal = h; live = !mine; touched = performance.now(); tell(); clearTimeout(go.t); go.t = setTimeout(() => dispatchEvent(new CustomEvent('jp-hour', { detail: mine ? goal : -1 })), 220); wake(); }
+function go(h, mine) { show = null; goal = h; live = !mine; touched = performance.now(); tell(); clearTimeout(go.t); go.t = setTimeout(() => dispatchEvent(new CustomEvent('jp-hour', { detail: mine ? goal : -1 })), 220); wake(); }
 function controls() {
   day = document.createElement('div'); day.className = 'jo-day'; day.innerHTML = '<p><b></b><span></span><button type="button" hidden>Back to now</button></p><input type="range" min="0" max="1435" step="5" aria-label="Time of day. Slide to watch the light change over Mt. Bachelor">';
   const p = (h) => (h / 23.92 * 100).toFixed(1) + '%'; day.style.setProperty('--track', `linear-gradient(90deg,#5f7096 0,#5f7096 ${p(RISE - .9)},#ffb488 ${p(RISE)},#fff ${p(RISE + 1.4)},#fff ${p(SET - 1.4)},#ff9f74 ${p(SET)},#5f7096 ${p(SET + .9)},#5f7096 100%)`);
@@ -156,20 +158,23 @@ function controls() {
 }
 const wake = () => { if (!raf && !dead && seen && !document.hidden) { last = 0; raf = requestAnimationFrame(frame); } };
 /* back to the plain picture, on a device where this doesn't run well */
-function stop() { dead = true; cancelAnimationFrame(raf); raf = 0; dusk.classList.remove('live', 'over'); if (day) day.remove(); setTimeout(() => [sky, land].forEach((s) => { if (s) { const x = s.g.getExtension('WEBGL_lose_context'); s.c.remove(); if (x) x.loseContext(); } }), 1000); }
+function stop() { dead = true; const old = [sky, land]; eyes.forEach((o) => o.disconnect()); eyes = []; cancelAnimationFrame(raf); raf = 0; dusk.classList.remove('live', 'over'); if (day) day.remove(); setTimeout(() => old.forEach((s) => { if (s) { const x = s.g.getExtension('WEBGL_lose_context'); s.c.remove(); if (x) x.loseContext(); } }), 1000); }
 function frame(now) {
-  raf = 0; if (dead || !seen) return; const gap = last ? now - last : 16, quiet = now - touched > (small ? 9000 : 20000), weather2 = WX.snow || WX.rain || WX.cover > .05, turning = Math.abs(goal - tod) > .002 || k0 < 1;
+  raf = 0; if (dead || !seen) return; const gap = last ? now - last : 16, quiet = now - touched > (small ? 9000 : 20000), weather2 = WX.snow || WX.rain || WX.cover > .05, turning = show || Math.abs(goal - tod) > .002 || k0 < 1;
   /* full speed while something moves under a hand; half that when nobody is touching it; and with clear skies, still, after a while */
   if (last && !turning && gap < (now - touched > 1500 ? 30 : 14)) { raf = requestAnimationFrame(frame); return; } last = now; const dt = Math.min(.06, gap / 1000);
-  if (!born) born = now; k0 = T.now ? 1 : smooth(0, 1, (now - born - 500) / 2600); const was = tod; { const g = goal - tod; tod = Math.abs(g) < .002 ? goal : tod + g * (1 - Math.exp(-dt * 7)); }
+  if (!born) born = now; k0 = T.now ? 1 : smooth(0, 1, (now - born - 500) / 2600); const was = tod;
+  /* the first look: the day runs from first light to this minute, once a visit. A hand on the slider ends it */
+  if (show) { if (!show.t) show.t = now; const x = clamp((now - show.t - 700) / show.d, 0, 1); tod = mix(show.a, goal, x * x * (3 - 2 * x)); if (x === 1) { show = null; tod = goal; } tell(); } else { const g = goal - tod; tod = Math.abs(g) < .002 ? goal : tod + g * (1 - Math.exp(-dt * 7)); }
   clock += dt; const v = .006 + WX.wind * .0016; drift[0] += dt * v + (tod - was) * .42; drift[1] += dt * v * .3;
   const br = quiet ? 0 : 1, tx = (small ? 0 : mx) + Math.sin(clock * .23) * .55 * br, ty = (small ? 0 : my * .6) + Math.sin(clock * .17 + 1) * .3 * br; ox += (tx - ox) * (1 - Math.exp(-dt * 2.4)); oy += (ty - oy) * (1 - Math.exp(-dt * 2.4));
   paint(); dusk.style.setProperty('--wx', (ox * 2.2).toFixed(2) + 'px');
-  if (frames++ > 12 && gap < 400) { avg += (gap - avg) * .06; const want = turning || now - touched < 1500 ? 20 : 40; if (!T.any && frames % 40 === 0 && avg > want * 1.35) { q *= .8; avg = want * .8; if (q < .45) { if (++bad > 1) return stop(); q = .45; } } }
+  /* 30 pictures a second is fine (a phone saving its battery is held to that), and the first seconds don't count, while the rest of the page is still loading. Smaller first, and only a device that stays slow gets the photo back */
+  if (now - born > 5000 && gap < 400) { frames++; avg += (gap - avg) * .06; if (!T.any && frames % 40 === 0 && avg > 50) { q *= .8; avg = 34; if (q < .4) { if (++bad > 3) return stop(); q = .4; } } }
   if (quiet && !weather2 && !turning && Math.abs(ox - tx) < .01) return; raf = requestAnimationFrame(frame);
 }
 async function begin() {
-  if (!strong()) return; const st = document.createElement('style'); st.textContent = CSS; document.head.append(st);
+  if (!find() || !strong()) return; if (!$('#jp-day')) { const st = document.createElement('style'); st.id = 'jp-day'; st.textContent = CSS; document.head.append(st); }
   try {
     if (!pic.complete || !pic.naturalWidth) await new Promise((k, no) => { pic.addEventListener('load', k, { once: true }); setTimeout(no, 20000); });
     sky = new Stage('jo-air', FS_SKY, false); land = new Stage('jo-front', FS_LAND, true); const wx = weather();
@@ -180,16 +185,23 @@ async function begin() {
     land.tex(0, bm); land.tex(1, cut); land.set({ uPic: 0, uCut: 1 }); bm.close(); land.g.clearColor(0, 0, 0, 0);
     await Promise.race([wx, new Promise((k) => setTimeout(k, 1500))]); wx.then(() => { tell(); wake(); });
     measure(); if (!G.w) throw 0; for (const s of [sky, land]) s.c.addEventListener('webglcontextlost', (e) => { e.preventDefault(); if (!dead) stop(); });
+    if (!dusk.isConnected) throw new Error('the page was rebuilt');
+    { let seenIt = 0; try { seenIt = sessionStorage.getItem('jpDay'); sessionStorage.setItem('jpDay', 1); } catch (e) { /* private window */ } const a = RISE - .4; if (!seenIt && !T.now && live && goal > a + .5) { tod = a; show = { a, d: clamp((goal - a) * 480, 1800, 5200) }; } }
     dusk.prepend(sky.c); dusk.querySelector('picture').after(land.c); controls(); paint();
     const wide = matchMedia('(max-aspect-ratio:19/20)'); wide.addEventListener('change', () => stop()); /* the other photo needs the page's own version */
     let rs = 0; addEventListener('resize', () => { cancelAnimationFrame(rs); rs = requestAnimationFrame(() => { measure(); wake(); }); });
     requestAnimationFrame(() => { dusk.classList.add('live'); day.classList.add('on'); setTimeout(() => dead || dusk.classList.add('over'), 950); touched = performance.now(); wake(); });
     /* nothing is drawn while the first screen isn't showing: scrolled past, behind the map, or in another tab */
     let there = true; const look = () => { const hid = sec.classList.contains('night'); clearTimeout(look.t); if (there && !hid) { seen = true; wake(); } else look.t = setTimeout(() => { seen = false; }, hid ? 1400 : 0); };
-    new IntersectionObserver((l) => { there = l[l.length - 1].isIntersecting; look(); }).observe(dusk); new MutationObserver(look).observe(sec, { attributes: true, attributeFilter: ['class'] }); document.addEventListener('visibilitychange', wake);
+    const io = new IntersectionObserver((l) => { there = l[l.length - 1].isIntersecting; look(); }), mo = new MutationObserver(look); eyes = [io, mo]; io.observe(dusk); mo.observe(sec, { attributes: true, attributeFilter: ['class'] }); document.addEventListener('visibilitychange', wake);
     ['touchstart', 'scroll'].forEach((e) => addEventListener(e, () => { touched = performance.now(); wake(); }, { passive: true }));
     setInterval(() => { if (live && !dead) { goal = hourNow(); tell(); wake(); } }, 6e4); setInterval(() => { if (!document.hidden && !dead && seen) weather().then(tell); }, 9e5);
-  } catch (e) { if (T.any) console.log('sky', e && e.message || e); if (sky) stop(); }
+  } catch (e) { if (T.any) console.log('sky', e && e.message || e); if (sky) stop(); again(); }
 }
-/* after everything the page needs */
-if (room && pic && dusk) { const later = () => (self.requestIdleCallback || ((f) => setTimeout(f, 200)))(begin, { timeout: 1500 }); document.readyState === 'complete' ? later() : addEventListener('load', later, { once: true }); }
+/* one or two more tries, when the page was rebuilt or the photo didn't come */
+function again() { if (++tries > 2) return; setTimeout(() => { sky = land = day = null; dead = false; seen = true; k0 = born = last = 0; show = null; begin(); }, 2500); }
+/* after the page's own things, but never held up by a slow add-on: two and a half seconds at most */
+let off = 0; const later = () => { if (off) return; off = 1; (self.requestIdleCallback || ((f) => setTimeout(f, 200)))(begin, { timeout: 1200 }); };
+if (document.readyState === 'complete') later(); else { addEventListener('load', later, { once: true }); setTimeout(later, 2500); }
+/* if Lofty swaps the block for a new copy soon after, start again on that one */
+{ let n = 0; const t = setInterval(() => { if (++n > 20) return clearInterval(t); if (day && !dead && !dusk.isConnected && $('.jo-dusk')) { stop(); again(); } }, 1000); }
