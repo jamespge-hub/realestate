@@ -6,6 +6,7 @@ on:
     - cron: "41 18 * * 4"
   workflow_dispatch:
   push:
+    branches-ignore: [guess-check]
     paths: ["scripts/**", ".github/workflows/update-data.yml"]
 permissions:
   contents: write

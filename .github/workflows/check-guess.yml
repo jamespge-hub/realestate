@@ -1,0 +1,12 @@
+name: Check the price game
+on:
+  workflow_dispatch:
+  push:
+    branches: [guess-check]
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/check_guess.py
