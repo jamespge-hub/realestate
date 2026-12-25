@@ -150,6 +150,24 @@ if (path === '/') addEventListener('submit', (e) => {
   if (/how much/.test(l) && !/cost|price|home|house|condo|\bland\b|\blots?\b|acre|sell|sold|median|average|worth|afford|expensive|cheap|pay|down|rent|tax|insur|market|are |is /.test(l)) { i.value = q.replace(/how much/i, '').trim(); setTimeout(() => { i.value = q; }, 0); }
 }, true);
 
+/* ---------- the question box types out examples behind a blinking cursor, so it's clear that it can be typed in. Every example is one the box answers, and short enough for a phone. It only runs while the box is on the screen, and stops for good once someone taps in it ---------- */
+{
+  const SAY = ['Bend under $700K', 'How much snow in Bend?', 'Redmond under $500K', 'Why didn\u2019t my home sell?'];
+  let k = 0, n = SAY[0].length, back = false, rest = 0, beat = 0, done = false;
+  const type = () => {
+    if (done) return; const i = $('#askI'); if (!i) return setTimeout(type, 500);
+    if (document.activeElement === i || i.value) { i.placeholder = SAY[0]; done = true; return; }
+    const r = i.getBoundingClientRect(); if (document.hidden || r.bottom < 0 || r.top > innerHeight) return setTimeout(type, 400);
+    const t = SAY[k]; let wait = 65;
+    if (rest) { rest--; beat++; wait = 450; if (!rest && n) back = true; }
+    else if (back) { n--; wait = 28; if (!n) { back = false; k = (k + 1) % SAY.length; rest = 1; } }
+    else if (n < t.length) n++;
+    else { rest = 6; beat = 0; }
+    i.placeholder = (n ? SAY[k].slice(0, n) : '') + (rest && beat % 2 ? '' : '|'); setTimeout(type, wait);
+  };
+  if (!calm) { document.addEventListener('focusin', (e) => { if (e.target.id === 'askI' && !done) { done = true; e.target.placeholder = SAY[0]; } }); type(); }
+}
+
 /* ---------- only James's own pictures: his photos and the town landscapes take the place of the stock photos still named in Lofty ---------- */
 const SITE = import.meta.url.startsWith('blob:') ? 'https://cdn.jsdelivr.net/gh/jamespge-hub/realestate@main/site/' : new URL('.', import.meta.url).href;
 const TOWN = { Bend: 'bend', Redmond: 'redmond', Prineville: 'prineville', Sisters: 'sisters', 'La Pine': 'lapine', Sunriver: 'sunriver', Madras: 'madras' };

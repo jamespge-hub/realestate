@@ -209,7 +209,10 @@ async function start() {
   await ready(); if (inner) plain();
   { const t = /^\/agents\/James-Page\b/i.test(path) ? 'James Page | Real Estate Advisor, Engel & V\u00f6lkers Bend' : { '/mortgage-calculator': 'Mortgage Calculator | James Page', '/mortgage-lender': 'Questions About a Loan | James Page', '/snapshot': 'Market Snapshot | James Page', '/agents': 'James Page | Real Estate Advisor, Engel & V\u00f6lkers Bend', '/sitemap': 'Sitemap | James Page', '/property-listings/sitemap': 'All Homes for Sale | James Page', '/3610-badger-ave': '3610 SW Badger Ave, Redmond | James Page' }[path]; if (t) document.title = t; }
   root.classList.add('jp-ok'); dispatchEvent(new Event('resize'));
-  const tend = () => { if (inner || home) ending(); if (now.host && !now.host.isConnected) { const h = first(); if (h) watch(h); } curl(); scan(); give(); dispatchEvent(new Event('jp:tend')); };
+  /* My Listings on the homepage: Lofty points the row's link back at the same homes and has no setting for its address, so it is sent to the whole search. The words change with it, so the two always agree */
+  const wide = () => { for (const a of home ? $$('main a[href*="/listing?searchId="]') : []) { const t = document.createTreeWalker(a, 4); while (t.nextNode()) if (t.currentNode.data.trim()) { t.currentNode.data = 'See all homes for sale'; break; } a.href = '/listing'; a.dataset.all = 1; } };
+  document.addEventListener('click', (e) => { const a = e.target.closest && e.target.closest('a[data-all]'); if (a) { a.href = '/listing'; e.stopImmediatePropagation(); } }, true);
+  const tend = () => { wide(); if (inner || home) ending(); if (now.host && !now.host.isConnected) { const h = first(); if (h) watch(h); } curl(); scan(); give(); dispatchEvent(new Event('jp:tend')); };
   tend(); fit();
   new MutationObserver(() => { clearTimeout(wait); wait = setTimeout(tend, 250); }).observe($('main') || document.body, { childList: true, subtree: true });
   if (HTMLScriptElement.supports && HTMLScriptElement.supports('speculationrules')) { const s = document.createElement('script'); s.type = 'speculationrules'; s.textContent = JSON.stringify({ prefetch: [{ where: { and: [{ href_matches: '/*' }, { not: { href_matches: '/listing*' } }, { not: { href_matches: '/*\\?*' } }] }, eagerness: 'moderate' }] }); document.head.append(s); }
