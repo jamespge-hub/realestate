@@ -1,5 +1,5 @@
 /* "Guess the Price": five homes for sale a day, the same five for everyone, then "Now try to stump me", which sends a homeowner's address to James.
-   Opens over any page at #guess, from [data-guess] and from its band on the homepage. Which homes: data/guess.json (scripts/update_guess.py). What they are and cost: the site's own feed, asked at the moment of playing.
+   Opens over any page at #guess, from [data-guess] and from its band on the homepage, which is the first question of the day: is this home listed for more or less than a round number? Which homes: data/guess.json (scripts/update_guess.py). What they are and cost: the site's own feed, asked at the moment of playing.
    MLS rules this keeps to (Oregon Data Share, section 5-3): every home shows its listing office and the MLS as the source, homes are picked by town and price only, nothing about a listing is changed, and "Show me the price" is always there, so a price is never locked away.
    Loaded by pages.js. */
 if (self.JPGUESS) await new Promise(() => {}); self.JPGUESS = 1;
@@ -61,22 +61,27 @@ const CSS = `
 @media(prefers-reduced-motion:reduce){& *{animation:none!important;transition:none!important}}
 `.replace(/&(?=[ :{])/g, 'dialog.jp-guess.jp-guess');
 
-let D, day = '', homes = [], S, raf = 0, pushed = false, from = null, coming = null, watch = 0;
+let D, day = '', homes = [], S, raf = 0, pushed = false, from = null, coming = null, watch = 0, lead = null, redo = null;
 const SITE = (self.JPGBASE || new URL('.', import.meta.url).href), BASE = SITE.startsWith('blob:') ? 'https://cdn.jsdelivr.net/gh/jamespge-hub/realestate@main/site/' : SITE;
 const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; };
 
 /* ---------- the homes ---------- */
 const ask = (city, a, b) => fetch('/api-site/search/realTimeListings?' + new URLSearchParams({ siteId: 190557, listingSource: 'all listings', uiConfig: '{}', timezone: 'GMT-0800', excludeMlsOrg: true, page: 1, pageSize: 200, condition: JSON.stringify({ location: { city: [city + ', OR'] }, listingstatus: ['Active'], propertytype: ['Single Family Home', 'Condo', 'Townhouse', 'Mobile Home', 'Manufactured Home'], price: a + ',' + b }) })).then((r) => r.json()).then((j) => (j.listings || []).filter((x) => x.listingStatus === 'Active' && x.price > 0 && x.previewPicture && x.detailUrl && +x.sqft > 400));
+const asked = {}, once = (h) => { const k = h.city + h.band; return asked[k] = asked[k] || ask(h.city, ...h.band).catch((e) => { delete asked[k]; throw e; }); };
 const some = (n, w) => (+n).toLocaleString('en-US') + ' ' + w + (+n === 1 ? '' : 's');
 function facts(x) { const lot = (+x.lotSize || 0) / 43560; return [+x.bedrooms > 0 && some(x.bedrooms, 'bed'), +x.bathrooms > 0 && some(x.bathrooms, 'bath'), (+x.sqft).toLocaleString('en-US') + ' sq ft', lot >= .1 && (lot < 10 ? Math.round(lot * 100) / 100 : Math.round(lot)).toLocaleString('en-US') + (lot <= 1 ? ' acre' : ' acres'), +x.builtYear > 1800 && 'built in ' + x.builtYear].filter(Boolean).join(', '); }
-async function load() {
+const shape = (x) => ({ id: String(x.id), town: x.city, facts: facts(x), a: +x.price, addr: plain(x.address), by: x.listingProvided || '', url: x.detailUrl, pic: x.previewPicture, w: x.previewPicture.replace('/original_', '/w1200_original_') });
+const pick = (h, l, five, taken) => l.find((x) => String(x.id) === h.id) || l.filter((x) => !five.some((f) => f.id === String(x.id)) && !taken.has(x.id)).sort((a, b) => a.id - b.id)[0];
+const plan = async () => {
   const j = await fetch('https://raw.githubusercontent.com/jamespge-hub/realestate/' + (self.JPGREF || 'main') + '/data/guess.json').then((r) => { if (!r.ok) throw r.status; return r.json(); });
-  const d = today(), five = j.days[d] || j.days[Object.keys(j.days).sort().pop()]; day = d;
-  const taken = new Set(), got = await Promise.all(five.map((h) => ask(h.city, ...h.band)));
+  const d = today(); return { d, five: j.days[d] || j.days[Object.keys(j.days).sort().pop()] };
+};
+async function load() {
+  const { d, five } = await plan(); day = d;
+  const taken = new Set(), got = await Promise.all(five.map(once));
   /* a home that went off the market since this morning gives its place to the first one by number in the same town and price range, so that's the same for everyone too */
-  homes = five.map((h, k) => { const l = got[k], x = l.find((x) => String(x.id) === h.id) || l.filter((x) => !five.some((f) => f.id === String(x.id)) && !taken.has(x.id)).sort((a, b) => a.id - b.id)[0]; if (x) taken.add(x.id); return x; }).filter(Boolean)
-    .map((x) => ({ id: String(x.id), town: x.city, facts: facts(x), a: +x.price, addr: plain(x.address), by: x.listingProvided || '', url: x.detailUrl, pic: x.previewPicture }));
-  if (homes.length < 3) throw 0; homes.forEach((h) => { h.w = h.pic.replace('/original_', '/w1200_original_'); });
+  homes = five.map((h, k) => { const x = pick(h, got[k], five, taken); if (x) taken.add(x.id); return x; }).filter(Boolean).map(shape);
+  if (homes.length < 3) throw 0;
 }
 
 /* ---------- the window ---------- */
@@ -94,24 +99,28 @@ function build() {
   $('.start', D).style.setProperty('--pic', 'url("' + BASE + 'home/' + (small ? 'ht' : 'hw') + '.avif")'); $('.top small', D).textContent = nice(today());
   document.body.append(D); form();
   $('.x', D).addEventListener('click', () => D.close());
-  D.addEventListener('close', () => { cancelAnimationFrame(raf); root.style.overflow = ''; if (location.hash === '#guess') { if (pushed) history.back(); else history.replaceState(history.state, '', location.pathname + location.search); } pushed = false; if (from && from.isConnected) from.focus({ preventScroll: true }); });
-  $('.play', D).addEventListener('click', play); const bar = $('.bar', D); bar.addEventListener('input', () => { S.moved = true; paint(); });
+  D.addEventListener('close', () => { cancelAnimationFrame(raf); root.style.overflow = ''; if (location.hash === '#guess') { if (pushed) history.back(); else history.replaceState(history.state, '', location.pathname + location.search); } pushed = false; if (redo) redo(); if (from && from.isConnected) from.focus({ preventScroll: true }); });
+  $('.play', D).addEventListener('click', () => play()); const bar = $('.bar', D); bar.addEventListener('input', () => { S.moved = true; paint(); });
   const nudge = (q) => { const n = at(+bar.value); let v = +bar.value; do v += q * .5; while (v > 0 && v < 1000 && at(v) === n); bar.value = v; S.moved = true; paint(); };
   $('.less', D).addEventListener('click', () => nudge(-1)); $('.more', D).addEventListener('click', () => nudge(1));
   $('.lock', D).addEventListener('click', () => { if (S.shown) next(); else if (S.moved) give(at(+bar.value)); }); $('.skip', D).addEventListener('click', () => give(0));
   $('.share', D).addEventListener('click', share);
 }
 const view = (v) => { for (const k of ['start', 'game', 'over']) $('.' + k, D).hidden = k !== v; D.scrollTop = 0; };
-async function play() {
+/* `way` is the answer given on the homepage: more, less, show (the price) or look (the photo) */
+async function play(way) {
   const b = $('.play', D); b.disabled = true; b.textContent = 'Getting today\u2019s homes';
   try { await (coming = coming || load()); } catch (e) { coming = null; b.disabled = false; b.textContent = 'Try again'; $('.start p', D).textContent = 'Today\u2019s homes didn\u2019t load. Give it another try in a minute.'; return; }
   b.disabled = false; b.textContent = 'Play today\u2019s five';
   S = { i: 0, g: [], moved: false, shown: false }; homes.slice(0, 2).forEach((h) => { new Image().src = h.w; }); round();
+  if (!way || !lead || homes[0].id !== lead.id) return;
+  if (way === 'show') { give(0); return; }
+  if (way !== 'look') { const up = homes[0].a > lead.line; S.hint = (up === (way === 'more') ? 'You\u2019re right, it\u2019s ' : 'It\u2019s actually ') + (up ? 'more' : 'less') + ' than ' + usd(lead.line) + '. How much?'; $('.bar', D).value = spot(lead.line) * 10; paint(); }
 }
-function paint() { const n = at(+$('.bar', D).value); $('.price', D).textContent = S.moved ? usd(n) : '$ ?'; $('.bar', D).setAttribute('aria-valuetext', usd(n)); $('.cap', D).textContent = S.moved ? 'Your guess for the asking price' : 'Drag to guess the asking price'; $('.lock', D).textContent = S.moved ? 'Lock it in' : 'Drag the red dot first'; $('.lock', D).disabled = !S.moved; }
+function paint() { const n = at(+$('.bar', D).value); $('.price', D).textContent = S.moved ? usd(n) : '$ ?'; $('.bar', D).setAttribute('aria-valuetext', usd(n)); $('.cap', D).textContent = S.moved ? 'Your guess for the asking price' : S.hint || 'Drag to guess the asking price'; $('.lock', D).textContent = S.moved ? 'Lock it in' : 'Drag the red dot first'; $('.lock', D).disabled = !S.moved; }
 function dots() { const d = $('.dots', D); d.textContent = ''; homes.forEach((h, k) => d.append(el('i', k < S.g.length ? (hit(S.g[k], h.a) ? 'hit' : 'miss') : k === S.i ? 'now' : ''))); }
 function round() {
-  const h = homes[S.i], box = $('.pic', D); view('game'); S.moved = S.shown = false; box.textContent = '';
+  const h = homes[S.i], box = $('.pic', D); view('game'); S.moved = S.shown = false; S.hint = ''; box.textContent = '';
   ['far', ''].forEach((c) => { const i = el('img', c); i.alt = c ? '' : 'Photo of a home for sale in ' + h.town; i.onload = () => i.classList.add('on'); i.onerror = () => { i.onerror = null; i.src = h.pic; }; i.src = h.w; box.append(i); });
   if (homes[S.i + 1]) new Image().src = homes[S.i + 1].w;
   $('.town', D).textContent = h.town; $('.facts', D).textContent = h.facts; $('.by', D).textContent = h.by; $('.pull', D).hidden = $('.skip', D).hidden = false; $('.track', D).hidden = true; $('.bar', D).value = 280; dots(); paint(); $('.town', D).focus({ preventScroll: true });
@@ -162,17 +171,46 @@ function form() {
 }
 
 /* ---------- coming and going ---------- */
-function open() { if (D && D.open) return; if (!D) build(); from = document.activeElement; const m = mem(); root.style.overflow = 'hidden'; D.showModal(); if (m.day === today() && m.rows) finish(); else { if (day && day !== today()) coming = null; view('start'); $('.start h2', D).focus({ preventScroll: true }); coming = coming || load(); coming.catch(() => { coming = null; }); } }
+function open(way) { if (D && D.open) return; if (!D) build(); from = document.activeElement; const m = mem(); root.style.overflow = 'hidden'; D.showModal(); if (m.day === today() && m.rows) finish(); else { if (day && day !== today()) coming = null; view('start'); $('.start h2', D).focus({ preventScroll: true }); coming = coming || load(); coming.catch(() => { coming = null; }); if (way) play(way); } }
 const look = () => { if (location.hash === '#guess') open(); else if (D && D.open) { pushed = false; D.close(); } };
 addEventListener('hashchange', look);
-addEventListener('click', (e) => { const a = e.target.closest && e.target.closest('[data-guess]'); if (!a || e.metaKey || e.ctrlKey) return; e.preventDefault(); if (location.hash !== '#guess') { pushed = true; history.pushState(history.state, '', '#guess'); } open(); }, true);
+addEventListener('click', (e) => { const a = e.target.closest && e.target.closest('[data-guess]'); if (!a || e.metaKey || e.ctrlKey) return; e.preventDefault(); if (location.hash !== '#guess') { pushed = true; history.pushState(history.state, '', '#guess'); } open(a.dataset.guess); }, true);
 addEventListener('popstate', () => setTimeout(look));
 
-/* the homepage: a band above the prices by town */
+/* the homepage: a band above the prices by town. It asks the first question of the day with the home's own photo, so there is something to be wrong about before anyone opens the game. The round number is always 15% or more from the price, and never the price. Once today's five are played it shows the score */
+const LOOK = `&{display:block;width:100%;margin:0;box-sizing:border-box;background:var(--red);color:#fff}& *{box-sizing:border-box}
+&>div{display:grid;gap:0}& .q{padding:34px var(--pad) 40px}& .hd{padding:40px var(--pad) 22px}&:not(.on) .q{padding-top:0}
+& h2{margin:0!important;color:#fff!important;font:400 clamp(48px,13.4vw,60px)/.95 var(--serif)!important;letter-spacing:-.015em!important}
+& p{margin:0!important;color:#fff!important;font:400 17px/1.5 var(--sans)!important}& .hd p{margin-top:10px!important}
+& figure{position:relative;margin:0;aspect-ratio:3/2;overflow:hidden;background:#1a1a1a;cursor:pointer}& figure img{position:absolute;inset:0;display:block;width:100%!important;height:100%!important;object-fit:cover}
+& .ask-m{margin:0!important;color:#fff!important;font:400 clamp(33px,9vw,40px)/1.08 var(--serif)!important;text-wrap:balance}
+& .fx{margin-top:12px!important}& .by{margin-top:18px!important;font-size:14px!important}
+& .two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:24px}
+& .two button,& .one{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:68px;margin:0;padding:0 24px;border:0;border-radius:0;background:#fff;color:#0e0e0e;font:600 21px/1 var(--sans);cursor:pointer}
+& .one{min-height:58px;margin-top:24px;font-size:17px}& .two svg{width:20px;height:20px;fill:none;stroke:var(--red);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+& .see{min-height:44px;margin:10px 0 0;padding:0;border:0;background:none;color:#fff;font:500 15px/1 var(--sans);text-decoration:underline;text-underline-offset:5px;cursor:pointer}
+& .num{margin:0!important;color:#fff!important;font:400 clamp(66px,19vw,120px)/.9 var(--serif)!important}
+& :focus-visible{outline:3px solid #fff!important;outline-offset:3px}
+@media(hover:hover){& :is(.two button,.one):hover{background:#0e0e0e;color:#fff}& .two button:hover svg{stroke:#fff}}
+@media(min-width:900px){&.on>div{grid-template:auto 1fr/minmax(0,1.35fr) minmax(400px,1fr)}&.on figure{grid-area:1/1/3/2;aspect-ratio:auto;min-height:clamp(520px,44vw,680px)}& .hd{padding:64px var(--pad) 0 56px}& .q{align-self:end;padding:36px var(--pad) 56px 56px}& h2{font-size:clamp(56px,5vw,84px)!important}& .ask-m{font-size:clamp(36px,2.9vw,48px)!important}&:not(.on) :is(.hd,.q){padding-left:var(--pad)}&:not(.on) .one{width:260px}}
+`.replace(/&(?=[ :.>{])/g, '#app .jp-gband.jp-gband');
+const arrow = (d) => '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + d + '"/></svg>', btn = (c, way, x, d) => { const b = el('button', c); b.type = 'button'; b.dataset.guess = way; if (d) b.innerHTML = arrow(d); b.append(x); return b; };
+const line = (h) => { const n = h.a * (+h.id.slice(-1) % 2 ? 1.22 : .8), s = n < 1e6 ? 25000 : n < 3e6 ? 100000 : 250000; return Math.round(n / s) * s; };
 /* (known by its prices by town, so it also shows in Lofty's editor) */
 (function band(n) {
-  const w = $('#app .tb-w'); let at = w && w.closest('.md-custom-code'); if (!w) { if (n < 40) setTimeout(band, 500, n + 1); return; } at = at || w; if ($('.jp-gband')) return;
-  const s = el('style'), b = el('section', 'jp-gband'), i = el('div'), t = el('div'), g = el('button', '', 'Play today\u2019s five'); s.textContent = '#app .jp-gband.jp-gband{display:block;width:100%;margin:0;padding:clamp(52px,7vw,104px) var(--pad);box-sizing:border-box;background:var(--red);color:#fff}.jp-gband>div{display:flex;flex-wrap:wrap;gap:28px 72px;align-items:end;justify-content:space-between}#app .jp-gband h2{margin:0!important;color:#fff!important;font:400 clamp(56px,9vw,136px)/.9 var(--serif)!important;letter-spacing:-.02em!important}#app .jp-gband p{max-width:34em;margin:20px 0 0!important;color:#fff!important;font:400 18px/1.5 var(--sans)!important}#app .jp-gband button{min-height:58px;padding:0 34px;border:0;border-radius:0;background:#fff;color:#0e0e0e;font:600 17px/1 var(--sans);cursor:pointer}@media(hover:hover){#app .jp-gband button:hover{background:#0e0e0e;color:#fff}}@media(max-width:767px){#app .jp-gband button{width:100%}}';
-  t.append(el('h2', '', 'Guess the Price'), el('p', '', 'Five homes for sale in Central Oregon, new ones every morning. How close can you get to the asking price?')); g.type = 'button'; g.dataset.guess = ''; i.append(t, g); b.append(i); b.style.order = getComputedStyle(at).order; document.head.append(s); at.before(b);
+  const w = $('#app .tb-w'), at = w && (w.closest('.md-custom-code') || w); if (!w) { if (n < 40) setTimeout(band, 500, n + 1); return; } if ($('.jp-gband')) return;
+  const s = el('style'), b = el('section', 'jp-gband'), i = el('div'); s.textContent = LOOK; b.setAttribute('aria-label', 'Guess the Price'); b.style.order = getComputedStyle(at).order; b.append(i); document.head.append(s); at.before(b);
+  redo = () => {
+    const m = mem(), done = m.day === today() && m.rows, hd = el('div', 'hd'), q = el('div', 'q'); i.textContent = ''; b.classList.toggle('on', !done && !!lead);
+    if (done) { const k = m.rows.filter((r) => hit(r.g, r.a)).length; hd.append(el('h2', '', 'Guess the Price')); q.append(el('p', 'num', k + ' out of ' + m.rows.length), el('p', 'fx', (m.run > 1 ? 'That\u2019s ' + m.run + ' days in a row. ' : '') + 'Text it to a friend and see how they do. There are five new homes tomorrow morning.'), btn('one', '', 'See my score and share it')); i.append(hd, q); return; }
+    hd.append(el('h2', '', 'Guess the Price'));
+    if (!lead) { q.append(el('p', '', 'Five homes for sale in Central Oregon, new ones every morning. How close can you get to the asking price?'), btn('one', '', 'Play today\u2019s five')); i.append(hd, q); return; }
+    hd.append(el('p', '', 'Here\u2019s the first of today\u2019s five.'));
+    const f = el('figure'), g = el('img'), two = el('div', 'two'); f.dataset.guess = 'look'; g.alt = 'Photo of a home for sale in ' + lead.town; g.decoding = 'async'; g.onerror = () => { g.onerror = null; g.src = lead.pic; }; g.src = lead.w; f.append(g);
+    two.append(btn('', 'less', 'Less', 'M12 5v14M5.5 12.5L12 19l6.5-6.5'), btn('', 'more', 'More', 'M12 19V5M5.5 11.5L12 5l6.5 6.5'));
+    q.append(el('h3', 'ask-m', 'Is this ' + lead.town + ' home listed for more or less than ' + usd(lead.line) + '?'), el('p', 'fx', lead.facts), two, btn('see', 'show', 'Just show me the price'), el('p', 'by', lead.by + (/[.]$/.test(lead.by) ? '' : '.') + ' Source: Oregon Data Share.')); i.append(hd, f, q);
+  };
+  redo(); const get = async () => { try { const { five } = await plan(), x = pick(five[0], await once(five[0]), five, new Set()); if (!x) return; const h = shape(x); h.line = line(h); lead = h; if (!D || !D.open) redo(); } catch (e) { /* the plain band stays */ } };
+  if (!self.IntersectionObserver) { get(); return; } const o = new IntersectionObserver((e) => { if (e.some((x) => x.isIntersecting)) { o.disconnect(); get(); } }, { rootMargin: '1600px 0px' }); o.observe(b);
 })(0);
 look();
