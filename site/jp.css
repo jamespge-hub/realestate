@@ -1411,3 +1411,17 @@ html.jo-tall #app .jo{height:230vh;height:230lvh}@media(max-width:767px){html.jo
 #app .jo.g3 .jo-step{border-top-color:rgba(255,255,255,.18)}
 }
 @media(max-width:374px) and (min-height:521px){#app .jo.g3 .jo-count{font-size:52px!important}#app .jo.g3 .jo-say{gap:12px}}
+/* the same solid panel on tablets and computers, kept low: the count and the buttons share a line, the towns sit under them, and the time of day has its own small box above it on the map */
+@media(min-width:768px) and (min-height:521px){
+#app .jo.g3 .jo-shade{background:linear-gradient(rgba(9,10,13,.42),rgba(9,10,13,0) 130px)}
+#app .jo.g3 .jo-lights{isolation:isolate;display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:clamp(24px,3vw,56px);bottom:calc(84px + var(--bar))}
+#app .jo.g3 .jo-lights::before{content:"";position:absolute;z-index:-1;inset:-20px calc(var(--pad)*-1) -30px;background:linear-gradient(#0f0f0f,#0e0e0e)}
+#app .jo.g3 .jo-say{align-items:center;gap:18px}#app .jo.g3 .jo-count{min-width:0!important;font-size:72px!important;line-height:.8!important}#app .jo.g3 .jo-as{margin:2px 0 0!important;max-width:19em}
+#app .jo.g3 .jo-tip{display:flex;gap:12px}#app .jo.g3 :is(.jo-try,.jo-sift){height:52px;margin:0!important}
+#app .jo.g3 .jo-sift{background:none!important;-webkit-backdrop-filter:none;backdrop-filter:none}#app .jo.g3 .jo-sift:only-child{background:#fff!important;color:#0e0e0e!important}
+#app .jo.g3 .jo-nav{grid-column:1/-1;margin-top:16px;min-height:46px;border-top:1px solid rgba(255,255,255,.2)}#app .jo.g3 .jo-nav button{height:46px}#app .jo.g3 .jo-nav button[aria-pressed=true]{box-shadow:inset 0 -2px var(--red)}
+#app .jo.g3 .jo-credit{bottom:calc(63px + var(--bar));color:#b9bbc1}
+#app .jo.g3 .jo-sky{right:var(--pad);bottom:calc(248px + var(--bar));box-sizing:border-box;width:330px;padding:8px 14px 2px;background:rgba(12,15,24,.66);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);color:#fff}
+}
+@media(min-width:768px) and (max-width:1023px) and (min-height:521px){#app .jo.g3 .jo-tip{grid-column:1/-1;margin-top:18px!important}}
+@media(min-width:1180px) and (min-height:521px){#app .jo .jo-step{background:linear-gradient(#0f0f0f,#0e0e0e);-webkit-backdrop-filter:none;backdrop-filter:none}#app .jo.g3 .jo-lights{bottom:calc(var(--st) + 28px)}#app .jo.g3 .jo-credit{bottom:calc(var(--st) + 6px)}#app .jo.g3 .jo-sky{bottom:calc(var(--st) + 192px)}}
