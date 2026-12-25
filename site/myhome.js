@@ -46,6 +46,9 @@ dialog.jp-ask.mh-d .n{margin:12px 0 0;color:#5c5c5c;font-size:14px}dialog.jp-ask
 dialog.jp-ask.mh-d .air{display:block;width:100%;aspect-ratio:3/2;margin:14px 0;object-fit:cover;background:#ddd}dialog.jp-ask.mh-d figure{position:relative;margin:0}dialog.jp-ask.mh-d figure i{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-31px 0 0 -23px;border:3px solid #fff;border-radius:50%;box-shadow:0 0 0 2px var(--red)}
 dialog.jp-ask.mh-a{inset:max(110px,18vh) 0 auto 0;margin:0 auto;width:min(560px,calc(100vw - 32px));max-height:70dvh}
 @media(max-width:767px){dialog.jp-ask.mh-a{inset:0 0 auto 0;width:100%;max-height:100dvh;padding:20px}}
+dialog.jp-ask.mh-n,dialog.jp-ask.mh-m{inset:0;margin:auto;height:fit-content;width:min(520px,calc(100vw - 32px))}dialog.jp-ask.mh-n .who{display:flex;align-items:center;gap:14px;margin:0 44px 18px 0}dialog.jp-ask.mh-n .who img{width:64px;height:64px;border-radius:50%;object-fit:cover;background:#ddd}dialog.jp-ask.mh-n .who p{margin:0;font:600 17px/1.3 var(--sans);color:#0e0e0e}dialog.jp-ask.mh-n .who span{display:block;color:#5c5c5c;font:500 15px/1.4 var(--sans)}dialog.jp-ask.mh-n .s{margin:12px 0 0;font-size:17px;color:#0e0e0e}
+dialog.jp-ask .fly{display:block;width:100%;min-height:56px;margin:22px 0 0;padding:8px 20px;border:0;border-radius:0;background:var(--red);color:#fff;font:600 17px/1.3 var(--sans);cursor:pointer}dialog.jp-ask .fly:hover{background:#0e0e0e}
+dialog.jp-ask.mh-m .one{margin-top:22px;padding-top:16px;border-top:2px solid #0e0e0e}dialog.jp-ask.mh-m h3{margin:0;color:#0e0e0e;font:600 18px/1.3 var(--sans)}dialog.jp-ask.mh-m .q{margin:8px 0 14px;color:#444;font-size:15px}dialog.jp-ask.mh-m .cp{min-height:48px;margin:0 18px 0 0;padding:0 20px;border:0;border-radius:0;background:#0e0e0e;color:#fff;font:600 16px/1 var(--sans);cursor:pointer}dialog.jp-ask.mh-m .one input{width:100%;margin-top:12px}
 #app .jo.mh :is(.jo-lights,.jo-sky,.jo-hour,.jo-hint){visibility:hidden!important;pointer-events:none!important}#app .jo.mh .jo-lights *{visibility:hidden!important}
 #app .mh-p{position:absolute;z-index:1;left:0;right:0;box-sizing:border-box;display:grid;gap:4px 40px;padding:20px var(--pad) 34px;background:linear-gradient(#0f0f0f,#0e0e0e);color:#fff;transition:opacity .3s}
 #app .mh-p.off{opacity:0;visibility:hidden}#app .mh-p h2{margin:0!important;padding-right:48px;color:#fff!important;font:400 clamp(30px,8vw,46px)/1.04 var(--serif)!important;letter-spacing:-.01em!important;text-wrap:balance}
@@ -91,7 +94,7 @@ function write(h, p, more) {
 }
 const button = (c, x, f) => { const b = el('button', c, x); b.type = 'button'; b.addEventListener('click', f); return b; };
 async function fly(o) {
-  const me = ++run; was = -1; now = { ...o, name: o.line + (o.town ? ', ' + o.town : '') }; A.close();
+  const me = ++run; was = -1; now = { ...o, name: o.line + (o.town ? ', ' + o.town : '') }; if (A && A.open) A.close();
   const map = await until(() => { if (!self.JOH) return !$('.jo') && 'no'; if (JOH.flat()) return 'no'; JOH.map(); return JOH.ready() && 'yes'; }, 20000); if (me !== run) return;
   if (map !== 'yes') { still(); return; }
   now.h = JOH.place(o.y, o.x); if (!JOH.inside(now.h)) { still(); return; }
@@ -137,7 +140,36 @@ function want(alone) {
   if (!B.open) { B.showModal(); $('h2', B).focus({ preventScroll: true }); }
 }
 
+/* ---------- a link to one particular house ---------- */
+/* /#my-house=20782-se-iron-horse-lane-bend opens with a short note from James and flies there on a tap. "~relist" at the end picks the note for a home that came off the market. The two notes live here and only here, so nobody can put other words in James's mouth with a link. /#house-link makes the links */
+const NOTE = { '': ['This one\u2019s about your house.', 'It\u2019s James Page with Engel & V\u00f6lkers Bend. I put your home on my map so you can see it from the air, with every home for sale around it.', 'If you\u2019d like to know what yours would list for, I\u2019ll take a look and send you my number.'], relist: ['Your house, and what\u2019s for sale around it.', 'It\u2019s James Page with Engel & V\u00f6lkers Bend. Your home is off the market right now, and this shows you what buyers are looking at nearby instead.', 'If you\u2019re thinking about listing again, I\u2019ll show you how I\u2019d price it against them.'] };
+const FACE = 'https://cdn.lofty.com/image/fs/web/20261112/2/855d19cb-1e84-4f31-ad22-8c521e10ad8e/w120_original_39f4019d-e6b0-4e00-b938-6fa57e9c56f7-jpeg.webp';
+const slug = (o) => split(o.line + ' ' + o.town).join('-');
+async function find(words) { const m = /^(\d{1,6}) (\S.*)$/.exec(words); if (!m) return null; const l = match(await list(+m[1]), words), n = split(words).length - 1; return l.length === 1 || l.length && l[0].s > l[1].s && l[0].s >= n ? l[0] : null; }
+let N;
+async function sent(raw) {
+  const [a, kind] = raw.toLowerCase().split('~'), words = a.replace(/[^a-z0-9]+/g, ' ').trim().slice(0, 120), pick = NOTE[kind] || NOTE['']; let o = null, note = pick; try { o = await find(words); } catch (e) { o = null; }
+  if (!/^#my-house=/.test(location.hash)) return; if (!o) { askFor(); $('#mhI', A).value = words; return; }
+  /* on the market already: a broker has it, so the note leaves out the offer */
+  const j = await until(() => self.JOH && JOH.listed, 6000); let on1 = false; if (j) try { on1 = await Promise.race([JOH.listed(o.y, o.x, parseInt(o.line, 10)), wait(4000)]); } catch (e) { on1 = false; } if (!/^#my-house=/.test(location.hash)) return; if (on1 === true) note = ['Your house from the air.', NOTE[''][1], ''];
+  if (N) N.remove(); N = shell('mh-n', note[0]); const top = el('div', 'who'), i = el('img'), b = el('button', 'fly', 'Fly to ' + o.line); i.alt = 'James Page'; i.width = i.height = 64; i.onerror = () => i.remove(); i.src = FACE; top.append(i, el('p', '', 'James Page')); top.lastChild.append(el('span', '', 'Engel & V\u00f6lkers Bend')); N.prepend(top); N.append(el('p', 's', note[1]), ...(note[2] ? [el('p', 's', note[2])] : []), b); b.type = 'button';
+  let on = false; b.addEventListener('click', () => { on = true; N.close(); fly(o); }); N.addEventListener('close', () => { if (!on) bye(); }); N.showModal(); b.focus({ preventScroll: true });
+}
+let M;
+function maker() {
+  if (!M) {
+    M = shell('mh-m', 'Make a link to a house'); const f = el('form'), i = el('input'), l = el('label', '', 'Their address'), ul = el('ul', 'l'), e = el('p', 'e'), out = el('div', 'out'); i.id = 'mhL'; l.htmlFor = 'mhL'; i.type = 'text'; i.autocomplete = 'off'; i.maxLength = 120; i.placeholder = 'House number and street'; e.setAttribute('role', 'status'); f.append(l, i, ul, e); M.append(el('p', 's', 'Whoever opens the link sees a short note from James, then the map flies to their house.'), f, out); f.addEventListener('submit', (x) => x.preventDefault());
+    let me = 0, t = 0; const pick = (o) => {
+      ul.textContent = ''; i.value = o.line + (o.town ? ', ' + o.town : ''); out.textContent = ''; const url = (k) => location.origin + '/#my-house=' + slug(o) + (k ? '~' + k : '');
+      [['', 'A homeowner'], ['relist', 'Their listing expired or was canceled']].forEach(([k, x]) => { const d = el('div', 'one'), c = el('button', 'cp', 'Copy the link'), s = el('a', 'tx', 'See it first'); c.type = 'button'; s.href = url(k); s.target = '_blank'; s.rel = 'noopener'; c.addEventListener('click', async () => { try { await navigator.clipboard.writeText(url(k)); c.textContent = 'Copied'; } catch (q) { const w = el('input'); w.value = url(k); w.readOnly = true; w.setAttribute('aria-label', 'The link'); if (!$('input', d)) d.append(w); $('input', d).select(); c.textContent = 'Copy it from below'; } setTimeout(() => { c.textContent = 'Copy the link'; }, 2600); }); d.append(el('h3', '', x), el('p', 'q', NOTE[k].join(' ')), c, s); out.append(d); });
+    };
+    i.addEventListener('input', () => { clearTimeout(t); out.textContent = ''; e.textContent = ''; const v = i.value, id = ++me; t = setTimeout(async () => { const m = /^\s*(\d{1,6})\s+(\S.*)$/.exec(v); ul.textContent = ''; if (!m) return; let r; try { r = match(await list(+m[1]), v); } catch (x) { if (id === me) e.textContent = 'The address list isn\u2019t answering. Please try again in a moment.'; return; } if (id !== me) return; if (!r.length) { e.textContent = 'That one isn\u2019t on the state\u2019s address list.'; return; } r.slice(0, 5).forEach((o) => { const li = el('li'), k = el('button', '', o.line); k.type = 'button'; k.append(el('span', '', o.town ? o.town + ', Oregon' : 'Oregon')); k.addEventListener('click', () => pick(o)); li.append(k); ul.append(li); }); }, 180); });
+    M.addEventListener('close', () => { if (location.hash === '#house-link') history.replaceState(history.state, '', location.pathname + location.search); });
+  }
+  if (!M.open) M.showModal(); $('#mhL', M).focus();
+}
+
 /* ---------- coming and going ---------- */
-function bye() { run++; now = null; const s = $('.jo'); if (s) s.classList.remove('mh'); if (panel) { panel.remove(); pin.remove(); panel = pin = null; } if (self.JOH && JOH.panel) JOH.off(); if (location.hash === '#my-house') history.replaceState(history.state, '', location.pathname + location.search); /* closed without flying: back to where they were on the page */ if (was >= 0) scrollTo({ top: was, behavior: 'instant' }); was = -1; }
-const start = () => { if (location.hash === '#my-house' && !now) { was = scrollY; askFor(); if (self.JOH && !JOH.flat()) JOH.map(); else until(() => self.JOH, 15000).then((j) => { if (j && !JOH.flat()) JOH.map(); }); } };
+function bye() { run++; now = null; const s = $('.jo'); if (s) s.classList.remove('mh'); if (panel) { panel.remove(); pin.remove(); panel = pin = null; } if (self.JOH && JOH.panel) JOH.off(); if (/^#my-house\b/.test(location.hash)) history.replaceState(history.state, '', location.pathname + location.search); /* closed without flying: back to where they were on the page */ if (was >= 0) scrollTo({ top: was, behavior: 'instant' }); was = -1; }
+const start = () => { if (location.hash === '#house-link') { maker(); return; } if (/^#my-house\b/.test(location.hash) && !now) { was = scrollY; const one = /^#my-house=(.+)$/.exec(location.hash); if (one) { let v = one[1]; try { v = decodeURIComponent(v); } catch (e) { /* as it is */ } sent(v); } else askFor(); if (self.JOH && !JOH.flat()) JOH.map(); else until(() => self.JOH, 15000).then((j) => { if (j && !JOH.flat()) JOH.map(); }); } };
 addEventListener('hashchange', start); start();
