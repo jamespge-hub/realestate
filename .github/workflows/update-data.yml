@@ -21,6 +21,9 @@ jobs:
       - name: Market numbers
         if: always()
         run: python3 scripts/update_market.py
+      - name: Homes for the price game
+        if: always()
+        run: python3 scripts/update_guess.py
       - name: Save
         if: always()
         run: |
