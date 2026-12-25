@@ -11,6 +11,8 @@ If a source fails or returns an unlikely number, the last good value stays and G
 
 `data/market.json` holds town sale medians computed from the MLS sold homes shown on jamespagerealtor.com (Oregon Data Share), the FHFA home price index for the Bend area and Census county populations (both via FRED). Only medians and counts are saved, never individual listings.
 
+`data/guess.json` names the five homes a day for the Guess the Price game (`site/guess.js`, at `/#guess`), for today and the next two days: listing numbers, towns and wide price bands only. `scripts/update_guess.py` picks them in the daily update; a day that has begun never changes. The page reads the homes themselves from the site's own feed while someone plays. The rules the game keeps to (Oregon Data Share, section 5-3) are at the top of `site/guess.js`.
+
 ## The look of jamespagerealtor.com (`site/`)
 
 `site/` holds the shared look of the website, live since December 23, 2026. Lofty loads it from two places in Settings > Tools > Custom Style & Script:
