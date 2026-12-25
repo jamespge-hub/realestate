@@ -22,8 +22,8 @@ const CSS = `
 & .go{display:flex;align-items:center;justify-content:center;width:100%;min-height:56px;height:auto;padding:14px 24px;border:0;background:#fff;color:#0e0e0e;font:600 17px/1.3 var(--sans);text-align:center;text-decoration:none;cursor:pointer}
 & .go:disabled{background:#2a2a2a;color:#a5a5a5;cursor:default}
 @media(hover:hover){& .go:not(:disabled):hover{background:var(--red);color:#fff}& .stump .go:not(:disabled):hover{background:#0e0e0e}}
-& .top{position:absolute;z-index:4;inset:0 0 auto;display:flex;align-items:center;gap:16px;height:60px;padding:0 8px 0 20px;font:400 22px/1 var(--serif)}
-& .top small{margin-left:auto;font:500 14px/1 var(--sans)}& .top button{width:48px;height:48px;padding:0;border:0;background:none;font:300 34px/1 var(--sans);cursor:pointer}
+& .top{position:absolute;z-index:4;inset:0 0 auto;display:flex;align-items:center;gap:16px;height:60px;padding:0 66px 0 20px;font:400 22px/1 var(--serif)}
+& .top small{margin-left:auto;font:500 14px/1 var(--sans)}& .top button{width:48px;height:48px;padding:0;border:0;background:none;font:300 34px/1 var(--sans);cursor:pointer}& .top .x{position:fixed;z-index:5;top:6px;right:8px;background:rgba(14,14,14,.72)}
 & .start{position:relative;display:flex;flex-direction:column;justify-content:flex-end;min-height:100%;padding:96px 20px calc(28px + env(safe-area-inset-bottom));background:linear-gradient(rgba(14,14,14,.35),rgba(14,14,14,.1) 30%,#0e0e0e 78%),var(--pic) 54% 0/cover #29313e}
 & .start h2{font-size:clamp(54px,15vw,112px);line-height:.92;margin-bottom:16px}& .start p{max-width:36ch;margin-bottom:22px;font-size:18px}
 & .game{display:grid;grid-template-rows:minmax(200px,1fr) auto;min-height:100%;height:100%}
@@ -94,7 +94,7 @@ function build() {
     + '<div class="pull"><button type="button" class="less" aria-label="Lower">\u2212</button><input type="range" class="bar" min="0" max="1000" step="0.5" aria-label="Your guess"><button type="button" class="more" aria-label="Higher">+</button></div>'
     + '<div class="track" aria-hidden="true" hidden><i class="you-i"></i><span class="you-t">You</span><i class="ask-i"></i><span class="ask-t">Asking</span></div><button type="button" class="go lock"></button><button type="button" class="skip">Show me the price</button></div></div>'
     + '<div class="over" hidden><div class="res"><div><h2 class="score" tabindex="-1"></h2><p class="say"></p><div class="send"><p class="msg"></p><button type="button" class="go share">Text it to a friend</button></div></div><ul class="rows"></ul></div>'
-    + '<div class="stump"><div><div><h3>Now try to stump me.</h3><p class="big">Give me your address and I\u2019ll guess what your home would list for. You\u2019ll get my number, plus a short video of how I got there, within one business day.</p></div><div class="mine"></div></div></div>'
+    + '<div class="stump"><div><div><h3 tabindex="-1">Now try to stump me.</h3><p class="big">Give me your address and I\u2019ll guess what your home would list for. You\u2019ll get my number, plus a short video of how I got there, within one business day.</p></div><div class="mine"></div></div></div>'
     + '<div class="foot"><b>James Page, Engel & V\u00f6lkers Bend, ' + NUM + '</b>Homes shown are listed by the offices named with them. Source: Oregon Data Share. This information is for your personal, non-commercial use to find a home you may want to buy. It is deemed reliable but not guaranteed accurate by the MLS. Homes are picked at random by town and price range.</div></div>';
   $('.start', D).style.setProperty('--pic', 'url("' + BASE + 'home/' + (small ? 'ht' : 'hw') + '.avif")'); $('.top small', D).textContent = nice(today());
   document.body.append(D); form();
@@ -171,13 +171,13 @@ function form() {
 }
 
 /* ---------- coming and going ---------- */
-function open(way) { if (D && D.open) return; if (!D) build(); from = document.activeElement; const m = mem(); root.style.overflow = 'hidden'; D.showModal(); if (m.day === today() && m.rows) finish(); else { if (day && day !== today()) coming = null; view('start'); $('.start h2', D).focus({ preventScroll: true }); coming = coming || load(); coming.catch(() => { coming = null; }); if (way) play(way); } }
+function open(way) { if (D && D.open) return; if (!D) build(); from = document.activeElement; const m = mem(); root.style.overflow = 'hidden'; D.showModal(); if (m.day === today() && m.rows) { finish(); if (way === 'stump') { const h = $('.stump h3', D); h.scrollIntoView({ block: 'start' }); D.scrollTop -= 84; h.focus({ preventScroll: true }); } } else { if (way === 'stump') way = ''; if (day && day !== today()) coming = null; view('start'); $('.start h2', D).focus({ preventScroll: true }); coming = coming || load(); coming.catch(() => { coming = null; }); if (way) play(way); } }
 const look = () => { if (location.hash === '#guess') open(); else if (D && D.open) { pushed = false; D.close(); } };
 addEventListener('hashchange', look);
 addEventListener('click', (e) => { const a = e.target.closest && e.target.closest('[data-guess]'); if (!a || e.metaKey || e.ctrlKey) return; e.preventDefault(); if (location.hash !== '#guess') { pushed = true; history.pushState(history.state, '', '#guess'); } open(a.dataset.guess); }, true);
 addEventListener('popstate', () => setTimeout(look));
 
-/* the homepage: a band above the prices by town. It asks the first question of the day with the home's own photo, so there is something to be wrong about before anyone opens the game. The round number is always 15% or more from the price, and never the price. Once today's five are played it shows the score */
+/* the homepage: a band above the prices by town. It asks the first question of the day with the home's own photo, so there is something to be wrong about before anyone opens the game. The round number is always 15% or more from the price, and never the price. Once today's five are played it shows the score and asks for the player's own address */
 const LOOK = `&{display:block;width:100%;margin:0;box-sizing:border-box;background:var(--red);color:#fff}& *{box-sizing:border-box}
 &>div{display:grid;gap:0}& .q{padding:34px var(--pad) 40px}& .hd{padding:40px var(--pad) 22px}&:not(.on) .q{padding-top:0}
 & h2{margin:0!important;color:#fff!important;font:400 clamp(48px,13.4vw,60px)/.95 var(--serif)!important;letter-spacing:-.015em!important}
@@ -202,7 +202,7 @@ const line = (h) => { const n = h.a * (+h.id.slice(-1) % 2 ? 1.22 : .8), s = n <
   const s = el('style'), b = el('section', 'jp-gband'), i = el('div'); s.textContent = LOOK; b.setAttribute('aria-label', 'Guess the Price'); b.style.order = getComputedStyle(at).order; b.append(i); document.head.append(s); at.before(b);
   redo = () => {
     const m = mem(), done = m.day === today() && m.rows, hd = el('div', 'hd'), q = el('div', 'q'); i.textContent = ''; b.classList.toggle('on', !done && !!lead);
-    if (done) { const k = m.rows.filter((r) => hit(r.g, r.a)).length; hd.append(el('h2', '', 'Guess the Price')); q.append(el('p', 'num', k + ' out of ' + m.rows.length), el('p', 'fx', (m.run > 1 ? 'That\u2019s ' + m.run + ' days in a row. ' : '') + 'Text it to a friend and see how they do. There are five new homes tomorrow morning.'), btn('one', '', 'See my score and share it')); i.append(hd, q); return; }
+    if (done) { const k = m.rows.filter((r) => hit(r.g, r.a)).length; hd.append(el('h2', '', 'Guess the Price')); q.append(el('p', 'num', k + ' out of ' + m.rows.length), el('p', 'fx', (m.run > 1 ? 'That\u2019s ' + m.run + ' days in a row. ' : '') + 'Now it\u2019s my turn. Give me your address and I\u2019ll guess what your home would list for.'), btn('one', 'stump', 'Guess my home\u2019s price'), btn('see', '', 'See my score and share it'), el('p', 'by', 'There are five new homes tomorrow morning.')); i.append(hd, q); return; }
     hd.append(el('h2', '', 'Guess the Price'));
     if (!lead) { q.append(el('p', '', 'Five homes for sale in Central Oregon, new ones every morning. How close can you get to the asking price?'), btn('one', '', 'Play today\u2019s five')); i.append(hd, q); return; }
     hd.append(el('p', '', 'Here\u2019s the first of today\u2019s five.'));
