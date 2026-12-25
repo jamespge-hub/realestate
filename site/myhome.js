@@ -48,12 +48,12 @@ dialog.jp-ask.mh-a{inset:max(110px,18vh) 0 auto 0;margin:0 auto;width:min(560px,
 @media(max-width:767px){dialog.jp-ask.mh-a{inset:0 0 auto 0;width:100%;max-height:100dvh;padding:20px}}
 #app .jo.mh :is(.jo-lights,.jo-sky,.jo-hour,.jo-hint){visibility:hidden!important;pointer-events:none!important}#app .jo.mh .jo-lights *{visibility:hidden!important}
 #app .mh-p{position:absolute;z-index:1;left:0;right:0;box-sizing:border-box;display:grid;gap:4px 40px;padding:20px var(--pad) 34px;background:linear-gradient(#0f0f0f,#0e0e0e);color:#fff;transition:opacity .3s}
-#app .mh-p.off{opacity:0;visibility:hidden}#app .mh-p h2{margin:0!important;padding-right:48px;color:#fff!important;font:400 clamp(30px,8vw,46px)/1.04 var(--serif)!important;letter-spacing:-.01em!important;text-wrap:balance}#app .mh-p h2:focus{outline:0}
-#app .mh-p p{margin:6px 0 0!important;color:#d9d9dc!important;font:400 17px/1.45 var(--sans)!important}#app .mh-p .by{font-size:14px!important}
+#app .mh-p.off{opacity:0;visibility:hidden}#app .mh-p h2{margin:0!important;padding-right:48px;color:#fff!important;font:400 clamp(30px,8vw,46px)/1.04 var(--serif)!important;letter-spacing:-.01em!important;text-wrap:balance}
+#app .mh-p h2:focus-visible{outline:0!important}#app .mh-p p{margin:6px 0 0!important;color:#d9d9dc!important;font:400 17px/1.45 var(--sans)!important}#app .mh-p .by{font-size:14px!important}
 #app .mh-p .go{display:flex;align-items:center;justify-content:center;width:100%;min-height:58px;margin:14px 0 0;padding:0 24px;box-sizing:border-box;border:0;border-radius:0;background:var(--red);color:#fff!important;font:600 18px/1.2 var(--sans);text-decoration:none!important;cursor:pointer}
 #app .mh-p .re{min-height:44px;margin:2px 0 0;padding:0;border:0;background:none;color:#fff;font:500 15px/1 var(--sans);text-decoration:underline;text-underline-offset:5px;cursor:pointer}
 #app .mh-p .x{position:absolute;top:10px;right:calc(var(--pad) - 14px);width:48px;height:48px;margin:0;padding:0;border:0;background:none;color:#fff;font:400 30px/1 var(--sans);cursor:pointer}
-#app .mh-p :focus-visible{outline:2px solid #fff!important;outline-offset:2px}@media(hover:hover){#app .mh-p .go:hover{background:#fff;color:#0e0e0e!important}}
+#app .mh-p :focus-visible:not(h2){outline:2px solid #fff!important;outline-offset:2px}@media(hover:hover){#app .mh-p .go:hover{background:#fff;color:#0e0e0e!important}}
 #app .mh-pin{position:absolute;z-index:1;left:0;top:0;pointer-events:none;visibility:hidden;will-change:transform}#app .mh-pin b{position:absolute;left:0;bottom:56px;translate:-50% 0;padding:0 13px;background:var(--red);color:#fff;font:600 16px/36px var(--sans);white-space:nowrap}#app .mh-pin::before{content:"";position:absolute;left:-1px;bottom:10px;width:2px;height:46px;background:#fff}#app .mh-pin::after{content:"";position:absolute;left:-13px;top:-13px;width:20px;height:20px;border:3px solid #fff;border-radius:50%;box-shadow:0 0 0 2px var(--red),inset 0 0 0 2px var(--red)}
 @media(min-width:900px){#app .mh-p{grid-template-columns:minmax(0,1fr) 390px;align-items:center;padding:24px var(--pad) 34px}#app .mh-p>div:last-of-type{padding-right:52px}#app .mh-p .go{margin:0}}
 `; document.head.append(css);
@@ -96,7 +96,7 @@ async function fly(o) {
   if (map !== 'yes') { still(); return; }
   now.h = JOH.place(o.y, o.x); if (!JOH.inside(now.h)) { still(); return; }
   board(); write(o.line, 'On the way there.'); JOH.daylight(); const all = JOH.homes().catch(() => null), gone = () => me !== run, leg = (f) => new Promise((ok) => { let t = 0; f(now.h, middle(), () => { clearInterval(t); ok(); }); t = setInterval(() => { if (gone() || !JOH.going()) { clearInterval(t); ok(); } }, 200); });
-  await leg(JOH.down); if (gone()) return; const t0 = Date.now(); while (!gone() && JOH.going() && (Date.now() - t0 < 1500 || JOH.busy() && Date.now() - t0 < 4000)) await wait(120); if (gone()) return;
+  await leg(JOH.down); if (gone()) return; const t0 = Date.now(); while (!gone() && JOH.going() && (Date.now() - t0 < 700 || JOH.busy() && Date.now() - t0 < 4000)) await wait(120); if (gone()) return;
   const homes = await Promise.race([all, wait(6000)]); if (gone()) return; const t = arrived(homes); if (JOH.going()) await leg(JOH.round); if (gone()) return; JOH.near(now.h); t.focus({ preventScroll: true });
   if (!homes) all.then((l) => { if (l && !gone()) { arrived(l); JOH.near(now.h); } });
 }
