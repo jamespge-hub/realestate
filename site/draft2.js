@@ -1,1 +1,3 @@
-/* nothing being tried right now */
+/* private preview: the homepage tools as tiles */
+if (location.pathname === '/') { const $ = (s, r) => (r || document).querySelector(s); let n = 0; const t = setInterval(() => { const a = $('#app .tl .tl-a.tk'); if (++n > 80) clearInterval(t); if (!a || !$('#tlF', a) || !$('.ar', a)) return; clearInterval(t);
+  const h3 = $('h3', a), f = $('#tlF', a), p = $('.tk-p p', a); a.append(h3, p, f); h3.hidden = false; h3.style.removeProperty('display'); a.querySelectorAll('.tk-h,.tk-g,.tk-all-w').forEach((e) => e.remove()); a.classList.remove('tk'); document.querySelectorAll('style').forEach((s) => { if (s.textContent.includes('.tk-i{display:contents}')) s.remove(); }); import(new URL('./pick.js', import.meta.url)); }, 250); }
