@@ -5,12 +5,15 @@ const $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => [...(r || d
 const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; };
 const skip = root.dataset.tidy || path === '/' || path === '/compare-towns' || /^\/(listing|listing-detail|sold-listing|property-listings|blog|agents|neighborhood|test-page|site|meeting)(\/|$)/.test(path);
 const until = (f, go, ms = 15000) => { const t0 = Date.now(); let t = 0; const look = () => { let r; try { r = f(); } catch (e) { r = 0; } if (r || Date.now() - t0 > ms) { clearInterval(t); if (r) { try { go(r); } catch (e) { console.warn('tidy', e); } } return true; } }; if (!look()) t = setInterval(look, 120); };
+const PLAIN = '#app#app form :is(.submit-content,.submit-box),#app#app form :is(.submit-content,.submit-box):hover{background:none!important}';
+if (path === '/compare-towns') { const s = el('style'); s.textContent = PLAIN; document.head.append(s); }
 if (!skip) {
 root.dataset.tidy = 1;
 const T = '#app#app .tf';
 const CSS = `
 ${T}{border:0;border-top:1px solid #111;margin:0;min-width:0;interpolate-size:allow-keywords}
 ${T}+:not(.tf){margin-top:clamp(40px,4vw,64px)!important}${T}.last{border-bottom:1px solid #111}
+#app#app .jp-body>:not(.tf)+.tf{margin-top:clamp(36px,3.4vw,56px)!important}
 ${T}>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:24px;min-height:72px;padding:14px 0;cursor:pointer;color:inherit;font:600 var(--t3)/1.35 var(--sans)}
 ${T}>summary::-webkit-details-marker{display:none}
 ${T}>summary::after{content:"";flex:none;width:10px;height:10px;margin:-6px 8px 0 0;border:solid #C8102E;border-width:0 2px 2px 0;rotate:45deg;transition:rotate .3s}
