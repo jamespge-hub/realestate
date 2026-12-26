@@ -309,6 +309,14 @@ if (path === '/listing' || path === '/sold-listing') {
 if (path === '/sold-listing') part(() => $$('.search-sort span').forEach((s) => { if (!s.children.length && s.textContent.trim() === 'Most Recent') s.textContent = 'Newest listing'; }));
 part(() => $$('.md-house-listing :is(p,h2,div)').forEach((e) => { if (!e.children.length && /^Hot listings$/i.test(e.textContent.trim())) e.textContent = 'More homes for sale'; }));
 
+/* ---------- the listing office has to be readable in full. Lofty sizes the featured homes before the text settles, so measure it and open whatever cuts it ---------- */
+if (/^\/neighborhood\//.test(path)) {
+  const open = () => { for (const e of $$('.md-house .house-provided')) { const r = document.createRange(); r.selectNodeContents(e); const b = r.getBoundingClientRect(); if (!b.height) continue;
+    for (let a = e; a && a !== document.body; a = a.parentElement) { const o = getComputedStyle(a); if (o.overflowY === 'visible' && !/paint|strict|content/.test(o.contain)) continue; const cut = () => r.getBoundingClientRect().bottom + 4 - a.getBoundingClientRect().bottom; if (cut() <= 0) continue;
+      a.style.setProperty('height', 'auto', 'important'); a.style.setProperty('max-height', 'none', 'important'); const c = cut(); if (c > 0) a.style.setProperty('min-height', Math.ceil(a.getBoundingClientRect().height + c + 20) + 'px', 'important'); } } };
+  part(open); [1e3, 2500, 5e3, 9e3].forEach((t) => setTimeout(open, t)); addEventListener('load', open); addEventListener('resize', () => { $$('.md-house [style*="min-height"]').forEach((a) => a.style.removeProperty('min-height')); open(); }); if (document.fonts) document.fonts.ready.then(open);
+}
+
 /* ---------- cash to close: on a phone the loan table borrowed another table's labels ---------- */
 if (path === '/cash-to-close-calculator') { const W = [[/Best for/, '"Lowest down payment"'], [/Prep needed/, '"Good to know"']]; let done = 0;
   const walk = (R) => { for (const r of R) { if (r.cssRules && r.cssRules.length) walk(r.cssRules); if (r.style && r.style.content) for (const [a, b] of W) if (a.test(r.style.content)) { r.style.setProperty('content', b, r.style.getPropertyPriority('content')); done++; } } };
