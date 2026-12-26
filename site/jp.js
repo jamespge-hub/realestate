@@ -42,6 +42,9 @@ function choose() {
   return [t ? t[1] : 'crest', ''];
 }
 
+/* the blog opens on its articles: a shorter top, set before the view is drawn so nothing jumps */
+if (path === '/blog') { const s = document.createElement('style'); s.textContent = '#app#app .md-banner.standard .banner{min-height:min(48svh,430px)!important}#app#app .md-banner.standard .title-container{padding-top:clamp(190px,28svh,250px)!important;padding-bottom:26px!important}#app#app .md-blog-list{padding-top:clamp(26px,3.4vw,56px)!important}'; document.head.append(s); }
+
 /* the view: sky, then the word, then the ground in front of it. It sits behind the page and is as tall as the page top. */
 const pen = document.createElement('canvas').getContext('2d');
 const turned = {};

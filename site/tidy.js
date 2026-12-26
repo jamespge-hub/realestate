@@ -135,6 +135,12 @@ if (path === '/sell') until(() => $$('main .jp-faq details').some((d) => /^How o
   const s = el('style'); s.textContent = '#app#app .jp-faq details[hidden]{display:none!important}#app#app .tq{display:block;margin:26px 0 34px;padding:0 26px;min-height:54px;border:0;border-radius:0;background:#fff;color:#111;font:600 var(--t3)/1.2 var(--sans);cursor:pointer}'; document.head.append(s);
   b.addEventListener('click', () => { const on = rest[0].hidden; rest.forEach((d) => { d.hidden = !on; }); b.textContent = on ? 'Show fewer' : 'Show all ' + D.length + ' questions'; b.setAttribute('aria-expanded', on); if (!on) D[0].scrollIntoView({ block: 'center' }); });
 });
+/* one thing to do on this page, get a pricing plan. The calculators, situations and articles wait together under one line */
+if (path === '/sell') until(() => $$('main .jp-faq~button.tq,main .jp-faq button.tq').length && $$('main p').some((p) => /^Keep reading:/.test(p.textContent.trim())), () => {
+  const P = $$('main p'), get = (re) => P.find((p) => re.test(p.textContent.trim())), read = get(/^Keep reading:/), k = [get(/^If you want to see the money first/), get(/^If the home came to you through family/), get(/^If you already have a move date/), get(/^Selling in Redmond\?/)].filter(Boolean); if (!read || k.length < 3) return;
+  read.after(...k); const d = fold(el('h2', '', 'Selling guides and calculators'), 'What you\u2019d keep, inherited homes, move dates and pricing articles', [...k, read]); d.classList.add('last');
+  const box = d.parentElement; $$('div', box).concat($$('div', box.parentElement)).forEach((x) => { if (!x.children.length && !x.textContent.trim() && !x.className) x.remove(); });
+});
 if (path === '/sell') until(() => $('main #jpf'), (f) => (f.closest('.md-custom-code') || f).classList.add('tidied'));
 /* ---------- investing: the answer first, then the prices and the rules. The advice to confirm the rules stays in the open ---------- */
 if (path === '/central-oregon-real-estate-investing') until(() => $$('#jpinv>h2').length === 3 && ($('#jpinv table')), () => $$('#jpinv>h2').slice(1).forEach((h, i) => { const k = []; for (let n = h.nextElementSibling; n && n.tagName !== 'H2' && !/^(For a fuller checklist|This is general information)/.test(n.textContent.trim()); n = n.nextElementSibling) k.push(n); if (k.length) { const d = fold(h, i ? 'Rent caps, vacation rental permits and property taxes' : 'Median sale price and homes sold in seven cities', k); if (i) d.classList.add('last'); } }));
