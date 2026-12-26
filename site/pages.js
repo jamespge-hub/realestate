@@ -88,7 +88,7 @@ const TOOLS = ['/compare-towns', '/cash-to-close-calculator', '/seller-net-proce
 if (TOOLS.includes(path)) part(() => {
   const h = $('#jpt .hero .wrap,main .jp-hero .jp-wrap'); if (!h || $('.jp-start', h)) return;
   const f = $$('main input:not([type=hidden]),main select').find((e) => e.offsetHeight && !e.closest('.jp-hero,.hero')); if (!f) return;
-  const a = document.createElement('a'); a.className = 'jp-btn jp-start'; a.href = '#start'; a.textContent = 'Start';
+  const a = document.createElement('a'); a.className = 'jp-btn jp-start'; a.href = '#start'; a.textContent = { '/compare-towns': 'Compare the cities', '/cash-to-close-calculator': 'Work out my cash to close', '/seller-net-proceeds-calculator': 'Work out what I\u2019d keep', '/central-oregon-move-date-planner': 'Pick my move date', '/check-an-address-central-oregon': 'Check an address' }[path];
   a.addEventListener('click', (e) => { e.preventDefault(); const l = (f.labels && f.labels[0]) || f, at = $$('main h2').filter((x) => x.offsetHeight && !x.closest('.jp-hero,.hero') && x.compareDocumentPosition(f) & 4).pop(), t = at && f.getBoundingClientRect().top - at.getBoundingClientRect().top < 260 ? at : l; scrollTo({ top: t.getBoundingClientRect().top + scrollY - 104, behavior: calm ? 'instant' : 'smooth' }); f.focus({ preventScroll: true }); });
   let row = $('.jp-btns', h); if (!row) { row = document.createElement('div'); row.className = 'jp-btns jp-startrow'; h.append(row); }
   const call = $('a[href^="tel:"]', row), other = $('a.jp-btn--ghost', row); if (call && other) { if (/compare-towns/.test(other.getAttribute('href'))) { other.remove(); call.classList.add('jp-btn--ghost'); } else call.remove(); }

@@ -109,7 +109,7 @@ function arrived(homes) {
   const re = button('re', 'Fly to another address', askFor);
   if (own) return write(now.line, ['This home is for sale right now, at ' + own.price + '.', own.by], [button('go', 'See this home', () => JOH.look(own)), re]);
   let say = homes ? '' : 'Each red dot is a home for sale.'; for (const m of homes ? [1, 2, 5, 10] : []) { const n = l.filter((x) => far(x) <= m && x.cost >= 1e5), p = n.map((x) => x.cost).sort((a, b) => a - b); if (n.length < 3 && m < 10) continue; const at = m === 1 ? 'a mile' : m + ' miles'; say = n.length > 1 ? n.length + ' homes are for sale within ' + at + ' of you, from ' + money(p[0]) + ' to ' + money(p[p.length - 1]) + '.' : n.length ? 'One home is for sale within ' + at + ' of you, at ' + money(p[0]) + '.' : 'Nothing is for sale within ten miles of you right now.'; break; }
-  return write(now.line, say, [button('go', 'What would mine list for?', want), re]);
+  return write(now.line, say, [button('go', 'What would my home list for?', want), re]);
 }
 /* no map on this device: the house from the air, in one picture */
 function still() {

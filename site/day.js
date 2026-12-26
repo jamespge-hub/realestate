@@ -5,6 +5,7 @@
 import { list, match, find, slug, shell, bye as houseBye } from './myhome.js';
 const $ = (s, r) => (r || document).querySelector(s), wait = (ms) => new Promise((ok) => setTimeout(ok, ms)), root = document.documentElement, calm = matchMedia('(prefers-reduced-motion: reduce)').matches, NUM = '541.280.3400', TEL = '+15412803400';
 const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; }, button = (c, x, f) => { const b = el('button', c, x); b.type = 'button'; b.addEventListener('click', f); return b; };
+const SEND = navigator.share && matchMedia('(hover:none)').matches ? 'Send this day to a friend' : 'Copy the link to this day';
 const until = async (f, ms) => { const t = Date.now(); while (Date.now() - t < ms) { const v = f(); if (v) return v; await wait(120); } return null; };
 
 /* ---------- the places ---------- */
@@ -116,7 +117,7 @@ async function mapped(gone) {
   for (;;) {
     if (gone()) return end('gone'); if (out) return end(out);
     if (self.JOH) { if (JOH.flat()) return end('no'); JOH.map(); if (JOH.ready()) return end('yes'); } else if (t > 12000 && !$('.jo')) return end('no');
-    if (t > 90000) return end('no'); if (t > 1800 && !w) { w = el('div', 'dy-w'); w.setAttribute('role', 'status'); w.append(el('p', '', 'Getting the 3D map ready for your flyover'), button('', 'Show the list instead', () => { out = 'no'; })); document.body.append(w); }
+    if (t > 90000) return end('no'); if (t > 1800 && !w) { w = el('div', 'dy-w'); w.setAttribute('role', 'status'); w.append(el('p', '', 'Getting the 3D map ready for your flyover'), button('', 'Show the stops as a list', () => { out = 'no'; })); document.body.append(w); }
     await wait(120); if (!document.hidden) t += 120;
   }
 }
@@ -127,7 +128,7 @@ async function go(o, kind) {
   let H0 = null, all = null; if (map === 'yes') { H0 = JOH.place(o.y, o.x); if (!JOH.inside(H0)) H0 = null; }
   if (!H0) { k = k || season(); try { all = await plan(o, k); } catch (e) { all = null; } if (!gone()) flat(o, all, k); return; }
   /* the way there gives the roads time to load */
-  board(); now.pin = H0; JOH.house = H0; $('b', pin).textContent = 'Home'; JOH.hour(k ? DAYS[k].from : 9); const picked = k ? Promise.resolve(k) : new Promise((ok) => { write('', 'A day from ' + o.line, 'What kind of day do you want?', [choose('', ok)]); }); if (k) write('', o.line, 'Working out the drives from here.', []);
+  board(); now.pin = H0; JOH.house = H0; $('b', pin).textContent = 'Home'; JOH.hour(k ? DAYS[k].from : 9); const picked = k ? Promise.resolve(k) : new Promise((ok) => { write('', 'Drives from ' + o.line, 'Pick one and I\u2019ll fly you along the route, with each stop and how long the drive takes.', [choose('', ok)]); }); if (k) write('', o.line, 'Working out the drives from here.', []);
   const leg = (f) => new Promise((ok) => { let t = 0; const end = () => { clearInterval(t); ok(); }; f(end); t = setInterval(() => { if (gone() || JOH.flat() || now && now.skip) end(); }, 80); });
   await leg((f) => JOH.down(H0, middle(), f)); if (gone()) return; JOH.rest(); k = await picked; if (gone()) return; if (o.key !== undefined) history.replaceState(history.state, '', '#a-day=' + o.key + '~' + k); JOH.hour(DAYS[k].from); try { all = await plan(o, k); } catch (e) { if (gone()) return; flat(o, null, k); return; } if (gone()) return;
   if (calm) { close0(o, all, H0, k); return; }
@@ -142,13 +143,13 @@ async function go(o, kind) {
   }
   close0(o, all, H0, k);
 }
-function choose(not, then) { const w = el('div', 'kinds'); const first = season(); Object.keys(DAYS).filter((x) => x !== not).sort((a, b) => (b === first) - (a === first)).forEach((x) => w.append(button('kd', DAYS[x].name, () => then(x)))); return w; }
+function choose(not, then) { const w = el('div', 'kinds'); const first = season(); Object.keys(DAYS).filter((x) => x !== not).sort((a, b) => (b === first) - (a === first)).forEach((x) => w.append(button('kd', not ? 'See a ' + DAYS[x].name.toLowerCase() : DAYS[x].name, () => then(x)))); return w; }
 const rows = (all) => { const u = el('ul', 'dy-l'); all.stops.forEach((s) => { const li = el('li'); li.append(el('span', '', clock(s.arrive)), el('b', '', s.home ? 'Back home' : s.n), el('span', '', min(s.mins) + (s.walk ? ' min walk' : ' min'))); u.append(li); }); return u; };
 const foot = (all) => { const p = el('p', 'dy-f'); p.append(all.also.map(([n, m]) => n.replace(/^The nearest /, '') + ' ' + min(m) + ' min').join(', ') + '. Estimated times, without traffic or snow. Check hours before you go. Roads: '); const a = el('a', '', '\u00a9 OpenStreetMap'); a.href = 'https://www.openstreetmap.org/copyright'; a.target = '_blank'; a.rel = 'noopener'; p.append(a, '.'); return p; };
 /* the whole day on one card, and one thing to do about it */
 function acts(o, k) {
-  const a = el('a', 'go', 'Ask me about living here'), c = button('re', 'Copy this day\u2019s link', async () => { const u = location.origin + '/#a-day=' + (o.key !== undefined ? o.key : slug(o)) + '~' + k; try { if (navigator.share && matchMedia('(hover:none)').matches) await navigator.share({ title: 'A day from ' + o.line, url: u }); else { await navigator.clipboard.writeText(u); c.textContent = 'Copied'; setTimeout(() => { c.textContent = 'Copy this day\u2019s link'; }, 2400); } } catch (e) { /* they closed it */ } });
-  a.href = 'sms:' + TEL + '?body=' + encodeURIComponent('Hi James, I just looked at a day from ' + o.line + '. '); a.dataset.ask = o.line; const w = el('div', 'acts'); w.append(c, button('re', 'Try another home', askFor)); return [choose(k, (x) => go(o, x)), a, w];
+  const a = el('a', 'go', 'Ask me about living here'), c = button('re', SEND, async () => { const u = location.origin + '/#a-day=' + (o.key !== undefined ? o.key : slug(o)) + '~' + k; try { if (navigator.share && matchMedia('(hover:none)').matches) await navigator.share({ title: 'Drives from ' + o.line, url: u }); else { await navigator.clipboard.writeText(u); c.textContent = 'Copied'; setTimeout(() => { c.textContent = SEND; }, 2400); } } catch (e) { /* they closed it */ } });
+  a.href = 'sms:' + TEL + '?body=' + encodeURIComponent('Hi James, I just looked at a day from ' + o.line + '. '); a.dataset.ask = o.line; const w = el('div', 'acts'); w.append(c, button('re', 'Start from another home', askFor)); return [choose(k, (x) => go(o, x)), a, w];
 }
 function close0(o, all, H0, k) {
   now.beat = null; now.skip = false; JOH.steady(false); now.pin = H0; JOH.house = H0; $('b', pin).textContent = 'Home'; const t = write('', DAYS[k].name + ' from ' + o.line, [rows(all), foot(all)], acts(o, k), true); JOH.linger(H0, middle(), 2.4, () => { if (now) JOH.rest(); }); t.focus({ preventScroll: true });
@@ -165,7 +166,7 @@ function flat(o, all, k) {
 /* ---------- which home? ---------- */
 function askFor() {
   if (!A) {
-    A = shell('mh-a dy-a', 'A day from your next home'); const f = el('form'), i = el('input'), l = el('label', '', 'An address'), b = el('button', '', 'Show me the day'), ul = el('ul', 'l'), e = el('p', 'e'), tw = el('div', 'tw'); i.id = 'dyI'; l.htmlFor = 'dyI'; i.type = 'text'; i.autocomplete = 'off'; i.placeholder = 'House number and street'; i.maxLength = 120; b.type = 'submit'; e.setAttribute('role', 'status');
+    A = shell('mh-a dy-a', 'How far is skiing, golf and coffee?'); const f = el('form'), i = el('input'), l = el('label', '', 'An address'), b = el('button', '', 'Show me the drives'), ul = el('ul', 'l'), e = el('p', 'e'), tw = el('div', 'tw'); i.id = 'dyI'; l.htmlFor = 'dyI'; i.type = 'text'; i.autocomplete = 'off'; i.placeholder = 'House number and street'; i.maxLength = 120; b.type = 'submit'; e.setAttribute('role', 'status');
     TOWNS.forEach((t) => tw.append(button('', t.k, () => go({ line: 'downtown ' + t.k, town: t.k, y: t.y, x: t.x, key: t.k.toLowerCase().replace(' ', '-') })))); f.append(l, i, ul, b); A.append(el('p', 's', 'Pick a home, then a ski day, a golf day or a bike day. You\u2019ll see where to get coffee, where to eat and every drive in between.'), f, e, el('p', 'n', 'No address yet? Start from a town.'), tw); let me = 0, t = 0; const pick = (o) => go({ ...o, key: slug(o) });
     const look = async (sent) => { const v = i.value, m = /^\s*(\d{1,6})\s+(\S.*)$/.exec(v), id = ++me; if (!m) { ul.textContent = ''; if (sent) e.textContent = 'Start with the house number, then the street.'; return; } let r; try { r = match(await list(+m[1]), v); } catch (x) { if (id === me && sent) e.textContent = 'The address list isn\u2019t answering. Please try again in a moment.'; return; } if (id !== me) return; e.textContent = ''; if (sent && r.length === 1) { pick(r[0]); return; } ul.textContent = ''; r.slice(0, 5).forEach((o) => { const li = el('li'), k = button('', o.line, () => pick(o)); k.append(el('span', '', o.town ? o.town + ', Oregon' : 'Oregon')); li.append(k); ul.append(li); }); if (sent) e.textContent = r.length ? 'Which one is it?' : 'I can\u2019t find that one. Check the number, or type only the first part of the street name.'; };
     i.addEventListener('input', () => { clearTimeout(t); e.textContent = ''; t = setTimeout(look, 180); }); f.addEventListener('submit', (x) => { x.preventDefault(); clearTimeout(t); look(true); }); A.addEventListener('close', () => { if (!now) clean(); });

@@ -39,7 +39,7 @@ function door() {
   $('.jg-photo').append(pic); $('.jg-price').textContent = price.textContent.replace(/\s+/g, '');
   const facts = $('.jg-facts'), line = (t) => { facts.append(t, document.createElement('br')); };
   line(addr.textContent.trim()); line($$('.house-basic>*', card).map((x) => x.textContent.trim()).filter(Boolean).join(', ')); line(by.textContent.trim());
-  const a = document.createElement('a'); a.href = link.getAttribute('href'); a.textContent = 'See this home'; facts.append(a);
+  const a = document.createElement('a'); a.href = link.getAttribute('href'); a.textContent = 'See photos and details'; facts.append(a);
   if (logo) { const l = logo.cloneNode(); l.removeAttribute('class'); l.style.cssText = 'display:block;height:40px;width:auto;box-sizing:border-box;margin:16px 0 0;padding:5px 9px;background:#fff'; facts.append(l); }
   gate.classList.add('on'); G = { room: $('.jg-room'), photo: $('.jg-photo'), mask: $('.jg-mask'), lift: $('.jg-lift'), word: $('.jg-home') }; hang(); step();
 }

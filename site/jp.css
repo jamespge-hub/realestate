@@ -1514,3 +1514,7 @@ main:not(:has(.jo,.jh)) :is(.jp-section:not(.jp-end) :is(.jp-h2,h2,.jp-card,.jp-
 @keyframes jp-wait{from{opacity:0}}
 #app#app td a[data-at]{font-size:14px!important;overflow-wrap:break-word;word-break:normal}
 .jp-askb{transition:background .2s,opacity .2s,visibility 0s}.jp-askb.off{opacity:0;visibility:hidden;transition:opacity .2s,visibility 0s .2s}
+#app#app .jo-card .next.dy{display:block;width:100%;height:auto;padding:4px 0 6px;text-align:left;white-space:normal;cursor:pointer}
+#app#app .jo-card .next.dy b{display:inline;font:600 var(--t3)/1.35 var(--sans);text-decoration:underline;text-decoration-color:var(--red);text-decoration-thickness:2px;text-underline-offset:5px}
+#app#app .jo-card .next.dy span{display:block;margin-top:6px;font:500 var(--t2)/1.35 var(--sans);color:#555}
+#app#app .jo-card .d a{min-width:0;padding-left:6px;padding-right:6px}
