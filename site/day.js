@@ -20,7 +20,9 @@ const TOWNS = [
   { k: 'Sunriver', y: 43.8740, x: -121.4370, coffee: P('Brewed Awakenings', 43.87313, -121.43682, 'Coffee in the Village at Sunriver.'), dinner: P('South Bend Bistro', 43.87329, -121.43756, 'Dinner in the Village at Sunriver.'), park: P('Benham Falls', 43.9308, -121.4117, 'A short walk along the Deschutes River to the falls.') },
   { k: 'La Pine', y: 43.6704, x: -121.5036, coffee: P('Harvest Depot', 43.66941, -121.50509, 'Coffee and breakfast at the diner in La Pine.'), dinner: P('Wetlands Taphouse', 43.66662, -121.50737, 'Dinner from the food trucks in La Pine.'), park: P('LaPine State Park', 43.7686, -121.5346, 'Trails and river access under the pines.') }
 ];
-const BREW = [P('Deschutes Brewery Public House', 44.05949, -121.31147, 'in downtown Bend'), P('Wild Ride Brewing', 44.27389, -121.17299, 'in downtown Redmond'), P('Three Creeks Brewing', 44.28516, -121.53494, 'in Sisters'), P('Wild Ride Brewing, Prineville', 44.30265, -120.82868, 'in Prineville'), P('Initiative Brewing, The Fortress', 44.62611, -121.131, 'in Madras'), P('Sunriver Brewing Company', 43.8728, -121.4366, 'in the Village at Sunriver'), P('Legend Cider Company', 43.67555, -121.50077, 'in La Pine')];
+/* the closest one to the home wins, so a home near the edge of town isn't sent downtown for coffee */
+const COFFEE = [...TOWNS.map((t) => t.coffee), P('Backporch Coffee Roasters', 44.23704, -121.21261, 'Coffee at the Village at Ridgeview in Redmond.'), P('Tite Knot Craft Coffee, South', 44.23749, -121.21339, 'Coffee in southwest Redmond.'), P('Redmond Coffee Company', 44.24151, -121.19086, 'Coffee in an old train station in Redmond.'), P('Coffee Depot', 44.26973, -121.19099, 'Coffee on the west side of Redmond.'), P('Bentley\u2019s Coffee', 44.29059, -121.17423, 'Coffee on the north side of Redmond.'), P('Thump Coffee, York Drive', 44.05573, -121.35814, 'Coffee where Thump roasts it, on the west side of Bend.'), P('WildRoots Coffeehouse, Labiche Lane', 44.06377, -121.34428, 'Coffee on the west side of Bend.'), P('Riverwoods Coffee', 43.99232, -121.33679, 'Coffee on the south side of Bend.'), P('Brewed Awakenings, 27th Street', 44.05407, -121.26417, 'Coffee on the east side of Bend.'), P('Haven Bagel and Coffee', 44.03612, -121.26433, 'Bagels and coffee on the southeast side of Bend.'), P('Lone Pine Coffee Roasters, Cushing Drive', 44.06534, -121.26474, 'Coffee on the northeast side of Bend.'), P('WildRoots Coffeehouse, Lancaster Street', 44.09177, -121.29596, 'Coffee on the north side of Bend.')];
+const BREW = [P('Sunriver Brewing, Redmond Pub', 44.23704, -121.21261, 'at the Village at Ridgeview in Redmond'), P('Deschutes Brewery Public House', 44.05949, -121.31147, 'in downtown Bend'), P('Wild Ride Brewing', 44.27389, -121.17299, 'in downtown Redmond'), P('Three Creeks Brewing', 44.28516, -121.53494, 'in Sisters'), P('Wild Ride Brewing, Prineville', 44.30265, -120.82868, 'in Prineville'), P('Initiative Brewing, The Fortress', 44.62611, -121.131, 'in Madras'), P('Sunriver Brewing Company', 43.8728, -121.4366, 'in the Village at Sunriver'), P('Legend Cider Company', 43.67555, -121.50077, 'in La Pine')];
 const BACH = P('Mt. Bachelor', 44.0026, -121.6780, 'First chair at Mt. Bachelor.'), HOODOO = P('Hoodoo Ski Area', 44.4086, -121.8710, 'A day on the slopes at Santiam Pass.');
 const DAYS = {
   ski: { name: 'Ski day', from: 7, stay: 5.5, brew: 'Food and local beer after the lifts', at: [BACH, HOODOO] },
@@ -57,13 +59,15 @@ function spread(g, p) {
 
 /* ---------- the day ---------- */
 const clock = (h) => { const m = Math.round(h * 12) * 5, H = Math.floor(m / 60) % 24; return (H % 12 || 12) + ':' + String(m % 60).padStart(2, '0') + (H < 12 ? ' AM' : ' PM'); }, min = (m) => Math.max(1, Math.round(m)), long = (m) => { m = min(m); return m < 60 ? m + (m === 1 ? ' minute' : ' minutes') : Math.floor(m / 60) + (m < 120 ? ' hour' : ' hours') + (m % 60 ? ' ' + m % 60 + ' min' : ''); }, mi = (x) => (x < 10 ? Math.max(.1, x).toFixed(1).replace(/\.0$/, '') : Math.round(x)) + (x.toFixed(1) === '1.0' ? ' mile' : ' miles');
+/* close enough to walk: under about half a mile. A little longer than the straight line, at 5 km an hour */
+const foot5 = (a, b) => { const d = km(a, b); return d < .65 ? d * 1.2 / 5 * 60 : 0; };
 let base = null;
 async function plan(o, kind) {
-  const g = await net(); if (!base || base.y !== o.y || base.x !== o.x) base = { y: o.y, x: o.x, S: spread(g, [o.y, o.x]) }; const S0 = base.S, best = (l, f) => l.slice().sort((a, b) => f(a) - f(b))[0], m0 = (p) => S0.mins([p.y, p.x]), D = DAYS[kind], town = best(TOWNS, m0);
+  const g = await net(); if (!base || base.y !== o.y || base.x !== o.x) base = { y: o.y, x: o.x, S: spread(g, [o.y, o.x]) }; const S0 = base.S, best = (l, f) => l.slice().sort((a, b) => f(a) - f(b))[0], m0 = (p) => S0.mins([p.y, p.x]), D = DAYS[kind], town = best(TOWNS, m0), home = [o.y, o.x], coffee = best(COFFEE, (p) => { const w = foot5(home, [p.y, p.x]); return w ? w / 100 : 1 + m0(p); });
   /* the closest one. Mt. Bachelor is the big mountain, so Hoodoo has to be a good deal closer to win */
   const act = best(D.at, (p) => m0(p) - (p === BACH ? 15 : 0)), SA = spread(g, [act.y, act.x]), brew = best(BREW, (p) => SA.mins([p.y, p.x]) + m0(p)), set = self.JOH && JOH.sunset || 18.5;
-  const stops = [{ ...town.coffee, stay: .6 }, { ...act, stay: D.stay }, { ...brew, say: D.brew + ' ' + brew.say + '.', stay: 1.2 }, ...(D.park ? [{ ...town.park, stay: 1.2 }] : []), { ...town.dinner, stay: 1.2, eat: true }, { n: o.line || 'Home', y: o.y, x: o.x, home: true, say: '' }];
-  let at = [o.y, o.x], h = D.from; for (const s of stops) { const q = at[0] === o.y && at[1] === o.x ? S0 : spread(g, at), w = q.way([s.y, s.x]); s.mins = q.mins([s.y, s.x]); s.miles = w.miles; s.pts = w.pts; if (s.eat) h = Math.max(h, 17.5 - s.mins / 60); s.leave = h; s.arrive = h + s.mins / 60; h = s.arrive + (s.stay || 0); at = [s.y, s.x]; }
+  const stops = [{ ...coffee, stay: .6 }, { ...act, stay: D.stay }, { ...brew, say: D.brew + ' ' + brew.say + '.', stay: 1.2 }, ...(D.park ? [{ ...town.park, stay: 1.2 }] : []), { ...town.dinner, stay: 1.2, eat: true }, { n: o.line || 'Home', y: o.y, x: o.x, home: true, say: '' }];
+  let at = [o.y, o.x], h = D.from; for (const s of stops) { const to = [s.y, s.x], f = foot5(at, to); s.fromHome = at[0] === o.y && at[1] === o.x; if (f) { s.walk = true; s.mins = f; s.miles = km(at, to) * 1.2 / 1.609344; s.pts = [at, to]; } else { const q = s.fromHome ? S0 : spread(g, at), w = q.way(to); s.mins = q.mins(to); s.miles = w.miles; s.pts = w.pts; } if (s.eat) h = Math.max(h, 17.5 - s.mins / 60); s.leave = h; s.arrive = h + s.mins / 60; h = s.arrive + (s.stay || 0); /* on foot from home: back home for the car */ if (s.walk && s.fromHome) h += s.mins / 60; else at = to; }
   const far = kind === 'ski' ? [[(act === BACH ? HOODOO : BACH).n, m0(act === BACH ? HOODOO : BACH)]] : [];
   return { stops, set, also: [...far, ...ALSO.map(([n, l]) => [n, Math.min(...l.map((q) => S0.mins(q)))])] };
 }
@@ -81,6 +85,8 @@ const css = el('style'); css.textContent = `
 dialog.jp-ask.dy-d .dy-l li{border-color:#ddd;color:#0e0e0e}dialog.jp-ask.dy-d .dy-f{color:#5c5c5c}
 dialog.jp-ask.dy-a .tw{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0}dialog.jp-ask.dy-a .tw button{width:auto;min-height:44px;margin:0;padding:0 16px;border:2px solid #0e0e0e;border-radius:0;background:#fff;color:#0e0e0e;font:600 16px/1 var(--sans);cursor:pointer}dialog.jp-ask.dy-a .tw button:hover{background:#0e0e0e;color:#fff}
 #app .jo.dy-e .jo-pad{visibility:hidden!important}#app .mh-p.dy.end{max-height:calc(100svh - 190px);overflow:auto;overscroll-behavior:contain}
+dialog.jp-ask.dy-d .dy-go{margin:14px 0 4px!important}
+.dy-w{position:fixed;z-index:2147483000;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));max-width:420px;margin:0 auto;padding:18px 20px;box-sizing:border-box;background:#0e0e0e;color:#fff;border-top:3px solid #C8102E}.dy-w p{margin:0 0 12px!important;color:#fff!important;font:600 18px/1.35 var(--sans)!important}.dy-w button{min-height:44px;margin:0;padding:0 18px;border:2px solid #fff;border-radius:0;background:none;color:#fff;font:600 16px/1 var(--sans);cursor:pointer}
 @media(max-width:767px){#app .mh-p.dy.end{padding-top:14px;gap:0}#app .mh-p.dy.end h2{font-size:23px!important}#app .mh-p.dy.end .dy-l{margin-top:6px!important}#app .mh-p.dy.end .dy-l li{grid-template-columns:70px minmax(0,1fr) auto;gap:8px}#app .mh-p.dy.end .dy-f{margin-top:6px!important;font-size:13px!important}#app .mh-p.dy{padding-top:16px;padding-bottom:20px}#app .mh-p.dy h2{font-size:30px!important}#app .mh-p.dy.end .dy-l li{padding:5px 0!important;font-size:15px}#app .mh-p.dy.end .go{min-height:52px;margin-top:10px}#app .mh-p.dy .nx{min-height:44px}}
 @media(min-width:900px){#app .mh-p.dy .acts{justify-content:flex-end}#app .mh-p.dy.end{align-items:start}}
 `; document.head.append(css);
@@ -109,10 +115,20 @@ function write(top, h, says, acts, end) {
 const thin = (p, n) => { if (p.length <= n) return p; const L = [0]; for (let i = 1; i < p.length; i++) L.push(L[i - 1] + km(p[i - 1], p[i])); const out = []; let k = 0; for (let i = 0; i < n; i++) { const x = L[L.length - 1] * i / (n - 1); while (k < p.length - 2 && L[k + 1] < x) k++; const f = (x - L[k]) / ((L[k + 1] - L[k]) || 1); out.push([p[k][0] + (p[k + 1][0] - p[k][0]) * f, p[k][1] + (p[k + 1][1] - p[k][1]) * f]); } return out; };
 
 const calmer = (s) => s.replace(/\b[A-Z]{2,}\b/g, (w) => /^(NW|NE|SW|SE|US|OR)$/.test(w) ? w : w[0] + w.slice(1).toLowerCase());
+/* the 3D map can take a good while on a phone. As long as it is still coming, wait for it and say so; the list is one press away. Only the time somebody is looking counts */
+async function mapped(gone) {
+  let t = 0, w = null, out = ''; const end = (v) => { if (w) w.remove(); return v; };
+  for (;;) {
+    if (gone()) return end('gone'); if (out) return end(out);
+    if (self.JOH) { if (JOH.flat()) return end('no'); JOH.map(); if (JOH.ready()) return end('yes'); } else if (t > 12000 && !$('.jo')) return end('no');
+    if (t > 90000) return end('no'); if (t > 1800 && !w) { w = el('div', 'dy-w'); w.setAttribute('role', 'status'); w.append(el('p', '', 'Getting the 3D map ready for your flyover'), button('', 'Show the list instead', () => { out = 'no'; })); document.body.append(w); }
+    await wait(120); if (!document.hidden) t += 120;
+  }
+}
 async function go(o, kind) {
   o = { ...o, line: calmer(o.line) };
   const me = ++run, gone = () => me !== run; if (A && A.open) A.close(); houseBye(); now = { ...o }; y0 = y0 < 0 ? scrollY : y0; if (o.key !== undefined) history.replaceState(history.state, '', '#a-day=' + o.key + (kind ? '~' + kind : '')); let k = kind; const ready = net(); ready.catch(() => 0);
-  const map = await until(() => { if (gone()) return 'gone'; if (!self.JOH) return !$('.jo') && 'no'; if (JOH.flat()) return 'no'; JOH.map(); return JOH.ready() && 'yes'; }, 20000); if (gone()) return;
+  const map = await mapped(gone); if (gone()) return;
   let H0 = null, all = null; if (map === 'yes') { H0 = JOH.place(o.y, o.x); if (!JOH.inside(H0)) H0 = null; }
   if (!H0) { k = k || season(); try { all = await plan(o, k); } catch (e) { all = null; } if (!gone()) flat(o, all, k); return; }
   /* the way there gives the roads time to load */
@@ -123,7 +139,7 @@ async function go(o, kind) {
   let prev = o.line; for (let i = 0; i < all.stops.length; i++) {
     const s = all.stops[i], P = thin([...s.pts], 320).map((p) => JOH.spot(p[0], p[1])), T = JOH.place(s.y, s.x); if (!JOH.inside(T)) continue; P[P.length - 1] = T; const bars = () => { const b = el('div', 'bars'); b.setAttribute('aria-hidden', 'true'); all.stops.forEach((x, j) => { const e = el('i'); e.style.setProperty('--v', j < i ? 1 : 0); b.append(e); }); return b; };
     now.road = P; now.pin = T; now.skip = false; JOH.house = T; $('b', pin).textContent = s.home ? 'Home' : s.n; const b = bars();
-    write(clock(s.leave), s.home ? 'Home by ' + clock(s.arrive) : s.n, [long(s.mins) + ' from ' + (i ? prev.replace(/^The /, 'the ') : 'home') + ', ' + mi(s.miles) + '.', b], [Object.assign(el('div', 'acts'), {})]);
+    write(clock(s.leave), s.home ? 'Home by ' + clock(s.arrive) : s.n, [(s.walk ? 'A ' + min(s.mins) + ' minute walk from ' : long(s.mins) + ' from ') + (s.fromHome ? 'home' : prev.replace(/^The /, 'the ')) + (s.walk ? '.' : ', ' + mi(s.miles) + '.'), b], [Object.assign(el('div', 'acts'), {})]);
     const ts = $('.t', panel), bar = b.children[i], acts = $('.acts', panel); acts.append(button('nx', i < all.stops.length - 1 ? 'Next stop' : 'See the day', () => { now.skip = true; }));
     JOH.hour(Math.min(23.8, s.arrive)); now.beat = () => { const v = JOH.along(); if (now.stay) return; ts.textContent = clock(s.leave + (s.arrive - s.leave) * v); bar.style.setProperty('--v', (v * .8).toFixed(3)); };
     now.stay = false; await leg((f) => JOH.trail(P, T, middle(), f)); if (gone()) return; now.beat = null; now.stay = true; ts.textContent = clock(s.arrive); bar.style.setProperty('--v', 1); const say = $('p:not(.t)', panel); if (s.say && !now.skip) say.textContent = s.say; prev = s.n;
@@ -132,8 +148,8 @@ async function go(o, kind) {
   close0(o, all, H0, k);
 }
 function choose(not, then) { const w = el('div', 'kinds'); const first = season(); Object.keys(DAYS).filter((x) => x !== not).sort((a, b) => (b === first) - (a === first)).forEach((x) => w.append(button('kd', DAYS[x].name, () => then(x)))); return w; }
-const rows = (all) => { const u = el('ul', 'dy-l'); all.stops.forEach((s) => { const li = el('li'); li.append(el('span', '', clock(s.arrive)), el('b', '', s.home ? 'Back home' : s.n), el('span', '', min(s.mins) + ' min')); u.append(li); }); return u; };
-const foot = (all) => { const p = el('p', 'dy-f'); p.append(all.also.map(([n, m]) => n.replace(/^The nearest /, '') + ' ' + min(m) + ' min').join(', ') + '. Estimated drives, without traffic or snow. Check hours before you go. Roads: '); const a = el('a', '', '\u00a9 OpenStreetMap'); a.href = 'https://www.openstreetmap.org/copyright'; a.target = '_blank'; a.rel = 'noopener'; p.append(a, '.'); return p; };
+const rows = (all) => { const u = el('ul', 'dy-l'); all.stops.forEach((s) => { const li = el('li'); li.append(el('span', '', clock(s.arrive)), el('b', '', s.home ? 'Back home' : s.n), el('span', '', min(s.mins) + (s.walk ? ' min walk' : ' min'))); u.append(li); }); return u; };
+const foot = (all) => { const p = el('p', 'dy-f'); p.append(all.also.map(([n, m]) => n.replace(/^The nearest /, '') + ' ' + min(m) + ' min').join(', ') + '. Estimated times, without traffic or snow. Check hours before you go. Roads: '); const a = el('a', '', '\u00a9 OpenStreetMap'); a.href = 'https://www.openstreetmap.org/copyright'; a.target = '_blank'; a.rel = 'noopener'; p.append(a, '.'); return p; };
 /* the whole day on one card, and one thing to do about it */
 function acts(o, k) {
   const a = el('a', 'go', 'Ask me about living here'), c = button('re', 'Copy this day\u2019s link', async () => { const u = location.origin + '/#a-day=' + (o.key !== undefined ? o.key : slug(o)) + '~' + k; try { if (navigator.share && matchMedia('(hover:none)').matches) await navigator.share({ title: 'A day from ' + o.line, url: u }); else { await navigator.clipboard.writeText(u); c.textContent = 'Copied'; setTimeout(() => { c.textContent = 'Copy this day\u2019s link'; }, 2400); } } catch (e) { /* they closed it */ } });
@@ -142,10 +158,10 @@ function acts(o, k) {
 function close0(o, all, H0, k) {
   now.beat = null; now.skip = false; now.road = null; now.pin = H0; JOH.house = H0; $('b', pin).textContent = 'Home'; const t = write('', DAYS[k].name + ' from ' + o.line, [rows(all), foot(all)], acts(o, k), true); JOH.linger(H0, middle(), 2.4, () => { if (now) JOH.rest(); }); t.focus({ preventScroll: true });
 }
-/* no map on this device: the same day as a list */
+/* no map on this device, or not yet: the same day as a list. If the map turns up after all, the flyover is one press away */
 function flat(o, all, k) {
   if (panel) { panel.remove(); pin.remove(); line.remove(); panel = pin = line = null; JOH.off(); $('.jo').classList.remove('mh'); }
-  if (D) D.remove(); D = shell('dy-d mh-n', DAYS[k].name + ' from ' + o.line); if (all) { D.append(rows(all), foot(all)); } else D.append(el('p', 's', 'I couldn\u2019t work out the drives just now. Please try again in a moment, or call me at ' + NUM + '.')); const a = el('a', 'fly', 'Ask me about living here'); a.href = 'sms:' + TEL; a.dataset.ask = o.line; a.style.cssText = 'display:flex;align-items:center;justify-content:center;text-decoration:none;box-sizing:border-box'; a.addEventListener('click', () => D.close()); D.append(a); if (all) { const c = choose(k, (x) => { D.close(); go(o, x); }); a.before(c); } D.addEventListener('close', () => { now = null; clean(); }); D.showModal();
+  if (D) D.remove(); D = shell('dy-d mh-n', DAYS[k].name + ' from ' + o.line); if (all) { D.append(rows(all), foot(all)); } else D.append(el('p', 's', 'I couldn\u2019t work out the drives just now. Please try again in a moment, or call me at ' + NUM + '.')); const a = el('a', 'fly', 'Ask me about living here'); a.href = 'sms:' + TEL; a.dataset.ask = o.line; a.style.cssText = 'display:flex;align-items:center;justify-content:center;text-decoration:none;box-sizing:border-box'; a.addEventListener('click', () => D.close()); D.append(a); if (all) { const c = choose(k, (x) => { const d = D; go(o, x); d.close(); }); a.before(c); } const me = run, d = D; D.addEventListener('close', () => { clearInterval(late); if (me === run) { now = null; clean(); } }); D.showModal(); const late = setInterval(() => { if (!all || !self.JOH || !JOH.ready() || !d.open) return; clearInterval(late); const b = button('fly dy-go', 'Play the flyover', () => { go(o, k); d.close(); }); $('.dy-l', d).before(b); }, 400);
 }
 
 /* ---------- which home? ---------- */
