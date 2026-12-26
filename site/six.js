@@ -53,10 +53,11 @@ ${Q} .hm{order:3;display:block;position:relative;background:#0e0e0e;color:#fff;m
 #app#app .hm-t .fa{font:500 var(--t3)/1.5 var(--sans)!important;margin-top:4px!important}
 #app#app .hm-t .by{display:flex;align-items:center;gap:14px;margin-top:14px!important;font:500 14px/1.4 var(--sans)!important}
 #app .hm-t .by img{height:30px!important;width:auto!important;background:#fff;padding:4px 7px}
-.hm-b{display:inline-flex;align-items:center;min-height:56px;padding:0 28px;background:#fff;color:#111;font:600 var(--t3)/1.2 var(--sans);white-space:nowrap;transition:background .25s,color .25s}
+.hm-b{display:inline-flex;align-items:center;justify-content:center;width:350px;box-sizing:border-box;min-height:56px;padding:0 28px;background:#fff;color:#111;font:600 var(--t3)/1.2 var(--sans);white-space:nowrap;transition:background .25s,color .25s}
 @media(hover:hover){.hm-s a:hover .hm-b{background:var(--red);color:#fff}}
-.hm-d{position:absolute;z-index:2;right:calc(var(--pad) + 262px);bottom:calc(clamp(72px,5.6vw,96px) + 72px);min-height:56px;margin:0;padding:0 26px;border:2px solid #fff;border-radius:0;background:rgba(14,14,14,.35);color:#fff;font:600 var(--t3)/1.2 var(--sans);white-space:nowrap;cursor:pointer}@media(hover:hover){.hm-d:hover{background:#fff;color:#111}}
+.hm-d{position:absolute;z-index:2;right:calc(var(--pad) + 200px);width:350px;box-sizing:border-box;bottom:calc(clamp(72px,5.6vw,96px) + 72px);min-height:56px;margin:0;padding:0 26px;border:2px solid #fff;border-radius:0;background:rgba(14,14,14,.35);color:#fff;font:600 var(--t3)/1.2 var(--sans);white-space:nowrap;cursor:pointer}@media(hover:hover){.hm-d:hover{background:#fff;color:#111}}
 .hm-c{position:absolute;right:var(--pad);top:104px;font:600 var(--t3)/1 var(--sans);font-variant-numeric:tabular-nums;text-shadow:0 0 14px rgba(0,0,0,.6)}
+@media(min-width:768px) and (max-width:1179px){.hm-t{padding-right:0;gap:20px 40px}.hm-d{right:var(--pad)}}
 @media(max-width:767px){
 .hm-1{height:auto}.hm-s{position:relative;height:auto;padding:0 0 46px}#app .hm-s a{position:relative;inset:auto;display:block}
 .hm-g{position:static;display:flex;overflow:auto hidden;scroll-snap-type:x mandatory;scrollbar-width:none;gap:3px}.hm-g::-webkit-scrollbar{display:none}
