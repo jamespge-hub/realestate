@@ -36,8 +36,9 @@ ${B} .glance a>:nth-child(2)>:first-child{font:600 var(--t3)/1.3 var(--sans)!imp
 @media(max-width:999px){${B} .cards{padding-left:0!important;scroll-padding-left:0!important;margin-left:0!important;margin-right:calc(-1*var(--pad))!important}}
 @media(min-width:1000px){
 ${B}{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,8fr);column-gap:var(--gut);align-items:start}${B}>*{grid-column:1/-1;min-width:0}
-${B}>.step{grid-column:1;margin-bottom:0!important}${B}>.step+:is(.panel,.table-box){grid-column:2}${B}>:is(.fold,.tap,.glance){grid-column:2}${B} .step{position:sticky;top:112px}
-}`;
+${B}>.step{grid-column:1;margin-bottom:0!important}${B}>.step+:is(.panel,.table-box){grid-column:2}${B}>:is(.fold,.tap,.glance,.sum){grid-column:2}${B} .step{position:sticky;top:112px}
+}
+@media(min-width:1280px){${B} .cards{grid-template-columns:repeat(4,minmax(0,1fr))!important}}`;
 const fold = (t, sub, kids) => { const d = el('details', 'fold'), s = el('summary'), w = el('span', '', t), b = el('div'), m = el('small', '', sub || ''); if (sub !== undefined) w.append(m); s.append(w); kids[0].before(d); b.append(...kids); d.append(s, b); d._m = m; return d; };
 function build() {
   const w = $('#jpt>.wrap:not(.foot)'), K = w && [...w.children]; if (!w || !$('#jpt-grid', w) || $('.bk', w)) return !!w && !!$('.bk', w);
@@ -47,7 +48,7 @@ function build() {
   w.classList.add('bks');
   /* the cities showed up three times in a row. Now step 4 is the short list with its sort box, and the next band is the closer look: pick favorites, swipe the cards, open the price table */
   const s4 = $('#jpt-s3', w), a4 = s4 && s4.closest('.bk'), bar = a4 && $('.toolbar', a4), last = $$('.bk', w).pop(), list = last !== a4 && $('ul,ol', last), grid = $('#jpt-grid', w);
-  if (bar && list && bar.children.length > 1) { const chips = bar.children[1], dots = $('#jpt-dots', w), box = el('div', 'panel picks'), hd = $('.step', last), h2 = $('h2', hd); h2.textContent = 'A closer look at each city'; $('.tag', hd).textContent = 'City by city'; let li = list; while (li.parentElement !== last) li = li.parentElement; list.classList.add('glance'); a4.append(li); li.before(el('p', 'tap', 'Tap a city to see its homes for sale in your budget.')); box.append(chips); hd.after(box); box.after(grid); if (dots) grid.after(dots); }
+  if (bar && list && bar.children.length > 1) { const chips = bar.children[1], dots = $('#jpt-dots', w), box = el('div', 'panel picks'), hd = $('.step', last), h2 = $('h2', hd); h2.textContent = 'A closer look at each city'; $('.tag', hd).textContent = 'City by city'; let li = list; while (li.parentElement !== last) li = li.parentElement; list.classList.add('glance'); const wide = [...last.children].find((x) => !x.classList.contains('fold') && (x.matches('table') || $('table', x))); list.classList.add('glance'); if (wide) wide.classList.add('sum'); a4.append(li, ...(wide ? [wide] : [])); li.before(el('p', 'tap', 'Pick a city to see its homes for sale in your budget.')); box.append(chips); hd.after(box); box.after(grid); if (dots) grid.after(dots); }
   const L = $('.loan-panel', w), P = L && ['.loan-grid', '#jpt-rateNote', '.actions', '.lender', '.more'].map((s) => $(':scope>' + s, L)).filter(Boolean);
   if (P && P.length > 3) { const d = fold('Change the interest rate or credit score', '', P), r = $('#jpt-rate'), c = $('#jpt-credit'), say = () => { d._m.textContent = (r.value ? 'Now at ' + r.value + '%, with a credit score of ' : 'Credit score ') + c.options[c.selectedIndex].text; }; say(); L.addEventListener('input', say); L.addEventListener('change', say); L.addEventListener('click', () => setTimeout(say, 60)); [600, 2000, 5000].forEach((t) => setTimeout(say, t)); }
   const h3 = $$('h3', w).find((h) => /^Median prices/.test(h.textContent)); if (h3) { let x = h3; while (x.parentElement && !x.parentElement.classList.contains('bk')) x = x.parentElement; const d = fold('Median prices and monthly payments by city', h3.textContent.replace(/^.*,\s*/, ''), [x]); d.classList.add('pr'); }
