@@ -1043,7 +1043,7 @@ body ul.autocomplete li.item{white-space:normal!important}
 /* ---------- Site Inspector fixes, December 23, 2026 (with pages.js) ---------- */
 /* the home value form on a phone: a box that looks like a box, a button that looks like a button, both on the first screen */
 @media(max-width:767px){
-#app .md-evaluation-banner.standard .cover{padding-top:clamp(230px,34svh,300px)!important}
+#app .md-evaluation-banner.standard .cover{padding-top:clamp(258px,38svh,334px)!important}
 #app .md-evaluation-banner .address-body{border-bottom:0!important;gap:12px}
 #app .md-evaluation-banner .left-box input{box-sizing:border-box;background:rgba(10,14,25,.55)!important;color:#fff!important;border:1px solid #fff!important;padding:0 16px!important}
 #app .md-evaluation-banner .left-box input::placeholder{color:#e4e4e4!important}
@@ -1580,3 +1580,5 @@ html.jp-wait #app :is(.jp-table-wrap:not(.jp-live),.jp-answer p:not(.jp-eyebrow)
 #app#app #jpf .b span{text-align:left!important}
 /* small phones: the map's two buttons share the row without their icons */
 @media(max-width:399px){#app#app .jo.g3 .jo-sift>svg{display:none}#app#app .jo.g3 .jo-sift{padding:0 12px!important;min-width:0}#app#app .jo.g3 .jo-mine span{white-space:normal;text-align:center}}
+/* the second button lines up with the first when it wraps */
+@media(max-width:640px){#app#app :is(.jp-hero,.md-nbr-info,.md-banner,.md-sell-banner,.md-evaluation-banner,.md-hero,.md-agent-contact) :is(.banner-button-v2,.banner-button) .btn-item+.btn-item.btn-item.btn-item{margin-left:0!important}}
