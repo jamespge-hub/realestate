@@ -1,6 +1,1 @@
-.md-cta-tc-sc .img-column::before{content:"T1 img-column inside"!important;color:red}
-.md-cta-tc-sc .desc p:first-child::before{content:"T2 desc first p "}
-.md-cta-tc-sc .desc::before{content:"T2b desc "}
-.md-testimonial .comment::before{content:"T3 comment "}
-#app .md-testimonial::before{content:"T4 testimonial"!important;display:block!important}
-#app .md-cta-tc-sc::before{content:"T5 cta"!important;display:block!important}
+:root{--six:1}
