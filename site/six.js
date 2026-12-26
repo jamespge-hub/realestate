@@ -76,6 +76,7 @@ ${Q} .me{order:4;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);
 @media(max-width:767px){${Q} .me{display:block}.me-p{position:relative;height:118vw}.me-r>div{min-height:0;padding:56px var(--pad)}.me-r>div+div{padding-top:18px}#app#app .me h2{font-size:26vw!important;margin-top:-1.05em!important;position:relative}}
 /* 5 the address */
 ${Q} .tl{order:5!important;padding:0!important;background:#0e0e0e!important}
+html.six.six-tk #app#app#app#app .tl{order:2!important}
 ${Q} .tl .tl-a{margin:0!important;min-height:100vh!important;min-height:100svh!important;padding:120px var(--pad) clamp(64px,7vw,120px)!important;background:#1d2420!important;box-sizing:border-box;display:flex!important;flex-direction:column;justify-content:flex-end;align-items:flex-start!important;border:0!important}
 ${Q} .tl .tl-a h3{font:600 clamp(52px,7.4vw,140px)/.9 var(--serif)!important;letter-spacing:-.04em!important;max-width:9.5em!important;color:#fff!important;text-shadow:0 2px 40px rgba(0,0,0,.35)}
 ${Q} .tl .tl-a p:not(.ar-c){color:#fff!important}
@@ -159,5 +160,6 @@ function james() {
 let note = null;
 function rest() { note = note || $('.jo-note'); const f = $('.md-footer .bottom-content') || $('.md-footer .footer-container') || $('.md-footer'); if (!note || !f || note.parentNode === f) return; note.open = false; const s = $('summary', note); if (s) s.textContent = 'About the homepage photo and map'; f.append(note); }
 const all = () => [film, both, listings, james, rest].forEach((f) => { try { f(); } catch (e) { console.log('six', f.name, e && e.message); } });
-import(HERE + 'pick.js').catch((e) => console.log('six pick', e && e.message)); /* the tools, second on the page */
+/* the tools, second on the page. Until James has tried them on his own phone they show only at /#try-tools (December 26, 2026) */
+if (/^#try-tools\b/.test(location.hash)) { self.JPTRY = 1; root.classList.add('six-tk'); import(HERE + 'pick.js').catch((e) => console.log('six pick', e && e.message)); }
 all(); addEventListener('jp:tend', all); { let n = 0; const t = setInterval(() => { all(); if (++n > 40) { clearInterval(t); if (!me) root.classList.add('six-raw'); } }, 500); }

@@ -87,7 +87,7 @@ function aerial() {
     const box = el('div', 'ar'), c = el('canvas'), g = c.getContext('2d', { alpha: false }), pin = el('div', 'ar-i'), tag = el('b'), T = new Map(), small = innerWidth < 768; if (!g) return; box.setAttribute('aria-hidden', 'true'); pin.append(el('i'), tag); box.append(c, pin);
     let W = 0, H = 0, D = 1, on = false, busy = 0, raf = 0, trip = null, last = 0, tried = 0, got = 0, shown = false, leg = 0; const START = merc(44.0588, -121.3142), V = { x: START[0], y: START[1], z: small ? 15.6 : 16.2 }, queue = [];
     const FX = () => a.classList.contains('tk') && innerWidth >= 1000 ? .73 : .5, FY = () => a.classList.contains('tk') ? innerWidth >= 1000 ? .3 : 180 / Math.max(1, H) : small ? .30 : .38; /* where the pin stands (pick.js moves it clear of its list) */
-    const size = () => { const r = a.getBoundingClientRect(); W = r.width; H = r.height; D = Math.min(devicePixelRatio || 1, 2); c.width = W * D; c.height = H * D; kick(); };
+    const size = () => { const r = box.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2), w = Math.round(r.width * d), h = Math.round(r.height * d); if (!w || !h || (c.width === w && c.height === h && W)) return kick(); W = r.width; H = r.height; D = d; c.width = w; c.height = h; draw(performance.now()); /* drawn again at once, so it is never seen empty */ kick(); };
     /* newest first, six at a time; a tile that is far out of the picture when its turn comes is skipped */
     const pump = () => { while (busy < 6 && queue.length) { const t = queue.pop(); if (t.want < performance.now() - 1500) { T.delete(t.k); continue; } busy++; tried++; const i = new Image(); i.decoding = 'async'; i.onload = () => { busy--; got++; t.i = i; t.born = performance.now(); if (!shown && got > 5) show(); kick(); pump(); }; i.onerror = () => { busy--; t.bad = 1; t.used = 0; pump(); }; i.src = TILE(t.z, t.x, t.y); } };
     const tile = (z, x, y, ask) => { const k = z + '/' + x + '/' + y; let t = T.get(k); if (!t && ask) { t = { k, z, x, y }; T.set(k, t); queue.push(t); if (T.size > 700) for (const [q, o] of T) { if (T.size < 520) break; if (o.i && o.used < performance.now() - 4000) T.delete(q); } } if (t) { t.want = t.used = performance.now(); } return t; };
@@ -130,7 +130,7 @@ function aerial() {
     const watch = () => { const o = $('[role=option]', form); if (!o) return; const t = o.textContent.trim().replace(/\s+/g, ' '); if (t === now) return; clearTimeout(timer); timer = setTimeout(() => { now = t; const street = (o.firstElementChild || o).textContent.trim(); look(t, street || t); }, 420); };
     new MutationObserver(watch).observe(form, { childList: true, subtree: true, characterData: true });
     { const r = a.getBoundingClientRect(); W = innerWidth; H = Math.max(560, r.height); } on = true; draw(performance.now());
-    new IntersectionObserver((l) => { on = l[l.length - 1].isIntersecting; if (on) kick(); }, { rootMargin: '60px' }).observe(a); document.addEventListener('visibilitychange', kick); new ResizeObserver(() => { if (shown) size(); }).observe(a);
+    new IntersectionObserver((l) => { on = l[l.length - 1].isIntersecting; if (on) kick(); }, { rootMargin: '60px' }).observe(a); document.addEventListener('visibilitychange', kick); new ResizeObserver(() => { if (shown) size(); }).observe(box);
   }, '1000px');
 }
 

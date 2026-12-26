@@ -40,9 +40,10 @@ ${B} .tk-all{align-self:flex-start;display:inline-block;margin:0;padding:18px 0 
 @media(min-width:1000px){${B} .tk-p .sm{max-width:330px!important}${B} #tlF [role=listbox]{top:auto!important;bottom:100%!important}.tk-all-w{border-top:1px solid rgba(255,255,255,.3);width:calc((100% - clamp(40px,6vw,120px))*7/12)}}
 @media(min-width:1000px) and (max-width:1179px){${B}{padding-bottom:130px!important}}
 @media(max-width:999px){
-${B}{min-height:0!important;padding:310px var(--pad) 56px!important}
+${B}{min-height:0!important;padding:310px var(--pad) 56px!important;background:#0e1110!important}
+${B} .ar{bottom:auto!important;height:620px!important}
 ${B} .ar-i{left:50%;top:180px}${B} .ar-i b{left:0;right:auto}
-${B} .ar::after{background:linear-gradient(rgba(10,13,12,.5),rgba(10,13,12,0) 90px,rgba(10,13,12,0) 170px,rgba(10,13,12,.84) 360px,rgba(10,13,12,.94) 560px)}
+${B} .ar::after{background:linear-gradient(rgba(10,13,12,.5),rgba(10,13,12,0) 90px,rgba(10,13,12,0) 170px,rgba(14,17,16,.84) 360px,#0e1110 600px)}
 ${B} .tk-h{font-size:clamp(42px,12.4vw,84px)!important;margin-bottom:24px!important}
 .tk-g{display:block}.tk-i{display:block}${B} .tk-b{min-height:60px;font-size:clamp(22px,6.35vw,40px);gap:12px}.tk-b::before{margin-right:-12px}.tk-b[aria-expanded=true]::before{width:22px}
 .tk-p{padding:8px 0 30px}.tk-p>div{gap:18px}.tk-all-w{border-top:1px solid rgba(255,255,255,.3)}
@@ -78,6 +79,8 @@ const LIST = [['What you can do with an address'], ['What a payment buys here', 
 let done = false;
 function build() {
   const a = $('#app .tl .tl-a'), form = a && $('#tlF', a), h3 = a && $('h3', a); if (done || !form || !h3 || !root.classList.contains('six')) return; done = true;
+  /* somebody may already be further down (Safari doesn't hold the page still by itself): what they are looking at stays where it is */
+  const eye = $$('#app .hm,#app .me,#app .jp-end,#app .md-footer').find((e) => { const r = e.getBoundingClientRect(); return r.height && r.top < innerHeight && r.bottom > 80; }), was = scrollY > 40 && eye ? eye.getBoundingClientRect().top : null;
   { const s = el('style'); s.textContent = CSS; document.head.append(s); }
   const p = $('p:not(.ar-c)', a), old = h3.parentElement === a ? null : h3.parentElement, h = el('h2', 'tk-h', 'What are you trying to figure out?'), g = el('div', 'tk-g'), I = [], sec = a.closest('.tl'); sec.removeAttribute('aria-labelledby'); sec.setAttribute('aria-label', h.textContent); sec.id = sec.id || 'tools';
   const open = (n, by) => { const last = I.findIndex((x) => x.b.getAttribute('aria-expanded') === 'true'); if (n === last) return; const y = by ? I[n].b.getBoundingClientRect().top : 0; I.forEach((x, k) => { x.b.setAttribute('aria-expanded', String(k === n)); x.p.hidden = k !== n; }); if (!by) return;
@@ -85,6 +88,6 @@ function build() {
     if (innerWidth < 1000) scrollBy({ top: I[n].b.getBoundingClientRect().top - y, behavior: 'instant' }); if (innerWidth < 1000) { const bar = $('#jp-mbar'), low = innerHeight - (bar ? bar.offsetHeight : 0) - 16, R = I[n].p.getBoundingClientRect(), T = I[n].b.getBoundingClientRect(); if (R.bottom > low) scrollBy({ top: Math.min(R.bottom - low, T.top - 84), behavior: calm ? 'instant' : 'smooth' }); }
     if (!calm && I[n].d.animate) I[n].d.animate([{ opacity: 0, translate: '0 14px' }, { opacity: 1, translate: '0 0' }], { duration: 420, easing: 'cubic-bezier(.2,.8,.2,1)' }); };
   LIST.forEach(([t, f], k) => { const i = el('div', 'tk-i'), b = el('button', 'tk-b'), q = el('div', 'tk-p'), d = el('div'); b.type = 'button'; b.id = 'tkB' + k; b.append(el('span', '', t)); b.setAttribute('aria-controls', 'tkP' + k); q.id = 'tkP' + k; q.setAttribute('role', 'region'); q.setAttribute('aria-labelledby', b.id); if (f) f(d); else { if (p) d.append(p); d.append(form); } q.append(d); b.addEventListener('click', () => open(k, true)); i.append(b, q); g.append(i); I.push({ b, p: q, d }); });
-  h3.hidden = true; h3.style.setProperty('display', 'none', 'important'); if (old) old.remove(); a.classList.add('tk'); const w = el('div', 'tk-all-w'), all = el('a', 'tk-all', 'See every tool'); all.href = '/tools'; w.append(all); const c = $('.ar-c', a); a.append(h, g, w); if (c) a.append(c); open(0); dispatchEvent(new Event('resize'));
+  h3.hidden = true; h3.style.setProperty('display', 'none', 'important'); if (old) old.remove(); a.classList.add('tk'); const w = el('div', 'tk-all-w'), all = el('a', 'tk-all', 'See every tool'); all.href = '/tools'; w.append(all); const c = $('.ar-c', a); a.append(h, g, w); if (c) a.append(c); open(0); dispatchEvent(new Event('resize')); if (was !== null) { const off = eye.getBoundingClientRect().top - was; if (Math.abs(off) > 1) scrollBy({ top: off, behavior: 'instant' }); }
 }
 build(); addEventListener('jp:tend', build); addEventListener('jp:six', build); { let n = 0; const t = setInterval(() => { build(); if (done || ++n > 60) clearInterval(t); }, 250); }
