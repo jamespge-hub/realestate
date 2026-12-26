@@ -145,7 +145,7 @@ if (path === '/central-oregon-real-estate-investing') until(() => $('main img[al
 /*END*/
 /*NEW2*/
 /* ---------- moving away and Bend neighborhoods: on a phone one photo, the paragraph that matters most with the rest behind a button, and no answer open before it is asked for ---------- */
-const LONG = { '/moving-away': ['>p:nth-child(n+2)', 'Read about pricing and your next agent'], '/bend-neighborhoods': ['>p:nth-child(-n+4)', 'Read how to use this guide'] }[path];
+const LONG = { '/moving-away': ['>p:nth-child(n+2)', 'Read about pricing and your next agent'], '/bend-neighborhoods': ['>p:nth-child(-n+4)', 'Read how to use this guide'], '/first-time-home-buyers-bend': ['>p:nth-child(n+2)', 'Read how the first steps work'] }[path];
 if (LONG) until(() => $('main .md-banner.layout6 .site-p p'), () => {
   const s = el('style'), N = '#app#app .md-banner.layout6'; let all = false, busy = 0;
   /* the words are only hidden while the button is there; Lofty draws this part again after loading, so the button is put back each time */
