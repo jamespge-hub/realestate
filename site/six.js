@@ -28,7 +28,9 @@ html.six-film #app#app#app#app .jo-dusk>.jo-word{display:none!important}
 .fm-p{position:absolute;z-index:2;right:max(var(--pad),250px);bottom:74px;display:flex;align-items:center;gap:18px;font:600 var(--t3)/1.2 var(--sans)}
 .fm-p i{display:flex;gap:6px}.fm-p s{display:block;width:34px;height:3px;background:rgba(255,255,255,.38);overflow:hidden}.fm-p s::before{content:"";display:block;height:100%;background:#fff;transform:scaleX(var(--v,0));transform-origin:0 50%}
 #app .jo-text{z-index:3}
-@media(max-aspect-ratio:19/20){#app .fm-t svg.t{display:block}#app .fm-t svg.w{display:none}.fm-t{bottom:calc(64px + 56px + 112px)}.fm-p{left:var(--pad);right:auto;bottom:calc(64px + 56px + 28px + var(--ck,0px));gap:12px}.fm-p s{width:22px}}
+@media(max-aspect-ratio:19/20){#app .fm-t svg.t{display:block}#app .fm-t svg.w{display:none}.fm-t{bottom:calc(64px + 56px + 112px)}.fm-p{display:none}.fm::after{background:linear-gradient(rgba(10,10,14,.5),rgba(10,10,14,0) 20%,rgba(10,10,14,.12) 30%,rgba(10,10,14,.5) 48%,rgba(10,10,14,.62) 66%,rgba(10,10,14,.86))}}
+@media(max-width:1179px),(max-height:520px){.fm-p{display:none}}
+.fm-t span{text-shadow:0 1px 18px rgba(0,0,0,.45)}
 /* 3 my listings */
 ${Q} .hm{order:3;display:block;position:relative;background:#0e0e0e;color:#fff;margin:0;padding:0}
 .hm-1{position:relative;height:calc(100vh + (var(--n) - 1)*85vh)}
@@ -76,11 +78,15 @@ ${Q} .lk{order:26;display:flex;flex-wrap:wrap;gap:14px 38px;margin:0;padding:44p
 { const s = el('style'); s.textContent = CSS; document.head.append(s); }
 
 /* ---------- 1. the film ---------- */
+const tallNow = () => matchMedia('(max-aspect-ratio:19/20)').matches;
 const SHOTS = [['Pilot Butte, Bend', 0], ['The Deschutes River, Bend', 2.55], ['Mt. Bachelor', 5.05], ['The Old Mill District, Bend', 7.55], ['Bend at sunset', 10.05]], LONG = 12.7;
 function film() {
   if (!self.JPFILM) return; root.classList.add('six-film');
   const d = $('.jo-dusk'), w = $('.jo-word'); if (!d || !w || $('.fm')) return; const n = tall ? 't' : 'w', f = el('div', 'fm'), t = el('div', 'fm-t'), p = el('div', 'fm-p'), b = el('b', '', SHOTS[0][0]), bars = el('i'); f.setAttribute('aria-hidden', 'true');
   f.style.backgroundImage = `url(${HERE}film/film-${n}.jpg)`; t.append(el('span', '', ($('span', w) || {}).textContent || '')); $$('svg', w).forEach((s) => t.append(s.cloneNode(true))); SHOTS.forEach(() => bars.append(el('s'))); p.append(b, bars); f.append(t, p); d.after(f);
+  /* the words and the place name are stood on the button itself, wherever the bars at the bottom of a phone have pushed it */
+  const fly = $('.jo-fly'), stand = () => { if (!fly || !f.isConnected) return; const F = f.getBoundingClientRect(), B = fly.getBoundingClientRect(); if (!F.height || !B.height || /\b(night|blue)\b/.test($('.jo').className)) return; t.style.width = ''; const tag = $('span', t); tag.style.display = ''; const up = F.bottom - B.top; const w = t.offsetWidth; if (tallNow()) t.style.bottom = up + 24 + w * .078 + 'px'; else { p.style.bottom = F.bottom - (B.top + B.height / 2) - p.offsetHeight / 2 + 'px'; t.style.bottom = up + 14 + w * .037 + 'px'; } { /* never up into the menu: first the small line goes, then the words get smaller */ const over = () => F.top + 76 - t.getBoundingClientRect().top; if (over() > 0) tag.style.display = 'none'; const o = over(); if (o > 0) t.style.width = Math.max(.4, 1 - o / t.offsetHeight) * w + 'px'; } };
+  stand(); [100, 400, 1000, 2000, 4000].forEach((x) => setTimeout(stand, x)); addEventListener('resize', stand); if (self.ResizeObserver && fly) { const ro = new ResizeObserver(stand); ro.observe(f); ro.observe(fly); const bar = $('#jp-mbar'); if (bar) ro.observe(bar); } if (document.fonts) document.fonts.ready.then(stand);
   if (calm || thin) { p.remove(); return; }
   const v = el('video'); v.muted = true; v.defaultMuted = true; v.loop = true; v.playsInline = true; v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.preload = 'auto'; v.src = `${HERE}film/film-${n}.mp4`; f.prepend(v);
   v.addEventListener('playing', () => f.classList.add('on'), { once: true }); const play = () => { const q = v.play(); if (q) q.catch(() => 0); }; play(); let raf = 0, seen = true, last = -1; const S = $$('s', bars);
