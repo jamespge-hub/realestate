@@ -241,7 +241,7 @@ const clean = () => { if (/^#a-day\b/.test(location.hash)) history.replaceState(
 function bye() { ground(); run++; now = null; const s = $('.jo'); if (s) s.classList.remove('mh', 'dy-e'); if (panel) { panel.remove(); pin.remove(); panel = pin = null; if (self.JOH) { JOH.hour(-1); JOH.off(); } } clean(); y0 = -1; }
 async function start() {
   if (self.JPDAY) { const o = self.JPDAY; self.JPDAY = null; go({ ...o, key: slug({ line: o.line, town: o.town || '' }) }); return; }
-  const m = /^#a-day(?:=([^~]+)(?:~(\w+))?)?$/.exec(location.hash), kind = m && DAYS[m[2]] ? m[2] : undefined; if (!m || now) return; if (!m[1]) { askFor(); return; } let v = m[1]; try { v = decodeURIComponent(v); } catch (e) { /* as it is */ } v = v.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim(); const t = TOWNS.find((x) => x.k.toLowerCase() === v); if (t) { go({ line: 'downtown ' + t.k, town: t.k, y: t.y, x: t.x, key: v.replace(' ', '-') }, kind); return; }
+  const m = /^#a-day(?:=([^~]+)(?:~(\w+))?)?$/.exec(location.hash), kind = m && DAYS[m[2]] ? m[2] : undefined; if (!m) return; if (now) bye(); if (!m[1]) { askFor(); return; } let v = m[1]; try { v = decodeURIComponent(v); } catch (e) { /* as it is */ } v = v.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim(); const t = TOWNS.find((x) => x.k.toLowerCase() === v); if (t) { go({ line: 'downtown ' + t.k, town: t.k, y: t.y, x: t.x, key: v.replace(' ', '-') }, kind); return; }
   net().catch(() => 0); let o = null; try { o = await find(v); } catch (e) { /* the list isn't answering */ } if (o) go({ ...o, key: slug(o) }, kind); else askFor();
 }
-addEventListener('hashchange', start); addEventListener('jp:day', (e) => { if (e.detail) { self.JPDAY = e.detail; start(); } }); start();
+addEventListener('jp:stop', () => { if (now) bye(); if (A && A.open) A.close(); }); addEventListener('hashchange', start); addEventListener('jp:day', (e) => { if (e.detail) { self.JPDAY = e.detail; start(); } }); start();

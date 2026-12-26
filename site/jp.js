@@ -152,6 +152,15 @@ addEventListener('click', (ev) => {
   /* new filters on a phone: the homes start at the first one */
   if (innerWidth < 768 && ev.target.closest && ev.target.closest('.more-list-footer .more-search')) setTimeout(() => { const s = $('.md-search'); if (!s || s.matches('.map')) return; const at = s.getBoundingClientRect().top + scrollY - 54; if (scrollY > at + 8) scrollTo({ top: at, behavior: 'instant' }); }, 450);
 }, true);
+/* a tap on a link to another page is answered at once with a red line across the top, for as long as the page is on its way. A second tap on the same link would start the wait all over, so it is left out (James, December 26, 2026) */
+let off = '', offAt = 0; const settled = () => { off = ''; const l = $('#jp-go'); if (l) l.remove(); };
+addEventListener('click', (e) => {
+  const a = e.target.closest && e.target.closest('a[href]'); if (e.defaultPrevented || !a || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || a.target && a.target !== '_self' || a.hasAttribute('download') || a.origin !== location.origin || a.pathname + a.search === location.pathname + location.search) return;
+  if (off === a.href && Date.now() - offAt < 6000) { e.preventDefault(); return; } off = a.href; offAt = Date.now(); const old = $('#jp-go'); if (old) old.remove();
+  const l = document.createElement('div'); l.id = 'jp-go'; l.setAttribute('role', 'status'); l.setAttribute('aria-label', 'Opening the page'); l.style.cssText = 'position:fixed;z-index:2147483000;left:0;top:0;width:100%;height:4px;background:#C8102E;transform-origin:0 50%;transform:scaleX(.08);pointer-events:none'; document.body.append(l);
+  if (l.animate) l.animate([{ transform: 'scaleX(.08)' }, { transform: 'scaleX(.6)', offset: .15 }, { transform: 'scaleX(.95)' }], { duration: 9000, easing: 'ease-out', fill: 'forwards' }); const mine = off; setTimeout(() => { if (off === mine) settled(); }, 15000);
+});
+addEventListener('pageshow', settled); addEventListener('pagehide', () => setTimeout(settled, 400));
 /* a field under 16 pixels makes an iPhone zoom the whole page in, so it grows to 16 the moment it is touched */
 addEventListener('touchstart', (e) => { const f = e.target.closest && e.target.closest('input,select,textarea'); if (f && !/checkbox|radio|range|submit|button/.test(f.type) && parseFloat(getComputedStyle(f).fontSize) < 16) f.style.setProperty('font-size', '16px', 'important'); }, { capture: true, passive: true });
 /* real apostrophes in the page's own words (never in a home's MLS text), and blog previews without the words of their first heading */
@@ -211,14 +220,14 @@ function forms() {
 }
 /* the scripts come from beside this file, whatever commit the homepage block names. home.js imports jp.js, so from another commit it would wait forever on the guard at the top (that happened on December 24, 2026). The block, which holds the map key, then only has to change when its own HTML or CSS does */
 self.JPHERE = import.meta.url.startsWith('blob:') ? BASE : new URL('.', import.meta.url).href;
-const near = (f) => { const u = (import.meta.url.startsWith('blob:') ? BASE : new URL('.', import.meta.url).href) + f; import(u).catch(async () => { const r = await fetch(spare(u)); if (r.ok) import(URL.createObjectURL(new Blob([(await r.text()).replace("'./jp.js'", JSON.stringify(import.meta.url))], { type: 'text/javascript' }))); }); };
+const near = (f) => { const u = (import.meta.url.startsWith('blob:') ? BASE : new URL('.', import.meta.url).href) + f; return import(u).catch(async () => { const r = await fetch(spare(u)); if (!r.ok) throw r.status; return import(URL.createObjectURL(new Blob([(await r.text()).replace("'./jp.js'", JSON.stringify(import.meta.url))], { type: 'text/javascript' }))); }).catch((e) => { console.warn(f, e); return false; }); };
 const pages = () => near('pages.js');
 if (/^\/tools\/?$/.test(location.pathname)) near('pick.js');
 if (/^\/(central-oregon-home-sales|central-oregon-market-snapshot|central-oregon-utilities-by-town|relocate|living-in-(bend|redmond|sisters|sunriver|la-pine|prineville|madras)-oregon)\/?$/.test(location.pathname)) near('rich.js');
 /* fly to my house: only when somebody asks for it, at /#my-house */
-let house = 0; const homeward = () => { if (!house && location.pathname === '/' && /^#(my-house|house-link)\b/.test(location.hash)) { house = 1; near('myhome.js'); } }; homeward(); addEventListener('hashchange', homeward);
+let house = 0; const homeward = () => { if (!house && location.pathname === '/' && /^#(my-house|house-link)\b/.test(location.hash)) { house = 1; near('myhome.js').then((m) => { if (m === false) house = 0; }); } }; homeward(); addEventListener('hashchange', homeward);
 /* a day from one home, at /#a-day, or from a button that says where (event jp:day) */
-let daily = 0; const dayward = (e) => { if (daily || location.pathname !== '/') return; if (e && e.detail) self.JPDAY = e.detail; else if (!/^#a-day\b/.test(location.hash)) return; daily = 1; near('day.js'); }; dayward(); addEventListener('hashchange', () => dayward()); addEventListener('jp:day', dayward);
+let daily = 0; const dayward = (e) => { if (daily || location.pathname !== '/') return; if (e && e.detail) self.JPDAY = e.detail; else if (!/^#a-day\b/.test(location.hash)) return; daily = 1; near('day.js').then((m) => { if (m === false) daily = 0; }); }; dayward(); addEventListener('hashchange', () => dayward()); addEventListener('jp:day', dayward);
 /* Lofty's own plain pages get the same top as every other page. Added once Lofty has started, like the ending */
 const PLAIN = { '/mortgage-calculator': ['Mortgage calculator', 'A quick estimate of the monthly payment. Your lender will give you the real one.'], '/mortgage-lender': ['Questions about a loan?', 'I\u2019m not a lender, but I work with local ones and can introduce you. Tell me what you\u2019re trying to buy and I\u2019ll call you back.'], '/snapshot': ['Market snapshot', 'Type a town, county or neighborhood to see what\u2019s for sale and what sold in the last 30 days.'], '/site/privacy-terms': ['Terms and privacy', 'The terms for using this website, how your information is handled, and what the cookies do.'], '/site/dsar': ['Your personal data', 'What this website stores about you, and how to see it, correct it or delete it.'], '/accessibility': ['Accessibility', 'If anything on this website is hard for you to use, call or text 541.280.3400 and I\u2019ll help you directly.'] };
 function plain() {

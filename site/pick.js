@@ -16,6 +16,8 @@ ${B} .tk-t .g{display:block;font:600 15px/1.35 var(--sans);color:inherit;margin-
 ${B} .tk-t .g{white-space:nowrap}${B} .tk-t .g::after{content:"";display:inline-block;width:8px;height:8px;margin:0 0 1px 9px;border:solid;border-width:2px 2px 0 0;rotate:45deg;transition:translate .3s}
 ${B} .tk-t>img{position:absolute;inset:0;z-index:-2;width:100%!important;height:100%!important;max-width:none!important;object-fit:cover;transition:scale 1.1s cubic-bezier(.2,.8,.2,1)}
 ${B} .tk-t:has(>img)::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(rgba(10,13,12,0) 20%,rgba(10,13,12,.82) 72%)}
+${B} a.tk-t{touch-action:manipulation;transition:scale .15s}${B} a.tk-t:active,${B} a.tk-busy{scale:.975}
+${B} a.tk-busy .g::after{width:13px;height:13px;margin:0 0 -2px 9px;border:2px solid;border-right-color:transparent;border-radius:50%!important;animation:tk-spin .7s linear infinite}@keyframes tk-spin{to{transform:rotate(1turn)}}
 @media(hover:hover){${B} a.tk-t:hover>img{scale:1.05}${B} a.tk-t:hover .g::after{translate:5px 0}}
 ${B} .tk-red{background:var(--red)}${B} .tk-pale{background:#eceae6;color:#111}
 /* the address, on the photo from the air */
@@ -74,7 +76,7 @@ function payment() {
     i.setAttribute('aria-valuetext', usd(p) + ' a month' + (h ? ', a home up to about ' + usd(h) : '') + (on.length ? ', the median house in ' + on.join(', ') : '')); };
   const note = () => { s.textContent = !rate ? '' : (T ? 'A town lights up when your payment reaches its median house price (sold ' + span + ', Oregon Data Share). ' : '') + 'An estimate, not a loan quote: taxes and insurance included, 20% down, 30 years at ' + rate + '%, the Freddie Mac average on ' + when + '.'; };
   left.append(el('i', '', 'Each month'), l); right.append(el('i', '', 'Buys up to about'), a); right.style.textAlign = 'right'; n.append(left, right); d.append(title('See what your payment buys'), n, i, L, go, s);
-  i.addEventListener('input', () => { cancelAnimationFrame(run); run = -1; a.removeAttribute('aria-live'); show(); }); go.addEventListener('click', () => { location.href = '/compare-towns#pay=' + i.value; }); show();
+  i.addEventListener('input', () => { cancelAnimationFrame(run); run = -1; a.removeAttribute('aria-live'); show(); }); go.addEventListener('click', () => { /* as a link, so it gets the same answer to a tap as every other link (jp.js) */ const x = el('a'); x.href = '/compare-towns#pay=' + i.value; x.style.display = 'none'; d.append(x); x.click(); x.remove(); }); show();
   /* the first time it is on screen the slider moves by itself, so it is clear that it can */
   const ready = Promise.all([get('rates.json'), get('market.json')]).then(([j, m]) => {
     const x = j && j.loans && j.loans['30']; if (x && x.rate > 2 && x.rate < 15 && fresh(x.date, 21)) { rate = x.rate; when = new Date(x.date + 'T12:00:00').toLocaleDateString('en-US', { month: 'long', day: 'numeric' }); }
@@ -86,7 +88,12 @@ function payment() {
 }
 function tile(c, t, g, href, pic) {
   const a = el('a', 'tk-t ' + c); a.href = href; if (pic) { const m = el('img'); m.alt = ''; m.loading = 'lazy'; m.decoding = 'async'; m.src = HERE + 'img/' + pic; a.append(m); }
-  a.append(title(t), el('span', 'g', g)); if (href[0] === '#') a.addEventListener('click', (e) => { e.preventDefault(); if (location.hash === href) history.replaceState(history.state, '', location.pathname + location.search); location.hash = href; }); return a;
+  a.append(title(t), el('span', 'g', g)); const lab = $('.g', a);
+  /* the tile answers the tap at once, and says so if its tool can't be reached */
+  a.addEventListener('click', (e) => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; clearInterval(a.wait); a.classList.add('tk-busy'); lab.textContent = 'Opening'; const t0 = Date.now(), done = (x) => { clearInterval(a.wait); a.classList.remove('tk-busy'); lab.textContent = x || g; };
+    a.wait = setInterval(() => { if (href[0] === '#' && $('dialog[open]')) done(); else if (Date.now() - t0 > 12000) done(href[0] === '#' ? 'Tap to try again' : ''); }, 100);
+    if (href[0] === '#') { e.preventDefault(); if (location.hash === href) history.replaceState(history.state, '', location.pathname + location.search); location.hash = href; } });
+  addEventListener('pageshow', () => { clearInterval(a.wait); a.classList.remove('tk-busy'); lab.textContent = g; }); return a;
 }
 function keep() { const a = tile('tk-red', 'See what you\u2019d keep if you sold', 'Work it out', '/seller-net-proceeds-calculator#start'), b = el('span', 'tk-bar'); b.setAttribute('aria-hidden', 'true'); b.append(el('i', '', 'Loan'), el('i', '', 'Costs'), el('i', '', 'Yours')); a.prepend(b); return a; }
 function move() { const a = tile('tk-pale', 'Plan your move, step by step', 'Get your dates', '/central-oregon-move-date-planner#start'), b = el('span', 'tk-mo'), n = new Date(); b.setAttribute('aria-hidden', 'true'); for (let k = 0; k < 5; k++) b.append(el('i', '', new Date(n.getFullYear(), n.getMonth() + k, 15).toLocaleDateString('en-US', { month: 'short' }))); b.append(el('u')); a.prepend(b); return a; }
@@ -103,6 +110,8 @@ function build() {
   ad.append(...air, h3); if (p) ad.append(p); ad.append(form); if (old) old.remove();
   const rest = [tile('', 'See what your home is worth', 'Find your home', '#my-house', 'tk-river.avif'), keep(), move(), tile('', 'Fly through a day here', 'Pick a home', '#a-day', 'tk-mill.avif')];
   g.append(ad, pay, ...rest); a.classList.add('tk'); a.append(h, sub, g, all);
+  /* the two tools that open on this page are fetched while the tiles are still coming up the screen, so they are there when somebody taps (they brought themselves in after the tap until December 26, 2026) */
+  if (!import.meta.url.startsWith('blob:')) { const go = () => { import(new URL('day.js', import.meta.url).href).catch(() => 0); }; if (self.IntersectionObserver) { const o = new IntersectionObserver((l) => { if (l.some((x) => x.isIntersecting)) { o.disconnect(); go(); } }, { rootMargin: '900px 0px' }); o.observe(g); } else setTimeout(go, 4000); }
   /* each drawing moves once, when it comes on screen */
   if (!calm && self.IntersectionObserver) { const o = new IntersectionObserver((l) => l.forEach((x) => { if (!x.isIntersecting) return; o.unobserve(x.target); x.target.classList.remove('tk-wait'); if (x.target.play) x.target.play(); }), { threshold: .45 }); [pay, rest[1], rest[2]].forEach((x) => { if (x !== pay) x.classList.add('tk-wait'); o.observe(x); }); }
   dispatchEvent(new Event('resize')); if (was !== null) { const off = eye.getBoundingClientRect().top - was; if (Math.abs(off) > 1) scrollBy({ top: off, behavior: 'instant' }); }
