@@ -25,7 +25,7 @@ ${T}>div>*{max-width:48em}${T}>div>:is(.jp-table-wrap,div,iframe){max-width:none
 #app#app .jp .jp-author-sec{padding-bottom:clamp(40px,4vw,64px)!important}#app#app .jp-author img,#app#app .jp-author-bio{display:none!important}
 #app#app .jp-author :is(p,strong){font:500 var(--t2)/1.5 var(--sans)!important;margin:0!important;color:#555!important}
 #app#app .tidied{display:none!important}
-#app#app .jp-byline img{display:none!important}#app#app .jp-byline{gap:0!important}#app#app .jp-byline :is(p,strong){font:500 var(--t2)/1.5 var(--sans)!important;margin:0!important;color:#555!important}
+#app#app .by1{display:block!important}#app#app .by1 :is(p,strong){font:500 var(--t2)/1.5 var(--sans)!important;margin:0!important;color:#555!important}
 /* folds with a smaller heading: the paths on buying and selling at once, and the five steps on Sell */
 ${T}>summary h3{margin:0!important;padding:0!important;font:600 var(--s1)/1.2 var(--serif)!important;letter-spacing:-.01em!important;color:inherit!important}
 #app#app .jp-steps>li:has(>.tf){padding-top:0!important;padding-bottom:0!important}#app#app .jp-steps .tf{border:0!important}#app#app .jp-steps .tf>summary{padding:20px 0}#app#app .jp-steps .tf>summary h3{font-size:var(--s2)!important;line-height:1.1!important}
@@ -44,9 +44,9 @@ if (path === '/sell') until(() => $$('.jp-steps>li>h3').length === 5, () => {
   $$('.jp-steps>li').forEach((li) => { const h = $(':scope>h3', li), k = [...li.children].filter((c) => c !== h), s = h && SUB.find(([re]) => re.test(h.textContent.trim())); if (s && k.length) fold(h, s[1], k); });
 });
 if (path === '/sell') until(() => $$('main .jp-faq details').some((d) => /^How often will I hear/.test($('summary', d).textContent.trim())), () => {
-  const D = $$('main .jp-faq details'), rest = D.filter((d) => /^(What marketing does|Do you offer staging|What happens at 21|How often will I hear)/.test($('summary', d).textContent.trim())); D[0].open = false; if (rest.length < 3 || rest.length === D.length) return;
+  const D = [...$$('main .jp-faq details').find((d) => /^How often will I hear/.test($('summary', d).textContent.trim())).parentElement.children].filter((d) => d.tagName === 'DETAILS'), rest = D.filter((d) => /^(What marketing does|Do you offer staging|What happens at 21|How often will I hear)/.test($('summary', d).textContent.trim())); D[0].open = false; if (rest.length < 3 || rest.length === D.length) return;
   const last = D[D.length - 1], b = el('button', 'tq', 'Show all ' + D.length + ' questions'); b.type = 'button'; b.setAttribute('aria-expanded', 'false'); last.after(b); rest.forEach((d) => { d.hidden = true; });
-  const s = el('style'); s.textContent = '#app#app .jp-faq details[hidden]{display:none!important}#app#app .tq{display:block;margin:26px 0 0;padding:0 26px;min-height:54px;border:0;border-radius:0;background:#fff;color:#111;font:600 var(--t3)/1.2 var(--sans);cursor:pointer}'; document.head.append(s);
+  const s = el('style'); s.textContent = '#app#app .jp-faq details[hidden]{display:none!important}#app#app .tq{display:block;margin:26px 0 34px;padding:0 26px;min-height:54px;border:0;border-radius:0;background:#fff;color:#111;font:600 var(--t3)/1.2 var(--sans);cursor:pointer}'; document.head.append(s);
   b.addEventListener('click', () => { const on = rest[0].hidden; rest.forEach((d) => { d.hidden = !on; }); b.textContent = on ? 'Show fewer' : 'Show all ' + D.length + ' questions'; b.setAttribute('aria-expanded', on); if (!on) D[0].scrollIntoView({ block: 'center' }); });
 });
 if (path === '/sell') until(() => $('main #jpf'), (f) => (f.closest('.md-custom-code') || f).classList.add('tidied'));
@@ -55,4 +55,5 @@ if (path === '/central-oregon-real-estate-investing') until(() => $$('#jpinv>h2'
 /* ---------- buying and selling at once: the four paths, one tap each, then the table that compares them ---------- */
 if (path === '/buying-and-selling-at-the-same-time') until(() => $$('main .jp-body>h3').length === 4, () => { let d; $$('main .jp-body>h3').forEach((h) => { const k = []; for (let n = h.nextElementSibling; n && !/^H[23]$/.test(n.tagName) && !n.matches('table') && !$('table', n); n = n.nextElementSibling) k.push(n); if (k.length) d = fold(h, '', k); }); if (d) d.classList.add('last'); });
 
+[300,1500,3000].forEach((t)=>setTimeout(()=>{  $$('main img[alt="James Page"]').forEach((i) => { const t = i.nextElementSibling; if (t && /^\s*Written by/.test(t.textContent) && /Last updated/.test(t.textContent)) { i.classList.add('tidied'); i.parentElement.classList.add('by1'); } });},t));
 if(path==='/about'){let n=0;const t=setInterval(()=>{document.querySelectorAll('main a').forEach((a)=>{if(/^See your (record|sales) on Homes/.test(a.textContent.trim()))a.textContent=a.textContent.replace('your','James\u2019s');});if(++n>40)clearInterval(t);},150);}
