@@ -512,3 +512,5 @@ addEventListener('jp:tend', tend); tend();
 import(SITE + 'ask.js').catch(async () => { const r = await fetch('https://raw.githubusercontent.com/jamespge-hub/realestate/' + ((SITE.match(/realestate[@/]([\w-]+)/) || [])[1] || 'main') + '/site/ask.js'); if (r.ok) import(URL.createObjectURL(new Blob([await r.text()], { type: 'text/javascript' }))); });
 /* the price game at #guess and its band on the homepage */
 import(SITE + 'guess.js').catch(async () => { const r = await fetch('https://raw.githubusercontent.com/jamespge-hub/realestate/' + ((SITE.match(/realestate[@/]([\w-]+)/) || [])[1] || 'main') + '/site/guess.js'); if (r.ok) import(URL.createObjectURL(new Blob([await r.text()], { type: 'text/javascript' }))); });
+/* shorter pages: long parts fold, one place to get in touch */
+import(SITE + 'tidy.js').catch(async () => { const r = await fetch('https://raw.githubusercontent.com/jamespge-hub/realestate/' + ((SITE.match(/realestate[@/]([\w-]+)/) || [])[1] || 'main') + '/site/tidy.js'); if (r.ok) import(URL.createObjectURL(new Blob([await r.text()], { type: 'text/javascript' }))); });
