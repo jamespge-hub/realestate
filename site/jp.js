@@ -222,7 +222,9 @@ async function start() {
   const ALL = '/listing?listingSource=all%20listings&condition=' + encodeURIComponent(JSON.stringify({ location: { county: ['Deschutes, OR', 'Crook, OR', 'Jefferson, OR'] }, listingstatus: ['Active'], propertytype: ['Single Family Home', 'Condo', 'Townhouse', 'Mobile Home', 'Manufactured Home'] })) + '&page=1';
   const wide = () => { for (const a of home ? $$('main a[href*="/listing?searchId="]') : []) { const t = document.createTreeWalker(a, 4); while (t.nextNode()) if (t.currentNode.data.trim()) { t.currentNode.data = 'See all homes for sale'; break; } a.href = ALL; a.dataset.all = 1; } };
   document.addEventListener('click', (e) => { const a = e.target.closest && e.target.closest('a[data-all]'); if (a) { a.href = ALL; e.stopImmediatePropagation(); } }, true);
-  const tend = () => { wide(); if (inner || home) ending(); if (now.host && !now.host.isConnected) { const h = first(); if (h) watch(h); } curl(); scan(); give(); dispatchEvent(new Event('jp:tend')); };
+  /* Lofty's footer link ends in a stray "-->" */
+  const tidy = () => $$('a[href*="/site/dsar"]').forEach((x) => { const t = document.createTreeWalker(x, 4); while (t.nextNode()) if (/--\s*>/.test(t.currentNode.data)) t.currentNode.data = t.currentNode.data.replace(/\s*--\s*>\s*/, ''); });
+  const tend = () => { wide(); tidy(); if (inner || home) ending(); if (now.host && !now.host.isConnected) { const h = first(); if (h) watch(h); } curl(); scan(); give(); dispatchEvent(new Event('jp:tend')); };
   tend(); fit();
   new MutationObserver(() => { clearTimeout(wait); wait = setTimeout(tend, 250); }).observe($('main') || document.body, { childList: true, subtree: true });
   if (HTMLScriptElement.supports && HTMLScriptElement.supports('speculationrules')) { const s = document.createElement('script'); s.type = 'speculationrules'; s.textContent = JSON.stringify({ prefetch: [{ where: { and: [{ href_matches: '/*' }, { not: { href_matches: '/listing*' } }, { not: { href_matches: '/*\\?*' } }] }, eagerness: 'moderate' }] }); document.head.append(s); }
