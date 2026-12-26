@@ -56,12 +56,13 @@ const CSS = `
 
 /* ---------- 1. the evening ---------- */
 function evening() {
+  { const p = $('.jo-note p'), t = p && p.firstChild; if (t && t.nodeType === 3 && t.data.includes(', from my own video,')) t.data = t.data.replace(', from my own video,', ','); }
   const e = $('#app .jp-end'), hero = $('.jo-pic'), peak = e && $('.jp-peak', e), nx = e && $('.jp-next', e); if (!e || !hero || !peak) return;
   if (nx && once(nx, 'lw')) { const b = el('button', '', 'Send me a message'); b.type = 'button'; b.dataset.ask = ''; const sms = $('a[href^="sms"]', nx); sms ? sms.after(b) : nx.prepend(b); const c = $('a[href="/compare-towns"]', nx); if (c) c.remove(); }
   if (!once(e, 'lw') || calm || thin || blob) return;
   near(e, () => {
     /* only where the first screen's sky is running: the same drawing, the same photo, already loaded */
-    if (!$('.jo-dusk.live') && !self.JPSIX) return; const box = el('div', 'je'), img = el('img', 'je-pic'); box.setAttribute('aria-hidden', 'true'); img.alt = '';
+    if (!$('.jo-dusk.live') && !(self.JPFILM && document.createElement('canvas').getContext('webgl2', { failIfMajorPerformanceCaveat: true }))) return; const box = el('div', 'je'), img = el('img', 'je-pic'); box.setAttribute('aria-hidden', 'true'); img.alt = '';
     const lay = () => { const w = hero.offsetWidth, h = hero.offsetHeight; if (!w) return; const top = peak.offsetTop + peak.offsetHeight * (innerWidth < 821 ? .15 : .06); img.style.cssText = `width:${w}px!important;height:${h}px!important;left:${hero.offsetLeft}px;top:${top}px;clip-path:${getComputedStyle(hero).clipPath}`; };
     img.crossOrigin = 'anonymous'; img.src = hero.currentSrc || hero.src; box.append(img); e.prepend(box); lay(); addEventListener('resize', lay);
     new MutationObserver(() => e.classList.toggle('eve', box.classList.contains('live'))).observe(box, { attributes: true, attributeFilter: ['class'] });

@@ -1,5 +1,5 @@
-/* jamespagerealtor.com, the homepage in six moments: film, map, my listings, James, the address check, the evening. A draft: it only runs at /#six (or inside Lofty's editor when the branch "draft" says so).
-   Visitors never load this file. Every word on it comes from the page itself; the sections it leaves out are hidden, not removed. */
+/* jamespagerealtor.com, the homepage in six moments: film, map, my listings, James, the address check, the evening. Live since December 25, 2026; the film only at /#six.
+   Every word on it comes from the page itself; the sections it leaves out are hidden, not removed. */
 const $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => [...(r || document).querySelectorAll(s)], root = document.documentElement;
 const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; };
 const HERE = import.meta.url.startsWith('blob:') ? 'https://raw.githubusercontent.com/jamespge-hub/realestate/main/site/' : new URL('.', import.meta.url).href;
@@ -7,14 +7,17 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, thin = (nav
 self.JPSIX = 1; root.classList.add('six');
 const Q = 'html.six #app#app#app#app';
 const CSS = `
-${Q} :is(.ask,.md-blog,.tb,.st,.md-featured-area,.md-house,.jp-gband,.jo-head,.jo-note,section:has(.jp-links)),${Q} .md-custom-code:has(.st),${Q} .md-custom-code:has(.tl) :has(>p>a[href*="homes.com"]){display:none!important}
+${Q} :is(.ask,.md-blog,.tb,.st,.md-featured-area,.jp-gband,section:has(.jp-links)),${Q} .md-custom-code:has(.st),${Q} .md-custom-code:has(.tl) :has(>p>a[href*="homes.com"]){display:none!important}
+html.six.six-hm #app#app#app#app .md-house{display:none!important}
+${Q} .jo-head{position:absolute!important;width:1px!important;height:1px!important;min-height:0!important;margin:0!important;padding:0!important;overflow:hidden!important;clip-path:inset(50%)!important}
+${Q}>.jo-note,${Q} main>.jo-note{order:28;display:block!important;margin:0!important;padding:26px var(--pad) 0!important;max-width:none!important;background:#0e0e0e!important;color:#bbb!important}${Q} .jo-note *{color:#bbb!important}${Q} .jo-note p{max-width:78ch}
 html.six.six-game #app#app#app#app .jp-gband{display:block!important;order:20!important}
 /* Lofty fills these two only once they are on screen, so they wait unseen at the top until the section about James has read them */
-${Q} :is(.md-testimonial,.md-cta-tc-sc){position:absolute!important;top:0!important;left:0!important;width:100%!important;height:100vh!important;margin:0!important;overflow:hidden!important;opacity:0!important;visibility:hidden!important;pointer-events:none!important;z-index:-1!important}
+html.six:not(.six-raw) #app#app#app#app :is(.md-testimonial,.md-cta-tc-sc){position:absolute!important;top:0!important;left:0!important;width:100%!important;height:100vh!important;margin:0!important;overflow:hidden!important;opacity:0!important;visibility:hidden!important;pointer-events:none!important;z-index:-1!important}
 html.six.six-me #app#app#app#app :is(.md-testimonial,.md-cta-tc-sc){display:none!important}
 ${Q} .tl-w>:not(.tl-a){display:none!important}
 /* 1 film */
-${Q} .jo-dusk>.jo-word{display:none!important}
+html.six-film #app#app#app#app .jo-dusk>.jo-word{display:none!important}
 .fm{position:absolute;inset:0;z-index:1;overflow:hidden;background:#2a1a24 center/cover no-repeat;color:#fff;transition:opacity .9s,visibility .9s;pointer-events:none}
 .jo:is(.blue,.night) .fm{opacity:0;visibility:hidden}
 #app .fm video{position:absolute;inset:0;width:100%!important;height:100%!important;max-width:none!important;object-fit:cover;opacity:0;transition:opacity .5s}#app .fm.on video{opacity:1}
@@ -75,6 +78,7 @@ ${Q} .lk{order:26;display:flex;flex-wrap:wrap;gap:14px 38px;margin:0;padding:44p
 /* ---------- 1. the film ---------- */
 const SHOTS = [['Pilot Butte, Bend', 0], ['The Deschutes River, Bend', 2.55], ['Mt. Bachelor', 5.05], ['The Old Mill District, Bend', 7.55], ['Bend at sunset', 10.05]], LONG = 12.7;
 function film() {
+  if (!self.JPFILM) return; root.classList.add('six-film');
   const d = $('.jo-dusk'), w = $('.jo-word'); if (!d || !w || $('.fm')) return; const n = tall ? 't' : 'w', f = el('div', 'fm'), t = el('div', 'fm-t'), p = el('div', 'fm-p'), b = el('b', '', SHOTS[0][0]), bars = el('i'); f.setAttribute('aria-hidden', 'true');
   f.style.backgroundImage = `url(${HERE}film/film-${n}.jpg)`; t.append(el('span', '', ($('span', w) || {}).textContent || '')); $$('svg', w).forEach((s) => t.append(s.cloneNode(true))); SHOTS.forEach(() => bars.append(el('s'))); p.append(b, bars); f.append(t, p); d.after(f);
   if (calm || thin) { p.remove(); return; }
@@ -99,7 +103,7 @@ function listings() {
     c.append(el('p', 'st8', 'My listing' + (status ? ', ' + status.toLowerCase() : '')), el('h3', '', price), el('p', 'ad', addr.trim()), el('p', 'fa', facts.join(', '))); const y = el('p', 'by', by); if (logo) { const o = logo.cloneNode(); o.removeAttribute('style'); o.onerror = () => o.remove(); y.append(o); } c.append(y); t.append(c, el('span', 'hm-b', 'Look inside')); l.append(g, el('span', 'sh'), t); s.append(l); one.append(s); homes.append(one);
     more(price.replace(/\D/g, ''), id).then((P) => { const have = src.split('?')[0].split('/').pop(), N = P.filter((u) => u.split('?')[0].split('/').pop() !== have).slice(0, phone ? 6 : 3); if (P[0] && phone === false) { /* the feed's own picture is the larger one */ const big = new Image(); big.onload = () => { if (big.naturalWidth > (g.firstChild.naturalWidth || 0)) g.firstChild.src = big.src; }; big.src = P[0]; } N.forEach((u, i) => pic(u, i + 1)); if (!phone && N.length) { one.style.setProperty('--n', N.length + 1); const cnt = el('span', 'hm-c'); s.append(cnt); one._c = cnt; } roll(); });
   });
-  app.append(homes); dispatchEvent(new Event('jp:six')); roll();
+  app.append(homes); root.classList.add('six-hm'); dispatchEvent(new Event('jp:six')); roll();
 }
 /* each photo wipes up over the one before as the page moves */
 let rq = 0; const roll = () => { if (!rq) rq = requestAnimationFrame(() => { rq = 0; if (!homes || phone) return; const H = innerHeight; $$('.hm-1', homes).forEach((o) => { const r = o.getBoundingClientRect(); if (r.bottom < -H || r.top > H * 1.5) return; const P = $$('.ph', o), z = -r.top / (H * .85); P.forEach((p, i) => { const v = i ? clamp((z - i + 1 - .15) / .7, 0, 1) : 1, e = v * v * (3 - 2 * v); p.style.clipPath = i ? `inset(${((1 - e) * 100).toFixed(2)}% 0 0 0)` : ''; p.style.visibility = i && !v ? 'hidden' : ''; }); if (o._c) o._c.textContent = (clamp(Math.round(z), 0, P.length - 1) + 1) + ' / ' + P.length; }); }); }; addEventListener('scroll', roll, { passive: true }); addEventListener('resize', roll);
@@ -115,6 +119,7 @@ function james() {
   me.append(p, r); $('#app').append(me); root.classList.add('six-me');
 }
 
-function rest() { if ($('.lk')) return; const n = el('nav', 'lk'); n.setAttribute('aria-label', 'More on this website'); [['What homes sell for', '/central-oregon-market-snapshot'], ['Compare Cities', '/compare-towns'], ['Living in Bend', '/living-in-bend-oregon'], ['Tools', '/tools'], ['Blog', '/blog'], ['Reviews', '/reviews']].forEach(([t, h]) => { const a = el('a', '', t); a.href = h; n.append(a); }); const g = el('button', '', 'Guess the Price'); g.type = 'button'; g.addEventListener('click', () => { root.classList.add('six-game'); const b = $('.jp-gband'); if (b) b.scrollIntoView({ behavior: calm ? 'auto' : 'smooth' }); }); n.append(g); $('#app').append(n); }
+/* the credits for the map and the listing data stay on the page, under the links */
+function rest() { const cr = $('.jo-note'); if (cr && cr.parentNode !== $('#app')) $('#app').append(cr); if ($('.lk')) return; const n = el('nav', 'lk'); n.setAttribute('aria-label', 'More on this website'); [['What homes sell for', '/central-oregon-market-snapshot'], ['Compare Cities', '/compare-towns'], ['Living in Bend', '/living-in-bend-oregon'], ['Tools', '/tools'], ['Blog', '/blog'], ['Reviews', '/reviews']].forEach(([t, h]) => { const a = el('a', '', t); a.href = h; n.append(a); }); const g = el('button', '', 'Guess the Price'); g.type = 'button'; g.addEventListener('click', () => { root.classList.add('six-game'); const b = $('.jp-gband'); if (b) b.scrollIntoView({ behavior: calm ? 'auto' : 'smooth' }); }); n.append(g); $('#app').append(n); }
 const all = () => [film, listings, james, rest].forEach((f) => { try { f(); } catch (e) { console.log('six', f.name, e && e.message); } });
-all(); addEventListener('jp:tend', all); { let n = 0; const t = setInterval(() => { all(); if (++n > 40) clearInterval(t); if (n > 20 && !me && self !== top && $('.lk')) $('.lk').setAttribute('aria-label', 'More on this website, editor note: ' + why); }, 500); }
+all(); addEventListener('jp:tend', all); { let n = 0; const t = setInterval(() => { all(); if (++n > 40) { clearInterval(t); if (!me) root.classList.add('six-raw'); } if (n > 20 && !me && self !== top && $('.lk')) $('.lk').setAttribute('aria-label', 'More on this website, editor note: ' + why); }, 500); }
