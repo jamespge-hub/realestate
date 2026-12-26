@@ -18,7 +18,7 @@ const CSS = `
 & *{box-sizing:border-box;min-width:0}& [hidden]{display:none!important}
 & :is(h2,h3,p,ul,li){margin:0;padding:0;color:inherit;letter-spacing:normal}& :is(h2,h3){font-family:var(--serif);font-weight:400;line-height:1.05;text-wrap:balance}
 & :is(button,input){font:inherit;color:inherit;border-radius:0;text-transform:none;letter-spacing:normal;margin:0}
-& :focus-visible{outline:3px solid #fff;outline-offset:3px}& :is(h2,h3)[tabindex]{outline:0}
+& :focus-visible{outline:3px solid #fff;outline-offset:3px}& :is(h2,h3)[tabindex]{outline:0!important}
 & .go{display:flex;align-items:center;justify-content:center;width:100%;min-height:56px;height:auto;padding:14px 24px;border:0;background:#fff;color:#0e0e0e;font:600 17px/1.3 var(--sans);text-align:center;text-decoration:none;cursor:pointer}
 & .go:disabled{background:#2a2a2a;color:#a5a5a5;cursor:default}
 @media(hover:hover){& .go:not(:disabled):hover{background:var(--red);color:#fff}& .stump .go:not(:disabled):hover{background:#0e0e0e}}

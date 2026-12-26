@@ -5,7 +5,7 @@ const $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => [...(r || d
 const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; };
 const skip = root.dataset.tidy || path === '/' || path === '/compare-towns' || /^\/(listing|listing-detail|sold-listing|property-listings|blog|agents|neighborhood|test-page|site|meeting)(\/|$)/.test(path);
 const until = (f, go, ms = 15000) => { const t0 = Date.now(); let t = 0; const look = () => { let r; try { r = f(); } catch (e) { r = 0; } if (r || Date.now() - t0 > ms) { clearInterval(t); if (r) { try { go(r); } catch (e) { console.warn('tidy', e); } } return true; } }; if (!look()) t = setInterval(look, 120); };
-const PLAIN = '#app#app form :is(.submit-content,.submit-box),#app#app form :is(.submit-content,.submit-box):hover{background:none!important}';
+const PLAIN = '#app#app#app form :is(.submit-content,.submit-box,:has(>button.submit)),#app#app#app form :is(.submit-content,.submit-box,:has(>button.submit)):hover{background:none!important}#app#app#app form :is(.submit-content,.submit-box,:has(>button.submit))::before,#app#app#app form :is(.submit-content,.submit-box,:has(>button.submit))::after{content:none!important}';
 if (path === '/compare-towns') { const s = el('style'); s.textContent = PLAIN; document.head.append(s); }
 if (!skip) {
 root.dataset.tidy = 1;
@@ -102,9 +102,11 @@ if (path === '/frequently-asked-questions') until(() => $('#faq-buying') && $('.
   const word = (n) => n + (n === 1 ? ' question' : ' questions');
   $$('h2[id^="faq-"]').forEach((h, i, a) => { if (h.closest('.tf')) return; const kids = []; for (let n = h.nextElementSibling; n && n.tagName !== 'H2' && $('details', n); n = n.nextElementSibling) kids.push(n); if (!kids.length) return; const d = fold(h, word(kids.reduce((x, k) => x + $$('details', k).length, 0)), kids); if (i === a.length - 1) d.classList.add('last'); });
   const j = $$('main p').find((p) => /^Jump to:/.test(p.textContent.trim())); if (j) j.classList.add('tidied');
-  const l = $('.md-content.layout6 .list'), q = $('.jp-qh', l), b = el('button', 'tq', 'Show all ' + $$('.item', l).length + ' questions'); b.type = 'button'; b.setAttribute('aria-expanded', 'false'); l.append(b); l.classList.add('few');
-  b.addEventListener('click', () => { const on = !l.classList.toggle('few'); b.setAttribute('aria-expanded', on); b.textContent = on ? 'Show fewer' : 'Show all ' + $$('.item', l).length + ' questions'; if (!on) q.scrollIntoView({ block: 'center' }); });
-  const s = el('style'); s.textContent = '#app#app .list.few .item:nth-of-type(n+5){display:none!important}#app#app .tq{display:block;margin:26px 0 0;padding:0 26px;min-height:54px;border:0;border-radius:0;background:#fff;color:#111;font:600 var(--t3)/1.2 var(--sans);cursor:pointer}'; document.head.append(s);
+  /* Lofty draws this list again after the page has loaded, which takes the button away, so it is put back each time. Questions are only hidden while the button is there */
+  let every = false; const few = () => { const l = $('.md-content.layout6 .list'), n = l ? $$('.item', l).length : 0; if (n < 6) return; let b = $('.tq', l); if (!b) { b = el('button', 'tq'); b.type = 'button'; l.append(b); b.addEventListener('click', () => { every = !every; few(); if (!every) ($('.jp-qh', l) || l).scrollIntoView({ block: 'center' }); }); }
+    const t = every ? 'Show fewer' : 'Show all ' + n + ' questions'; if (b.textContent !== t) b.textContent = t; b.setAttribute('aria-expanded', every); l.classList.toggle('few', !every); };
+  const s = el('style'); s.textContent = '#app#app .list.few:has(.tq) .item:nth-of-type(n+5){display:none!important}#app#app .tq{display:block;margin:26px 0 0;padding:0 26px;min-height:54px;border:0;border-radius:0;background:#fff;color:#111;font:600 var(--t3)/1.2 var(--sans);cursor:pointer}'; document.head.append(s);
+  few(); new MutationObserver(few).observe($('main') || document.body, { childList: true, subtree: true });
 });
 /* ---------- selling: the full list of what a listing gets is one tap away, since the five steps above it say the same ---------- */
 if (path === '/sell') until(() => $('.jp-mk-h') && $('.jp-mk'), () => { const d = fold($('.jp-mk-h'), 'Photos, 3D tour, floor plan, open houses, ads and more', [$('.jp-mk')]); d.classList.add('last'); });
