@@ -33,7 +33,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data
-          git diff --cached --quiet || (git commit -m "Update website data" && git push)
+          git diff --cached --quiet || (git commit -m "Update website data" && for i in 1 2 3; do git pull -q --rebase && git push && exit 0; sleep 10; done; exit 1)
       - name: Report problems
         if: always()
         run: if [ -f problems.txt ]; then cat problems.txt; exit 1; fi

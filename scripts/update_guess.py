@@ -4,9 +4,9 @@ Only the listing's number, its town and a wide price band are saved, never an ad
 The page looks each home up in the site's own feed, so what visitors see is always the listing as it stands now.
 Homes are picked by town and price range only, at random. If the feed fails, the old file stays; it already holds the next days.
 """
-import datetime as dt, json, pathlib, random, re, tempfile, urllib.parse, urllib.request
+import datetime as dt, json, pathlib, random, re, tempfile
 import update_lights
-from update_lights import API, HOME
+from update_lights import HOME
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / "data" / "guess.json"
@@ -68,10 +68,12 @@ def main():
     print("guess:", len(homes), "homes to pick from,", {d: [h["city"] for h in v] for d, v in days.items()})
     # does the site's search find one home by town and price, the way the page will ask for it?
     h = days[today.isoformat()][0]
-    q = {"siteId": 190557, "listingSource": "all listings", "uiConfig": "{}", "timezone": "GMT-0800", "excludeMlsOrg": "true", "page": 1, "pageSize": 100,
-         "condition": json.dumps({"location": {"city": [h["city"] + ", OR"]}, "listingstatus": ["Active"], "price": f'{h["band"][0]},{h["band"][1]}'})}
-    r = json.loads(urllib.request.urlopen(urllib.request.Request(API + urllib.parse.urlencode(q, quote_via=urllib.parse.quote),
-        headers={"User-Agent": "jamespagerealtor-market-feed/1.0", "Accept": "application/json"}), timeout=60).read().decode("utf-8-sig"))
+    # the list is already saved, so a feed that doesn't answer here is a note and not a failure
+    try:
+        r = update_lights.page(1, {"location": {"city": [h["city"] + ", OR"]}, "listingstatus": ["Active"], "price": f'{h["band"][0]},{h["band"][1]}'}, 100)
+    except Exception as e:
+        print(f"::warning::lookup: the feed didn't answer ({type(e).__name__}); the list is saved")
+        return
     l = r.get("listings") or []
     print("::notice::lookup:", len(l), "homes in the band, found:", any(str(x["id"]) == h["id"] for x in l), "| fields:", sorted(l[0])[:0] if not l else [k for k in ("previewPicture", "listingProvided", "detailUrl", "builtYear", "lotSize", "address") if l[0].get(k)])
 
