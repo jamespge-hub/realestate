@@ -49,7 +49,7 @@ const CSS = `
 /* 5 counts */
 #app#app#app .ct{display:block;margin:5px 0 0;color:#fff;font:500 15px/1.3 var(--sans)!important;letter-spacing:-.01em!important;white-space:nowrap;font-variant-numeric:tabular-nums}
 #app#app .jp-links li>a:has(.cn){display:flex!important;justify-content:space-between;gap:16px}#app .cn{color:#555;font-weight:500;font-variant-numeric:tabular-nums}
-#app .cn-n{margin:14px 0 0!important;color:#555!important;font:500 var(--t2)/1.5 var(--sans)!important}
+#app#app#app p.cn-n{display:block!important;visibility:visible!important;opacity:1!important;margin:16px 0 0!important;color:#555!important;font:500 var(--t2)/1.5 var(--sans)!important}
 /* 6 prices */
 #app#app .tb-l.rk{display:flex!important;flex-direction:column}#app .tb-l.rk li{background:#fff}`;
 { const s = el('style'); s.id = 'jp-lower'; s.textContent = CSS; document.head.append(s); }
@@ -145,7 +145,7 @@ const TOWN = { bend: 'bend', redmond: 'redmond', prineville: 'prineville', siste
 async function counts() {
   if (!asked) { asked = 1; for (const u of ['https://raw.githubusercontent.com/jamespge-hub/realestate/main/data/lights.json', 'https://cdn.jsdelivr.net/gh/jamespge-hub/realestate@main/data/lights.json']) { try { const r = await fetch(u); if (r.ok) { data = await r.json(); break; } } catch (e) { /* the next one */ } } }
   if (!data || Date.now() - new Date(data.checked + 'T12:00:00Z') > 4 * 864e5) return; /* an old count is no count */
-  $$('#app .md-featured-area a').forEach((a) => { const t = $('.site-title', a), k = t && TOWN[t.textContent.replace(/\u00a0/g, ' ').trim().toLowerCase()], n = k && data.towns[k]; if (n && !$('.ct', a)) t.after(el('span', 'ct', n.toLocaleString('en-US') + ' for sale')); });
+  $$('#app .md-featured-area a').forEach((a) => { const t = $('.site-title', a), k = t && TOWN[t.textContent.replace(/\u00a0/g, ' ').trim().toLowerCase()], n = k && data.towns[k]; if (n && !$('.ct', a)) t.append(el('span', 'ct', n.toLocaleString('en-US') + ' for sale')); });
   const B = $('#app .jp-links'), N = data.links; if (!B || !N) return; let any = 0; $$('li>a', B).forEach((a) => { if ($('.cn', a)) return; const n = N[a.textContent.trim()]; if (n) { a.append(el('span', 'cn', n.toLocaleString('en-US'))); any = 1; } });
   if (any && !$('.cn-n', B.parentElement)) B.after(el('p', 'cn-n', 'Homes for sale in Deschutes, Crook and Jefferson counties on ' + new Date(data.checked + 'T12:00:00').toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) + '. Source: Oregon Data Share.'));
 }
