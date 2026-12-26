@@ -1,11 +1,108 @@
-/* private: opens a list of pages in frames and writes an outline of each as text */
-const P = (new URLSearchParams(location.search).get('o') || '').split(',').filter(Boolean).map((x) => '/' + x), max = +(new URLSearchParams(location.search).get('n') || 120);
-if (P.length) (async () => {
-  document.body.replaceChildren(); const res = []; await new Promise((ok) => setTimeout(ok, 4000));
-  const one = (p) => new Promise((ok) => { const f = document.createElement('iframe'); f.style.cssText = 'width:500px;height:900px;position:absolute;left:-2000px;top:0'; f.setAttribute('aria-hidden', 'true'); f.inert = true; f.src = p + '?v=' + Date.now(); document.body.append(f); setTimeout(() => {
-    const out = []; try { const D = f.contentDocument, walk = (e, d) => { if (d > 9) return; for (const c of e.children) { if (out.length > max) return; if (/^(SCRIPT|STYLE|SVG|svg|TR|TD|TH|TBODY|THEAD|OPTION|BR|STRONG|SPAN|B|HEADER)$/.test(c.nodeName) && !c.matches('.jp-hero') || c.matches('.md-header,.md-footer,#jp-mbar,.jp-answer *')) continue; const t = [...c.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent.trim()).join(' ').slice(0, 30); out.push('.'.repeat(d) + c.nodeName.toLowerCase() + (c.id ? '#' + c.id : '') + (typeof c.className === 'string' && c.className ? '.' + c.className.trim().split(/\s+/).slice(0, 3).join('.') : '') + ' ' + c.offsetHeight + (t ? ' "' + t + '"' : '')); if (!/^(P|LI|TABLE|UL|OL|DETAILS|A|LABEL)$/.test(c.nodeName)) walk(c, d + 1); } };
-      const F = D.querySelector('.md-footer'), root = F ? F.parentElement : D.querySelector('main'); out.push('PAGE ' + p + ' height ' + D.documentElement.scrollHeight); walk(root, 0); } catch (e) { out.push('PAGE ' + p + ' failed ' + e); }
-    f.remove(); ok(out); }, 9000); });
-  for (let i = 0; i < P.length; i += 3) for (const o of await Promise.all(P.slice(i, i + 3).map(one))) res.push(...o);
-  const x = document.createElement('p'); x.textContent = 'OUTLINE ' + res.join(' | ') + ' DONE'; document.body.append(x);
-})();
+/* Shorter pages (December 26, 2026): what matters first, the rest one tap away, one place to get in touch.
+   Nothing is deleted: long parts move into <details>, so search engines and anyone who opens them still get every word. The page's own scripts keep working because elements are only moved.
+   A part that doesn't find what it expects leaves the page as it was. */
+const $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => [...(r || document).querySelectorAll(s)], path = location.pathname.replace(/\/$/, '') || '/', root = document.documentElement;
+const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; };
+const skip = root.dataset.tidy || path === '/' || path === '/compare-towns' || /^\/(listing|listing-detail|sold-listing|property-listings|blog|agents|neighborhood|test-page|site|meeting)(\/|$)/.test(path);
+const until = (f, go, ms = 15000) => { const t0 = Date.now(); let t = 0; const look = () => { let r; try { r = f(); } catch (e) { r = 0; } if (r || Date.now() - t0 > ms) { clearInterval(t); if (r) { try { go(r); } catch (e) { console.warn('tidy', e); } } return true; } }; if (!look()) t = setInterval(look, 120); };
+if (!skip) {
+root.dataset.tidy = 1;
+const T = '#app#app .tf';
+const CSS = `
+${T}{border:0;border-top:1px solid #111;margin:0;min-width:0;interpolate-size:allow-keywords}
+${T}+:not(.tf){margin-top:clamp(40px,4vw,64px)!important}${T}.last{border-bottom:1px solid #111}
+${T}>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:24px;min-height:72px;padding:14px 0;cursor:pointer;color:inherit;font:600 var(--t3)/1.35 var(--sans)}
+${T}>summary::-webkit-details-marker{display:none}
+${T}>summary::after{content:"";flex:none;width:10px;height:10px;margin:-6px 8px 0 0;border:solid #C8102E;border-width:0 2px 2px 0;rotate:45deg;transition:rotate .3s}
+${T}[open]>summary::after{rotate:225deg;margin-top:6px}
+${T}>summary h2{position:static!important;margin:0!important;padding:0!important;border:0!important;max-width:none!important;font:600 var(--s2)/1.14 var(--serif)!important;letter-spacing:-.012em!important;color:inherit!important}
+${T}>summary h2::before{display:none!important}
+${T}>summary small{display:block;font:500 var(--t2)/1.4 var(--sans);color:#555;margin-top:4px}
+${T}>div{padding:6px 0 30px}${T}>div>:first-child{margin-top:0!important}${T}>div>:last-child{margin-bottom:0!important}
+${T}>div>*{max-width:48em}${T}>div>:is(.jp-table-wrap,div,iframe){max-width:none}
+@media(min-width:1000px){#app#app .jp-body>.tf{grid-column:1/-1!important;max-width:none!important}#app#app .jp-body>.tf>div{margin-left:calc((100% - var(--gut))*5/13 + var(--gut))}}
+@media(prefers-reduced-motion:no-preference){${T}::details-content{height:0;overflow:clip;transition:height .4s cubic-bezier(.2,.8,.2,1),content-visibility .4s allow-discrete}${T}[open]::details-content{height:auto}}
+/* links to other pages: a short list, not another page of headlines */
+#app#app .jp-related strong{font:600 var(--t4)/1.3 var(--sans)!important;letter-spacing:0!important;margin:0 0 3px!important}
+#app#app .jp-related a{padding:16px 0 17px!important}#app#app .jp-related a>span{font-size:var(--t2)!important}
+#app#app .jp-section.end3{padding-top:clamp(48px,5vw,84px)!important;padding-bottom:clamp(40px,4vw,64px)!important}#app#app .end3 .jp-related>a:nth-child(n+4){display:none!important}#app#app .end3 .jp-related>a:nth-child(3){border-bottom:1px solid #111!important}#app#app .end3 .jp-eyebrow{display:none!important}
+/* who wrote it and when: one quiet line */
+#app#app .jp .jp-author-sec{padding-bottom:clamp(40px,4vw,64px)!important}#app#app .jp-author img,#app#app .jp-author-bio{display:none!important}
+#app#app .jp-author :is(p,strong){font:500 var(--t2)/1.5 var(--sans)!important;margin:0!important;color:#555!important}
+#app#app .tidied{display:none!important}
+/* seven city names that all opened the same page: the button under them says it once */
+#app#app #jpf .c{display:none!important}
+/* the space behind a send button stays plain */
+#app#app form :is(.submit-content,.submit-box),#app#app form :is(.submit-content,.submit-box):hover{background:none!important}
+@media(max-width:820px){#app#app .jp-end .jp-peak{height:92vw;max-height:440px}#app#app .jp-end{padding-top:64px!important}}`;
+{ const s = el('style'); s.id = 'tidy'; s.textContent = CSS; document.head.append(s); }
+const fold = (head, sub, kids, open) => { const d = el('details', 'tf'), s = el('summary'), w = el('span'), b = el('div'); kids[0].before(d); if (typeof head === 'string') w.textContent = head; else w.append(head); d._m = el('small', '', sub || ''); if (sub) w.append(d._m); s.append(w); b.append(...kids); d.append(s, b); d.open = !!open; return d; };
+const main = () => $('main .md-footer') || $('.md-footer');
+
+/* ---------- 1. every page: the long answers fold under their own questions ---------- */
+const bodies = () => $$('main .jp-body').forEach((B) => {
+  if (B.dataset.tf || $('.jp-hero', B)) return; const H = [...B.children].filter((e) => e.tagName === 'H2'); if (H.length < 3 || /^\/(contact|about|evaluation|reviews)$/.test(path)) return; B.dataset.tf = 1;
+  const guide = /^\/(living-in-|bend-neighborhoods|summit-west|old-farm)/.test(path); let last;
+  H.forEach((h, i) => { const kids = []; for (let n = h.nextElementSibling; n && n.tagName !== 'H2'; n = n.nextElementSibling) kids.push(n); if (!kids.length || kids.some((k) => k.matches('.jp-related,.jp-faq,.ut-card,.ut-pick,form') || $('input,select,button,.jp-related,.jp-faq,.ut-card', k))) return; if (guide && !i) return; last = fold(h, '', kids); });
+  if (last) last.classList.add('last');
+});
+/* ---------- 2. every page: one place to get in touch, a short list of where to go next ---------- */
+const endings = () => {
+  const E = $('main .jp-end'); 
+  $$('main .jp-related').forEach((r) => { const s = r.closest('.jp-section'); if (s && !$('.jp-body', s) && $$('.jp-related', s).length === 1) s.classList.add('end3'); });
+  if (!E) return;
+  $$('main .jp-dark').forEach((d) => { if (d !== E && !d.contains(E) && !d.closest('.jp-hero') && !d.matches('.jp-hero') && $('a[href^="tel"]', d) && !$('blockquote,table,details,form,input,video', d)) d.classList.add('tidied'); });
+  $$('main :is(.jp-body,.jp-wrap,.jp-narrow)>p').forEach((p) => { if (E.contains(p) || p.closest('.jp-hero,details:not(.tf)') || !/call or text me at\s*541\.280\.3400/.test(p.textContent.replace(/\s+/g, ' ')) || !/^\s*If /.test(p.textContent)) return; p.classList.add('tidied'); const b = p.nextElementSibling; if (b && b.matches('.jp-btns')) { $$('a[href^="tel"]', b).forEach((a) => a.classList.add('tidied')); if (!$('a:not(.tidied)', b)) b.classList.add('tidied'); } });
+};
+/* ---------- 3. "my" that sits right before a link ---------- */
+const plain = () => $$('main :is(p,li,td) a').forEach((a) => { const t = a.previousSibling; if (t && t.nodeType === 3 && /\b[Mm]y\s*$/.test(t.data) && !a.closest('blockquote,.comment')) t.data = t.data.replace(/\b([Mm])y(\s*)$/, (x, m, s) => (m === 'M' ? 'The' : 'the') + s); });
+/* the daily numbers find their place by the heading above them, so the folding waits for them */
+const all = () => [bodies, endings, plain].forEach((f) => { try { f(); } catch (e) { console.warn('tidy', e); } });
+const ready = () => { all(); [600, 1600, 3500].forEach((t) => setTimeout(all, t)); go(); };
+let started = 0; const once = () => { if (!started) { started = 1; ready(); } }; until(() => root.dataset.live && main(), once, 2600); setTimeout(once, 2700);
+/* a link to a part of this page opens it */
+const go = () => { const h = location.hash.slice(1), t = h && /^[\w-]+$/.test(h) && document.getElementById(h), d = t && t.closest('.tf'); if (d) { d.open = true; setTimeout(() => d.scrollIntoView({ block: 'start' }), 60); } };
+addEventListener('hashchange', go);
+
+/* ---------- seller proceeds: three boxes, then the answer ---------- */
+const field = (i, box) => { let x = i; while (x && x.parentElement !== box) x = x.parentElement; return x; };
+if (path === '/seller-net-proceeds-calculator') until(() => $('.np-in') && $('#np7'), () => {
+  const box = $('.np-in'), I = [1, 2, 3, 4, 5, 6, 7].map((n) => $('#np' + n)), F = I.map((i) => i && field(i, box)); if (F.some((f) => !f) || new Set(F).size !== 7) return;
+  const d = fold('Compare a second price or add other costs', ' ', [F[1], F[4], F[5], F[6]]); box.append(d); d.classList.add('last');
+  const n = (i) => parseFloat(String(i.value).replace(/[^\d.]/g, '')) || 0, h = $('.np-out h2'), was = h && h.textContent, key = $('#npKey'), say = () => {
+    const c = n(I[4]) + n(I[5]) + n(I[6]); d._m.textContent = 'Second price $' + n(I[1]).toLocaleString('en-US') + (c ? ', other costs $' + c.toLocaleString('en-US') : ', no other costs yet');
+    const none = !n(I[2]) && !n(I[3]) && !c; if (h) h.textContent = none ? 'Before your loan and costs' : was; if (key) { const bar = key.previousElementSibling; [key, bar && bar.matches('p') ? null : bar].forEach((e) => e && e.classList.toggle('tidied', none)); } };
+  box.addEventListener('input', () => setTimeout(say, 0)); say(); [800, 2500, 5000].forEach((t) => setTimeout(say, t));
+});
+/* ---------- cash to close: loan, city, price and down payment, then the answer ---------- */
+if (path === '/cash-to-close-calculator') until(() => $('.cc-in') && $('#cc-p'), () => {
+  const box = $('.cc-in'), by = (re) => { const l = $$('label', box).find((x) => re.test(x.textContent.trim())), i = l && (l.control || $('input', l.parentElement)); return i && [i, field(i, box)]; };
+  const two = by(/^A second down payment/), cost = by(/^Closing costs/), more = $$('details', box).map((x) => field(x, box))[0]; if (!two || !cost || !two[1] || !cost[1] || two[1] === cost[1]) return;
+  const d = fold('Change the comparison, closing costs or credits', ' ', [two[1], cost[1], more].filter(Boolean)); box.append(d); d.classList.add('last');
+  const say = () => { d._m.textContent = 'Comparing with ' + (two[0].value || 0) + '% down, closing costs at ' + (cost[0].value || 0) + '%'; }; box.addEventListener('input', () => setTimeout(say, 0)); box.addEventListener('click', () => setTimeout(say, 60)); say(); [800, 2500].forEach((t) => setTimeout(say, t));
+});
+/* ---------- check an address: one line for each place's rules ---------- */
+if (path === '/check-an-address-central-oregon') until(() => $$('main h2').find((h) => /^ADU and short term rental rules/.test(h.textContent)), (h) => {
+  const s = h.closest('.jp-section') || h.parentElement, t = $('table', s); if (!t) return; const w = t.closest('.jp-table-wrap') || t, box = el('div', 'tf-list'); w.before(box);
+  $$('tbody tr', t).forEach((r) => { const n = r.children; if (n.length < 4) return; const inner = el('div'); box.append(inner); [['Building an ADU', n[1]], ['Renting it short term', n[2]], ['Who to ask', n[3]]].forEach(([k, c]) => { const p = el('p'); p.append(el('strong', '', k), el('br'), ...[...c.childNodes].map((x) => x.cloneNode(true))); inner.append(p); }); const d = fold(n[0].textContent.trim(), '', [...inner.children]); inner.replaceWith(d); });
+  if (box.children.length) { box.lastElementChild.classList.add('last'); w.classList.add('tidied'); }
+});
+/* ---------- utilities: one town at a time ---------- */
+if (path === '/central-oregon-utilities-by-town') until(() => $$('.ut-pick button').length > 5, () => { const b = $$('.ut-pick button'), a = b.find((x) => /^All/.test(x.textContent.trim())), bend = b.find((x) => x.textContent.trim() === 'Bend'); if (!a || !bend) return; a.classList.add('tidied'); if (a.getAttribute('aria-pressed') === 'true') bend.click(); });
+/* ---------- relaunch: the five questions come first, the two sellers after them ---------- */
+if (path === '/relaunch-expired-listing') until(() => started && $$('main h2').find((h) => /^Why didn.t it sell/.test(h.textContent)), (h) => {
+  const kid = (e) => { const p = $('main .jp-hero').closest('.jp').parentElement; while (e && e.parentElement !== p) e = e.parentElement; return e; }, quiz = kid(h), said = kid($('main blockquote')); if (quiz && said && quiz !== said && said.compareDocumentPosition(quiz) & 4) quiz.after(said);
+});
+/* ---------- common questions: pick a topic, then its questions ---------- */
+if (path === '/frequently-asked-questions') until(() => $('#faq-buying') && $('.md-content.layout6 .list .jp-qh'), () => {
+  const word = (n) => n + (n === 1 ? ' question' : ' questions');
+  $$('h2[id^="faq-"]').forEach((h, i, a) => { if (h.closest('.tf')) return; const kids = []; for (let n = h.nextElementSibling; n && n.tagName !== 'H2' && $('details', n); n = n.nextElementSibling) kids.push(n); if (!kids.length) return; const d = fold(h, word(kids.reduce((x, k) => x + $$('details', k).length, 0)), kids); if (i === a.length - 1) d.classList.add('last'); });
+  const j = $$('main p').find((p) => /^Jump to:/.test(p.textContent.trim())); if (j) j.classList.add('tidied');
+  const l = $('.md-content.layout6 .list'), q = $('.jp-qh', l), b = el('button', 'tq', 'Show all ' + $$('.item', l).length + ' questions'); b.type = 'button'; b.setAttribute('aria-expanded', 'false'); l.append(b); l.classList.add('few');
+  b.addEventListener('click', () => { const on = !l.classList.toggle('few'); b.setAttribute('aria-expanded', on); b.textContent = on ? 'Show fewer' : 'Show all ' + $$('.item', l).length + ' questions'; if (!on) q.scrollIntoView({ block: 'center' }); });
+  const s = el('style'); s.textContent = '#app#app .list.few .item:nth-of-type(n+5){display:none!important}#app#app .tq{display:block;margin:26px 0 0;padding:0 26px;min-height:54px;border:0;border-radius:0;background:#fff;color:#111;font:600 var(--t3)/1.2 var(--sans);cursor:pointer}'; document.head.append(s);
+});
+/* ---------- contact: the number is at the top, the form right after. Reviews: the reviews, then one way to call ---------- */
+if (path === '/contact') until(() => started && $$('main .jp-body h2').find((h) => /^How can you reach me/.test(h.textContent)) && $('main .jp-end'), () => { const h = $$('main .jp-body h2').find((x) => /^How can you reach me/.test(x.textContent)), t = h.nextElementSibling; h.classList.add('tidied'); if (t && $('table', t)) t.classList.add('tidied'); $('main .jp-end').classList.add('tidied'); });
+if (path === '/reviews') until(() => $('main .md-form.get-more-info-v4') && $('main .jp-end'), () => $('main .md-form.get-more-info-v4').classList.add('tidied'));
+}
