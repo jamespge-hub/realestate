@@ -100,13 +100,14 @@ def main():
     old = json.loads(OUT.read_text()) if OUT.exists() else {}
     out = {"checked": now.date().isoformat(), "through": last, "towns": dict(old.get("towns", {})),
            "hpi": old.get("hpi"), "population": dict(old.get("population", {}))}
-    problems, missed = [], []
+    problems, missed, every = [], [], {}
     for key, name in TOWNS.items():
         if len(missed) > 1 and len(missed) == list(TOWNS).index(key):
             missed.append(f"{name}: skipped, the site is not answering")
             continue
         try:
             rows = sold({"city": [f"{name}, OR"]})
+            every[key] = rows
             year = summary(rows, max(FIRST, month_add(last, -11)), last)
             month = summary(rows, last, last)
             recent = summary(rows, max(FIRST, month_add(last, -2)), last)
@@ -133,9 +134,10 @@ def main():
         if missed:
             break
         try:
-            rows = sold({"county": [f"{name}, OR"]})
+            # Deschutes is too long a list for the feed's county filter, which came back short (December 25, 2026): it is the five towns together.
+            rows = sum((every[k] for k in ("bend", "redmond", "sisters", "sunriver", "lapine")), []) if name == "Deschutes" else sold({"county": [f"{name}, OR"]})
             c = {"name": name, "year": summary(rows, max(FIRST, month_add(last, -11)), last), "month": summary(rows, last, last), "recent": summary(rows, max(FIRST, month_add(last, -2)), last)}
-            if not c["year"] or c["year"]["sales"] < 100 or not c["month"] or not 150000 < c["year"]["median"] < 3000000:
+            if not c["year"] or c["year"]["sales"] < {"Deschutes": 2800, "Crook": 230, "Jefferson": 180}[name] or not c["month"] or not 150000 < c["year"]["median"] < 3000000:
                 raise ValueError(f"unlikely result {c}")
             out["counties"][name.lower()] = c
         except Exception as e:
