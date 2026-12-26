@@ -1,5 +1,5 @@
 /* jamespagerealtor.com, the homepage: six tools as tiles, under the first screen (December 26, 2026). It moves into the address check that is already on the page
-   (its form, its suggestions and its aerial photo stay as they are). The payment works right here and lights up the towns it reaches; the other four open their tool. */
+   (its form, its suggestions and its aerial photo stay as they are). The payment works right here and counts the homes for sale in each town at that price; the other four open their tool. */
 const $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => [...(r || document).querySelectorAll(s)], root = document.documentElement;
 const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; };
 const HERE = import.meta.url.startsWith('blob:') ? 'https://raw.githubusercontent.com/jamespge-hub/realestate/main/site/' : new URL('.', import.meta.url).href;
@@ -38,9 +38,10 @@ ${B} .tk-pay input[type=range]{-webkit-appearance:none;appearance:none;display:b
 ${B} .tk-pay input[type=range]::-webkit-slider-runnable-track{height:6px;background:linear-gradient(var(--red),var(--red)) 0/var(--v,30%) 100% no-repeat,#555}
 ${B} .tk-pay input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:36px;height:36px;margin-top:-15px;border:0;border-radius:50%!important;background:#fff;box-shadow:0 2px 14px rgba(0,0,0,.45)}
 ${B} .tk-pay input[type=range]::-moz-range-track{height:6px;background:#555}${B} .tk-pay input[type=range]::-moz-range-progress{height:6px;background:var(--red)}${B} .tk-pay input[type=range]::-moz-range-thumb{width:36px;height:36px;border:0;border-radius:50%;background:#fff}
-${B} .tk-tw{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:0!important;padding:0!important}
-${B} .tk-tw li{list-style:none;margin:0!important;padding:0 13px!important;font:600 16px/36px var(--sans)!important;color:#a6a6a6!important;box-shadow:inset 0 0 0 1px #4a4a4a;transition:background .3s,color .3s,box-shadow .3s}${B} .tk-tw li::before{content:none!important}
-${B} .tk-tw li.on{background:#fff;color:#111!important;box-shadow:none}
+${B} .tk-tw{display:grid;grid-template-columns:1fr 1fr;gap:0 clamp(18px,2vw,34px);list-style:none;margin:0!important;padding:0!important}
+${B} .tk-tw li{list-style:none;margin:0!important;padding:0!important;border-top:1px solid #3d3d3d}${B} .tk-tw li::before{content:none!important}
+${B} .tk-tw a{display:flex;justify-content:space-between;align-items:center;min-height:46px;font:600 17px/1.2 var(--sans)!important;color:#fff!important;text-decoration:none!important;-webkit-tap-highlight-color:transparent}${B} .tk-tw b{font:600 22px/1 var(--serif)!important;font-variant-numeric:lining-nums tabular-nums;color:#fff!important}${B} .tk-tw b.fr{font:500 15px/1 var(--sans)!important}${B} .tk-tw a:active{opacity:.6}@media(hover:hover){${B} .tk-tw a:hover{text-decoration:underline!important;text-underline-offset:4px}}
+${B} .tk-pay .hd{font:600 16px/1.4 var(--sans)!important;color:#fff!important;margin:0 0 12px!important;padding:0!important;max-width:none!important}
 ${B} .tk-pay .sm{font:500 13px/1.5 var(--sans)!important;color:#c9c9c9!important;margin:14px 0 0!important;padding:0!important;max-width:44em!important;min-height:6em}
 ${B} .tk-pay .go{white-space:nowrap;display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:100%;min-height:60px;margin:20px 0 0;padding:0 18px;border:0;border-radius:0;background:var(--red);color:#fff;font:600 var(--t3)/1.2 var(--sans);text-align:center;cursor:pointer;transition:background .25s,color .25s}
 @media(hover:hover){${B} .tk-pay .go:hover{background:#fff;color:#111}}
@@ -65,22 +66,25 @@ ${B} .tk-all{display:inline-block;margin:30px 0 0;padding:0;color:#111!important
 const buys = (pay, rate) => { const r = rate / 1200, k = r / (1 - (1 + r) ** -360); return Math.floor((pay - 125) / (.8 * k + .007 / 12) / 1000) * 1000; };
 const usd = (n) => '$' + Math.round(n).toLocaleString('en-US'), DATA = 'https://raw.githubusercontent.com/jamespge-hub/realestate/main/data/', fresh = (d, n) => Date.now() - new Date(d + 'T12:00:00Z') < n * 864e5;
 const get = (f) => fetch(DATA + f).then((r) => r.json()).catch(() => null), title = (x) => el('h3', '', x);
-const TOWNS = [['lapine', 'La Pine'], ['madras', 'Madras'], ['prineville', 'Prineville'], ['redmond', 'Redmond'], ['bend', 'Bend'], ['sisters', 'Sisters'], ['sunriver', 'Sunriver']], FIRST = 3400;
+const TOWNS = [['bend', 'Bend'], ['redmond', 'Redmond'], ['sisters', 'Sisters'], ['sunriver', 'Sunriver'], ['lapine', 'La Pine'], ['prineville', 'Prineville'], ['madras', 'Madras']], FIRST = 3400;
+/* the search page, opened on one town's houses, townhomes and condos up to a price */
+const homes = (town, top) => '/listing?listingSource=all%20listings&condition=' + encodeURIComponent(JSON.stringify({ location: { city: [town + ', OR'] }, listingstatus: ['Active'], propertytype: ['Single Family Home', 'Condo', 'Townhouse'], price: '100000,' + top })) + '&page=1';
 
 function payment() {
   const d = el('div', 'tk-t tk-pay'), n = el('div', 'n'), l = el('label'), a = el('output'), i = el('input'), L = el('ul', 'tk-tw'), s = el('p', 'sm'), go = el('button', 'go', 'Compare cities at this payment'), left = el('div'), right = el('div');
-  let rate = 0, when = '', T = null, span = '', run = 0; i.type = 'range'; i.id = 'tkPay'; i.setAttribute('aria-label', 'Monthly payment'); i.min = 1500; i.max = 6000; i.step = 100; i.value = FIRST; l.htmlFor = i.id; a.setAttribute('for', i.id); go.type = 'button';
-  const chips = TOWNS.map(([k, t]) => { const c = el('li', '', t); c.dataset.k = k; L.append(c); return c; }); L.setAttribute('aria-hidden', 'true');
+  let rate = 0, when = '', on = '', T = null, run = 0; const hd = el('p', 'hd'); i.type = 'range'; i.id = 'tkPay'; i.setAttribute('aria-label', 'Monthly payment'); i.min = 1500; i.max = 6000; i.step = 100; i.value = FIRST; l.htmlFor = i.id; a.setAttribute('for', i.id); go.type = 'button';
+  /* how many homes are for sale in each town at or under the price; no town is ever marked as out of reach */
+  const rows = TOWNS.map(([k, t]) => { const c = el('li'), x = el('a', '', t), b = el('b'); x.append(b); c.append(x); L.append(c); return { k, t, x, b }; });
   const show = () => { const p = +i.value, h = rate ? buys(p, rate) : 0; l.textContent = usd(p); a.textContent = h ? usd(h) : ''; right.style.visibility = h ? '' : 'hidden'; i.style.setProperty('--v', (p - i.min) / (i.max - i.min) * 100 + '%');
-    const on = h && T ? chips.filter((c) => { const y = T[c.dataset.k].singleFamily3Months.median <= h; c.classList.toggle('on', y); return y; }).map((c) => c.textContent) : [];
-    i.setAttribute('aria-valuetext', usd(p) + ' a month' + (h ? ', a home up to about ' + usd(h) : '') + (on.length ? ', the median house in ' + on.join(', ') : '')); };
-  const note = () => { s.textContent = !rate ? '' : (T ? 'A town lights up when your payment reaches its median house price (sold ' + span + ', Oregon Data Share). ' : '') + 'An estimate, not a loan quote: taxes and insurance included, 20% down, 30 years at ' + rate + '%, the Freddie Mac average on ' + when + '.'; };
-  left.append(el('i', '', 'Each month'), l); right.append(el('i', '', 'Buys up to about'), a); right.style.textAlign = 'right'; n.append(left, right); d.append(title('See what your payment buys'), n, i, L, go, s);
+    if (h && T) { hd.textContent = 'Homes for sale now up to ' + usd(h); rows.forEach((r) => { const c = T[r.k].filter((v) => v * 1000 <= h).length; const least = T[r.k][0]; r.b.className = c ? '' : 'fr'; r.b.textContent = c ? c.toLocaleString('en-US') : 'from $' + least + 'k'; r.x.href = homes(r.t, c ? h : least * 1000); r.x.setAttribute('aria-label', c ? c + (c === 1 ? ' home' : ' homes') + ' for sale in ' + r.t + ' up to ' + usd(h) : 'Homes in ' + r.t + ' start at about ' + usd(least * 1000)); }); }
+    i.setAttribute('aria-valuetext', usd(p) + ' a month' + (h ? ', a home up to about ' + usd(h) : '')); };
+  const note = () => { s.textContent = !rate ? '' : (T ? 'Houses, townhomes and condos listed as active on ' + on + ', from Oregon Data Share. Tap a town to see them. ' : '') + 'The payment is an estimate, not a loan quote: taxes and insurance included, HOA fees not included, 20% down, 30 years at ' + rate + '%, the Freddie Mac average on ' + when + '.'; };
+  left.append(el('i', '', 'Each month'), l); right.append(el('i', '', 'Buys up to about'), a); right.style.textAlign = 'right'; n.append(left, right); d.append(title('See what your payment buys'), n, i, hd, L, go, s);
   i.addEventListener('input', () => { cancelAnimationFrame(run); run = -1; a.removeAttribute('aria-live'); show(); }); go.addEventListener('click', () => { /* as a link, so it gets the same answer to a tap as every other link (jp.js) */ const x = el('a'); x.href = '/compare-towns#pay=' + i.value; x.style.display = 'none'; d.append(x); x.click(); x.remove(); }); show();
   /* the first time it is on screen the slider moves by itself, so it is clear that it can */
-  const ready = Promise.all([get('rates.json'), get('market.json')]).then(([j, m]) => {
+  const ready = Promise.all([get('rates.json'), get('lights.json')]).then(([j, m]) => {
     const x = j && j.loans && j.loans['30']; if (x && x.rate > 2 && x.rate < 15 && fresh(x.date, 21)) { rate = x.rate; when = new Date(x.date + 'T12:00:00').toLocaleDateString('en-US', { month: 'long', day: 'numeric' }); }
-    if (rate && m && fresh(m.checked, 14) && TOWNS.every(([k]) => { const q = m.towns[k] && m.towns[k].singleFamily3Months; return q && q.median > 5e4; })) { T = m.towns; const q = T.bend.singleFamily3Months, M = (v) => new Date(v + '-15T12:00:00').toLocaleDateString('en-US', { month: 'long' }); span = M(q.from) + ' through ' + M(q.to); } else L.remove();
+    if (rate && m && m.prices && fresh(m.checked, 4) && TOWNS.every(([k]) => m.prices[k] && m.prices[k].length)) { T = m.prices; on = new Date(m.checked + 'T12:00:00').toLocaleDateString('en-US', { month: 'long', day: 'numeric' }); } else { L.remove(); hd.remove(); }
     show(); note();
   });
   d.play = () => ready.then(() => { if (calm || !rate || run) return; let t0 = 0; a.setAttribute('aria-live', 'off'); const f = (t) => { if (run === -1) return; t0 = t0 || t; const p = Math.min(1, (t - t0) / 1900), e = 1 - (1 - p) ** 3; i.value = 1500 + (FIRST - 1500) * e; show(); if (p < 1) run = requestAnimationFrame(f); else a.removeAttribute('aria-live'); }; run = requestAnimationFrame(f); });
