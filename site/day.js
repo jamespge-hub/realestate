@@ -126,13 +126,29 @@ dialog.jp-ask.dy-a .tw{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0}dialo
 dialog.jp-ask.dy-d .dy-go{margin:14px 0 4px!important}dialog.jp-ask.dy-d .dy-go:disabled{background:#e4e4e4!important;color:#5c5c5c!important}
 .dy-w{position:fixed;z-index:2147483000;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));max-width:420px;margin:0 auto;padding:18px 20px;box-sizing:border-box;background:#0e0e0e;color:#fff;border-top:3px solid #C8102E}.dy-w p{margin:0 0 12px!important;color:#fff!important;font:600 18px/1.35 var(--sans)!important}.dy-w button{min-height:44px;margin:0;padding:0 18px;border:2px solid #fff;border-radius:0;background:none;color:#fff;font:600 16px/1 var(--sans);cursor:pointer}
 @media(max-width:767px){#app .mh-p.dy.end{padding-top:14px;gap:0}#app .mh-p.dy.end h2{font-size:23px!important}#app .mh-p.dy.end .dy-l{margin-top:6px!important}#app .mh-p.dy.end .dy-l li{grid-template-columns:70px minmax(0,1fr) auto;gap:8px}#app .mh-p.dy.end .dy-f{margin-top:6px!important;font-size:13px!important}#app .mh-p.dy{padding-top:16px;padding-bottom:20px}#app .mh-p.dy h2{font-size:30px!important}#app .mh-p.dy.end .dy-l li{padding:5px 0!important;font-size:15px}#app .mh-p.dy.end .x{top:1px}#app .mh-p.dy.end h2{padding-right:44px!important}#app .mh-p.dy.end .go{min-height:52px;margin-top:10px}#app .mh-p.dy .nx{min-height:44px}}
+/* the flight itself: the map fills the screen, the clock and the bars sit at the top, the stop at the bottom, and none of them changes size */
+#app .jo.dy-v :is(.jo-step,.jo-pad,.jo-hint){visibility:hidden!important}#app#app .jo.dy-v .jo-credit{z-index:4;bottom:calc(62px + var(--b0,0px) + var(--ck,0px))!important;color:#fff!important;text-shadow:0 0 4px #000}
+body:has(.jo.dy-v) .jp-askb{visibility:hidden!important}
+#app .mh-p.dy.fly{z-index:2;display:block;padding:120px var(--pad) 32px;background:linear-gradient(rgba(8,9,12,0),rgba(8,9,12,.62) 42%,rgba(8,9,12,.9));pointer-events:none}
+#app .mh-p.dy.fly .tx{min-height:132px;display:flex;flex-direction:column;justify-content:flex-end;max-width:640px}
+#app .mh-p.dy.fly h2{padding:0;font:600 clamp(32px,8.6vw,54px)/1.02 var(--serif)!important;letter-spacing:-.02em!important;text-shadow:0 1px 18px rgba(0,0,0,.5)}
+#app .mh-p.dy.fly p{margin:0 0 8px!important;color:#fff!important;font:600 16px/1.35 var(--sans)!important}#app .mh-p.dy.fly p.sy{margin:8px 0 0!important;font-weight:500!important;font-size:17px!important}#app .mh-p.dy.fly p:empty{display:none}
+#app .mh-p.dy.fly .nx{margin:16px 0 0;pointer-events:auto;border:0;background:#fff;color:#0e0e0e;transition:background .2s,color .2s}@media(hover:hover){#app .mh-p.dy.fly .nx:hover{background:var(--red);color:#fff}}
+.dy-top{position:absolute;z-index:3;left:0;right:0;top:0;box-sizing:border-box;padding:0 var(--pad) 40px;background:linear-gradient(rgba(8,9,12,.72),rgba(8,9,12,.5) 60%,rgba(8,9,12,0));color:#fff;pointer-events:none}
+.dy-top .bars{display:flex;gap:5px}.dy-top .bars i{flex:1;height:3px;background:rgba(255,255,255,.34);overflow:hidden}.dy-top .bars i::before{content:"";display:block;height:100%;background:#fff;transform:scaleX(var(--v,0));transform-origin:0 50%}
+.dy-top .rw{display:flex;align-items:center;margin-top:8px}#app .dy-top .ck{flex:1;margin:0!important;color:#fff!important;font:600 clamp(40px,11vw,64px)/1 var(--serif)!important;letter-spacing:-.03em!important;font-variant-numeric:lining-nums tabular-nums;text-shadow:0 1px 18px rgba(0,0,0,.45)}
+.dy-top button{pointer-events:auto;display:flex;align-items:center;justify-content:center;width:48px;height:48px;margin:0;padding:0;border:0;background:none;color:#fff;cursor:pointer}.dy-top button:last-child{margin-right:-13px}.dy-top svg{width:24px;height:24px;fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round}
+.dy-z{position:absolute;z-index:1;top:0;bottom:0;margin:0;padding:0;border:0;background:none;cursor:pointer;touch-action:pan-y;-webkit-tap-highlight-color:transparent}.dy-z.a{left:0;width:34%}.dy-z.b{right:0;width:66%}:is(.dy-z,.dy-top button):focus-visible{outline:3px solid #fff!important;outline-offset:-4px}
+#app .mh-pin.dy-p.on::after{animation:dy-in .6s cubic-bezier(.2,1.5,.4,1) both,dy-ring 1.8s .5s ease-out infinite}#app .mh-pin.dy-p.on b{animation:dy-up .45s .1s cubic-bezier(.2,.8,.2,1) both}
+@keyframes dy-in{from{scale:3.2;opacity:0}}@keyframes dy-up{from{opacity:0;margin-bottom:-22px}}@keyframes dy-ring{from{box-shadow:0 0 0 2px var(--red),inset 0 0 0 2px var(--red),0 0 0 2px rgba(255,255,255,.75)}to{box-shadow:0 0 0 2px var(--red),inset 0 0 0 2px var(--red),0 0 0 30px rgba(255,255,255,0)}}
+@media(max-height:620px){#app .mh-p.dy.fly{padding-top:60px}#app .mh-p.dy.fly .tx{min-height:0}#app .mh-p.dy.fly p.sy{display:none}}
 @media(min-width:900px){#app .mh-p.dy .acts{justify-content:flex-end}#app .mh-p.dy.end{align-items:start}}
 `; document.head.append(css);
 
 /* ---------- on the map ---------- */
-let panel, pin, run = 0, now = null, A, D, y0 = -1;
-const stepH = () => { const s = $('.jo-step'), r = $('.jo-room').getBoundingClientRect(), b = s && s.getBoundingClientRect(); return b && b.height ? Math.max(0, r.bottom - b.top) : 0; };
-const middle = () => { const [, H] = JOH.size(), r = JOH.roof(), p = panel.offsetHeight + stepH(); return Math.min(.62, Math.max(.16, (r + (H - r - p) * .6) / H)); };
+let panel, pin, top = null, run = 0, now = null, A, D, y0 = -1;
+const stepH = () => { if (top) { const m = $('#jp-mbar'), r = $('.jo-room').getBoundingClientRect(); return m && m.offsetHeight ? Math.max(0, r.bottom - m.getBoundingClientRect().top) : 0; } const s = $('.jo-step'), r = $('.jo-room').getBoundingClientRect(), b = s && s.getBoundingClientRect(); return b && b.height ? Math.max(0, r.bottom - b.top) : 0; };
+const middle = () => { const [, H] = JOH.size(); if (top) return .47; const r = JOH.roof(), p = panel.offsetHeight + stepH(); return Math.min(.62, Math.max(.16, (r + (H - r - p) * .6) / H)); };
 function board() {
   if (!panel) { panel = el('div', 'mh-p dy'); pin = el('div', 'mh-pin'); pin.append(el('b')); pin.classList.add('dy-p'); $('.jo-room').append(panel, pin); }
   $('.jo').classList.add('mh'); JOH.panel = panel; let on = null;
@@ -140,12 +156,22 @@ function board() {
   let foot = 0, tall = 0, at = -1e9, shown = null;
   JOH.tick = () => {
     if (!now) return; const T = performance.now(); if (T - at > 280) { at = T; foot = stepH(); tall = panel.offsetHeight; const b = foot + 'px', off = !JOH.ready() || !$('.jo-card').hidden; if (panel.style.bottom !== b) panel.style.bottom = b; if (off !== on) { on = off; panel.classList.toggle('off', off); } }
-    const h = now.pin, p = h && !on && JOH.where(h), ok = !!(p && p.on && p.y > 74 && p.y < JOH.size()[1] - foot - tall - 6 && !(now.beat && JOH.along() < .6)); if (p && p.on) pin.style.transform = 'translate3d(' + p.x.toFixed(1) + 'px,' + p.y.toFixed(1) + 'px,0)'; if (ok !== shown) { shown = ok; pin.style.opacity = ok ? 1 : 0; if (ok) pin.style.visibility = 'visible'; } if (now.beat) now.beat();
+    const h = now.pin, p = h && !on && JOH.where(h), ok = !!(p && p.on && p.y > 74 && p.y < JOH.size()[1] - foot - tall + (top ? 90 : -6) && !(now.beat && !now.stay && JOH.along() < .82)); if (p && p.on) pin.style.transform = 'translate3d(' + p.x.toFixed(1) + 'px,' + p.y.toFixed(1) + 'px,0)'; if (ok !== shown) { shown = ok; pin.classList.toggle('on', ok); pin.style.opacity = ok ? 1 : 0; if (ok) pin.style.visibility = 'visible'; } if (now.beat) now.beat();
   };
 }
-function write(top, h, says, acts, end) {
-  panel.textContent = ''; panel.classList.toggle('end', !!end); $('.jo').classList.toggle('dy-e', !!end); const l = el('div'), r = el('div'), t = el('h2', '', h), x = el('button', 'x', '\u00d7'); t.tabIndex = -1; x.type = 'button'; x.setAttribute('aria-label', 'Close and go back to the whole map'); x.addEventListener('click', bye); if (top) l.append(el('p', 't', top)); l.append(t); [].concat(says).filter(Boolean).forEach((q) => l.append(q.nodeType ? q : el('p', '', q))); acts.forEach((n) => r.append(n)); panel.append(l, r, x); panel.style.bottom = stepH() + 'px'; return t;
+function write(over, h, says, acts, end) {
+  ground(); panel.textContent = ''; panel.classList.toggle('end', !!end); $('.jo').classList.toggle('dy-e', !!end); const l = el('div'), r = el('div'), t = el('h2', '', h), x = el('button', 'x', '\u00d7'); t.tabIndex = -1; x.type = 'button'; x.setAttribute('aria-label', 'Close and go back to the whole map'); x.addEventListener('click', bye); if (over) l.append(el('p', 't', over)); l.append(t); [].concat(says).filter(Boolean).forEach((q) => l.append(q.nodeType ? q : el('p', '', q))); acts.forEach((n) => r.append(n)); panel.append(l, r, x); panel.style.bottom = stepH() + 'px'; return t;
 }
+/* the view during the flight: like a story, tap the right of the picture for the next stop and the left for the one before */
+const ICON = (d) => '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + d + '"/></svg>', PAUSE = ICON('M9 6v12M15 6v12'), PLAY = ICON('M8 5.5v13l10.5-6.5z');
+function sky2(all, name) {
+  ground(); const room = $('.jo-room'), T = el('div', 'dy-top'), bars = el('div', 'bars'), rw = el('div', 'rw'), ck = el('p', 'ck'), tx = el('div', 'tx'), from = el('p'), h = el('h2'), say = el('p', 'sy'), go2 = (v) => { if (!now || v < 0 && !now.i) return; JOH.stop = false; draw(); now.skip = v; };
+  const stop = button('', '', () => { JOH.stop = !JOH.stop; draw(); }), x = button('', '', bye), draw = () => { stop.innerHTML = JOH.stop ? PLAY : PAUSE; stop.setAttribute('aria-label', JOH.stop ? 'Play' : 'Pause'); }, nx = button('nx', 'Next stop', () => go2(1)), za = button('dy-z a', '', () => go2(-1)), zb = button('dy-z b', '', () => go2(1));
+  draw(); x.innerHTML = ICON('M6 6l12 12M18 6L6 18'); x.setAttribute('aria-label', 'Close and go back to the whole map'); za.setAttribute('aria-label', 'The stop before'); zb.setAttribute('aria-label', 'Next stop'); zb.tabIndex = -1; bars.setAttribute('aria-hidden', 'true'); all.stops.forEach(() => bars.append(el('i'))); rw.append(ck, stop, x); T.append(bars, rw); T.style.paddingTop = JOH.roof() + 12 + 'px';
+  h.tabIndex = -1; tx.setAttribute('role', 'status'); tx.append(from, h, say); panel.textContent = ''; panel.classList.remove('end'); panel.classList.add('fly'); panel.setAttribute('aria-label', name); panel.append(tx, nx); $('.jo').classList.add('dy-v'); room.append(za, zb, T); top = { T, za, zb }; panel.style.bottom = stepH() + 'px';
+  return { ck, nx, bar: (i, v) => [...bars.children].forEach((b, j) => b.style.setProperty('--v', j < i ? 1 : j > i ? 0 : v.toFixed(3))), tell: (a, b, c) => { const put = () => { from.textContent = a; h.textContent = b; say.textContent = c; }; if (!h.textContent || !tx.animate) return put(); tx.animate([{ opacity: 1 }, { opacity: 0, translate: '0 -10px' }], { duration: 170, easing: 'ease-in' }).onfinish = () => { put(); tx.animate([{ opacity: 0, translate: '0 18px' }, { opacity: 1, translate: '0 0' }], { duration: 420, easing: 'cubic-bezier(.2,.8,.2,1)' }); }; } };
+}
+function ground() { if (top) { [top.T, top.za, top.zb].forEach((e) => e.remove()); top = null; } if (panel) panel.classList.remove('fly'); const s = $('.jo'); if (s) s.classList.remove('dy-v'); if (self.JOH) JOH.stop = false; }
 const calmer = (s) => s.replace(/\b[A-Z]{2,}\b/g, (w) => /^(NW|NE|SW|SE|US|OR)$/.test(w) ? w : w[0] + w.slice(1).toLowerCase());
 /* the 3D map can take a good while on a phone. As long as it is still coming, wait for it and say so; the list is one press away. Only the time somebody is looking counts */
 async function mapped(gone) {
@@ -168,14 +194,15 @@ async function go(o, kind) {
   const leg = (f) => new Promise((ok) => { let t = 0; const end = () => { clearInterval(t); ok(); }; f(end); t = setInterval(() => { if (gone() || JOH.flat() || now && now.skip) end(); }, 80); });
   await leg((f) => JOH.down(H0, middle(), f)); if (gone()) return; JOH.rest(); k = await picked; if (gone()) return; if (o.key !== undefined) history.replaceState(history.state, '', '#a-day=' + o.key + '~' + k); JOH.hour(DAYS[k].from); try { all = await plan(o, k); } catch (e) { if (gone()) return; flat(o, null, k); return; } if (gone()) return;
   if (calm) { close0(o, all, H0, k); return; }
-  JOH.steady(true); let prev = o.line, here = H0; for (let i = 0; i < all.stops.length; i++) {
-    const s = all.stops[i], T = JOH.place(s.y, s.x); if (!JOH.inside(T)) continue; const bars = () => { const b = el('div', 'bars'); b.setAttribute('aria-hidden', 'true'); all.stops.forEach((x, j) => { const e = el('i'); e.style.setProperty('--v', j < i ? 1 : 0); b.append(e); }); return b; };
-    pin.style.visibility = 'hidden'; pin.style.opacity = 0; now.pin = T; now.skip = false; JOH.house = T; $('b', pin).textContent = s.home ? 'Home' : s.n; const b = bars();
-    write(clock(s.leave), s.home ? 'Home by ' + clock(s.arrive) : s.n, [(s.walk ? 'A ' + min(s.mins) + ' minute walk from ' : long(s.mins) + ' from ') + (s.fromHome ? 'home' : prev.replace(/^The /, 'the ')) + (s.walk ? '.' : ', ' + mi(s.miles) + '.'), b], [Object.assign(el('div', 'acts'), {})]);
-    const ts = $('.t', panel), bar = b.children[i], acts = $('.acts', panel); acts.append(button('nx', i < all.stops.length - 1 ? 'Next stop' : 'See the day', () => { now.skip = true; }));
-    JOH.hour(Math.min(23.8, s.arrive)); let told = ''; now.beat = () => { const v = JOH.along(); if (now.stay) return; const c = clock(s.leave + (s.arrive - s.leave) * v); if (c !== told) ts.textContent = told = c; bar.style.setProperty('--v', (v * .8).toFixed(3)); };
-    now.stay = false; await leg((f) => JOH.trail(s.fromHome ? H0 : here, T, middle(), f, s.wide || 1)); if (gone()) return; if (JOH.flat()) { flat(o, all, k); return; } now.beat = null; now.stay = true; ts.textContent = clock(s.arrive); bar.style.setProperty('--v', 1); const say = $('p:not(.t)', panel); if (s.say && !now.skip) say.textContent = s.say; prev = s.n; here = T;
-    if (!now.skip) await leg((f) => JOH.linger(T, middle(), s.home ? 1.6 : 3.4, f)); if (gone()) return; if (JOH.flat()) { flat(o, all, k); return; } if (now.skip && i < all.stops.length - 1) now.skip = false;
+  JOH.steady(true); const V = sky2(all, DAYS[k].name + ' from ' + o.line), n = all.stops.length; let here = H0, dir = 1;
+  for (let i = 0; i < n; i += dir) {
+    if (i < 0) i = 0; const s = all.stops[i], T = JOH.place(s.y, s.x), prev = i ? all.stops[i - 1].n : ''; if (!JOH.inside(T)) continue;
+    pin.style.visibility = 'hidden'; pin.style.opacity = 0; pin.classList.remove('on'); now.i = i; now.pin = T; now.skip = 0; now.stay = false; JOH.house = T; $('b', pin).textContent = s.home ? 'Home' : s.n; V.nx.textContent = i < n - 1 ? 'Next stop' : 'See the whole day';
+    V.tell((s.walk ? (/^(8|11|18)/.test(min(s.mins)) ? 'An ' : 'A ') + min(s.mins) + ' minute walk from ' : long(s.mins) + ', ' + mi(s.miles) + ' from ') + (s.fromHome ? 'home' : prev.replace(/^The /, 'the ')), s.home ? 'Home by ' + clock(s.arrive) : s.n, s.say || '');
+    JOH.hour(Math.min(23.8, s.arrive)); let told = ''; now.beat = () => { const v = JOH.along(), c = clock(now.stay ? s.arrive : s.leave + (s.arrive - s.leave) * v); if (c !== told) V.ck.textContent = told = c; V.bar(i, now.stay ? .7 + .3 * v : .7 * v); };
+    await leg((f) => JOH.trail(dir > 0 && s.fromHome ? H0 : here, T, middle(), f, s.wide || 1)); if (gone()) return; if (JOH.flat()) { flat(o, all, k); return; } here = T;
+    if (!now.skip) { now.stay = true; await leg((f) => JOH.linger(T, middle(), s.home ? 1.2 : 2.6, f)); if (gone()) return; if (JOH.flat()) { flat(o, all, k); return; } }
+    dir = now.skip < 0 ? -1 : 1;
   }
   close0(o, all, H0, k);
 }
@@ -188,10 +215,11 @@ function acts(o, k) {
   a.href = 'sms:' + TEL + '?body=' + encodeURIComponent('Hi James, I just looked at a day from ' + o.line + '. '); a.dataset.ask = o.line; const w = el('div', 'acts'); w.append(c, button('re', 'Start from another home', askFor)); return [choose(k, (x) => go(o, x)), a, w];
 }
 function close0(o, all, H0, k) {
-  now.beat = null; now.skip = false; JOH.steady(false); now.pin = H0; JOH.house = H0; $('b', pin).textContent = 'Home'; const t = write('', DAYS[k].name + ' from ' + o.line, [rows(all), foot(all)], acts(o, k), true); JOH.linger(H0, middle(), 2.4, () => { if (now) JOH.rest(); }); t.focus({ preventScroll: true });
+  now.beat = null; now.skip = false; JOH.steady(false); now.pin = H0; JOH.house = H0; $('b', pin).textContent = 'Home'; const t = write('', DAYS[k].name + ' from ' + o.line, [rows(all), foot(all)], acts(o, k), true); JOH.linger(H0, middle(), 2.4, () => { if (now) JOH.rest(); }, true); t.focus({ preventScroll: true });
 }
 /* no map on this device, or not yet: the same day as a list. If the map turns up after all, the flyover is one press away */
 function flat(o, all, k) {
+  ground();
   if (panel) { panel.remove(); pin.remove(); panel = pin = null; JOH.off(); $('.jo').classList.remove('mh'); }
   if (D) D.remove(); D = shell('dy-d mh-n', DAYS[k].name + ' from ' + o.line); if (all) { D.append(rows(all), foot(all)); } else D.append(el('p', 's', 'I couldn\u2019t work out the drives just now. Please try again in a moment, or call me at ' + NUM + '.')); const a = el('a', 'fly', 'Ask me about living here'); a.href = 'sms:' + TEL; a.dataset.ask = o.line; a.style.cssText = 'display:flex;align-items:center;justify-content:center;text-decoration:none;box-sizing:border-box'; a.addEventListener('click', () => D.close()); D.append(a); if (all) { const c = choose(k, (x) => { const d = D; go(o, x); d.close(); }); a.before(c); } const me = run, d = D; D.addEventListener('close', () => { clearInterval(late); if (me === run) { now = null; clean(); } }); D.showModal(); const hd = $('h2', D); hd.tabIndex = -1; hd.focus({ preventScroll: true });
   /* the button has its place from the start, so nothing moves under a finger, and it is only there when the flight can really be flown from this home */
@@ -210,7 +238,7 @@ function askFor() {
   net().catch(() => 0); if (!A.open) A.showModal(); if (matchMedia('(hover:hover)').matches) $('#dyI', A).focus(); else $('h2', A).focus({ preventScroll: true });
 }
 const clean = () => { if (/^#a-day\b/.test(location.hash)) history.replaceState(history.state, '', location.pathname + location.search); };
-function bye() { run++; now = null; const s = $('.jo'); if (s) s.classList.remove('mh', 'dy-e'); if (panel) { panel.remove(); pin.remove(); panel = pin = null; if (self.JOH) { JOH.hour(-1); JOH.off(); } } clean(); y0 = -1; }
+function bye() { ground(); run++; now = null; const s = $('.jo'); if (s) s.classList.remove('mh', 'dy-e'); if (panel) { panel.remove(); pin.remove(); panel = pin = null; if (self.JOH) { JOH.hour(-1); JOH.off(); } } clean(); y0 = -1; }
 async function start() {
   if (self.JPDAY) { const o = self.JPDAY; self.JPDAY = null; go({ ...o, key: slug({ line: o.line, town: o.town || '' }) }); return; }
   const m = /^#a-day(?:=([^~]+)(?:~(\w+))?)?$/.exec(location.hash), kind = m && DAYS[m[2]] ? m[2] : undefined; if (!m || now) return; if (!m[1]) { askFor(); return; } let v = m[1]; try { v = decodeURIComponent(v); } catch (e) { /* as it is */ } v = v.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim(); const t = TOWNS.find((x) => x.k.toLowerCase() === v); if (t) { go({ line: 'downtown ' + t.k, town: t.k, y: t.y, x: t.x, key: v.replace(' ', '-') }, kind); return; }
