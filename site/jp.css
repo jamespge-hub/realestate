@@ -1521,3 +1521,8 @@ main:not(:has(.jo,.jh)) :is(.jp-section:not(.jp-end) :is(.jp-h2,h2,.jp-card,.jp-
 #app .jp-meet .jp-section{padding-top:clamp(120px,13vw,190px);padding-bottom:clamp(48px,6vw,96px)}#app .jp-meet p{max-width:34em;font-size:var(--t3)}
 #app .jp-meetb{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}#app#app .jp-meetb :is(a,button){display:flex;align-items:center;justify-content:center;min-height:56px;margin:0;padding:0 26px;box-sizing:border-box;border:2px solid #111;border-radius:0;background:#fff;color:#111;font:600 var(--t3)/1.2 var(--sans);text-decoration:none;cursor:pointer}#app#app .jp-meetb button{background:var(--red);border-color:var(--red);color:#fff}
 @media(max-width:767px){#app .jp-meetb{flex-direction:column}}
+
+/* the name of the first group of questions, in the empty column beside it */
+#app .md-content.layout6 .list{position:relative}
+#app .jp-qh{font:600 var(--h2)/1.04 var(--serif)!important;letter-spacing:-.022em!important;color:#fff!important;margin:0 0 26px!important;text-align:left!important}
+@media(min-width:1000px){#app .jp-qh{position:absolute;left:var(--pad);top:clamp(60px,6vw,110px);width:calc((100vw - 2*var(--pad) - var(--gut))*5/13);margin:18px 0 0!important}}

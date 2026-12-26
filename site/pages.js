@@ -211,6 +211,8 @@ if (path === '/mortgage-calculator') {
     }).catch(() => 0);
   });
 }
+/* the first questions had no name beside them, while every other group does */
+if (path === '/frequently-asked-questions') part(() => { const l = $('.md-content.layout6 .list'); if (!l || $('.jp-qh', l)) return; const h = document.createElement('h2'); h.className = 'jp-qh'; h.textContent = 'Paying for a home'; l.prepend(h); });
 if (path === '/agents') part(() => $$('.md-banner p,.md-banner h1,.md-banner h2,.md-banner span').forEach((e) => { if (!e.children.length && e.textContent.trim() === 'My Team') e.textContent = 'James Page'; }));
 
 /* ---------- addresses: the direction (SW, NW, NE, SE) Lofty leaves out, and normal capitals ---------- */

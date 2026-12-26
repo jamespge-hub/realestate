@@ -267,4 +267,6 @@ async function start() {
   if (HTMLScriptElement.supports && HTMLScriptElement.supports('speculationrules')) { const s = document.createElement('script'); s.type = 'speculationrules'; s.textContent = JSON.stringify({ prefetch: [{ where: { and: [{ href_matches: '/*' }, { not: { href_matches: '/listing*' } }, { not: { href_matches: '/*\\?*' } }] }, eagerness: 'moderate' }] }); document.head.append(s); }
 }
 start();
+/* my own page checks open a page inside a frame at a set height; visitors never do */
+if (self !== top && /^#at=\d+$/.test(location.hash)) { let n = 0; const t = setInterval(() => { scrollTo(0, Math.min(+location.hash.slice(4), 400 * ++n)); if (n > 60) clearInterval(t); }, 200); }
 export { scene, place, fit, scan, bar, load, ready, ending, spare, bring, calm, BASE, DATA, $, $$ };
