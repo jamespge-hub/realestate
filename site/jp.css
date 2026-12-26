@@ -1541,3 +1541,7 @@ html.jp-wait #app :is(.jp-table-wrap:not(.jp-live),.jp-answer p:not(.jp-eyebrow)
 /* a town's featured homes: nothing cuts off the listing office, and the title starts where the photos start */
 .neighborhood #app .md-house.grid :is(.mg-container,.house-list,.house-grid,ul,[role=list],li,article,:has(>article),:has(>*>article)){height:auto!important;max-height:none!important}
 .neighborhood #app .md-house.grid .main-title,.neighborhood #app .md-house.grid .main-title .mg-title{margin-left:0!important;padding-left:0!important;text-align:left!important;transform:none!important;left:0!important}
+/* room for a long office name under the last home */
+.neighborhood #app .md-house *:has(article){height:auto!important;max-height:none!important}
+.neighborhood #app .md-house article,.neighborhood #app .md-house article *:has(.house-provided),.neighborhood #app .md-house .house-provided{height:auto!important;max-height:none!important;overflow:visible!important}
+.neighborhood #app .md-house :has(>article:last-child),.neighborhood #app .md-house :has(>*:last-child>article){padding-bottom:28px!important}
