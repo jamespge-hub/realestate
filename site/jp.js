@@ -182,7 +182,8 @@ const zoom = () => $$('meta[name=viewport]').forEach((v) => { if (v.content !== 
 /* Lofty redraws the header once while it starts and drops the menu that the site-wide script had built; have it built again before the next frame */
 function menu() {
   const head = $('.md-header'); if (!head) return;
-  let n = 0; const back = () => { if (!$('.jpn', head) && n++ < 30) dispatchEvent(new Event('resize')); };
+  let n = 0; const bare = (e) => e && !$('.jpn', e), back = () => { if ((!$('.jpn', head) || bare($('.left-menu', head)) || bare($('.right-menu', head))) && n++ < 30) dispatchEvent(new Event('resize')); };
+  matchMedia('(min-width:1180px)').addEventListener('change', () => { n = 0; [60, 500, 1500].forEach((t) => setTimeout(back, t)); }); /* a tablet turned on its side: Lofty adds the left half of the menu only then */
   new MutationObserver(back).observe(head, { childList: true, subtree: true }); back();
 }
 /* the forms. Lofty keeps the send button grey until the terms box (the last one) is ticked and never says so: say it. And everything a visitor answered goes into the message itself, because Follow Up Boss shows Lofty's extra questions under code names */
