@@ -1,2 +1,48 @@
-const out=[];const w=(e,d)=>{if(d>5||out.length>420)return;const c=typeof e.className==='string'?e.className.trim().replace(/\s+/g,'.'):'',t=e.children.length?'':(e.textContent||'').trim().slice(0,24),k=getComputedStyle(e);out.push('_'.repeat(d*2)+e.tagName.toLowerCase()+(e.id?'#'+e.id:'')+(c?'.'+c:'')+(k.display==='none'?' [hidden]':' '+Math.round(e.offsetWidth)+'x'+Math.round(e.offsetHeight))+(e.getAttribute('style')?' style='+e.getAttribute('style').slice(0,50):'')+(t?' "'+t+'"':''));if(/^(SELECT|UL|TABLE|svg|DETAILS)$/i.test(e.tagName)&&d>2)return;const K=[...e.children];K.slice(0,e.classList&&e.classList.contains('cards')?1:14).forEach((x)=>w(x,d+1));if(K.length>14)out.push('_'.repeat(d*2+2)+'more '+(K.length-14))};
-setTimeout(()=>{[...document.querySelectorAll('#jpt')].forEach((e)=>[...e.children].forEach((x)=>w(x,0)));const css=[...document.querySelectorAll('style')].filter((s)=>/#jpt/.test(s.textContent)&&s.closest('main,#app,body')).map((s)=>s.textContent.length+' chars').join(', ');document.body.innerHTML='';const p=document.createElement('pre');p.textContent=out.join('\n')+'\nstyles '+css;document.body.append(p)},6000);
+/* jamespagerealtor.com/compare-towns: one long white page becomes clear bands (December 26, 2026). Each step sits in its own band, the answer is the only dark one before the questions,
+   and what most people never touch (rate and credit, the price table, the small print) folds away one tap deep. Nothing is removed and the page's own script keeps working: its elements are only moved */
+const $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => [...(r || document).querySelectorAll(s)], el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; };
+const B = '#app#app #jpt .bk', CSS = `
+#app#app #jpt>.wrap.bks{display:block!important;padding:0!important}
+${B}{--ln:#d6d1ca;box-sizing:border-box;width:100%;padding:clamp(68px,7.4vw,128px) var(--pad);background:#fff;scroll-margin-top:60px}
+${B}.g{background:#f2efea}${B}.d{background:var(--coal);color:#fff;--ln:#4a4a4a;--c-pi:#fff;--c-tax:#c5ab84;--c-ins:#8b7a63}
+${B}>*{margin-top:0!important}
+${B} .step{display:block!important;margin:0 0 clamp(26px,2.6vw,40px)!important;padding:0!important}${B} .step::before{display:none!important}
+${B} .step .num{display:block!important;font:600 var(--t3)/1.3 var(--sans)!important;letter-spacing:0!important;color:var(--red)!important;margin:0 0 12px!important;width:auto!important;text-align:left!important}
+${B} .step .num::before{content:"Step "}${B} .step .num::after{content:" of 4"}${B} .step .num.num-ok{display:none!important}
+${B} .step .tag{display:block;font:600 var(--t3)/1.3 var(--sans);color:var(--red);margin:0 0 12px}${B}.d .step .tag{color:#fff}
+${B} .step h2.serif{font:600 clamp(36px,4.1vw,68px)/1.02 var(--serif)!important;letter-spacing:-.026em!important;text-wrap:balance;margin:0!important}
+${B} .panel{margin:0!important;padding:0!important}
+${B}.d :is(h2,.buys-k,.buys-v,.buys-split,.buys-split b,.mini,.pay-k,.lbl,.f>label,.more summary .t,.more summary .sum,.bd *){color:#fff!important}
+${B}.d .hero-count{background:#fff!important;color:#111!important;margin:8px 0 18px!important}${B}.d .hero-count *{color:#111!important}${B}.d .hero-count .hc-go{background:var(--red)!important;color:#fff!important}
+${B}.d .mybreak{margin-top:34px!important}${B}.d .more{border-color:var(--ln)!important}${B}.d .more summary{border-color:var(--ln)!important}${B}.d .chev{border-color:#fff!important}
+${B} .fold{border:0;border-top:1px solid var(--ln);border-bottom:1px solid var(--ln);margin:0}
+${B} .fold>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:68px;padding:10px 0;cursor:pointer;font:600 var(--t3)/1.35 var(--sans);color:inherit}${B} .fold>summary::-webkit-details-marker{display:none}
+${B} .fold>summary small{display:block;font:500 var(--t2)/1.4 var(--sans);color:#555;margin-top:3px}
+${B} .fold>summary::after{content:"";flex:none;width:10px;height:10px;margin:-5px 6px 0 0;border:solid var(--red);border-width:0 2px 2px 0;rotate:45deg;transition:rotate .3s}${B} .fold[open]>summary::after{rotate:225deg;margin-top:5px}
+${B} .fold>div{padding:14px 0 30px}
+${B} .panel>.fold{margin-top:30px}${B} .fold .lender{border-top:0!important;padding:26px 0 0!important}${B} .fold .more{border:0!important}
+${B} .cards{margin-top:clamp(34px,3.4vw,56px)!important}
+${B}+${B} .fold.pr{margin-top:0}
+${B} .fold.pr{margin-top:clamp(40px,4vw,64px)!important}${B} .fold.pr>div>*{margin-top:0!important;padding-top:0!important;border-top:0!important}${B} .fold.pr h3{display:none!important}
+#app#app #jpt .jpt-faq{padding:clamp(68px,7.4vw,128px) 0!important}#app#app #jpt .cta{padding:clamp(68px,7.4vw,128px) 0!important}
+#app#app .md-form.layout13:is(.md-form){background:#f2efea!important;padding:clamp(68px,7.4vw,110px) var(--pad)!important}#app#app .md-form.layout13 .container-wrap{border-top:0!important;padding-top:0!important;background:none!important}
+#app#app #jpt .wrap.foot{padding-top:clamp(48px,5vw,80px)!important}
+#app#app #jpt .foot .fold{border:0;border-top:1px solid #d6d1ca;border-bottom:1px solid #d6d1ca;margin:22px 0}#app#app #jpt .foot .fold>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;min-height:60px;cursor:pointer;font:600 var(--t2)/1.4 var(--sans);color:#111}#app#app #jpt .foot .fold>summary::-webkit-details-marker{display:none}#app#app #jpt .foot .fold>summary::after{content:"";flex:none;width:9px;height:9px;margin:-4px 6px 0 16px;border:solid var(--red);border-width:0 2px 2px 0;rotate:45deg}#app#app #jpt .foot .fold[open]>summary::after{rotate:225deg}#app#app #jpt .foot .fold>div{padding:0 0 20px}
+@media(min-width:1000px){
+${B}{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,8fr);column-gap:var(--gut);align-items:start}${B}>*{grid-column:1/-1;min-width:0}
+${B}>.step{grid-column:1;margin-bottom:0!important}${B}>.step+:is(.panel,.table-box){grid-column:2}${B}>.fold{grid-column:2}
+}`;
+const fold = (t, sub, kids) => { const d = el('details', 'fold'), s = el('summary'), w = el('span', '', t), b = el('div'), m = el('small', '', sub || ''); if (sub !== undefined) w.append(m); s.append(w); kids[0].before(d); b.append(...kids); d.append(s, b); d._m = m; return d; };
+function build() {
+  const w = $('#jpt>.wrap:not(.foot)'), K = w && [...w.children]; if (!w || !$('#jpt-grid', w) || $('.bk', w)) return !!w && !!$('.bk', w);
+  { const s = el('style'); s.textContent = CSS; document.head.append(s); }
+  const G = []; K.forEach((e) => { if (e.classList.contains('step') || !G.length) G.push([]); G[G.length - 1].push(e); });
+  G.forEach((g) => { const b = el('section', 'bk'), h = $('h2', g[0]), n = $('.num:not(.num-ok)', g[0]); if (h) { h.id = h.id || 'bk-' + G.indexOf(g); b.setAttribute('aria-labelledby', h.id); } g[0].before(b); b.append(...g); const t = h ? h.textContent : ''; b.classList.add(/budget buys/.test(t) ? 'd' : /put down|at a glance/.test(t) ? 'g' : 'w'); if (b.classList.contains('d')) { b.dataset.ground = 'dark'; h.before(el('span', 'tag', 'Your result')); } else if (!n && h) h.before(el('span', 'tag', 'Side by side')); });
+  w.classList.add('bks');
+  const L = $('.loan-panel', w), P = L && ['.loan-grid', '#jpt-rateNote', '.actions', '.lender', '.more'].map((s) => $(':scope>' + s, L)).filter(Boolean);
+  if (P && P.length > 3) { const d = fold('Change the interest rate or credit score', '', P), r = $('#jpt-rate'), c = $('#jpt-credit'), say = () => { d._m.textContent = (r.value ? 'Now at ' + r.value + '%, with a credit score of ' : 'Credit score ') + c.options[c.selectedIndex].text; }; say(); L.addEventListener('input', say); L.addEventListener('change', say); L.addEventListener('click', () => setTimeout(say, 60)); [600, 2000, 5000].forEach((t) => setTimeout(say, t)); }
+  const h3 = $$('h3', w).find((h) => /^Median prices/.test(h.textContent)); if (h3) { let x = h3; while (x.parentElement && !x.parentElement.classList.contains('bk')) x = x.parentElement; const d = fold('Median prices and monthly payments by city', h3.textContent.replace(/^.*,\s*/, ''), [x]); d.classList.add('pr'); }
+  const F = $('#jpt>.foot'), Q = F ? $$(':scope>p', F) : []; if (Q.length > 4) fold('How these estimates work, sources and full disclaimers', undefined, Q.slice(1, -1));
+  dispatchEvent(new Event('resize')); return true;
+}
+let n = 0; const t = setInterval(() => { if (build() || ++n > 80) clearInterval(t); }, 100); build();
