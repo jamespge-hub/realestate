@@ -1518,3 +1518,6 @@ main:not(:has(.jo,.jh)) :is(.jp-section:not(.jp-end) :is(.jp-h2,h2,.jp-card,.jp-
 #app#app .jo-card .next.dy b{display:inline;font:600 var(--t3)/1.35 var(--sans);text-decoration:underline;text-decoration-color:var(--red);text-decoration-thickness:2px;text-underline-offset:5px}
 #app#app .jo-card .next.dy span{display:block;margin-top:6px;font:500 var(--t2)/1.35 var(--sans);color:#555}
 #app#app .jo-card .d a{min-width:0;padding-left:6px;padding-right:6px}
+#app .jp-meet .jp-section{padding-top:clamp(120px,13vw,190px);padding-bottom:clamp(48px,6vw,96px)}#app .jp-meet p{max-width:34em;font-size:var(--t3)}
+#app .jp-meetb{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}#app#app .jp-meetb :is(a,button){display:flex;align-items:center;justify-content:center;min-height:56px;margin:0;padding:0 26px;box-sizing:border-box;border:2px solid #111;border-radius:0;background:#fff;color:#111;font:600 var(--t3)/1.2 var(--sans);text-decoration:none;cursor:pointer}#app#app .jp-meetb button{background:var(--red);border-color:var(--red);color:#fff}
+@media(max-width:767px){#app .jp-meetb{flex-direction:column}}

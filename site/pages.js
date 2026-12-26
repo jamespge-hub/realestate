@@ -310,6 +310,16 @@ if (path === '/cash-to-close-calculator') { const W = [[/Best for/, '"Lowest dow
   part(() => { if (done) return; for (const f of document.styleSheets) { try { walk(f.cssRules); } catch (e) { /* another site's sheet */ } } });
 }
 
+/* Lofty's booking calendar has no open hours, so every date is a dead end. Until it has, the page asks for times that work, and that reaches James */
+if (path.startsWith('/meeting/')) {
+  let tries = 0; const t = setInterval(() => {
+    const n = $$('main p,main div').find((e) => !e.children.length && /^Choose a Date/.test(e.textContent.trim())) || $$('main p').find((e) => /^Choose a Date/.test(e.textContent.trim()));
+    if (!n) { if (++tries > 80) clearInterval(t); return; } clearInterval(t);
+    let box = n; while (box.parentElement && !box.parentElement.matches('main,#app')) box = box.parentElement; if ($('.jp-meet')) return;
+    const e = document.createElement('div'); e.className = 'jp jp-meet'; e.innerHTML = '<section class="jp-section"><div class="jp-wrap"><h1 class="jp-h2">Let\u2019s find a time to talk.</h1><p>Send me two or three times that work for you and I\u2019ll confirm one of them. If it\u2019s easier, call or text me.</p><div class="jp-meetb"><button type="button" data-ask="">Send me your times</button><a href="tel:+15412803400">Call 541.280.3400</a><a href="sms:+15412803400?body=' + encodeURIComponent('Hi James, I\u2019d like to set up a time to talk. These times work for me: ') + '">Text me your times</a></div></div></section>';
+    box.before(e); box.style.display = 'none'; document.title = 'Set up a time to talk | James Page, Engel & V\u00f6lkers Bend';
+  }, 250);
+}
 /* the small print under the planner's two buttons gets its own space */
 if (path === '/central-oregon-move-date-planner') part(() => $$('main p').forEach((p) => { if (p.textContent.startsWith('These are planning dates')) p.style.setProperty('margin-top', '24px', 'important'); }));
 /* an email address in a narrow table column breaks after the @, never in the middle of a word */
