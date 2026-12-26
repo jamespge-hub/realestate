@@ -16,13 +16,13 @@ ${Q} .jo-dusk>.jo-word{display:none!important}
 .jo:is(.blue,.night) .fm{opacity:0;visibility:hidden}
 #app .fm video{position:absolute;inset:0;width:100%!important;height:100%!important;max-width:none!important;object-fit:cover;opacity:0;transition:opacity .5s}#app .fm.on video{opacity:1}
 .fm::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(10,10,14,.46),rgba(10,10,14,0) 24%,rgba(10,10,14,0) 42%,rgba(10,10,14,.74))}
-.fm-t{position:absolute;z-index:2;left:var(--pad);right:var(--pad);bottom:calc(64px + 56px + clamp(26px,3vw,48px))}
+.fm-t{position:absolute;z-index:2;left:var(--pad);right:var(--pad);bottom:calc(64px + 56px + clamp(48px,5.2vw,92px))}
 #app .fm-t span{display:block;margin:0 0 clamp(10px,1.2vw,20px);font:600 clamp(20px,1.9vw,34px)/1.2 var(--sans);letter-spacing:-.012em;color:#fff}
 #app .fm-t svg{display:block;width:100%;height:auto;overflow:visible;fill:#fff}#app .fm-t svg.t{display:none}
 .fm-p{position:absolute;z-index:2;right:max(var(--pad),250px);bottom:74px;display:flex;align-items:center;gap:18px;font:600 var(--t3)/1.2 var(--sans)}
 .fm-p i{display:flex;gap:6px}.fm-p s{display:block;width:34px;height:3px;background:rgba(255,255,255,.38);overflow:hidden}.fm-p s::before{content:"";display:block;height:100%;background:#fff;transform:scaleX(var(--v,0));transform-origin:0 50%}
 #app .jo-text{z-index:3}
-@media(max-aspect-ratio:19/20){#app .fm-t svg.t{display:block}#app .fm-t svg.w{display:none}.fm-t{bottom:calc(64px + 56px + 74px)}.fm-p{left:var(--pad);right:auto;bottom:calc(64px + 56px + 26px + var(--ck,0px));gap:12px}.fm-p s{width:22px}}
+@media(max-aspect-ratio:19/20){#app .fm-t svg.t{display:block}#app .fm-t svg.w{display:none}.fm-t{bottom:calc(64px + 56px + 112px)}.fm-p{left:var(--pad);right:auto;bottom:calc(64px + 56px + 28px + var(--ck,0px));gap:12px}.fm-p s{width:22px}}
 /* 3 my listings */
 ${Q} .hm{order:3;display:block;position:relative;background:#0e0e0e;color:#fff;margin:0;padding:0}
 .hm-1{position:relative;height:calc(100vh + (var(--n) - 1)*85vh)}
