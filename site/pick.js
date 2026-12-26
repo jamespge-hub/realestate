@@ -3,8 +3,8 @@
 const $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => [...(r || document).querySelectorAll(s)], root = document.documentElement;
 const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; };
 const HERE = import.meta.url.startsWith('blob:') ? 'https://raw.githubusercontent.com/jamespge-hub/realestate/main/site/' : new URL('.', import.meta.url).href;
-const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, B = 'html.six #app#app#app#app .tl .tl-a.tk';
-const CSS = `
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const sheet = (B) => `
 html.six #app#app#app#app .tl:has(.tk){order:2!important;background:#fff!important}
 ${B}{display:block!important;min-height:0!important;padding:clamp(56px,7vw,120px) var(--pad) clamp(56px,6vw,104px)!important;margin:0!important;background:#fff!important;color:#111!important}
 ${B} .tk-h{font:600 clamp(52px,6.4vw,112px)/.94 var(--serif)!important;letter-spacing:-.036em!important;color:#111!important;margin:0!important;padding:0!important;max-width:none!important}
@@ -96,7 +96,7 @@ function build() {
   const a = $('#app .tl .tl-a'), form = a && $('#tlF', a), h3 = a && $('h3', a); if (done || !form || !h3 || !root.classList.contains('six')) return; done = true;
   /* somebody may already be further down (Safari doesn't hold the page still by itself): what they are looking at stays where it is */
   const eye = $$('#app .hm,#app .me,#app .jp-end,#app .md-footer').find((e) => { const r = e.getBoundingClientRect(); return r.height && r.top < innerHeight && r.bottom > 80; }), was = scrollY > 40 && eye ? eye.getBoundingClientRect().top : null;
-  { const s = el('style'); s.textContent = CSS; document.head.append(s); }
+  { const s = el('style'); s.textContent = sheet('html.six #app#app#app#app .tl .tl-a.tk'); document.head.append(s); }
   const p = $('p:not(.ar-c)', a), old = h3.parentElement === a ? null : h3.parentElement, g = el('div', 'tk-g'), ad = el('div', 'tk-t tk-ad'), h = el('h2', 'tk-h', 'Start here.'), sub = el('p', 'tk-s', 'Buying, selling or moving? Pick what you want to know.'), sec = a.closest('.tl'), all = el('a', 'tk-all', 'See every tool'), pay = payment();
   sec.removeAttribute('aria-labelledby'); sec.setAttribute('aria-label', 'Tools for buying, selling and moving'); sec.id = sec.id || 'tools'; all.href = '/tools';
   h3.textContent = 'Check any address'; if (p) p.textContent = 'See the lot, the rules, the utilities and what it would cost each month.'; const air = $$(':scope>.ar,:scope>.ar-c', a);
@@ -107,4 +107,47 @@ function build() {
   if (!calm && self.IntersectionObserver) { const o = new IntersectionObserver((l) => l.forEach((x) => { if (!x.isIntersecting) return; o.unobserve(x.target); x.target.classList.remove('tk-wait'); if (x.target.play) x.target.play(); }), { threshold: .45 }); [pay, rest[1], rest[2]].forEach((x) => { if (x !== pay) x.classList.add('tk-wait'); o.observe(x); }); }
   dispatchEvent(new Event('resize')); if (was !== null) { const off = eye.getBoundingClientRect().top - was; if (Math.abs(off) > 1) scrollBy({ top: off, behavior: 'instant' }); }
 }
-build(); addEventListener('jp:tend', build); addEventListener('jp:six', build); { let n = 0; const t = setInterval(() => { build(); if (done || ++n > 60) clearInterval(t); }, 250); }
+/* ---------- the tools page: the same tiles, all of them, in three groups (December 26, 2026). The old list stays in the page and shows again if this can't be drawn ---------- */
+const S = (d, w = 200, h = 130) => { const e = el('span', 'tp-v'); e.setAttribute('aria-hidden', 'true'); e.innerHTML = '<svg viewBox="0 0 ' + w + ' ' + h + '" fill="none">' + d + '</svg>'; return e; };
+const more = (a, d, cls, art) => { if (cls) a.classList.add(...cls.split(' ')); $('h3', a).after(el('p', 'd', d)); if (art) a.prepend(art); return a; };
+const LOTS = '<g stroke="#fff" stroke-opacity=".38" stroke-width="1.2"><path d="M-10 62C60 50 150 74 330 58M-10 78C60 66 150 90 330 74M118-10C112 30 116 50 122 66M136-10C130 30 134 50 140 66M196 82C190 120 196 150 192 190M214 80C208 120 214 150 210 190"/><path d="M-10 26L116 20M34 26L38 58M76 22L80 62M137 20L330 14M182 18L184 70M232 16L234 66M282 15L284 62M-10 124L194 128M30 76L26 190M72 78L70 190M112 82L110 190M154 84L152 190M211 126L330 122M256 78L254 190M302 76L300 190"/></g><path class="lot" d="M112 82L154 84.500L152.900 127.200L110.800 126.300Z" fill="#C8102E" stroke="#fff" stroke-width="2.200"/>';
+const TP = `
+main :has(>.tp)>:not(.tp){display:none!important}
+html #app#app#app#app .tk.tp{padding-top:clamp(40px,4vw,72px)!important}
+.tp .tp-h{font:600 clamp(38px,4.2vw,72px)/1 var(--serif)!important;letter-spacing:-.03em!important;color:#111!important;margin:clamp(64px,7vw,120px) 0 clamp(20px,2vw,34px)!important;padding:0!important;border:0!important;text-align:left!important;max-width:none!important}.tp .tp-h:first-child{margin-top:0!important}.tp .tp-h::before,.tp .tp-h::after{content:none!important}
+html #app#app#app#app .tk.tp .tk-t .d{font:500 16px/1.45 var(--sans)!important;color:inherit!important;margin:10px 0 0!important;padding:0!important;max-width:30em!important}
+html #app#app#app#app .tk.tp .tk-t.s4{grid-column:span 4}html #app#app#app#app .tk.tp .tk-t.s5{grid-column:span 5}html #app#app#app#app .tk.tp .tk-t.s6{grid-column:span 6}
+html #app#app#app#app .tk.tp :is(.s5,.s6) h3{font-size:clamp(32px,3.2vw,58px)!important}
+html #app#app#app#app .tk.tp .tk-t:has(>.tk-bar,>.tk-mo,>.tp-c) h3{margin-top:26px!important}
+html #app#app#app#app .tk.tp .tk-t:has(>img)::after{background:linear-gradient(rgba(10,13,12,0) 14%,rgba(10,13,12,.86) 66%)}
+.tp .s5 .tp-v{position:absolute;inset:0;z-index:-2}.tp .s5 .tp-v svg{width:100%;height:66%;display:block}.tp .s5{background:linear-gradient(#26332c,#141a17 62%)!important}.tp .s5 .lot{transform-box:fill-box;transform-origin:50% 100%;transition:scale .7s cubic-bezier(.2,1.5,.4,1) .15s,opacity .3s .15s}.tk-wait .lot{scale:.4;opacity:0}
+.tp .tp-c{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 auto;max-width:260px;font:600 14px/1 var(--sans)}.tp .tp-c i{font-style:normal;padding:11px 10px;box-shadow:inset 0 0 0 1px #5a5a5a;transition:background .4s,color .4s}.tp .tk-t:not(.tk-wait) .tp-c i{background:#fff;color:#111}.tp .tp-c i:nth-child(2){transition-delay:.18s}.tp .tp-c i:nth-child(3){transition-delay:.36s}.tp .tp-c i:nth-child(4){transition-delay:.54s}
+.tp .tk-pale .tk-bar i{min-width:max-content;background:#cfcbc4;color:#111}.tp .tk-pale .tk-bar i:last-child{background:var(--red);color:#fff}
+html #app#app#app#app .tk.tp .tp-l{list-style:none;margin:0 0 30px!important;padding:0!important;display:grid;gap:5px;font:600 15px/1 var(--sans)}html #app#app#app#app .tk.tp .tp-l li{list-style:none;display:grid;grid-template-columns:86px 1fr;align-items:center;margin:0!important;padding:0!important;color:#111!important;font:inherit!important}.tp .tp-l li::before{content:none!important}.tp .tp-l b{box-sizing:border-box;display:block;width:var(--w);min-width:86px;padding:8px 9px;background:#111;color:#fff;font:600 15px/1 var(--sans);font-variant-numeric:tabular-nums;text-align:right;transition:width 1.1s cubic-bezier(.2,.8,.2,1) var(--t)}.tp .tk-wait .tp-l b{width:86px}.tp .tp-l li:first-child b{background:var(--red)}
+.tp .tp-n b{display:block;font:600 clamp(46px,4.6vw,82px)/.95 var(--serif);letter-spacing:-.035em;font-variant-numeric:lining-nums tabular-nums}.tp .tp-n i{display:block;margin-top:9px;font:500 14px/1.4 var(--sans);color:#d5d5d5}.tp .tp-n{margin-bottom:auto;padding-bottom:26px}
+html #app#app#app#app .tk.tp .tk-t .q{font:500 13px/1.5 var(--sans)!important;color:#4a4a4a!important;margin:12px 0 0!important;padding:0!important}
+@media(max-width:999px){html #app#app#app#app .tk.tp .tk-t:is(.s4,.s6){grid-column:span 6}html #app#app#app#app .tk.tp .tk-t:is(.s5,.wd){grid-column:1/-1}html #app#app#app#app .tk.tp .tk-t.s5{min-height:380px;padding:20px}html #app#app#app#app .tk.tp .tk-t.wd:not(.s5){min-height:320px;padding:20px}html #app#app#app#app .tk.tp .tk-t:not(.wd,.s5) .d{font-size:15px!important;line-height:1.4!important}.tp .tp-c{gap:4px;font-size:13px}.tp .tp-c i{padding:9px 7px}}
+@media(prefers-reduced-motion:reduce){.tp *{transition:none!important}}`;
+function page() {
+  const old = $$('main h2').find((h) => /^If you.re selling$/.test(h.textContent.trim()) && !h.closest('.tp')), box = old && old.parentElement; if (!box || $('.tp', box)) return; if (!$('a[href*="/compare-towns"]', box)) return;
+  if (!page.css) { page.css = el('style'); page.css.textContent = sheet('html #app#app#app#app .tk.tp') + TP; document.head.append(page.css); }
+  const w = el('div', 'tk tp'), grp = (t, ...l) => { const g = el('div', 'tk-g'); g.append(...l); w.append(el('h2', 'tp-h', t), g); }, pay = payment(); pay.style.gridColumn = innerWidth > 999 ? 'span 7' : '';
+  const chips = el('span', 'tp-c'), cash = el('span', 'tk-bar'), bars = el('ul', 'tp-l'), num = el('span', 'tp-n'); [chips, cash].forEach((e) => e.setAttribute('aria-hidden', 'true')); ['Power', 'Water', 'Sewer', 'Trash'].forEach((t) => chips.append(el('i', '', t))); ['Down payment', 'Costs', 'Cash to close'].forEach((t) => cash.append(el('i', '', t)));
+  const sell = more(tile('tk-pale', 'See what homes sell for', 'See home sales', '/central-oregon-home-sales'), 'Sale prices, days on market and inventory for seven cities.', 's6 wd', bars), sold = more(tile('', 'See what just sold', 'See sold homes', '/sold-listing'), 'Homes that closed across Central Oregon, with photos and prices.', '', num);
+  grp('If you\u2019re buying', pay, more(tile('', 'Check any address', 'Check an address', '/check-an-address-central-oregon#start'), 'See the zoning, the flood map, and whether you can add an ADU or a short term rental.', 's5', S(LOTS, 320, 180)),
+    more(tile('tk-pale', 'See how much cash you need', 'Add it up', '/cash-to-close-calculator#start'), 'Compare two down payments, with credits and gifts counted.', 's4', cash), more(tile('', 'Set up your utilities', 'See who to call', '/central-oregon-utilities-by-town'), 'Pick your town and get the phone numbers.', 's4', chips), more(tile('', 'Fly through a day here', 'Pick a home', '/#a-day', 'tk-mill.avif'), 'See the drives to coffee, skiing, golf or biking from any home, on a 3D map.', 's4 wd'));
+  grp('If you\u2019re selling', more(tile('', 'See what your home is worth', 'Get your estimate', '/evaluation', 'tk-river.avif'), 'Start with a quick estimate, and then James follows up with recent sales near you.', 's6 wd'), more(keep(), 'Enter two sale prices and your costs, and compare.'), more(move(), 'Pick your moving day and get a date for each step.'));
+  grp('If you want the numbers', sell, sold, more(tile('', 'See how the market is doing', 'See the snapshot', '/central-oregon-market-snapshot', 'bachelor.avif'), 'Prices, population and building permits by county.'));
+  $$('.s5 svg', w).forEach((s) => s.setAttribute('preserveAspectRatio', 'xMidYMid slice'));
+  const tiles = $$('.tk-t', w); if (!calm && self.IntersectionObserver) { const o = new IntersectionObserver((l) => l.forEach((x) => { if (!x.isIntersecting) return; o.unobserve(x.target); x.target.classList.remove('tk-wait'); if (x.target.play) x.target.play(); }), { threshold: .4 }); tiles.forEach((x) => { if (x !== pay) x.classList.add('tk-wait'); o.observe(x); }); }
+  box.append(w);
+  get('market.json').then((m) => {
+    const T = m && fresh(m.checked, 14) && m.towns, all = T && TOWNS.map(([k, t]) => [t, T[k] && T[k].singleFamily3Months.median, T[k] && T[k].year]).filter((x) => x[1] > 5e4 && x[2]); if (!all || all.length < TOWNS.length) { bars.remove(); num.remove(); return; }
+    all.sort((a, b) => b[1] - a[1]); const M = (v) => new Date(v + '-15T12:00:00').toLocaleDateString('en-US', { month: 'long' }), q = T.bend.singleFamily3Months, y = T.bend.year;
+    all.forEach(([t, v], i) => { const li = el('li'), b = el('b', '', usd(v)); b.style.setProperty('--w', v / all[0][1] * 100 + '%'); b.style.setProperty('--t', i * 60 + 'ms'); li.append(el('span', '', t), b); bars.append(li); });
+    $('.d', sell).after(el('p', 'q', 'Shown: the median house price, ' + M(q.from) + ' through ' + M(q.to) + ', from Oregon Data Share.'));
+    num.append(el('b', '', all.reduce((a, x) => a + x[2].sales, 0).toLocaleString('en-US')), el('i', '', 'homes sold in seven cities, ' + M(y.from) + ' through ' + M(y.to) + ' ' + y.to.slice(0, 4) + ' (Oregon Data Share)'));
+  });
+}
+if (location.pathname.replace(/\/$/, '') === '/tools') { page(); addEventListener('jp:tend', page); let n = 0; const t = setInterval(() => { page(); if (++n > 40) clearInterval(t); }, 250); }
+else { build(); addEventListener('jp:tend', build); addEventListener('jp:six', build); { let n = 0; const t = setInterval(() => { build(); if (done || ++n > 60) clearInterval(t); }, 250); } }
