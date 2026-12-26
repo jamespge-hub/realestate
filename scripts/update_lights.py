@@ -1,6 +1,6 @@
 """Write data/lights.json: how many homes are for sale today, by town and by 400 metre square.
 
-The homepage lights one lamp per home from this file. Only counts are saved, never a listing.
+The homepage lights one lamp per home from this file. Only counts and, per town, a bare list of prices are saved, never a listing.
 If the feed does not answer or the result looks wrong, yesterday's file stays.
 """
 import collections, datetime as dt, json, math, pathlib, re, tempfile, time, urllib.parse, urllib.request
@@ -65,6 +65,15 @@ def links():
     return out
 
 
+def whole(x):
+    """A house, townhome or condo sold whole, on terms the payment tile assumes: no share of a cabin, no mobile home that may sit on rented land."""
+    try:
+        price, sqft = float(x.get("price") or 0), float(x.get("sqft") or 0)
+    except ValueError:
+        return 0
+    return price if re.search(r"single|condo|town", x.get("propertyType") or "", re.I) and price >= 100000 and sqft > 400 and price / sqft > 90 else 0
+
+
 def main():
     rows, total = {}, 0
     for n in range(1, 40):
@@ -78,7 +87,7 @@ def main():
     if len(rows) < total * 0.97:
         raise ValueError(f"only {len(rows)} of {total} listings came back")
     pathlib.Path(tempfile.gettempdir(), "jp-homes.json").write_text(json.dumps(list(rows.values())))  # update_guess.py picks from the same list, so the site is asked once
-    cells, towns = collections.Counter(), collections.Counter()
+    cells, towns, prices = collections.Counter(), collections.Counter(), {k: [] for k in TOWNS.values()}
     for x in rows.values():
         if x.get("listingStatus") != "Active" or not HOME.search(x.get("propertyType") or "") or "land" in (x.get("propertyType") or "").lower():
             continue
@@ -91,13 +100,15 @@ def main():
             cells[c] += 1
             if x.get("city") in TOWNS:
                 towns[TOWNS[x["city"]]] += 1
+                if whole(x):
+                    prices[TOWNS[x["city"]]].append(math.ceil(whole(x) / 1000))  # thousands, rounded up, so a count at a price is never too high
     homes = sum(cells.values())
     old = json.loads(OUT.read_text()) if OUT.exists() else None
     if not 700 < homes < 6000 or len(towns) != len(TOWNS) or (old and abs(homes / old["homes"] - 1) > 0.35):
         raise ValueError(f"unlikely count {homes}, was {old and old['homes']}")
     now = dt.datetime.now(dt.timezone.utc) - dt.timedelta(hours=8)
     flat = [v for (x, z), c in sorted(cells.items()) for v in (x, z, c)]
-    OUT.write_text(json.dumps({"checked": now.date().isoformat(), "homes": homes, "towns": dict(towns), "links": links(), "cell": CELL, "cells": flat}, separators=(",", ":")) + "\n")
+    OUT.write_text(json.dumps({"checked": now.date().isoformat(), "homes": homes, "towns": dict(towns), "prices": {k: sorted(v) for k, v in prices.items()}, "links": links(), "cell": CELL, "cells": flat}, separators=(",", ":")) + "\n")
     print("lights:", homes, dict(towns), len(cells), "squares")
 
 
