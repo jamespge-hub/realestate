@@ -94,6 +94,12 @@ if (TOOLS.includes(path)) part(() => {
   const call = $('a[href^="tel:"]', row), other = $('a.jp-btn--ghost', row); if (call && other) { if (/compare-towns/.test(other.getAttribute('href'))) { other.remove(); call.classList.add('jp-btn--ghost'); } else call.remove(); }
   row.prepend(a);
 });
+/* what somebody entered on the homepage (pick.js) is filled in here, and the page goes to the answer */
+{ const m = /^#(pay|price|date)=([\d-]{4,10})$/.exec(location.hash), at = { pay: ['/compare-towns', '#jpt-budgetIn'], price: ['/seller-net-proceeds-calculator', '#np1'], date: ['/central-oregon-move-date-planner', 'main input[type=date]'] }[m && m[1]];
+  if (at && at[0] === path) until(() => { const i = $(at[1]); return i && i.value && (m[1] !== 'pay' || /\$\d/.test(($('#jpt') || {}).textContent.match(/Buys a home up to about\s*(\S+)/)?.[1] || '')) ? i : 0; }, (i) => {
+    const put = (e, v) => { type(e, v); fire(e, 'change'); }; put(i, m[1] === 'date' ? m[2] : (+m[2]).toLocaleString('en-US')); if (m[1] === 'price' && $('#np2')) put($('#np2'), (Math.round(m[2] * .96 / 5000) * 5000).toLocaleString('en-US'));
+    history.replaceState(history.state, '', path + location.search); if (scrollY > 60) return; const h = $$('main h2').find((x) => x.offsetHeight && (m[1] === 'pay' ? /^What your budget buys/ : m[1] === 'price' ? /^Your numbers/ : /^$/).test(x.textContent.trim())) || i.closest('section') || i; h.style.scrollMarginTop = '96px'; h.scrollIntoView({ behavior: calm ? 'auto' : 'smooth' });
+  }); }
 /* a number that can't be right goes back to one that can */
 const num = (e) => parseFloat(String(e.value).replace(/[^0-9.]/g, '')) || 0;
 addEventListener('focusout', (e) => {

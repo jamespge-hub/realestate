@@ -85,12 +85,13 @@ function aerial() {
   const a = $('#app .tl-a'), form = $('#app #tlF'); if (!a || !form || !once(a, 'lw') || thin) return;
   near(a, () => {
     const box = el('div', 'ar'), c = el('canvas'), g = c.getContext('2d', { alpha: false }), pin = el('div', 'ar-i'), tag = el('b'), T = new Map(), small = innerWidth < 768; if (!g) return; box.setAttribute('aria-hidden', 'true'); pin.append(el('i'), tag); box.append(c, pin);
-    let W = 0, H = 0, D = 1, on = false, busy = 0, raf = 0, trip = null, last = 0, tried = 0, got = 0, shown = false, leg = 0; const START = merc(44.0588, -121.3142), V = { x: START[0], y: START[1], z: small ? 15.6 : 16.2 }, FY = small ? .30 : .38, queue = [];
+    let W = 0, H = 0, D = 1, on = false, busy = 0, raf = 0, trip = null, last = 0, tried = 0, got = 0, shown = false, leg = 0; const START = merc(44.0588, -121.3142), V = { x: START[0], y: START[1], z: small ? 15.6 : 16.2 }, queue = [];
+    const FX = () => a.classList.contains('tk') && innerWidth >= 1000 ? .73 : .5, FY = () => a.classList.contains('tk') ? innerWidth >= 1000 ? .3 : 180 / Math.max(1, H) : small ? .30 : .38; /* where the pin stands (pick.js moves it clear of its list) */
     const size = () => { const r = a.getBoundingClientRect(); W = r.width; H = r.height; D = Math.min(devicePixelRatio || 1, 2); c.width = W * D; c.height = H * D; kick(); };
     /* newest first, six at a time; a tile that is far out of the picture when its turn comes is skipped */
     const pump = () => { while (busy < 6 && queue.length) { const t = queue.pop(); if (t.want < performance.now() - 1500) { T.delete(t.k); continue; } busy++; tried++; const i = new Image(); i.decoding = 'async'; i.onload = () => { busy--; got++; t.i = i; t.born = performance.now(); if (!shown && got > 5) show(); kick(); pump(); }; i.onerror = () => { busy--; t.bad = 1; t.used = 0; pump(); }; i.src = TILE(t.z, t.x, t.y); } };
     const tile = (z, x, y, ask) => { const k = z + '/' + x + '/' + y; let t = T.get(k); if (!t && ask) { t = { k, z, x, y }; T.set(k, t); queue.push(t); if (T.size > 700) for (const [q, o] of T) { if (T.size < 520) break; if (o.i && o.used < performance.now() - 4000) T.delete(q); } } if (t) { t.want = t.used = performance.now(); } return t; };
-    const cover = (v, L, f) => { const s = 2 ** v.z * 256, n = 2 ** L, w = s / n, x0 = v.x * s - W / 2, y0 = v.y * s - H * FY; for (let y = Math.floor(y0 / w); y * w < y0 + H; y++) for (let x = Math.floor(x0 / w); x * w < x0 + W; x++) f(x, y, x * w - x0, y * w - y0, w); };
+    const cover = (v, L, f) => { const s = 2 ** v.z * 256, n = 2 ** L, w = s / n, x0 = v.x * s - W * FX(), y0 = v.y * s - H * FY(); for (let y = Math.floor(y0 / w); y * w < y0 + H; y++) for (let x = Math.floor(x0 / w); x * w < x0 + W; x++) f(x, y, x * w - x0, y * w - y0, w); };
     function draw(now) {
       g.setTransform(D, 0, 0, D, 0, 0); g.fillStyle = '#1d2420'; g.fillRect(0, 0, W, H); const L = clamp(Math.round(V.z + (D > 1 ? .5 : .1)), 9, 19); let wait = false;
       cover(V, Math.max(9, L - 3), (x, y) => tile(Math.max(9, L - 3), x, y, true));

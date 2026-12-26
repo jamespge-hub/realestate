@@ -533,11 +533,11 @@ const roll = (y) => scrollTo({ top: y, behavior: calm ? 'instant' : 'smooth' }),
 /* one strip at the bottom of every screen says the way back and the way on, and does it when it is pressed */
 const step = q('.jo-step'), upB = $('.up', step), dnB = $('.dn', step), swipes = matchMedia('(hover:none)').matches; let at4 = -2;
 /* on to the next section that is really on the page: my listings, or the search on the longer page. A hidden section has no place to go to */
-const shows = (c) => { const e = $(c); return e && e.offsetHeight > 40 ? e : null; }, below = () => { const h = shows('.hm'), e = h || shows('.ask'); roll(e ? scrollY + e.getBoundingClientRect().top - roof() - (h ? 0 : 28) : from0() + sec.offsetHeight - roof()); };
+const shows = (c) => { const e = $(c); return e && e.offsetHeight > 40 ? e : null; }, below = () => { const h = shows('.tl:has(.tk)') || shows('.hm'), e = h || shows('.ask'); roll(e ? scrollY + e.getBoundingClientRect().top - roof() - (h ? 0 : 28) : from0() + sec.offsetHeight - roof()); };
 const WAY = [
   [swipes ? 'Swipe up for more' : 'Scroll down for more', '', below],
   [swipes ? 'Swipe up to see homes for sale' : 'Scroll down to see homes for sale', '', () => roll(from0() + room.clientHeight * .62)],
-  [html.classList.contains('six') || self.JPSIX || self === top ? 'Next: featured listings' : 'Next: ask me a question', 'Back to the start', below, () => roll(from0())]];
+  [html.classList.contains('six') || self.JPSIX || self === top ? 'Next: tools to try' : 'Next: ask me a question', 'Back to the start', below, () => roll(from0())]];
 function signs(s) {
   const n = !html.classList.contains('jo-tall') || state > 2 ? 0 : (state === 2 && first ? aim < 3 : s < NUDGE) ? 1 : 2;
   if (n === at4) return; at4 = n; const [a, b] = WAY[n]; dnB.firstChild.textContent = a; upB.lastChild.innerHTML = b.replace(/^Back(.*)/, 'Back<b>$1</b>'); upB.hidden = !b;

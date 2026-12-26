@@ -159,4 +159,5 @@ function james() {
 let note = null;
 function rest() { note = note || $('.jo-note'); const f = $('.md-footer .bottom-content') || $('.md-footer .footer-container') || $('.md-footer'); if (!note || !f || note.parentNode === f) return; note.open = false; const s = $('summary', note); if (s) s.textContent = 'About the homepage photo and map'; f.append(note); }
 const all = () => [film, both, listings, james, rest].forEach((f) => { try { f(); } catch (e) { console.log('six', f.name, e && e.message); } });
+import(HERE + 'pick.js').catch((e) => console.log('six pick', e && e.message)); /* the tools, second on the page */
 all(); addEventListener('jp:tend', all); { let n = 0; const t = setInterval(() => { all(); if (++n > 40) { clearInterval(t); if (!me) root.classList.add('six-raw'); } }, 500); }
