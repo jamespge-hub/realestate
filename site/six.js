@@ -1,0 +1,117 @@
+/* jamespagerealtor.com, the homepage in six moments: film, map, my listings, James, the address check, the evening. A draft: it only runs at /#six (or inside Lofty's editor when the branch "draft" says so).
+   Visitors never load this file. Every word on it comes from the page itself; the sections it leaves out are hidden, not removed. */
+const $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => [...(r || document).querySelectorAll(s)], root = document.documentElement;
+const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; };
+const HERE = import.meta.url.startsWith('blob:') ? 'https://raw.githubusercontent.com/jamespge-hub/realestate/main/site/' : new URL('.', import.meta.url).href;
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, thin = (navigator.connection || {}).saveData, tall = matchMedia('(max-aspect-ratio:19/20)').matches, phone = matchMedia('(max-width:767px)').matches, clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+self.JPSIX = 1; root.classList.add('six');
+const Q = 'html.six #app#app#app#app';
+const CSS = `
+${Q} :is(.ask,.md-blog,.tb,.st,.md-featured-area,.md-testimonial,.md-house,.md-cta-tc-sc,.jp-gband,.jo-head,.jo-note,section:has(.jp-links)),${Q} .md-custom-code:has(.st),${Q} .md-custom-code:has(.tl) :has(>p>a[href*="homes.com"]){display:none!important}
+html.six.six-game #app#app#app#app .jp-gband{display:block!important;order:20!important}
+${Q} .tl-w>:not(.tl-a){display:none!important}
+/* 1 film */
+${Q} .jo-dusk>.jo-word{display:none!important}
+.fm{position:absolute;inset:0;z-index:1;overflow:hidden;background:#2a1a24 center/cover no-repeat;color:#fff;transition:opacity .9s,visibility .9s;pointer-events:none}
+.jo:is(.blue,.night) .fm{opacity:0;visibility:hidden}
+#app .fm video{position:absolute;inset:0;width:100%!important;height:100%!important;max-width:none!important;object-fit:cover;opacity:0;transition:opacity .5s}#app .fm.on video{opacity:1}
+.fm::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(10,10,14,.46),rgba(10,10,14,0) 24%,rgba(10,10,14,0) 42%,rgba(10,10,14,.74))}
+.fm-t{position:absolute;z-index:2;left:var(--pad);right:var(--pad);bottom:calc(64px + 56px + clamp(26px,3vw,48px))}
+#app .fm-t span{display:block;margin:0 0 clamp(10px,1.2vw,20px);font:600 clamp(20px,1.9vw,34px)/1.2 var(--sans);letter-spacing:-.012em;color:#fff}
+#app .fm-t svg{display:block;width:100%;height:auto;overflow:visible;fill:#fff}#app .fm-t svg.t{display:none}
+.fm-p{position:absolute;z-index:2;right:max(var(--pad),250px);bottom:74px;display:flex;align-items:center;gap:18px;font:600 var(--t3)/1.2 var(--sans)}
+.fm-p i{display:flex;gap:6px}.fm-p s{display:block;width:34px;height:3px;background:rgba(255,255,255,.38);overflow:hidden}.fm-p s::before{content:"";display:block;height:100%;background:#fff;transform:scaleX(var(--v,0));transform-origin:0 50%}
+#app .jo-text{z-index:3}
+@media(max-aspect-ratio:19/20){#app .fm-t svg.t{display:block}#app .fm-t svg.w{display:none}.fm-t{bottom:calc(64px + 56px + 74px)}.fm-p{left:var(--pad);right:auto;bottom:calc(64px + 56px + 26px + var(--ck,0px));gap:12px}.fm-p s{width:22px}}
+/* 3 my listings */
+${Q} .hm{order:3;display:block;position:relative;background:#0e0e0e;color:#fff;margin:0;padding:0}
+.hm-1{position:relative;height:calc(100vh + (var(--n) - 1)*85vh)}
+.hm-s{position:sticky;top:0;height:100vh;overflow:hidden;background:#0e0e0e}
+#app .hm-s a{position:absolute;inset:0;color:#fff!important;text-decoration:none!important}
+#app .hm img.ph{position:absolute;inset:0;width:100%!important;height:100%!important;max-width:none!important;object-fit:cover;object-position:0 0}
+.hm-s .sh{position:absolute;inset:0;background:linear-gradient(rgba(10,10,12,.38),rgba(10,10,12,0) 22%,rgba(10,10,12,0) 48%,rgba(10,10,12,.86))}
+.hm-t{position:absolute;left:var(--pad);right:var(--pad);bottom:clamp(30px,4vw,64px);display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:20px 60px;padding-right:200px}
+#app#app .hm-t :is(p,h3){margin:0!important;color:#fff!important}
+#app#app .hm-t .st8{font:600 var(--t3)/1.3 var(--sans)!important}
+#app#app .hm-t h3{font:600 clamp(72px,11.5vw,220px)/.86 var(--serif)!important;letter-spacing:-.045em!important;margin:10px 0 18px!important}
+#app#app .hm-t .ad{font:600 clamp(20px,1.9vw,32px)/1.25 var(--sans)!important;letter-spacing:-.012em}
+#app#app .hm-t .fa{font:500 var(--t3)/1.5 var(--sans)!important;margin-top:4px!important}
+#app#app .hm-t .by{display:flex;align-items:center;gap:14px;margin-top:14px!important;font:500 14px/1.4 var(--sans)!important}
+#app .hm-t .by img{height:30px!important;width:auto!important;background:#fff;padding:4px 7px}
+.hm-b{display:inline-flex;align-items:center;min-height:56px;padding:0 28px;background:#fff;color:#111;font:600 var(--t3)/1.2 var(--sans);white-space:nowrap;transition:background .25s,color .25s}
+@media(hover:hover){.hm-s a:hover .hm-b{background:var(--red);color:#fff}}
+.hm-c{position:absolute;right:var(--pad);top:104px;font:600 var(--t3)/1 var(--sans);font-variant-numeric:tabular-nums;text-shadow:0 0 14px rgba(0,0,0,.6)}
+@media(max-width:767px){
+.hm-1{height:auto}.hm-s{position:relative;height:auto;padding:0 0 46px}#app .hm-s a{position:relative;inset:auto;display:block}
+.hm-g{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;gap:3px}.hm-g::-webkit-scrollbar{display:none}
+#app .hm img.ph{position:static;flex:0 0 94vw;width:94vw!important;height:auto!important;aspect-ratio:1.12;scroll-snap-align:start}
+.hm-s .sh,.hm-c{display:none}.hm-t{position:static;display:block;padding:24px var(--pad) 0}#app#app .hm-t h3{font-size:24vw!important}.hm-b{margin-top:22px;width:100%;box-sizing:border-box;justify-content:center}}
+/* 4 James */
+${Q} .me{order:4;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);position:relative;margin:0;padding:0;background:#0e0e0e;color:#fff}
+.me-p{position:sticky;top:0;height:100vh;overflow:hidden}.me-p i{position:absolute;inset:0;background:var(--im) 50% 18%/cover no-repeat}
+.me-r>div{box-sizing:border-box;min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:120px var(--pad) 120px clamp(40px,5.4vw,110px)}
+#app#app .me :is(h2,p,blockquote){margin:0!important;padding:0!important;border:0!important;background:none!important;color:#fff!important}
+#app#app .me h2{font:600 clamp(84px,11vw,210px)/.84 var(--serif)!important;letter-spacing:-.05em!important;margin:0 0 clamp(26px,2.6vw,48px)!important}
+#app#app .me .big{font:600 clamp(30px,3.2vw,60px)/1.12 var(--serif)!important;letter-spacing:-.022em!important;text-wrap:pretty}
+#app#app .me .mid{font:600 clamp(26px,2.35vw,44px)/1.22 var(--serif)!important;letter-spacing:-.016em!important;text-wrap:pretty}
+#app#app .me .who{font:600 var(--t3)/1.5 var(--sans)!important;margin-top:28px!important}
+#app .me a{color:#fff!important;font:600 var(--t3)/1.6 var(--sans);text-decoration:underline;text-decoration-color:var(--red);text-decoration-thickness:2px;text-underline-offset:7px;margin-top:30px;align-self:flex-start}
+@media(max-width:767px){${Q} .me{display:block}.me-p{position:relative;height:118vw}.me-r>div{min-height:0;padding:56px var(--pad)}.me-r>div+div{padding-top:18px}#app#app .me h2{font-size:26vw!important;margin-top:-1.05em!important;position:relative}}
+/* 5 the address */
+${Q} .tl{order:5!important;padding:0!important;background:#0e0e0e!important}
+${Q} .tl .tl-a{margin:0!important;min-height:100vh!important;min-height:100svh!important;padding:120px var(--pad) clamp(64px,7vw,120px)!important;background:#1d2420!important;box-sizing:border-box;display:flex!important;flex-direction:column;justify-content:flex-end;align-items:flex-start!important;border:0!important}
+${Q} .tl .tl-a h3{font:600 clamp(52px,7.4vw,140px)/.9 var(--serif)!important;letter-spacing:-.04em!important;max-width:9.5em!important;color:#fff!important;text-shadow:0 2px 40px rgba(0,0,0,.35)}
+${Q} .tl .tl-a p:not(.ar-c){color:#fff!important}
+/* 6 and the way to the rest */
+${Q} .jp-end{order:24!important}${Q} .md-footer{order:30!important}
+${Q} .lk{order:26;display:flex;flex-wrap:wrap;gap:14px 38px;margin:0;padding:44px var(--pad) 0;background:#0e0e0e}
+#app .lk :is(a,button){padding:8px 0;border:0;background:none;color:#fff!important;font:600 var(--t3)/1.3 var(--sans);text-decoration:none!important;cursor:pointer}#app .lk :is(a,button):hover{box-shadow:inset 0 -2px var(--red)}
+`;
+{ const s = el('style'); s.textContent = CSS; document.head.append(s); }
+
+/* ---------- 1. the film ---------- */
+const SHOTS = [['Pilot Butte, Bend', 0], ['The Deschutes River, Bend', 2.55], ['Mt. Bachelor', 5.05], ['The Old Mill District, Bend', 7.55], ['Bend at sunset', 10.05]], LONG = 12.7;
+function film() {
+  const d = $('.jo-dusk'), w = $('.jo-word'); if (!d || !w || $('.fm')) return; const n = tall ? 't' : 'w', f = el('div', 'fm'), t = el('div', 'fm-t'), p = el('div', 'fm-p'), b = el('b', '', SHOTS[0][0]), bars = el('i'); f.setAttribute('aria-hidden', 'true');
+  f.style.backgroundImage = `url(${HERE}film/film-${n}.jpg)`; t.append(el('span', '', ($('span', w) || {}).textContent || '')); $$('svg', w).forEach((s) => t.append(s.cloneNode(true))); SHOTS.forEach(() => bars.append(el('s'))); p.append(b, bars); f.append(t, p); d.after(f);
+  if (calm || thin) { p.remove(); return; }
+  const v = el('video'); v.muted = true; v.defaultMuted = true; v.loop = true; v.playsInline = true; v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.preload = 'auto'; v.src = `${HERE}film/film-${n}.mp4`; f.prepend(v);
+  v.addEventListener('playing', () => f.classList.add('on'), { once: true }); const play = () => { const q = v.play(); if (q) q.catch(() => 0); }; play(); let raf = 0, seen = true, last = -1; const S = $$('s', bars);
+  const tick = () => { raf = 0; const c = v.currentTime; let k = 0; SHOTS.forEach((s, i) => { if (c >= s[1]) k = i; }); S.forEach((s, i) => s.style.setProperty('--v', i < k ? 1 : i > k ? 0 : clamp((c - SHOTS[k][1]) / ((SHOTS[k + 1] ? SHOTS[k + 1][1] : LONG) - SHOTS[k][1]), 0, 1).toFixed(3))); if (k !== last) { last = k; b.textContent = SHOTS[k][0]; } if (seen && !v.paused) raf = requestAnimationFrame(tick); };
+  v.addEventListener('playing', () => { if (!raf) tick(); }); const sec = $('.jo'), look = () => { seen = there && !/\b(night|blue)\b/.test(sec.className) && !document.hidden; if (seen) { play(); if (!raf) tick(); } else v.pause(); }; let there = true;
+  new IntersectionObserver((l) => { there = l[l.length - 1].isIntersecting; look(); }).observe(f); new MutationObserver(look).observe(sec, { attributes: true, attributeFilter: ['class'] }); document.addEventListener('visibilitychange', look); addEventListener('touchstart', () => { if (seen && v.paused) play(); }, { passive: true });
+}
+
+/* ---------- 3. my listings, one home at a time ---------- */
+const COUNTY = { county: ['Deschutes, OR', 'Crook, OR', 'Jefferson, OR'] }; let homes = null;
+async function more(price, id) {
+  try { const r = await fetch('/api-site/search/realTimeListings?' + new URLSearchParams({ siteId: 190557, listingSource: 'all listings', uiConfig: '{}', timezone: 'GMT-0800', excludeMlsOrg: true, page: 1, pageSize: 40, condition: JSON.stringify({ location: COUNTY, price: price + ',' + price }) })), j = await r.json(), x = (j.listings || []).find((l) => String(l.id) === id); return ((x && x.pictureList) || []).map((p) => typeof p === 'string' ? p : p && (p.url || p.src || p.pictureUrl)).filter(Boolean); } catch (e) { return []; }
+}
+function listings() {
+  const A = $$('.md-house article').filter((a) => $('a[href*="/listing-detail/"]', a) && $('img', a)); if (!A.length || homes) return; const app = $('#app'); homes = el('section', 'hm'); homes.dataset.ground = 'over'; homes.setAttribute('aria-label', 'My listings');
+  A.slice(0, 4).forEach((a, k) => {
+    const link = $('a[href*="/listing-detail/"]', a), href = link.getAttribute('href'), id = (href.match(/listing-detail\/(\d+)/) || [])[1], im = $('.house-preview img', a) || $('img', a), price = (($('.house-price', a) || {}).textContent || '').replace(/\s+/g, ''), addr = ($('h3', a) || {}).textContent || '', words = $$('p', a).map((p) => p.textContent.trim()), by = words.find((x) => /^Listed by/i.test(x)) || '', status = (($('.house-status', a) || {}).textContent || '').trim(), facts = [...new Set($$('span,p,li,div', a).filter((x) => x.children.length < 2).map((x) => (x.textContent.trim().match(/^([\d,.]+)\s*(Beds?|Baths?|SqFt)\b/i) || [])[0]).filter(Boolean).map((x) => x.replace(/\s+/g, ' ').replace(/SqFt/i, 'square feet').replace(/Bed/, 'bed').replace(/Bath/, 'bath')))], logo = $$('img', a).find((i) => i !== im && /datashare|data share/i.test(i.alt || ''));
+    const one = el('div', 'hm-1'), s = el('div', 'hm-s'), l = el('a'), g = el('div', 'hm-g'), t = el('div', 'hm-t'), c = el('div'), src = im.currentSrc || im.src || im.dataset.src; l.href = href; one.style.setProperty('--n', 1);
+    const pic = (u, i) => { const x = el('img', 'ph'); x.alt = i ? '' : addr.trim(); x.loading = i ? 'lazy' : 'eager'; x.decoding = 'async'; x.src = u; x.onerror = () => x.remove(); g.append(x); return x; }; pic(src, 0);
+    c.append(el('p', 'st8', 'My listing' + (status ? ', ' + status.toLowerCase() : '')), el('h3', '', price), el('p', 'ad', addr.trim()), el('p', 'fa', facts.join(', '))); const y = el('p', 'by', by); if (logo) { const o = logo.cloneNode(); o.removeAttribute('style'); y.append(o); } c.append(y); t.append(c, el('span', 'hm-b', 'Look inside')); l.append(g, el('span', 'sh'), t); s.append(l); one.append(s); homes.append(one);
+    more(price.replace(/\D/g, ''), id).then((P) => { const have = src.split('?')[0].split('/').pop(), N = P.filter((u) => u.split('?')[0].split('/').pop() !== have).slice(0, phone ? 6 : 3); if (P[0] && phone === false) { /* the feed's own picture is the larger one */ const big = new Image(); big.onload = () => { if (big.naturalWidth > (g.firstChild.naturalWidth || 0)) g.firstChild.src = big.src; }; big.src = P[0]; } N.forEach((u, i) => pic(u, i + 1)); if (!phone && N.length) { one.style.setProperty('--n', N.length + 1); const cnt = el('span', 'hm-c'); s.append(cnt); one._c = cnt; } roll(); });
+  });
+  app.append(homes); dispatchEvent(new Event('jp:six')); roll();
+}
+/* each photo wipes up over the one before as the page moves */
+let rq = 0; const roll = () => { if (!rq) rq = requestAnimationFrame(() => { rq = 0; if (!homes || phone) return; const H = innerHeight; $$('.hm-1', homes).forEach((o) => { const r = o.getBoundingClientRect(); if (r.bottom < -H || r.top > H * 1.5) return; const P = $$('.ph', o), z = -r.top / (H * .85); P.forEach((p, i) => { const v = i ? clamp((z - i + 1 - .15) / .7, 0, 1) : 1, e = v * v * (3 - 2 * v); p.style.clipPath = i ? `inset(${((1 - e) * 100).toFixed(2)}% 0 0 0)` : ''; p.style.visibility = i && !v ? 'hidden' : ''; }); if (o._c) o._c.textContent = (clamp(Math.round(z), 0, P.length - 1) + 1) + ' / ' + P.length; }); }); }; addEventListener('scroll', roll, { passive: true }); addEventListener('resize', roll);
+
+/* ---------- 4. James, and what his clients say, in the words already on the page ---------- */
+let me = null;
+function james() {
+  const b = $('.md-cta-tc-sc'), im = b && $('.img-column', b); if (!im || me) return; const bg = getComputedStyle(im).backgroundImage, url = bg && bg !== 'none' ? bg : ($('img', im) ? `url("${$('img', im).src}")` : ''), P = $$('.desc p', b).map((p) => p.textContent.trim()).filter(Boolean), said = P.find((x) => /^I have always/i.test(x)); if (!url || !said) return;
+  const R = []; $$('.md-testimonial .comment').forEach((c) => { const t = c.textContent.trim(), box = c.closest('.review-slider-item,.swiper-slide,li') || c.parentElement, who = ($('[class*=name]', box) || {}).textContent || ''; if (t && !R.some((r) => r[0] === t)) R.push([t, who.trim()]); }); if (!R.length) return;
+  me = el('section', 'me'); me.dataset.ground = 'dark'; me.setAttribute('aria-label', 'James Page'); const p = el('div', 'me-p'), i = el('i'), r = el('div', 'me-r'); i.style.setProperty('--im', url); i.setAttribute('role', 'img'); i.setAttribute('aria-label', 'James Page'); p.append(i);
+  const one = el('div'), h = el('h2', '', 'James Page'), first = said.match(/^.*?\.(?=\s|$)/)[0], a = el('a', '', 'More about me'); a.href = '/about'; one.append(h, el('p', 'big', first), el('p', 'who', (P[0] || '').replace(/\s*\|\s*/, ', ')), a); r.append(one);
+  R.slice(0, 3).forEach(([t, w], k, all) => { const d = el('div'); d.append(el('blockquote', t.length > 260 ? 'mid' : 'big', '\u201c' + t + '\u201d')); if (w) d.append(el('p', 'who', w)); if (k === all.length - 1) { const x = el('a', '', 'Read every review'); x.href = '/reviews'; d.append(x); } r.append(d); });
+  me.append(p, r); $('#app').append(me);
+}
+
+function rest() { if ($('.lk')) return; const n = el('nav', 'lk'); n.setAttribute('aria-label', 'More on this website'); [['What homes sell for', '/central-oregon-market-snapshot'], ['Compare Cities', '/compare-towns'], ['Living in Bend', '/living-in-bend-oregon'], ['Tools', '/tools'], ['Blog', '/blog'], ['Reviews', '/reviews']].forEach(([t, h]) => { const a = el('a', '', t); a.href = h; n.append(a); }); const g = el('button', '', 'Guess the Price'); g.type = 'button'; g.addEventListener('click', () => { root.classList.add('six-game'); const b = $('.jp-gband'); if (b) b.scrollIntoView({ behavior: calm ? 'auto' : 'smooth' }); }); n.append(g); $('#app').append(n); }
+const all = () => [film, listings, james, rest].forEach((f) => { try { f(); } catch (e) { console.log('six', f.name, e && e.message); } });
+all(); addEventListener('jp:tend', all); { let n = 0; const t = setInterval(() => { all(); if (++n > 24) clearInterval(t); }, 500); }

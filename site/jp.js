@@ -205,7 +205,8 @@ async function start() {
   menu(); mark(); zoom(); forms(); pages(); new MutationObserver(zoom).observe(document.head, { childList: true, subtree: true, attributes: true, attributeFilter: ['content'] });
   /* a block can reach the page after this file has started (seen in Lofty's editor on December 25, 2026), so keep looking for a while. Each file is loaded once */
   let home = $('.jh,.jo'); const inner = path !== '/' && !home, had = {}, once = (s, f) => { if (!had[f] && $(s)) { had[f] = 1; near(f); } };
-  const seek = () => { home = home || $('.jh,.jo'); once('.jh,.jo', 'home.js'); once('.jo', 'open.js'); once('.jo', 'sky.js'); once('.jo', 'lower.js'); once('.jb', 'buy.js'); }; seek();
+  /* the homepage in six moments, a draft only its own link shows (six.js) */
+  const six = () => self.JPSIX || /^#six\b/.test(location.hash), seek = () => { home = home || $('.jh,.jo'); once('.jh,.jo', 'home.js'); once('.jo', 'open.js'); if (six()) once('.jo', 'six.js'); else once('.jo', 'sky.js'); once('.jo', 'lower.js'); once('.jb', 'buy.js'); }; seek();
   if (!had['open.js']) { const o = new MutationObserver(() => { seek(); if (had['open.js']) o.disconnect(); }); o.observe(document.documentElement, { childList: true, subtree: true }); setTimeout(() => o.disconnect(), 30000); }
   if (inner && !$('main>.md-hero')) scene(first(), ...choose());
   scan();
@@ -213,7 +214,7 @@ async function start() {
   { const t = /^\/agents\/James-Page\b/i.test(path) ? 'James Page | Real Estate Advisor, Engel & V\u00f6lkers Bend' : { '/mortgage-calculator': 'Mortgage Calculator | James Page', '/mortgage-lender': 'Questions About a Loan | James Page', '/snapshot': 'Market Snapshot | James Page', '/agents': 'James Page | Real Estate Advisor, Engel & V\u00f6lkers Bend', '/sitemap': 'Sitemap | James Page', '/property-listings/sitemap': 'All Homes for Sale | James Page', '/3610-badger-ave': '3610 SW Badger Ave, Redmond | James Page' }[path]; if (t) document.title = t; }
   root.classList.add('jp-ok'); dispatchEvent(new Event('resize'));
   /* a draft of the styles (site/draft.css on the branch "draft"), only when the page is open inside Lofty's editor. Visitors never load it */
-  if (self !== top && /\/\/evrealestatecrm\.com/.test((location.ancestorOrigins && location.ancestorOrigins[0]) || document.referrer)) fetch('https://raw.githubusercontent.com/jamespge-hub/realestate/draft/site/draft.css?t=' + Date.now()).then((r) => r.ok ? r.text() : '').then((t) => { if (!t) return; const d = document.createElement('style'); d.id = 'jp-draft'; d.textContent = t; document.head.append(d); }).catch(() => 0);
+  if (self !== top && /\/\/evrealestatecrm\.com/.test((location.ancestorOrigins && location.ancestorOrigins[0]) || document.referrer)) fetch('https://raw.githubusercontent.com/jamespge-hub/realestate/draft/site/draft.css?t=' + Date.now()).then((r) => r.ok ? r.text() : '').then((t) => { if (!t) return; const d = document.createElement('style'); d.id = 'jp-draft'; d.textContent = t; document.head.append(d); if (/--six:1/.test(t)) { self.JPSIX = 1; once('.jo', 'six.js'); } }).catch(() => 0);
   /* My Listings on the homepage: Lofty points the row's link back at the same homes and has no setting for its address, so it is sent to the whole search. The words change with it, so the two always agree */
   /* active homes and no land, like the homepage's count (which also has the few multi-family homes in it) */
   const ALL = '/listing?listingSource=all%20listings&condition=' + encodeURIComponent(JSON.stringify({ location: { county: ['Deschutes, OR', 'Crook, OR', 'Jefferson, OR'] }, listingstatus: ['Active'], propertytype: ['Single Family Home', 'Condo', 'Townhouse', 'Mobile Home', 'Manufactured Home'] })) + '&page=1';
