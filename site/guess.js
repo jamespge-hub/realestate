@@ -94,7 +94,7 @@ function build() {
     + '<div class="pull"><button type="button" class="less" aria-label="Lower">\u2212</button><input type="range" class="bar" min="0" max="1000" step="0.5" aria-label="Your guess"><button type="button" class="more" aria-label="Higher">+</button></div>'
     + '<div class="track" aria-hidden="true" hidden><i class="you-i"></i><span class="you-t">You</span><i class="ask-i"></i><span class="ask-t">Asking</span></div><button type="button" class="go lock"></button><button type="button" class="skip">Show me the price</button></div></div>'
     + '<div class="over" hidden><div class="res"><div><h2 class="score" tabindex="-1"></h2><p class="say"></p><div class="send"><p class="msg"></p><button type="button" class="go share">Text it to a friend</button></div></div><ul class="rows"></ul></div>'
-    + '<div class="stump"><div><div><h3 tabindex="-1">Now try to stump me.</h3><p class="big">Give me your address and I\u2019ll guess what your home would list for. You\u2019ll get my number, plus a short video of how I got there, within one business day.</p></div><div class="mine"></div></div></div>'
+    + '<div class="stump"><div><div><h3 tabindex="-1">Now try to stump me.</h3><p class="big">Give me your address and I\u2019ll guess what your home would list for. You\u2019ll get a number, plus a short video of how I got there, within one business day.</p></div><div class="mine"></div></div></div>'
     + '<div class="foot"><b>James Page, Engel & V\u00f6lkers Bend, ' + NUM + '</b>Homes shown are listed by the offices named with them. Source: Oregon Data Share. This information is for your personal, non-commercial use to find a home you may want to buy. It is deemed reliable but not guaranteed accurate by the MLS. Homes are picked at random by town and price range.</div></div>';
   $('.start', D).style.setProperty('--pic', 'url("' + BASE + 'home/' + (small ? 'ht' : 'hw') + '.avif")'); $('.top small', D).textContent = nice(today());
   document.body.append(D); form();
@@ -132,7 +132,7 @@ function give(g) {
     const k = Math.min(1, Math.max(0, (t - t0) / T)), n = LO * Math.pow(h.a / LO, 1 - Math.pow(1 - k, 3)); $('.price', D).textContent = usd(k < 1 ? Math.round(n / 1000) * 1000 : h.a); put('ask', n); if (k < 1) { raf = requestAnimationFrame(step); return; }
     dots(); const c = $('.cap', D); c.textContent = ''; if (g) c.append(el('b', '', off <= .03 ? 'Nailed it.' : off <= .1 ? 'That counts.' : off <= .25 ? 'Close, but no.' : 'Not this one.'), pc ? ' You were ' + pc + '% ' + (d > 0 ? 'over.' : 'under.') : ' You were right on it.'); else c.textContent = 'That\u2019s the asking price.';
     const by = $('.by', D), a = el('a', '', h.addr); a.href = h.url; a.target = '_blank'; a.rel = 'noopener'; by.textContent = ''; by.append(a, el('br'), h.by);
-    lock.disabled = false; lock.textContent = S.i < homes.length - 1 ? 'Next home' : 'See my score'; lock.focus({ preventScroll: true }); if (off <= .1 && !calm) party();
+    lock.disabled = false; lock.textContent = S.i < homes.length - 1 ? 'Next home' : 'See your score'; lock.focus({ preventScroll: true }); if (off <= .1 && !calm) party();
   }; raf = requestAnimationFrame(step);
 }
 function party() { for (let k = 0; k < 34; k++) { const b = el('span', 'bit'); b.style.cssText = `background:${['#C8102E', '#fff', '#ffd792'][k % 3]};--x:${(Math.random() - .5) * 520}px;--y:${-80 - Math.random() * 300}px;--r:${Math.random() * 900}deg;animation-delay:${Math.random() * .12}s`; b.onanimationend = () => b.remove(); $('.pic', D).append(b); } }
@@ -142,7 +142,7 @@ function next() {
 }
 function finish() {
   const m = mem(), R = m.rows, n = R.filter((r) => hit(r.g, r.a)).length, N = R.length; view('over'); $('.score', D).textContent = n + ' out of ' + N;
-  $('.say', D).textContent = (n === N ? 'You got every one. You may want my job.' : n >= N - 1 ? 'You know this market.' : n >= 2 ? 'Not bad. This market isn\u2019t easy to read.' : n ? 'One down, and that\u2019s a start.' : 'That was a tough five.') + (m.run > 1 ? ' That\u2019s ' + m.run + ' days in a row.' : '') + ' There are five new ones tomorrow morning.';
+  $('.say', D).textContent = (n === N ? 'You got every one. You could do this for a living.' : n >= N - 1 ? 'You know this market.' : n >= 2 ? 'Not bad. This market isn\u2019t easy to read.' : n ? 'One down, and that\u2019s a start.' : 'That was a tough five.') + (m.run > 1 ? ' That\u2019s ' + m.run + ' days in a row.' : '') + ' There are five new ones tomorrow morning.';
   const u = $('.rows', D); u.textContent = ''; R.forEach((r) => { const l = el('li', hit(r.g, r.a) ? 'hit' : ''), a = el('a', '', r.addr); a.href = r.url; a.target = '_blank'; a.rel = 'noopener'; l.append(a, el('b', '', usd(r.a)), el('small', '', [r.g && 'You said ' + usd(r.g), r.by].filter(Boolean).join('. ')), el('small', '', !r.g ? 'Skipped' : hit(r.g, r.a) ? 'Counts' : 'Missed')); u.append(l); });
   $('.msg', D).textContent = 'Guess the Price, ' + nice(m.day) + '\n' + R.map((r) => hit(r.g, r.a) ? '\u25cf' : '\u25cb').join(' ') + '  ' + n + ' out of ' + N + '\nBeat me: ' + LINK; $('.score', D).focus({ preventScroll: true });
 }
@@ -156,17 +156,17 @@ async function share() {
 function form() {
   const box = $('.mine', D); if (!self.siteLeadForm || !siteLeadForm.init) { const a = el('a', 'go', 'Text me your address'); a.href = 'sms:+15412803400'; box.append(a, el('p', 'fine', NUM)); return; }
   box.innerHTML = '<form data-lead-form><label>Your address<input class="ad" type="text" autocomplete="street-address" placeholder="Street and town" maxlength="160" required></label><label>Something Zillow doesn\u2019t know about it<input class="se" type="text" placeholder="New roof, a view, a goat" maxlength="300"></label><input type="hidden" name="question">'
-    + '<label>Name<input name="fullname" type="text" autocomplete="name" required></label><label>Email<input name="email" type="email" autocomplete="email" placeholder="Where I send my guess" required></label><label>Phone, if you\u2019d rather get a text<input name="phone" type="tel" autocomplete="tel" placeholder="Optional" data-lead-phone></label>'
+    + '<label>Name<input name="fullname" type="text" autocomplete="name" required></label><label>Email<input name="email" type="email" autocomplete="email" placeholder="Where I send the guess" required></label><label>Phone, if you\u2019d rather get a text<input name="phone" type="tel" autocomplete="tel" placeholder="Optional" data-lead-phone></label>'
     + '<div class="t" data-lead-consents><input id="jpgT" type="checkbox" data-lead-consent="d2"><label for="jpgT">By checking this box, I agree to the <a href="/site/privacy-terms#terms-of-service" target="_blank">Terms of Service</a> and <a href="/site/privacy-terms#privacy-policy" target="_blank">Privacy Policy</a> of this website.</label></div>'
-    + '<button type="submit" class="go">Ask James to price my home</button><p class="err" role="status"></p><p class="fine">It\u2019s my opinion of price, not an appraisal.</p></form>';
-  const f = $('form', box), say = (t) => { $('.err', f).textContent = t; }, busy = (on) => { const b = $('.go', f); b.textContent = on ? 'Sending\u2026' : 'Ask James to price my home'; b.disabled = on; clearInterval(watch); };
+    + '<button type="submit" class="go">Ask James to price your home</button><p class="err" role="status"></p><p class="fine">It\u2019s an opinion of price, not an appraisal.</p></form>';
+  const f = $('form', box), say = (t) => { $('.err', f).textContent = t; }, busy = (on) => { const b = $('.go', f); b.textContent = on ? 'Sending\u2026' : 'Ask James to price your home'; b.disabled = on; clearInterval(watch); };
   $('#jpgT', f).required = !root.hasAttribute('data-lead-logged-in');
   f.addEventListener('submit', () => { say(''); const s = $('.se', f).value.trim(); f.question.value = 'Stump James: guess what my home would list for | ' + $('.ad', f).value.trim() + (s ? ' | They added: ' + s : '') + ' | Sent from the Guess the Price game'; }, true);
   siteLeadForm.init(f, { on: {
     submit: () => { busy(true); const t0 = Date.now(); watch = setInterval(() => { const more = $('.questionnaire-pop .icon-close'); if (more) { more.click(); return; } const w = [...document.querySelectorAll('.pop-sign-log')].find((x) => x.getBoundingClientRect().height > 100); if (w) { busy(false); from = null; D.close(); } else if (Date.now() - t0 > 20000) { busy(false); say('That\u2019s taking too long. You can call or text me at ' + NUM + '.'); } }, 250); },
     fieldError: (x) => { busy(false); say(x.message || 'Please check the ' + x.name + ' field.'); if (x.element && x.element.type !== 'hidden') x.element.focus(); },
     error: (x) => { busy(false); say(x && x.code === 'consent-required' ? 'Please check the box above so I can get your address.' : 'That didn\u2019t go through. Please call or text me at ' + NUM + '.'); },
-    success: () => { busy(false); f.hidden = true; const h = el('h3', '', 'Challenge accepted.'), p = el('p', 'big', 'I\u2019ll take a look at your home and send you my guess within one business day.'); h.tabIndex = -1; h.style.fontSize = 'clamp(44px,11vw,72px)'; box.append(h, p); h.focus(); }
+    success: () => { busy(false); f.hidden = true; const h = el('h3', '', 'Challenge accepted.'), p = el('p', 'big', 'I\u2019ll take a look at your home and send you the guess within one business day.'); h.tabIndex = -1; h.style.fontSize = 'clamp(44px,11vw,72px)'; box.append(h, p); h.focus(); }
   } });
 }
 
@@ -196,7 +196,7 @@ const LOOK = `&{display:block;width:100%;margin:0;box-sizing:border-box;backgrou
 `.replace(/&(?=[ :.>{])/g, '#app .jp-gband.jp-gband');
 const arrow = (d) => '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + d + '"/></svg>', btn = (c, way, x, d) => { const b = el('button', c); b.type = 'button'; b.dataset.guess = way; if (d) b.innerHTML = arrow(d); b.append(x); return b; };
 /* the address goes to the map first: it flies to the house, and the form comes after (myhome.js) */
-const home = () => { const b = el('button', 'one', 'Guess my home\u2019s price'); b.type = 'button'; b.addEventListener('click', () => { location.hash = '#my-house'; }); return b; };
+const home = () => { const b = el('button', 'one', 'What would your home list for?'); b.type = 'button'; b.addEventListener('click', () => { location.hash = '#my-house'; }); return b; };
 const line = (h) => { const n = h.a * (+h.id.slice(-1) % 2 ? 1.22 : .8), s = n < 1e6 ? 25000 : n < 3e6 ? 100000 : 250000; return Math.round(n / s) * s; };
 /* (known by its prices by town, so it also shows in Lofty's editor) */
 (function band(n) {
@@ -204,7 +204,7 @@ const line = (h) => { const n = h.a * (+h.id.slice(-1) % 2 ? 1.22 : .8), s = n <
   const s = el('style'), b = el('section', 'jp-gband'), i = el('div'); s.textContent = LOOK; b.setAttribute('aria-label', 'Guess the Price'); b.style.order = getComputedStyle(at).order; b.append(i); document.head.append(s); at.before(b);
   redo = () => {
     const m = mem(), done = m.day === today() && m.rows, hd = el('div', 'hd'), q = el('div', 'q'); i.textContent = ''; b.classList.toggle('on', !done && !!lead);
-    if (done) { const k = m.rows.filter((r) => hit(r.g, r.a)).length; hd.append(el('h2', '', 'Guess the Price')); q.append(el('p', 'num', k + ' out of ' + m.rows.length), el('p', 'fx', (m.run > 1 ? 'That\u2019s ' + m.run + ' days in a row. ' : '') + 'Now it\u2019s my turn. Give me your address and I\u2019ll guess what your home would list for.'), home(), btn('see', '', 'See my score and share it'), el('p', 'by', 'There are five new homes tomorrow morning.')); i.append(hd, q); return; }
+    if (done) { const k = m.rows.filter((r) => hit(r.g, r.a)).length; hd.append(el('h2', '', 'Guess the Price')); q.append(el('p', 'num', k + ' out of ' + m.rows.length), el('p', 'fx', (m.run > 1 ? 'That\u2019s ' + m.run + ' days in a row. ' : '') + 'Now give me your address and I\u2019ll guess what your home would list for.'), home(), btn('see', '', 'See your score and share it'), el('p', 'by', 'There are five new homes tomorrow morning.')); i.append(hd, q); return; }
     hd.append(el('h2', '', 'Guess the Price'));
     if (!lead) { q.append(el('p', '', 'Five homes for sale in Central Oregon, new ones every morning. How close can you get to the asking price?'), btn('one', '', 'Play today\u2019s five')); i.append(hd, q); return; }
     hd.append(el('p', '', 'Here\u2019s the first of today\u2019s five.'));

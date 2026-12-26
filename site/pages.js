@@ -88,7 +88,7 @@ const TOOLS = ['/compare-towns', '/cash-to-close-calculator', '/seller-net-proce
 if (TOOLS.includes(path)) part(() => {
   const h = $('#jpt .hero .wrap,main .jp-hero .jp-wrap'); if (!h || $('.jp-start', h)) return;
   const f = $$('main input:not([type=hidden]),main select').find((e) => e.offsetHeight && !e.closest('.jp-hero,.hero')); if (!f) return;
-  const a = document.createElement('a'); a.className = 'jp-btn jp-start'; a.href = '#start'; a.textContent = { '/compare-towns': 'Compare the cities', '/cash-to-close-calculator': 'Work out my cash to close', '/seller-net-proceeds-calculator': 'Work out what I\u2019d keep', '/central-oregon-move-date-planner': 'Pick my move date', '/check-an-address-central-oregon': 'Check an address' }[path];
+  const a = document.createElement('a'); a.className = 'jp-btn jp-start'; a.href = '#start'; a.textContent = { '/compare-towns': 'Compare the cities', '/cash-to-close-calculator': 'Work out your cash to close', '/seller-net-proceeds-calculator': 'Work out what you\u2019d keep', '/central-oregon-move-date-planner': 'Pick your move date', '/check-an-address-central-oregon': 'Check an address' }[path];
   a.addEventListener('click', (e) => { e.preventDefault(); const l = (f.labels && f.labels[0]) || f, at = $$('main h2').filter((x) => x.offsetHeight && !x.closest('.jp-hero,.hero') && x.compareDocumentPosition(f) & 4).pop(), t = at && f.getBoundingClientRect().top - at.getBoundingClientRect().top < 260 ? at : l; scrollTo({ top: t.getBoundingClientRect().top + scrollY - 104, behavior: calm ? 'instant' : 'smooth' }); f.focus({ preventScroll: true }); });
   let row = $('.jp-btns', h); if (!row) { row = document.createElement('div'); row.className = 'jp-btns jp-startrow'; h.append(row); }
   const call = $('a[href^="tel:"]', row), other = $('a.jp-btn--ghost', row); if (call && other) { if (/compare-towns/.test(other.getAttribute('href'))) { other.remove(); call.classList.add('jp-btn--ghost'); } else call.remove(); }
@@ -155,7 +155,7 @@ if (path === '/') addEventListener('submit', (e) => {
 
 /* ---------- the question box types out examples behind a blinking cursor, so it's clear that it can be typed in. Every example is one the box answers, and short enough for a phone. It only runs while the box is on the screen, and stops for good once someone taps in it ---------- */
 {
-  const SAY = ['Bend under $700K', 'How much snow in Bend?', 'Redmond under $500K', 'Why didn\u2019t my home sell?'];
+  const SAY = ['Bend under $700K', 'How much snow in Bend?', 'Redmond under $500K', 'Why didn\u2019t your home sell?'];
   let k = 0, n = SAY[0].length, back = false, rest = 0, beat = 0, done = false;
   const type = () => {
     if (done) return; const i = $('#askI'); if (!i) return setTimeout(type, 500);
@@ -351,6 +351,23 @@ if (path === '/central-oregon-move-date-planner') part(() => $$('main p').forEac
 /* an email address in a narrow table column breaks after the @, never in the middle of a word */
 if (path.startsWith('/check-an-address')) part(() => $$('main td a[href^="mailto:"]').forEach((a) => { if (a.dataset.at || !a.textContent.includes('@')) return; a.dataset.at = 1; const [x, y] = a.textContent.trim().split('@'); a.textContent = x + '@'; a.append(document.createElement('wbr'), y); }));
 
+/* ---------- the site speaks to the visitor: no "my" on a label, a heading, a button or a guide. Left alone: what clients wrote, blog articles, other agents' descriptions, and anything somebody typed ---------- */
+const FIXED = [[/^my listings$/i, 'Featured listings'], [/^Can you list my house after I[\u2019']ve already moved\?$/, 'Can a house be listed after the owner has moved?'], [/set my price, and why/, 'set the price, and why'], [/Most of my reviews/, 'Most of the reviews'], [/Much of my work is/, 'Much of the work I do is'], [/\b[Mm]y job is to\b/, 'I\u2019m here to']];
+const THINGS = 'guides?|pages?|site|website|listings?|reviews?|tools?|maps?|blogs?|calculators?|plans?|reports?|posts?|videos?|numbers?|process|checklists?|opinion|recommendations?|notes?|answers?|sales|clients?';
+const plainly = (t, whole, label) => {
+  if (!/\bmy\b/i.test(t) || /my Google profile/.test(whole)) return t; for (const [a, b] of FIXED) t = t.replace(a, b); if (!/\bmy\b/i.test(t)) return t;
+  if (label || /\?\s*$/.test(whole)) { if (/\?\s*$/.test(whole) && !/\byou\b/i.test(whole)) t = t.replace(/\bI([\u2019'])(ve|ll|d)\b/g, 'you$1$2').replace(/\bI[\u2019']m\b/g, 'you\u2019re').replace(/\b(am|was) I\b/gi, 'are you').replace(/\bI\b/g, 'you'); return t.replace(/\bMy\b/g, 'Your').replace(/\bmy\b/g, 'your'); }
+  return t.replace(new RegExp('\\b(M|m)y (?=(?:[\\w&-]+ ){0,3}(?:' + THINGS + ')\\b)', 'g'), (x, m) => m === 'M' ? 'The ' : 'the ').replace(/\b(guide|start|see|read|use|try) (with |to )?my\s*$/i, (x) => x.replace(/my(\s*)$/i, 'the$1'));
+};
+const KEEP = '.md-testimonial,.review-slider-item,blockquote,.comment,.md-blog-article--content,.md-detail-info,.detail-info,[class*=description-wrap],textarea,script,style,[contenteditable]';
+const publicly = () => {
+  const only = listing || /^\/(listing|sold-listing|property-listings)/.test(path) ? '.md-header,.menu-wrap,.jpn,.md-footer' : ''; const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), L = []; let n; while ((n = w.nextNode())) if (/\bmy\b/i.test(n.data)) L.push(n);
+  for (const x of L) { const p = x.parentElement; if (!p || p.closest(KEEP) || only && !p.closest(only)) continue; const box = p.closest('a,button,summary,label,h1,h2,h3,h4,p,li,td,dt') || p, whole = box.textContent.replace(/\s+/g, ' ').trim(), label = !!p.closest('a,button,label') && whole.split(' ').length < 9 || /^H\d$/.test(box.tagName) && whole.split(' ').length < 9; const t = plainly(x.data, whole, label); if (t !== x.data) x.data = t; }
+  if (only) return; $$('[aria-label],[placeholder]').forEach((e) => { for (const k of ['aria-label', 'placeholder']) { const v = e.getAttribute(k); if (v && /\bmy\b/i.test(v) && !e.closest(KEEP)) { const t = plainly(v, v, true); if (t !== v) e.setAttribute(k, t); } } });
+  if (!/^\/blog\//.test(path) && /\bmy\b/i.test(document.title)) document.title = plainly(document.title, document.title, true);
+};
+part(publicly); [1500, 4000, 8000].forEach((t) => setTimeout(publicly, t)); addEventListener('click', () => { for (const t of [80, 500, 1500]) setTimeout(publicly, t); }, true);
+
 /* ---------- spots that ran together ---------- */
 /* steps typed as one paragraph become a spaced list; empty lines between paragraphs go */
 part(() => $$('.md-content.layout1 .intro p').forEach((p) => {
@@ -368,7 +385,7 @@ const tend = () => every.forEach((f) => { try { f(); } catch (e) { /* the page k
 /* two places on the homepage where a question comes up, each with its own words. The buttons open the form in ask.js */
 /* two long sections on the homepage show their start and open on a tap: the four tools under the address check, and the rest of James's own words. What is hidden is hidden in jp.css, so nothing jumps */
 part(() => { const more = (box, after, words, less, first) => { if (!box || !after || $('.jp-more', box)) return; const b = document.createElement('button'); b.type = 'button'; b.className = 'jp-more'; b.setAttribute('aria-expanded', 'false'); b.textContent = words; b.addEventListener('click', () => { const on = box.classList.toggle('all'); b.setAttribute('aria-expanded', on); b.textContent = on ? less : words; if (on) { const f = first(); if (f) { if (!f.matches('a')) f.tabIndex = -1; f.focus({ preventScroll: true }); } } else if (box.getBoundingClientRect().top < 0) box.scrollIntoView({ block: 'start' }); }); after.after(b); };
-  if (!$('#app .jo')) return; const w = $('#app .tl-w'), d = $('#app .md-cta-tc-sc .desc'), p = d && $$('p', d); more(w, w && $('.tl-g', w), 'See all my tools', 'Show fewer tools', () => $('.tl-g a', w)); if (p && p.length > 6) more(d, p[p.length - 1], 'Read more', 'Read less', () => p.slice(5).find((x) => x.textContent.trim())); });
+  if (!$('#app .jo')) return; const w = $('#app .tl-w'), d = $('#app .md-cta-tc-sc .desc'), p = d && $$('p', d); more(w, w && $('.tl-g', w), 'See all tools', 'Show fewer tools', () => $('.tl-g a', w)); if (p && p.length > 6) more(d, p[p.length - 1], 'Read more', 'Read less', () => p.slice(5).find((x) => x.textContent.trim())); });
 part(() => [['.tb-w', 'Want to know what yours would sell for?', 'Ask me what it\u2019s worth'], ['.tl-w', 'Have your numbers and want to talk them through?', 'Ask me a question']].forEach(([w, t, b]) => { const e = $('#app ' + w); if (!e || $('.jp-line', e)) return; const p = document.createElement('p'), k = document.createElement('button'); p.className = 'jp-line'; p.append(t + ' '); k.type = 'button'; k.dataset.ask = ''; k.textContent = b; p.append(k); const s = w === '.tb-w' ? $('.tb-n', e) : null; if (s) s.before(p); else e.append(p); }));
 /* "What are you dealing with?" on the homepage: three lines, and this button for the other seven. The look, and that of the calmer question box above it, is at the end of jp.css, so neither shows its old self while the page loads */
 part(() => { const w = $('#app .st-w'), u = w && $('ul', w); if (!u || $('.st-more', w) || u.children.length < 5) return; const b = document.createElement('button'); b.type = 'button'; b.className = 'st-more'; b.setAttribute('aria-expanded', 'false'); b.textContent = 'More situations'; b.addEventListener('click', () => { const on = w.classList.toggle('all'); b.setAttribute('aria-expanded', on); b.textContent = on ? 'Show fewer' : 'More situations'; if (on) $('a', u.children[3]).focus({ preventScroll: true }); }); u.after(b); });
