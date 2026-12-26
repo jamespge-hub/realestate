@@ -109,7 +109,9 @@ function census(f, m) {
   if (a && a.places.bend.commute) R.push([/about 16 minutes/g, 'about ' + a.places.bend.commute + ' minutes']); R.push([/Facts checked (?:November|December) \d+, 2026\./, 'Population and home values update by themselves when Portland State University and the Census Bureau publish new ones.']);
   const L = m && m.towns.lapine.singleFamily3Months, last = L && ORDER.every((k) => m.towns[k].singleFamily3Months && m.towns[k].singleFamily3Months.median >= L.median), end = L && new Date(+L.to.slice(0, 4), +L.to.slice(5), 0).getDate();
   if (L) R.push([/\$385,000 from September 1 to November 30, 2026, the lowest of the seven Central Oregon towns I track \(Oregon Data Share through Flexmls\)/, usd(L.median) + ' from ' + span(L.from, L.to) + (last ? ', the lowest of the seven Central Oregon towns I track' : '') + ' (Oregon Data Share MLS sales)']);
-  swap(R); const t = TOWN[path]; if (t && p) answer(/^\s*How many people live in/i, NAME[t] + ' had ' + num(p.places[t].now) + ' residents on July 1, ' + p.year + ', according to Portland State University\u2019s latest certified estimate.');
+  /* true whichever way it is measured; which town is lowest depends on the measure and the month */
+  R.push([/and it has the lowest home values of the larger Central Oregon towns/, 'and homes there usually cost less than in Bend or Redmond']);
+  swap(R); const t = TOWN[path]; if (t && f.seen) dated(t === 'lapine' && m ? m.checked : f.seen.people || f.checked); if (t && p) answer(/^\s*How many people live in/i, NAME[t] + ' had ' + num(p.places[t].now) + ' residents on July 1, ' + p.year + ', according to Portland State University\u2019s latest certified estimate.');
 }
 /* a blog post is a dated article. Its numbers belong to its day, and it says so */
 function post() { const b = $('main .md-blog-article--content'); if (!b || $('.jp-dated') || !/\$\d|\d%/.test(b.textContent)) return; const p = $(':scope>p', b); (p ? p.after.bind(p) : b.prepend.bind(b))(el('p', 'Numbers in this post are from the day it was published. ' + SALES + 'See today\u2019s home sales and prices</a>.', 'jp-dated')); }
