@@ -537,7 +537,7 @@ const shows = (c) => { const e = $(c); return e && e.offsetHeight > 40 ? e : nul
 const WAY = [
   [swipes ? 'Swipe up for more' : 'Scroll down for more', '', below],
   [swipes ? 'Swipe up to see homes for sale' : 'Scroll down to see homes for sale', '', () => roll(from0() + room.clientHeight * .62)],
-  [html.classList.contains('six') || self.JPSIX || self === top ? /^#try-tools\b/.test(location.hash) ? 'Next: tools to try' : 'Next: featured listings' : 'Next: ask me a question', 'Back to the start', below, () => roll(from0())]];
+  [html.classList.contains('six') || self.JPSIX || self === top ? 'Next: tools to try' : 'Next: ask me a question', 'Back to the start', below, () => roll(from0())]];
 function signs(s) {
   const n = !html.classList.contains('jo-tall') || state > 2 ? 0 : (state === 2 && first ? aim < 3 : s < NUDGE) ? 1 : 2;
   if (n === at4) return; at4 = n; const [a, b] = WAY[n]; dnB.firstChild.textContent = a; upB.lastChild.innerHTML = b.replace(/^Back(.*)/, 'Back<b>$1</b>'); upB.hidden = !b;

@@ -160,6 +160,6 @@ function james() {
 let note = null;
 function rest() { note = note || $('.jo-note'); const f = $('.md-footer .bottom-content') || $('.md-footer .footer-container') || $('.md-footer'); if (!note || !f || note.parentNode === f) return; note.open = false; const s = $('summary', note); if (s) s.textContent = 'About the homepage photo and map'; f.append(note); }
 const all = () => [film, both, listings, james, rest].forEach((f) => { try { f(); } catch (e) { console.log('six', f.name, e && e.message); } });
-/* the tools, second on the page. Until James has tried them on his own phone they show only at /#try-tools (December 26, 2026) */
-if (/^#try-tools\b/.test(location.hash)) { self.JPTRY = 1; root.classList.add('six-tk'); import(HERE + 'pick.js').catch((e) => console.log('six pick', e && e.message)); }
+/* the tools, second on the page, for everyone since James tried them on December 26, 2026. The place is taken at once (six-tk), so nothing moves when they arrive */
+root.classList.add('six-tk'); import(HERE + 'pick.js').catch((e) => console.log('six pick', e && e.message));
 all(); addEventListener('jp:tend', all); { let n = 0; const t = setInterval(() => { all(); if (++n > 40) { clearInterval(t); if (!me) root.classList.add('six-raw'); } }, 500); }
