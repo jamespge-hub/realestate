@@ -41,7 +41,7 @@ const main = () => $('main .md-footer') || $('.md-footer');
 
 /* ---------- 1. every page: the long answers fold under their own questions ---------- */
 const bodies = () => $$('main .jp-body').forEach((B) => {
-  if (B.dataset.tf || $('.jp-hero', B)) return; const H = [...B.children].filter((e) => e.tagName === 'H2'); if (H.length < 3 || /^\/(contact|about|evaluation|reviews)$/.test(path)) return; B.dataset.tf = 1;
+  if (B.dataset.tf || $('.jp-hero', B)) return; const H = [...B.children].filter((e) => e.tagName === 'H2'); if (H.length < 3 || /^\/(contact|about|reviews|frequently-asked-questions)$/.test(path)) return; B.dataset.tf = 1;
   const guide = /^\/(living-in-|bend-neighborhoods|summit-west|old-farm)/.test(path); let last;
   H.forEach((h, i) => { const kids = []; for (let n = h.nextElementSibling; n && n.tagName !== 'H2'; n = n.nextElementSibling) kids.push(n); if (!kids.length || kids.some((k) => k.matches('.jp-related,.jp-faq,.ut-card,.ut-pick,form') || $('input,select,button,.jp-related,.jp-faq,.ut-card', k))) return; if (guide && !i) return; last = fold(h, '', kids); });
   if (last) last.classList.add('last');
@@ -52,7 +52,7 @@ const endings = () => {
   $$('main .jp-related').forEach((r) => { const s = r.closest('.jp-section'); if (s && !$('.jp-body', s) && $$('.jp-related', s).length === 1) s.classList.add('end3'); });
   if (!E) return;
   $$('main .jp-dark').forEach((d) => { if (d !== E && !d.contains(E) && !d.closest('.jp-hero') && !d.matches('.jp-hero') && $('a[href^="tel"]', d) && !$('blockquote,table,details,form,input,video', d)) d.classList.add('tidied'); });
-  $$('main :is(.jp-body,.jp-wrap,.jp-narrow)>p').forEach((p) => { if (E.contains(p) || p.closest('.jp-hero,details:not(.tf)') || !/call or text me at\s*541\.280\.3400/.test(p.textContent.replace(/\s+/g, ' ')) || !/^\s*If /.test(p.textContent)) return; p.classList.add('tidied'); const b = p.nextElementSibling; if (b && b.matches('.jp-btns')) { $$('a[href^="tel"]', b).forEach((a) => a.classList.add('tidied')); if (!$('a:not(.tidied)', b)) b.classList.add('tidied'); } });
+  $$('main p').forEach((p) => { if (E.contains(p) || p.closest('.jp-hero,.md-hero,.jp-answer,details:not(.tf),form,.accordion,li') || !/call or text me at\s*541\.280\.3400/.test(p.textContent.replace(/\s+/g, ' ')) || !/^\s*If /.test(p.textContent)) return; p.classList.add('tidied'); const b = p.nextElementSibling; if (b && b.matches('.jp-btns')) { $$('a[href^="tel"]', b).forEach((a) => a.classList.add('tidied')); if (!$('a:not(.tidied)', b)) b.classList.add('tidied'); } });
 };
 /* ---------- 3. "my" that sits right before a link ---------- */
 const plain = () => $$('main :is(p,li,td) a').forEach((a) => { const t = a.previousSibling; if (t && t.nodeType === 3 && /\b[Mm]y\s*$/.test(t.data) && !a.closest('blockquote,.comment')) t.data = t.data.replace(/\b([Mm])y(\s*)$/, (x, m, s) => (m === 'M' ? 'The' : 'the') + s); });
@@ -88,7 +88,7 @@ if (path === '/check-an-address-central-oregon') until(() => $$('main h2').find(
   if (box.children.length) { box.lastElementChild.classList.add('last'); w.classList.add('tidied'); }
 });
 /* ---------- utilities: one town at a time ---------- */
-if (path === '/central-oregon-utilities-by-town') until(() => $$('.ut-pick button').length > 5, () => { const b = $$('.ut-pick button'), a = b.find((x) => /^All/.test(x.textContent.trim())), bend = b.find((x) => x.textContent.trim() === 'Bend'); if (!a || !bend) return; a.classList.add('tidied'); if (a.getAttribute('aria-pressed') === 'true') bend.click(); });
+if (path === '/central-oregon-utilities-by-town') until(() => $$('.ut-pick button').length > 5, () => { const b = $$('.ut-pick button'), a = b.find((x) => /^All/.test(x.textContent.trim())), bend = b.find((x) => x.textContent.trim() === 'Bend'); if (!a || !bend) return; a.classList.add('tidied'); let n = 0; const t = setInterval(() => { if (a.getAttribute('aria-pressed') !== 'true' || ++n > 40) return clearInterval(t); bend.click(); }, 150); });
 /* ---------- relaunch: the five questions come first, the two sellers after them ---------- */
 if (path === '/relaunch-expired-listing') until(() => started && $$('main h2').find((h) => /^Why didn.t it sell/.test(h.textContent)), (h) => {
   const kid = (e) => { const p = $('main .jp-hero').closest('.jp').parentElement; while (e && e.parentElement !== p) e = e.parentElement; return e; }, quiz = kid(h), said = kid($('main blockquote')); if (quiz && said && quiz !== said && said.compareDocumentPosition(quiz) & 4) quiz.after(said);
@@ -102,6 +102,10 @@ if (path === '/frequently-asked-questions') until(() => $('#faq-buying') && $('.
   b.addEventListener('click', () => { const on = !l.classList.toggle('few'); b.setAttribute('aria-expanded', on); b.textContent = on ? 'Show fewer' : 'Show all ' + $$('.item', l).length + ' questions'; if (!on) q.scrollIntoView({ block: 'center' }); });
   const s = el('style'); s.textContent = '#app#app .list.few .item:nth-of-type(n+5){display:none!important}#app#app .tq{display:block;margin:26px 0 0;padding:0 26px;min-height:54px;border:0;border-radius:0;background:#fff;color:#111;font:600 var(--t3)/1.2 var(--sans);cursor:pointer}'; document.head.append(s);
 });
+/* ---------- selling: the full list of what a listing gets is one tap away, since the five steps above it say the same ---------- */
+if (path === '/sell') until(() => $('.jp-mk-h') && $('.jp-mk'), () => { const d = fold($('.jp-mk-h'), 'Photos, 3D tour, floor plan, open houses, ads and more', [$('.jp-mk')]); d.classList.add('last'); });
+/* ---------- moving here: the form is the one place to get in touch ---------- */
+if (path === '/moving-to-central-oregon') until(() => $('main .jp-end') && $$('main form').length, () => $('main .jp-end').classList.add('tidied'));
 /* ---------- contact: the number is at the top, the form right after. Reviews: the reviews, then one way to call ---------- */
 if (path === '/contact') until(() => started && $$('main .jp-body h2').find((h) => /^How can you reach me/.test(h.textContent)) && $('main .jp-end'), () => { const h = $$('main .jp-body h2').find((x) => /^How can you reach me/.test(x.textContent)), t = h.nextElementSibling; h.classList.add('tidied'); if (t && $('table', t)) t.classList.add('tidied'); $('main .jp-end').classList.add('tidied'); });
 if (path === '/reviews') until(() => $('main .md-form.get-more-info-v4') && $('main .jp-end'), () => $('main .md-form.get-more-info-v4').classList.add('tidied'));
