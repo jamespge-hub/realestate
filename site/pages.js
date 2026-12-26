@@ -306,19 +306,28 @@ part(() => speak(document)); addEventListener('click', () => { for (const t of [
 
 /* ---------- Lofty's own mortgage calculator: today's average rate instead of 3.85%, and words that match what it does ---------- */
 if (path === '/mortgage-calculator') {
-  let done = 0;
-  part(() => {
-    const c = $('.md-calculator'), i = c && $('input[name="interestRate"]', c); if (!i || done) return; done = 1;
-    const d = $('.description-container div', c); if (d) d.textContent = 'Put in the price, the down payment and the rate your lender gave you. Open Advanced to add property tax, insurance and HOA dues. This is an estimate, not a rate quote.';
-    const h = $$('.md-content.richtext h3').find((x) => x.textContent.trim() === 'Interest Rate'), p = h && h.nextElementSibling, note = (t) => { if (p) p.textContent = t; };
-    note('Use the rate your lender gives you. It depends on your credit, your down payment and the type of loan.');
-    const x = $$('.md-content.richtext h3').find((x) => x.textContent.trim() === 'Property Tax Rate'); if (x && x.nextElementSibling) x.nextElementSibling.textContent = 'Property tax starts at zero here. Add it under Advanced to see the whole payment.';
-    fetch('https://raw.githubusercontent.com/jamespge-hub/realestate/main/data/rates.json').then((r) => r.json()).then((j) => {
-      const r = j.loans['30']; if (!r || !(r.rate > 2 && r.rate < 15) || +i.value !== 3.85) return;
-      type(i, r.rate.toFixed(2)); setTimeout(() => { const b = $('button.submit', c); if (b) b.click(); }, 300);
-      note('It starts at ' + r.rate.toFixed(2) + '%, the national average for a 30 year fixed loan from ' + r.source + ' on ' + new Date(r.date + 'T12:00').toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) + '. Yours depends on your credit, your down payment and the type of loan.');
-    }).catch(() => 0);
-  });
+  /* Lofty draws this form twice: once from the server and again when it wakes up, and the second time it puts 3.85% and its own words back. So nothing is typed until the form is awake (it then writes 500,000 with a comma), and the payment stays hidden until it is worked out with today's rate. After six seconds, or once somebody uses the form, it is left alone */
+  const own = /[?&]interestRate=/.test(location.search), T0 = Date.now(); let R = null, asked = 0, mine = own, sent = 0;
+  const words = () => {
+    const c = $('.md-calculator'), put = (e, t) => { if (e && e.textContent !== t) e.textContent = t; }, under = (name) => { const h = $$('.md-content.richtext h3').find((x) => x.textContent.trim() === name); return h && h.nextElementSibling; }; if (!c) return c;
+    put($('.description-container div', c), 'Put in the price, the down payment and the rate your lender gave you. Open Advanced to add property tax, insurance and HOA dues. This is an estimate, not a rate quote.');
+    put(under('Interest Rate'), R && !own ? 'It starts at ' + R.rate.toFixed(2) + '%, the national average for a 30 year fixed loan from ' + R.source + ' on ' + new Date(R.date + 'T12:00').toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) + '. Yours depends on your credit, your down payment and the type of loan.' : 'Use the rate your lender gives you. It depends on your credit, your down payment and the type of loan.');
+    put(under('Property Tax Rate'), 'Property tax starts at zero here. Add it under Advanced to see the whole payment.');
+    const d = under('Down Payment'); if (d && / - or the more expensive a house/.test(d.textContent)) d.textContent = d.textContent.replace(' - or the more expensive a house', ', or the more expensive a house');
+    return c;
+  };
+  { const s = document.createElement('style'); s.textContent = '.jp-calc .md-calculator .cal-container~*:not(form){visibility:hidden}'; document.head.append(s); if (!own) root.classList.add('jp-calc'); }
+  const show = () => root.classList.remove('jp-calc');
+  for (const n of ['pointerdown', 'keydown']) addEventListener(n, (e) => { if (e.isTrusted && e.target.closest && e.target.closest('.md-calculator .cal-form')) { mine = 1; show(); } }, true);
+  const look = () => {
+    const c = words(), i = c && $('input[name="interestRate"]', c), t = c && $('input[name="total"]', c); if (mine || !i || !t) return show();
+    if (!asked) { asked = 1; fetch('https://raw.githubusercontent.com/jamespge-hub/realestate/main/data/rates.json').then((r) => r.json()).then((j) => { const r = j.loans['30']; if (r && r.rate > 2 && r.rate < 15) R = r; }).catch(() => 0); }
+    const awake = /,/.test(t.value), right = R && Math.abs(+i.value - R.rate) < .001;
+    if (R && awake && !right && +i.value === 3.85) { type(i, R.rate.toFixed(2)); sent = 0; }
+    else if (right && awake && !sent) { sent = Date.now(); const b = $('button.submit', c); if (b) b.click(); }
+    if (sent && right && Date.now() - sent > 250) show();
+  };
+  const run = setInterval(() => { look(); if (Date.now() - T0 > 6000) show(); if (Date.now() - T0 > 20000) clearInterval(run); }, 200); part(words); look();
 }
 /* on a computer, Lofty's calculator form scrolls inside a small box */
 if (path === '/mortgage-calculator') part(() => {
@@ -499,6 +508,12 @@ if (SELLING || path === '/reviews') part(() => {
   put($('.jp-end .jp-next a[href="/compare-towns"]'), at ? '/reviews' : '/evaluation', at ? 'Read client reviews' : 'Get a pricing plan');
   put($('.md-footer .other-cont a[href*="/compare-towns"]'), at ? '/seller-net-proceeds-calculator' : '/evaluation', at ? 'What would you keep if you sold? Work it out' : 'What is your home worth? Get a pricing plan');
 });
+/* everywhere else, the last thing on a page is what clients say. Compare Cities is already in the bar on the same screen */
+if (!SELLING && !/^\/(reviews|about|compare-towns)?$/.test(path)) part(() => { const a = $('.jp-end .jp-next a[href="/compare-towns"]'); if (a) { a.setAttribute('href', '/reviews'); a.textContent = 'Read client reviews'; } });
+/* a button says what it sends */
+{ const name = () => $$('button.submit').forEach((b) => { if (!b.children.length && /^submit$/i.test(b.textContent.trim())) { b.textContent = 'Send to James'; b.setAttribute('aria-label', 'Send to James'); b.style.setProperty('text-transform', 'none', 'important'); } }); part(name); [1500, 4000, 8000].forEach((t) => setTimeout(name, t)); }
+/* the loan form named every box twice */
+if (path === '/mortgage-lender') { const s = document.createElement('style'); s.textContent = '#app#app .md-form.column .input-container .label-top{display:none!important}#app#app .md-form.column .input-container :is(input,textarea)::placeholder{color:transparent!important}'; document.head.append(s); }
 if (path === '/reviews') part(() => { const b = $('main .jp-hero .jp-btns'), c = b && $('a[href="/compare-towns"]', b), t = b && $('a[href="/contact"]', b); if (c && t) { c.remove(); t.classList.remove('jp-btn--ghost'); } });
 /* James works all over the region, and the page's title and questions still name Bend */
 if (path === '/sell') part(() => { const h = $('.md-sell-banner h1'); if (h && h.textContent.trim() === 'Sell Your Bend Home') h.textContent = 'Sell Your Central Oregon Home'; });

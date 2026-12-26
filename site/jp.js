@@ -42,6 +42,8 @@ function choose() {
   return [t ? t[1] : 'crest', ''];
 }
 
+/* Lofty's agent list has one agent on it, and About says it all better */
+if (path === '/agents' && self === top) location.replace('/about');
 /* the blog opens on its articles: a shorter top, set before the view is drawn so nothing jumps */
 if (path === '/blog') { const s = document.createElement('style'); s.textContent = '#app#app .md-banner.standard .banner{min-height:min(48svh,430px)!important}#app#app .md-banner.standard .title-container{padding-top:clamp(190px,28svh,250px)!important;padding-bottom:26px!important}#app#app .md-blog-list{padding-top:clamp(26px,3.4vw,56px)!important}'; document.head.append(s); }
 
