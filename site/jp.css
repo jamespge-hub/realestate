@@ -165,8 +165,8 @@ main:has(#jpt .hero,.jp-hero,.jp-top,.md-banner,.md-hero,.md-sell-banner,.md-eva
 #app .jp-body>:is(.jp-table-wrap,div,iframe,figure){max-width:none}
 #app .jp-body>h2{position:relative;grid-column:1;grid-row:span 2;max-width:none;margin:clamp(52px,5.4vw,92px) 0 0;padding:26px 0 0}
 #app .jp-body>h2::before{content:"";position:absolute;left:0;top:0;width:calc(100vw - 2*var(--pad) - var(--sbw,0px));height:1px;background:#111}
-#app .jp-body>h2+*{margin-top:calc(clamp(52px,5.4vw,92px) + 31px)}
-#app .jp-body>h2:first-child+*{margin-top:31px}
+#app .jp-body>h2+*{margin-top:calc(clamp(52px,5.4vw,92px) + 31px)!important}
+#app .jp-body>h2:first-child+*{margin-top:31px!important}
 #app .jp-body>.jp-answer{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,8fr);column-gap:var(--gut)}
 #app .jp-body>.jp-answer>*{grid-column:2}
 #app .jp-body>.jp-answer>.jp-eyebrow{grid-column:1;grid-row:1/span 9}
@@ -1513,3 +1513,4 @@ main:not(:has(.jo,.jh)) :is(.jp-section:not(.jp-end) :is(.jp-h2,h2,.jp-card,.jp-
 .detail-info-header :is(.caculator-container>div,.house-status-container>div:has(.payment-text)):not([data-paid]) label{animation:jp-wait .3s ease 3s backwards}
 @keyframes jp-wait{from{opacity:0}}
 #app#app td a[data-at]{font-size:14px!important;overflow-wrap:break-word;word-break:normal}
+.jp-askb{transition:background .2s,opacity .2s,visibility 0s}.jp-askb.off{opacity:0;visibility:hidden;transition:opacity .2s,visibility 0s .2s}

@@ -310,6 +310,8 @@ if (path === '/cash-to-close-calculator') { const W = [[/Best for/, '"Lowest dow
   part(() => { if (done) return; for (const f of document.styleSheets) { try { walk(f.cssRules); } catch (e) { /* another site's sheet */ } } });
 }
 
+/* the small print under the planner's two buttons gets its own space */
+if (path === '/central-oregon-move-date-planner') part(() => $$('main p').forEach((p) => { if (p.textContent.startsWith('These are planning dates')) p.style.setProperty('margin-top', '24px', 'important'); }));
 /* an email address in a narrow table column breaks after the @, never in the middle of a word */
 if (path.startsWith('/check-an-address')) part(() => $$('main td a[href^="mailto:"]').forEach((a) => { if (a.dataset.at || !a.textContent.includes('@')) return; a.dataset.at = 1; const [x, y] = a.textContent.trim().split('@'); a.textContent = x + '@'; a.append(document.createElement('wbr'), y); }));
 

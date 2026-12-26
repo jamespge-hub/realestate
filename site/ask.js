@@ -2,7 +2,7 @@
    The form goes through Lofty's own door for custom forms (window.siteLeadForm), so a message arrives the way the contact page's do. Lofty needs an email and the terms box (d2). The phone number is optional, and nothing is ever ticked for the visitor.
    Any link with data-ask="..." opens the form with that home named; on a phone such a link stays a text message. Loaded by pages.js. */
 if (self.JPASK) await new Promise(() => {}); self.JPASK = 1;
-const $ = (s, r) => (r || document).querySelector(s), root = document.documentElement, touch = matchMedia('(hover:none) and (pointer:coarse)');
+const $ = (s, r) => (r || document).querySelector(s), $$ = (s) => [...document.querySelectorAll(s)], root = document.documentElement, touch = matchMedia('(hover:none) and (pointer:coarse)');
 const NUM = '541.280.3400', TEL = '+15412803400';
 let box, form, about = '', from = null, watch = 0;
 
@@ -46,8 +46,18 @@ const home = () => location.pathname.startsWith('/listing-detail/') && $('h1') ?
 (function put(n) {
   if (!$('.md-header') && !$('#chat-app .launcher')) { if (n < 60) setTimeout(put, 400, n + 1); return; }
   if ($('.jp-askb')) return; const b = document.createElement('button'), p = document.createElement('img'), t = document.createElement('span'); b.type = 'button'; b.className = 'jp-askb'; b.dataset.ask = home(); b.setAttribute('aria-haspopup', 'dialog');
-  p.alt = ''; p.width = p.height = 40; p.onerror = () => p.remove(); p.src = FACE; t.textContent = 'Ask James'; b.append(p, t); document.body.append(b); root.classList.add('jp-asks');
+  p.alt = ''; p.width = p.height = 40; p.onerror = () => p.remove(); p.src = FACE; t.textContent = 'Ask James'; b.append(p, t); document.body.append(b); root.classList.add('jp-asks'); clear(b);
 })(0);
+/* the floating button steps aside while a link, a button or a field is under it */
+function clear(b) {
+  if (!self.IntersectionObserver) return; let io, wait = 0; const under = new Set(), at = new Set();
+  const look = () => { if (io) $$('#app :is(a[href],button,input,select,textarea,summary)').forEach((e) => { if (!at.has(e) && !e.closest('.md-header,.jo,dialog') && e.offsetHeight < 90) { at.add(e); io.observe(e); } }); };
+  const set = () => {
+    if (io) io.disconnect(); io = null; at.clear(); under.clear(); b.classList.remove('off'); const r = b.getBoundingClientRect(); if (!r.width) return;
+    io = new IntersectionObserver((l) => { l.forEach((x) => (x.isIntersecting ? under.add(x.target) : under.delete(x.target))); under.forEach((e) => e.isConnected || under.delete(e)); b.classList.toggle('off', under.size > 0); }, { rootMargin: -Math.max(0, Math.floor(r.top - 6)) + 'px 0px 0px ' + -Math.max(0, Math.floor(r.left - 6)) + 'px' }); look();
+  };
+  set(); [1500, 4000, 9000].forEach((t) => setTimeout(look, t)); addEventListener('load', look); addEventListener('resize', () => { clearTimeout(wait); wait = setTimeout(set, 250); });
+}
 /* phones and tablets: the bar at the bottom has it in the place of Text, and there is no floating button. The link still sends a text if this file doesn't load */
 (function bar(n) {
   const a = $('#jp-mbar .t'); if (!a) { if (n < 60) setTimeout(bar, 400, n + 1); return; }
