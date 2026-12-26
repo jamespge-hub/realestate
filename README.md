@@ -11,6 +11,10 @@ If a source fails or returns an unlikely number, the last good value stays and G
 
 `data/market.json` holds town sale medians computed from the MLS sold homes shown on jamespagerealtor.com (Oregon Data Share), the FHFA home price index for the Bend area and Census county populations (both via FRED). Only medians and counts are saved, never individual listings.
 
+`data/facts.json` (`scripts/update_facts.py`) holds census home values and rent, Portland State University's certified population, building permits, the airport's airlines and routes, and the state rent cap. Each comes from the agency's own file or page, daily, with no key.
+
+**No typed numbers (James, December 25, 2026).** Every figure on an information page is fed by these files through `site/live.js`, or it is worded without a number and links to its source. If the sales feed can't be reached, the sales pages say so instead of showing old figures. Blog posts are dated articles and carry a line that says so. Laws and rules (well tests, probate limits, ADU sizes) are not fed.
+
 `data/guess.json` names the five homes a day for the Guess the Price game (`site/guess.js`, at `/#guess`), for today and the next two days: listing numbers, towns and wide price bands only. `scripts/update_guess.py` picks them in the daily update; a day that has begun never changes. The page reads the homes themselves from the site's own feed while someone plays. The rules the game keeps to (Oregon Data Share, section 5-3) are at the top of `site/guess.js`.
 
 ## The look of jamespagerealtor.com (`site/`)

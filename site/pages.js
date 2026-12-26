@@ -182,8 +182,8 @@ part(() => $$('img[src*="images.unsplash.com"],img[src*="staticflickr.com"]').fo
 }));
 /* a town page with a long introduction keeps its first paragraph in the picture; the rest is read below it, like the town guides */
 if (/^\/neighborhood\//.test(path)) part(() => {
-  const n = $('.md-nbr-info'), d = n && $('.view-more-content', n), h = d && $('h2,h3', d); if (!h || $('.jp-more')) return;
-  const e = document.createElement('section'); e.className = 'jp jp-section jp-more'; e.innerHTML = '<div class="jp-wrap"></div>'; let box;
+  const n = $('.md-nbr-info'), d = n && $('.view-more-content', n), h = d && $('h2,h3', d); if (!h || $('.jp-about')) return;
+  const e = document.createElement('section'); e.className = 'jp jp-section jp-about'; e.innerHTML = '<div class="jp-wrap"></div>'; let box;
   for (let x = h; x; x = x.nextElementSibling) { const c = x.cloneNode(true); if (/^H[23]$/.test(x.tagName)) { box = document.createElement('div'); e.firstChild.append(box); const t = document.createElement('h2'); t.textContent = c.textContent; box.append(t); } else box.append(c); }
   d.classList.add('jp-cut'); n.after(e); dispatchEvent(new Event('resize'));
 });
@@ -211,6 +211,9 @@ if (path === '/mortgage-calculator') {
     }).catch(() => 0);
   });
 }
+/* the numbers on the information pages come from the daily files (live.js). The tables that were once typed in wait for them, three seconds at most */
+if (/^\/(central-oregon-home-sales|redmond-oregon-home-value|flights-out-of-redmond-airport)$/.test(path)) { root.classList.add('jp-wait'); const see = () => root.classList.remove('jp-wait'); until(() => root.dataset.live, see, 3000); setTimeout(see, 3100); }
+import(new URL('live.js', import.meta.url)).catch(() => 0);
 /* the first questions had no name beside them, while every other group does */
 if (path === '/frequently-asked-questions') part(() => { const l = $('.md-content.layout6 .list'); if (!l || $('.jp-qh', l)) return; const h = document.createElement('h2'); h.className = 'jp-qh'; h.textContent = 'Paying for a home'; l.prepend(h); });
 if (path === '/agents') part(() => $$('.md-banner p,.md-banner h1,.md-banner h2,.md-banner span').forEach((e) => { if (!e.children.length && e.textContent.trim() === 'My Team') e.textContent = 'James Page'; }));

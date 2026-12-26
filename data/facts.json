@@ -88,44 +88,45 @@
   }
  },
  "people": {
-  "year": 2025,
+  "year": 2026,
+  "file": "https://drive.google.com/uc?export=download&id=1C_ZK37MCbKSEEwU_HEJ4T-rT1iNuKd6y",
   "places": {
-   "bend": {
-    "now": 107342,
-    "change": 8.2
-   },
    "lapine": {
-    "now": 2563,
-    "change": 2.7
+    "now": 3385,
+    "change": 34.6
    },
-   "madras": {
-    "now": 7829,
-    "change": 4.8
+   "bend": {
+    "now": 108449,
+    "change": 9.2
    },
    "prineville": {
-    "now": 11994,
-    "change": 11.8
+    "now": 12380,
+    "change": 15.2
    },
    "redmond": {
-    "now": 38547,
-    "change": 15.7
+    "now": 38999,
+    "change": 17.0
+   },
+   "madras": {
+    "now": 8403,
+    "change": 12.6
    },
    "sisters": {
-    "now": 2934,
-    "change": -4.2
+    "now": 3879,
+    "change": 26.4
    }
   },
   "counties": {
    "crook": {
-    "now": 27564,
-    "change": 11.4
+    "now": 28288,
+    "change": 14.2
    },
    "deschutes": {
-    "now": 213072,
-    "change": 7.5
+    "now": 216593,
+    "change": 9.1
    },
    "jefferson": {
-    "now": 25740,
+    "now": 25751,
     "change": 5.0
    }
   }

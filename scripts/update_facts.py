@@ -3,12 +3,12 @@
 Every figure comes from the agency's own file or page, with no key and no sign up. A figure that fails
 its checks keeps its last good value, and GitHub emails the repository owner.
 """
-import csv, datetime as dt, html, io, json, pathlib, re, time, urllib.error, urllib.request
+import csv, datetime as dt, html, io, json, pathlib, re, time, urllib.error, urllib.request, zipfile
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / "data" / "facts.json"
 ACS = "https://www2.census.gov/programs-surveys/acs/summary_file/{y}/table-based-SF/data/5YRData/acsdt5y{y}-{t}.dat"
-POP = "https://www2.census.gov/programs-surveys/popest/datasets/2020-{y}/cities/totals/sub-est{y}_41.csv"
+PSU = "https://www.pdx.edu/population-research/population-estimate-reports"
 PLACES = {"bend": "05800", "redmond": "61200", "prineville": "59850", "madras": "45250", "sisters": "67950", "lapine": "41050"}
 COUNTIES = {"deschutes": "017", "crook": "013", "jefferson": "031"}
 GEO = {**{"1600000US41" + v: ("places", k) for k, v in PLACES.items()}, **{"0500000US41" + v: ("counties", k) for k, v in COUNTIES.items()}}
@@ -18,12 +18,12 @@ AIR = {"LAX": "Los Angeles", "PDX": "Portland", "SAN": "San Diego", "SEA": "Seat
        "JFK": "New York", "EWR": "Newark", "AUS": "Austin", "HNL": "Honolulu", "OGG": "Maui", "ANC": "Anchorage", "GEG": "Spokane", "RNO": "Reno", "SBA": "Santa Barbara", "LGB": "Long Beach"}
 
 
-def get(url, method="GET"):
+def raw(url, method="GET"):
     for wait in (4, 15, 0):
         try:
             q = urllib.request.Request(url, headers={} if "stlouisfed" in url else {"User-Agent": "jamespagerealtor-facts/1.0"}, method=method)
             with urllib.request.urlopen(q, timeout=120) as r:
-                return r.read().decode("utf-8-sig", "replace")
+                return r.read()
         except urllib.error.HTTPError as e:
             if e.code == 404:
                 raise
@@ -34,9 +34,13 @@ def get(url, method="GET"):
     raise err
 
 
+def get(url):
+    return raw(url).decode("utf-8-sig", "replace")
+
+
 def exists(url):
     try:
-        get(url, "HEAD")
+        raw(url, "HEAD")
         return True
     except Exception:
         return False
@@ -85,19 +89,34 @@ def acs(old, this_year):
     return out
 
 
-def people(old, this_year):
-    have = (old or {}).get("year", 0)
-    y = next((y for y in range(this_year, max(have, 2024), -1) if exists(POP.format(y=y))), None)
-    if not y:
+def people(old):
+    """Portland State University's certified estimates, the ones Oregon itself uses. The page names each year's file the same way."""
+    page = get(PSU)
+    files = {int(m[2]): html.unescape(m[1]) for m in re.finditer(r'<a [^>]*href="([^"]+)"[^>]*>(?:\s|<[^>]+>|&nbsp;)*(20\d\d) Certified Population Estimates(?![^<]*CSV)', page) if "drive.google" in m[1] or "xlsx" in m[1]}
+    y = max(files)
+    if old and old.get("year", 0) >= y and old.get("file") == files[y]:
         return old
-    out = {"year": y, "places": {}, "counties": {}}
-    for r in csv.DictReader(io.StringIO(get(POP.format(y=y)))):
-        n, b = r[f"POPESTIMATE{y}"], r["ESTIMATESBASE2020"]
-        for kind, level, code, want in (("places", "162", r["PLACE"], PLACES), ("counties", "050", r["COUNTY"], COUNTIES)):
-            for k, v in want.items():
-                if r["SUMLEV"] == level and code == v:
-                    out[kind][k] = {"now": int(n), "change": round((int(n) / int(b) - 1) * 100, 1)}
-    if len(out["places"]) != len(PLACES) or len(out["counties"]) != len(COUNTIES) or not 60000 < out["places"]["bend"]["now"] < 400000:
+    z = zipfile.ZipFile(io.BytesIO(raw(files[y])))
+    text = [html.unescape("".join(re.findall(r"<t[^>]*>([^<]*)</t>", x))) for x in re.findall(r"(?s)<si>(.*?)</si>", z.read("xl/sharedStrings.xml").decode())]
+    names = {**{n: ("places", k) for n, k in (("Bend", "bend"), ("Redmond", "redmond"), ("Sisters", "sisters"), ("La Pine", "lapine"), ("Prineville", "prineville"), ("Madras", "madras"))}, **{k.upper(): ("counties", k) for k in COUNTIES}}
+    out = {"year": y, "file": files[y], "places": {}, "counties": {}}
+    for n in sorted(n for n in z.namelist() if "worksheets/sheet" in n):
+        for row in re.findall(r"(?s)<row.*?</row>", z.read(n).decode()):
+            cells = [text[int(v)].strip() if 't="s"' in a else v for a, v in re.findall(r'<c r="[A-Z]+\d+"([^>]*)>(?:<f.*?</f>|<f[^>]*/>)?<v>([^<]*)</v>', row)]
+            serial = [int(v) for v in cells if re.fullmatch(r"4[3-9]\d{3}|5\d{4}", v)]
+            if len(serial) >= 5 and len(serial) == len(cells) and dt.date(1899, 12, 30) + dt.timedelta(max(serial)) != dt.date(y, 7, 1):
+                raise ValueError("the newest column is not July 1 of the file's year")
+            for i, c in enumerate(cells):
+                if c in names:
+                    v = []
+                    for x in cells[i + 1:]:
+                        if not re.fullmatch(r"[\d.]+", x):
+                            break
+                        v.append(float(x))
+                    kind, k = names[c]
+                    if len(v) >= 7:
+                        out[kind][k] = {"now": round(v[-1]), "change": round((v[-1] / v[0] - 1) * 100, 1)}
+    if len(out["places"]) != 6 or len(out["counties"]) != 3 or not 90000 < out["places"]["bend"]["now"] < 300000 or any(not -15 < v["change"] < 90 for d in (out["places"], out["counties"]) for v in d.values()):
         raise ValueError(f"unlikely population {out}")
     return out
 
@@ -143,7 +162,7 @@ def main():
     today = (dt.datetime.now(dt.timezone.utc) - dt.timedelta(hours=8)).date()
     old = json.loads(OUT.read_text()) if OUT.exists() else {}
     out, seen, problems = {}, dict(old.get("seen", {})), []
-    for name, f in (("acs", lambda: acs(old.get("acs"), today.year)), ("people", lambda: people(old.get("people"), today.year)), ("permits", lambda: permits(old.get("permits"))), ("flights", flights), ("rent", rent)):
+    for name, f in (("acs", lambda: acs(old.get("acs"), today.year)), ("people", lambda: people(old.get("people"))), ("permits", lambda: permits(old.get("permits"))), ("flights", flights), ("rent", rent)):
         try:
             out[name] = f()
             seen[name] = today.isoformat()

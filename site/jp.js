@@ -268,5 +268,5 @@ async function start() {
 }
 start();
 /* my own page checks open a page inside a frame at a set height; visitors never do */
-if (self !== top && /^#at=\d+$/.test(location.hash)) { let n = 0; const t = setInterval(() => { scrollTo(0, Math.min(+location.hash.slice(4), 400 * ++n)); if (n > 60) clearInterval(t); }, 200); }
+if (self !== top && /^#at=\d+$/.test(location.hash)) { setTimeout(() => $$('main details').forEach((d) => { d.open = true; }), 6000); let n = 0; const t = setInterval(() => { scrollTo(0, Math.min(+location.hash.slice(4), 400 * ++n)); if (n > 60) clearInterval(t); }, 200); }
 export { scene, place, fit, scan, bar, load, ready, ending, spare, bring, calm, BASE, DATA, $, $$ };

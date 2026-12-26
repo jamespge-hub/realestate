@@ -1154,11 +1154,11 @@ html body .pop-sign-log .disclaimer-content a.privacy-link{color:#111!important}
 .md-agent-banner .agent-headshot :is(.img-box,.img-content){position:static!important;width:100%!important;height:auto!important;padding:0!important}.md-agent-banner .agent-headshot img{position:static!important;display:block!important;width:100%!important;height:auto!important;margin:0!important;transform:none!important}
 html #app:has(.jo) .md-featured-area .featured-area-title h2::before{content:"Homes for sale in all seven towns"}
 #app .jp-cut :is(h2,h3),#app .jp-cut :is(h2,h3)~*{display:none!important}
-#app:has(>.md-nbr-info)>.jp-more{display:block!important;order:2;background:#fff!important;padding:clamp(56px,6vw,96px) var(--pad)!important}
-#app .jp-more .jp-wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:clamp(32px,3.4vw,52px) var(--gut);max-width:none!important;margin:0!important;padding:0!important}
-#app .jp-more h2{font:600 var(--s2)/1.15 var(--serif)!important;letter-spacing:-.01em;color:#111!important;margin:0 0 12px!important;text-align:left!important}
-#app .jp-more p{font:500 var(--t3)/1.65 var(--sans)!important;color:#111!important;margin:0 0 1em!important}
-#app .jp-more a{color:#111!important;text-decoration:none!important;box-shadow:inset 0 -1.5px var(--red)}
+#app:has(>.md-nbr-info)>.jp-about{display:block!important;order:2;background:#fff!important;padding:clamp(56px,6vw,96px) var(--pad)!important}
+#app .jp-about .jp-wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:clamp(32px,3.4vw,52px) var(--gut);max-width:none!important;margin:0!important;padding:0!important}
+#app .jp-about h2{font:600 var(--s2)/1.15 var(--serif)!important;letter-spacing:-.01em;color:#111!important;margin:0 0 12px!important;text-align:left!important}
+#app .jp-about p{font:500 var(--t3)/1.65 var(--sans)!important;color:#111!important;margin:0 0 1em!important}
+#app .jp-about a{color:#111!important;text-decoration:none!important;box-shadow:inset 0 -1.5px var(--red)}
 #app .md-nbr-info .jp-cut{white-space:normal!important;height:auto!important;max-height:none!important;min-height:0!important}
 /* the pages Lofty makes on its own: sitemap, calculator, loan questions, snapshot, agent list, missing page */
 #app .md-aggregation-content :is(h1,h2,h3,p,a,a span,.search-title){color:#111!important}
@@ -1526,3 +1526,18 @@ main:not(:has(.jo,.jh)) :is(.jp-section:not(.jp-end) :is(.jp-h2,h2,.jp-card,.jp-
 #app .md-content.layout6 .list{position:relative}
 #app .jp-qh{font:600 var(--h2)/1.04 var(--serif)!important;letter-spacing:-.022em!important;color:#fff!important;margin:0 0 26px!important;text-align:left!important}
 @media(min-width:1000px){#app .jp-qh{position:absolute;left:var(--pad);top:clamp(60px,6vw,110px);width:calc((100vw - 2*var(--pad) - var(--gut))*5/13);margin:18px 0 0!important}}
+
+/* live numbers (live.js) */
+html.jp-wait #app :is(.jp-table-wrap:not(.jp-live),.jp-answer p:not(.jp-eyebrow)){visibility:hidden}
+#app .jp-dated{font:500 var(--t2)/1.5 var(--sans)!important;color:#555!important;margin:0 0 22px!important;padding:0!important}
+#app .jp-live .jp-table{width:100%;min-width:0;font-variant-numeric:tabular-nums}
+#app .jp-live .jp-table :is(th,td){text-align:left}
+#app .jp-live .jp-table :is(th,td):not(:first-child){text-align:right}
+#app .jp-live .jp-table :is(th,td):last-child{padding-right:0}
+#app .jp-live .jp-table caption{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(max-width:600px){#app .jp-table :is(th,td){padding:14px 10px 14px 0;font-size:var(--t2);overflow-wrap:break-word;hyphens:auto}#app .jp-table :is(th,td):last-child{padding-right:0}#app .jp-live .jp-table :is(th,td){padding-right:8px;hyphens:manual}#app .jp-live .jp-table th{font-size:var(--t1)}}
+/* a line of text after a small source note needs air */
+#app .jp-body :is(p.jp-note,p:has(>small:only-child))+p:not(.jp-note){margin-top:22px}
+/* a town's featured homes: nothing cuts off the listing office, and the title starts where the photos start */
+.neighborhood #app .md-house.grid :is(.mg-container,.house-list,.house-grid,ul,[role=list],li,article,:has(>article),:has(>*>article)){height:auto!important;max-height:none!important}
+.neighborhood #app .md-house.grid .main-title,.neighborhood #app .md-house.grid .main-title .mg-title{margin-left:0!important;padding-left:0!important;text-align:left!important;transform:none!important;left:0!important}
