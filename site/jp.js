@@ -189,6 +189,7 @@ function forms() {
   }, true);
 }
 /* the scripts come from beside this file, whatever commit the homepage block names. home.js imports jp.js, so from another commit it would wait forever on the guard at the top (that happened on December 24, 2026). The block, which holds the map key, then only has to change when its own HTML or CSS does */
+self.JPHERE = import.meta.url.startsWith('blob:') ? BASE : new URL('.', import.meta.url).href;
 const near = (f) => { const u = (import.meta.url.startsWith('blob:') ? BASE : new URL('.', import.meta.url).href) + f; import(u).catch(async () => { const r = await fetch(spare(u)); if (r.ok) import(URL.createObjectURL(new Blob([(await r.text()).replace("'./jp.js'", JSON.stringify(import.meta.url))], { type: 'text/javascript' }))); }); };
 const pages = () => near('pages.js');
 /* fly to my house: only when somebody asks for it, at /#my-house */

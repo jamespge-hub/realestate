@@ -127,7 +127,7 @@ function both() {
 /* ---------- 3. my listings, one home at a time ---------- */
 const COUNTY = { county: ['Deschutes, OR', 'Crook, OR', 'Jefferson, OR'] }; let homes = null; const SPOT = {};
 async function more(price, id) {
-  try { const r = await fetch('/api-site/search/realTimeListings?' + new URLSearchParams({ siteId: 190557, listingSource: 'all listings', uiConfig: '{}', timezone: 'GMT-0800', excludeMlsOrg: true, page: 1, pageSize: 40, condition: JSON.stringify({ location: COUNTY, price: price + ',' + price }) })), j = await r.json(), x = (j.listings || []).find((l) => String(l.id) === id); if (x && x.latitude && x.longitude) SPOT[id] = [x.latitude, x.longitude]; return ((x && x.pictureList) || []).map((p) => typeof p === 'string' ? p : p && (p.url || p.src || p.pictureUrl)).filter(Boolean); } catch (e) { return []; }
+  try { const r = await fetch('/api-site/search/realTimeListings?' + new URLSearchParams({ siteId: 190557, listingSource: 'all listings', uiConfig: '{}', timezone: 'GMT-0800', excludeMlsOrg: true, page: 1, pageSize: 40, condition: JSON.stringify({ location: COUNTY, price: price + ',' + price }) })), j = await r.json(), x = (j.listings || []).find((l) => String(l.id) === id); if (x && x.latitude && x.longitude) SPOT[id] = [+x.latitude, +x.longitude]; return ((x && x.pictureList) || []).map((p) => typeof p === 'string' ? p : p && (p.url || p.src || p.pictureUrl)).filter(Boolean); } catch (e) { return []; }
 }
 function listings() {
   const A = $$('.md-house article').filter((a) => $('a[href*="/listing-detail/"]', a) && $('img', a)); if (!A.length || homes) return; const app = $('#app'); homes = el('section', 'hm'); homes.dataset.ground = 'dark'; homes.setAttribute('aria-label', 'My listings');
