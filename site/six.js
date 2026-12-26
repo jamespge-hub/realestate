@@ -7,8 +7,11 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, thin = (nav
 self.JPSIX = 1; root.classList.add('six');
 const Q = 'html.six #app#app#app#app';
 const CSS = `
-${Q} :is(.ask,.md-blog,.tb,.st,.md-featured-area,.md-testimonial,.md-house,.md-cta-tc-sc,.jp-gband,.jo-head,.jo-note,section:has(.jp-links)),${Q} .md-custom-code:has(.st),${Q} .md-custom-code:has(.tl) :has(>p>a[href*="homes.com"]){display:none!important}
+${Q} :is(.ask,.md-blog,.tb,.st,.md-featured-area,.md-house,.jp-gband,.jo-head,.jo-note,section:has(.jp-links)),${Q} .md-custom-code:has(.st),${Q} .md-custom-code:has(.tl) :has(>p>a[href*="homes.com"]){display:none!important}
 html.six.six-game #app#app#app#app .jp-gband{display:block!important;order:20!important}
+/* Lofty fills these two only once they are on screen, so they wait unseen at the top until the section about James has read them */
+${Q} :is(.md-testimonial,.md-cta-tc-sc){position:absolute!important;top:0!important;left:0!important;width:100%!important;height:100vh!important;margin:0!important;overflow:hidden!important;opacity:0!important;visibility:hidden!important;pointer-events:none!important;z-index:-1!important}
+html.six.six-me #app#app#app#app :is(.md-testimonial,.md-cta-tc-sc){display:none!important}
 ${Q} .tl-w>:not(.tl-a){display:none!important}
 /* 1 film */
 ${Q} .jo-dusk>.jo-word{display:none!important}
@@ -29,8 +32,8 @@ ${Q} .hm{order:3;display:block;position:relative;background:#0e0e0e;color:#fff;m
 .hm-s{position:sticky;top:0;height:100vh;overflow:hidden;background:#0e0e0e}
 #app .hm-s a{position:absolute;inset:0;color:#fff!important;text-decoration:none!important}
 #app .hm img.ph{position:absolute;inset:0;width:100%!important;height:100%!important;max-width:none!important;object-fit:cover;object-position:0 0}
-.hm-s .sh{position:absolute;inset:0;background:linear-gradient(rgba(10,10,12,.38),rgba(10,10,12,0) 22%,rgba(10,10,12,0) 48%,rgba(10,10,12,.86))}
-.hm-t{position:absolute;left:var(--pad);right:var(--pad);bottom:clamp(30px,4vw,64px);display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:20px 60px;padding-right:200px}
+.hm-g{position:absolute;inset:88px 0 0;overflow:hidden}.hm-s .sh{position:absolute;inset:88px 0 0;background:linear-gradient(rgba(10,10,12,0) 44%,rgba(10,10,12,.88))}
+.hm-t{position:absolute;left:var(--pad);right:var(--pad);bottom:clamp(72px,5.6vw,96px);display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:20px 60px;padding-right:200px}
 #app#app .hm-t :is(p,h3){margin:0!important;color:#fff!important}
 #app#app .hm-t .st8{font:600 var(--t3)/1.3 var(--sans)!important}
 #app#app .hm-t h3{font:600 clamp(72px,11.5vw,220px)/.86 var(--serif)!important;letter-spacing:-.045em!important;margin:10px 0 18px!important}
@@ -43,7 +46,7 @@ ${Q} .hm{order:3;display:block;position:relative;background:#0e0e0e;color:#fff;m
 .hm-c{position:absolute;right:var(--pad);top:104px;font:600 var(--t3)/1 var(--sans);font-variant-numeric:tabular-nums;text-shadow:0 0 14px rgba(0,0,0,.6)}
 @media(max-width:767px){
 .hm-1{height:auto}.hm-s{position:relative;height:auto;padding:0 0 46px}#app .hm-s a{position:relative;inset:auto;display:block}
-.hm-g{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;gap:3px}.hm-g::-webkit-scrollbar{display:none}
+.hm-g{position:static;display:flex;overflow:auto hidden;scroll-snap-type:x mandatory;scrollbar-width:none;gap:3px}.hm-g::-webkit-scrollbar{display:none}
 #app .hm img.ph{position:static;flex:0 0 94vw;width:94vw!important;height:auto!important;aspect-ratio:1.12;scroll-snap-align:start}
 .hm-s .sh,.hm-c{display:none}.hm-t{position:static;display:block;padding:24px var(--pad) 0}#app#app .hm-t h3{font-size:24vw!important}.hm-b{margin-top:22px;width:100%;box-sizing:border-box;justify-content:center}}
 /* 4 James */
@@ -88,12 +91,12 @@ async function more(price, id) {
   try { const r = await fetch('/api-site/search/realTimeListings?' + new URLSearchParams({ siteId: 190557, listingSource: 'all listings', uiConfig: '{}', timezone: 'GMT-0800', excludeMlsOrg: true, page: 1, pageSize: 40, condition: JSON.stringify({ location: COUNTY, price: price + ',' + price }) })), j = await r.json(), x = (j.listings || []).find((l) => String(l.id) === id); return ((x && x.pictureList) || []).map((p) => typeof p === 'string' ? p : p && (p.url || p.src || p.pictureUrl)).filter(Boolean); } catch (e) { return []; }
 }
 function listings() {
-  const A = $$('.md-house article').filter((a) => $('a[href*="/listing-detail/"]', a) && $('img', a)); if (!A.length || homes) return; const app = $('#app'); homes = el('section', 'hm'); homes.dataset.ground = 'over'; homes.setAttribute('aria-label', 'My listings');
+  const A = $$('.md-house article').filter((a) => $('a[href*="/listing-detail/"]', a) && $('img', a)); if (!A.length || homes) return; const app = $('#app'); homes = el('section', 'hm'); homes.dataset.ground = 'dark'; homes.setAttribute('aria-label', 'My listings');
   A.slice(0, 4).forEach((a, k) => {
-    const link = $('a[href*="/listing-detail/"]', a), href = link.getAttribute('href'), id = (href.match(/listing-detail\/(\d+)/) || [])[1], im = $('.house-preview img', a) || $('img', a), price = (($('.house-price', a) || {}).textContent || '').replace(/\s+/g, ''), addr = ($('h3', a) || {}).textContent || '', words = $$('p', a).map((p) => p.textContent.trim()), by = words.find((x) => /^Listed by/i.test(x)) || '', status = (($('.house-status', a) || {}).textContent || '').trim(), facts = [...new Set($$('span,p,li,div', a).filter((x) => x.children.length < 2).map((x) => (x.textContent.trim().match(/^([\d,.]+)\s*(Beds?|Baths?|SqFt)\b/i) || [])[0]).filter(Boolean).map((x) => x.replace(/\s+/g, ' ').replace(/SqFt/i, 'square feet').replace(/Bed/, 'bed').replace(/Bath/, 'bath')))], logo = $$('img', a).find((i) => i !== im && /datashare|data share/i.test(i.alt || ''));
+    const link = $('a[href*="/listing-detail/"]', a), href = link.getAttribute('href'), id = (href.match(/listing-detail\/(\d+)/) || [])[1], im = $('.house-preview img', a) || $('img', a), price = (($('.house-price', a) || {}).textContent || '').replace(/\s+/g, ''), addr = ($('h3', a) || {}).textContent || '', words = $$('p', a).map((p) => p.textContent.trim()), by = (words.find((x) => /^Listed by/i.test(x)) || '') + '. Source: Oregon Datashare.', status = (($('.house-status', a) || {}).textContent || '').trim(), facts = [...new Set($$('span,p,li,div', a).filter((x) => x.children.length < 2).map((x) => (x.textContent.trim().match(/^([\d,.]+)\s*(Beds?|Baths?|SqFt)\b/i) || [])[0]).filter(Boolean).map((x) => x.replace(/\s+/g, ' ').replace(/SqFt/i, 'square feet').replace(/Bed/, 'bed').replace(/Bath/, 'bath')))], logo = $$('img', a).find((i) => i !== im && /datashare|data share/i.test(i.alt || ''));
     const one = el('div', 'hm-1'), s = el('div', 'hm-s'), l = el('a'), g = el('div', 'hm-g'), t = el('div', 'hm-t'), c = el('div'), src = im.currentSrc || im.src || im.dataset.src; l.href = href; one.style.setProperty('--n', 1);
     const pic = (u, i) => { const x = el('img', 'ph'); x.alt = i ? '' : addr.trim(); x.loading = i ? 'lazy' : 'eager'; x.decoding = 'async'; x.src = u; x.onerror = () => x.remove(); g.append(x); return x; }; pic(src, 0);
-    c.append(el('p', 'st8', 'My listing' + (status ? ', ' + status.toLowerCase() : '')), el('h3', '', price), el('p', 'ad', addr.trim()), el('p', 'fa', facts.join(', '))); const y = el('p', 'by', by); if (logo) { const o = logo.cloneNode(); o.removeAttribute('style'); y.append(o); } c.append(y); t.append(c, el('span', 'hm-b', 'Look inside')); l.append(g, el('span', 'sh'), t); s.append(l); one.append(s); homes.append(one);
+    c.append(el('p', 'st8', 'My listing' + (status ? ', ' + status.toLowerCase() : '')), el('h3', '', price), el('p', 'ad', addr.trim()), el('p', 'fa', facts.join(', '))); const y = el('p', 'by', by); if (logo) { const o = logo.cloneNode(); o.removeAttribute('style'); o.onerror = () => o.remove(); y.append(o); } c.append(y); t.append(c, el('span', 'hm-b', 'Look inside')); l.append(g, el('span', 'sh'), t); s.append(l); one.append(s); homes.append(one);
     more(price.replace(/\D/g, ''), id).then((P) => { const have = src.split('?')[0].split('/').pop(), N = P.filter((u) => u.split('?')[0].split('/').pop() !== have).slice(0, phone ? 6 : 3); if (P[0] && phone === false) { /* the feed's own picture is the larger one */ const big = new Image(); big.onload = () => { if (big.naturalWidth > (g.firstChild.naturalWidth || 0)) g.firstChild.src = big.src; }; big.src = P[0]; } N.forEach((u, i) => pic(u, i + 1)); if (!phone && N.length) { one.style.setProperty('--n', N.length + 1); const cnt = el('span', 'hm-c'); s.append(cnt); one._c = cnt; } roll(); });
   });
   app.append(homes); dispatchEvent(new Event('jp:six')); roll();
@@ -102,16 +105,16 @@ function listings() {
 let rq = 0; const roll = () => { if (!rq) rq = requestAnimationFrame(() => { rq = 0; if (!homes || phone) return; const H = innerHeight; $$('.hm-1', homes).forEach((o) => { const r = o.getBoundingClientRect(); if (r.bottom < -H || r.top > H * 1.5) return; const P = $$('.ph', o), z = -r.top / (H * .85); P.forEach((p, i) => { const v = i ? clamp((z - i + 1 - .15) / .7, 0, 1) : 1, e = v * v * (3 - 2 * v); p.style.clipPath = i ? `inset(${((1 - e) * 100).toFixed(2)}% 0 0 0)` : ''; p.style.visibility = i && !v ? 'hidden' : ''; }); if (o._c) o._c.textContent = (clamp(Math.round(z), 0, P.length - 1) + 1) + ' / ' + P.length; }); }); }; addEventListener('scroll', roll, { passive: true }); addEventListener('resize', roll);
 
 /* ---------- 4. James, and what his clients say, in the words already on the page ---------- */
-let me = null;
+let me = null, why = 'no block';
 function james() {
-  const b = $('.md-cta-tc-sc'), im = b && $('.img-column', b); if (!im || me) return; const bg = getComputedStyle(im).backgroundImage, url = bg && bg !== 'none' ? bg : ($('img', im) ? `url("${$('img', im).src}")` : ''), P = $$('.desc p', b).map((p) => p.textContent.trim()).filter(Boolean), said = P.find((x) => /^I have always/i.test(x)); if (!url || !said) return;
+  const b = $('.md-cta-tc-sc'), im = b && $('.img-column', b); if (!im || me) return; const bg = getComputedStyle(im).backgroundImage, url = bg && bg !== 'none' ? bg : ($('img', im) ? `url("${$('img', im).src}")` : ''), P = $$('p', b).map((p) => p.textContent.replace(/\s+/g, ' ').trim()).filter(Boolean), said = P.find((x) => /I have always believed/i.test(x)); why = `portrait ${url ? 'yes' : 'no'}, words ${said ? 'yes' : 'no'}, reviews ${$$('.md-testimonial .comment').length}`; if (!url || !said) return;
   const R = []; $$('.md-testimonial .comment').forEach((c) => { const t = c.textContent.trim(), box = c.closest('.review-slider-item,.swiper-slide,li') || c.parentElement, who = ($('[class*=name]', box) || {}).textContent || ''; if (t && !R.some((r) => r[0] === t)) R.push([t, who.trim()]); }); if (!R.length) return;
   me = el('section', 'me'); me.dataset.ground = 'dark'; me.setAttribute('aria-label', 'James Page'); const p = el('div', 'me-p'), i = el('i'), r = el('div', 'me-r'); i.style.setProperty('--im', url); i.setAttribute('role', 'img'); i.setAttribute('aria-label', 'James Page'); p.append(i);
-  const one = el('div'), h = el('h2', '', 'James Page'), first = said.match(/^.*?\.(?=\s|$)/)[0], a = el('a', '', 'More about me'); a.href = '/about'; one.append(h, el('p', 'big', first), el('p', 'who', (P[0] || '').replace(/\s*\|\s*/, ', ')), a); r.append(one);
+  const one = el('div'), h = el('h2', '', 'James Page'), first = (said.match(/I have always believed.*?\.(?=\s|$)/i) || [said])[0], a = el('a', '', 'More about me'); a.href = '/about'; one.append(h, el('p', 'big', first), el('p', 'who', (P.find((x) => /Real Estate Advisor/i.test(x)) || 'Real Estate Advisor, Engel & Völkers Bend').replace(/\s*\|\s*/, ', ')), a); r.append(one);
   R.slice(0, 3).forEach(([t, w], k, all) => { const d = el('div'); d.append(el('blockquote', t.length > 260 ? 'mid' : 'big', '\u201c' + t + '\u201d')); if (w) d.append(el('p', 'who', w)); if (k === all.length - 1) { const x = el('a', '', 'Read every review'); x.href = '/reviews'; d.append(x); } r.append(d); });
-  me.append(p, r); $('#app').append(me);
+  me.append(p, r); $('#app').append(me); root.classList.add('six-me');
 }
 
 function rest() { if ($('.lk')) return; const n = el('nav', 'lk'); n.setAttribute('aria-label', 'More on this website'); [['What homes sell for', '/central-oregon-market-snapshot'], ['Compare Cities', '/compare-towns'], ['Living in Bend', '/living-in-bend-oregon'], ['Tools', '/tools'], ['Blog', '/blog'], ['Reviews', '/reviews']].forEach(([t, h]) => { const a = el('a', '', t); a.href = h; n.append(a); }); const g = el('button', '', 'Guess the Price'); g.type = 'button'; g.addEventListener('click', () => { root.classList.add('six-game'); const b = $('.jp-gband'); if (b) b.scrollIntoView({ behavior: calm ? 'auto' : 'smooth' }); }); n.append(g); $('#app').append(n); }
 const all = () => [film, listings, james, rest].forEach((f) => { try { f(); } catch (e) { console.log('six', f.name, e && e.message); } });
-all(); addEventListener('jp:tend', all); { let n = 0; const t = setInterval(() => { all(); if (++n > 24) clearInterval(t); }, 500); }
+all(); addEventListener('jp:tend', all); { let n = 0; const t = setInterval(() => { all(); if (++n > 40) clearInterval(t); if (n > 20 && !me && self !== top && $('.lk')) $('.lk').setAttribute('aria-label', 'More on this website, editor note: ' + why); }, 500); }
