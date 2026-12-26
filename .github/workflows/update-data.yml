@@ -21,6 +21,9 @@ jobs:
       - name: Market numbers
         if: always()
         run: python3 scripts/update_market.py
+      - name: Census, airport and rent cap
+        if: always()
+        run: python3 scripts/update_facts.py
       - name: Homes for the price game
         if: always()
         run: python3 scripts/update_guess.py

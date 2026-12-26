@@ -1,0 +1,222 @@
+{
+ "checked": "2026-12-25",
+ "seen": {
+  "acs": "2026-12-25",
+  "people": "2026-12-25",
+  "flights": "2026-12-25",
+  "rent": "2026-12-25",
+  "permits": "2026-12-25"
+ },
+ "acs": {
+  "from": 2020,
+  "to": 2024,
+  "places": {
+   "bend": {
+    "value": 718400,
+    "rent": 1883,
+    "owner": 2347,
+    "own": 61.7,
+    "units": 47957,
+    "commute": 16
+   },
+   "redmond": {
+    "value": 462500,
+    "rent": 1628,
+    "owner": 1907,
+    "own": 64.5,
+    "units": 14334,
+    "commute": 21
+   },
+   "prineville": {
+    "value": 425900,
+    "rent": 1355,
+    "owner": 1713,
+    "own": 60.1,
+    "units": 5127,
+    "commute": 24
+   },
+   "madras": {
+    "value": 330900,
+    "rent": 979,
+    "owner": 1862,
+    "own": 54.7,
+    "units": 2700,
+    "commute": 24
+   },
+   "sisters": {
+    "value": 631100,
+    "rent": 1350,
+    "owner": 2255,
+    "own": 73.3,
+    "units": 1591,
+    "commute": 18
+   },
+   "lapine": {
+    "value": 363800,
+    "rent": 1173,
+    "owner": 1765,
+    "own": 58.4,
+    "units": 1179,
+    "commute": 25
+   }
+  },
+  "counties": {
+   "deschutes": {
+    "value": 650900,
+    "rent": 1787,
+    "owner": 2235,
+    "own": 70.0,
+    "units": 99297,
+    "commute": 20
+   },
+   "crook": {
+    "value": 467000,
+    "rent": 1283,
+    "owner": 1943,
+    "own": 74.1,
+    "units": 11800,
+    "commute": 27
+   },
+   "jefferson": {
+    "value": 374200,
+    "rent": 941,
+    "owner": 1809,
+    "own": 72.0,
+    "units": 10602,
+    "commute": 25
+   }
+  }
+ },
+ "people": {
+  "year": 2025,
+  "places": {
+   "bend": {
+    "now": 107342,
+    "change": 8.2
+   },
+   "lapine": {
+    "now": 2563,
+    "change": 2.7
+   },
+   "madras": {
+    "now": 7829,
+    "change": 4.8
+   },
+   "prineville": {
+    "now": 11994,
+    "change": 11.8
+   },
+   "redmond": {
+    "now": 38547,
+    "change": 15.7
+   },
+   "sisters": {
+    "now": 2934,
+    "change": -4.2
+   }
+  },
+  "counties": {
+   "crook": {
+    "now": 27564,
+    "change": 11.4
+   },
+   "deschutes": {
+    "now": 213072,
+    "change": 7.5
+   },
+   "jefferson": {
+    "now": 25740,
+    "change": 5.0
+   }
+  }
+ },
+ "permits": {
+  "counties": {
+   "deschutes": 2574,
+   "crook": 414,
+   "jefferson": 134
+  },
+  "year": 2025
+ },
+ "flights": {
+  "airlines": [
+   "Alaska",
+   "American",
+   "Breeze",
+   "Delta",
+   "United"
+  ],
+  "routes": [
+   [
+    "Denver",
+    "DEN",
+    [
+     "United"
+    ]
+   ],
+   [
+    "Las Vegas",
+    "LAS",
+    [
+     "Breeze"
+    ]
+   ],
+   [
+    "Los Angeles",
+    "LAX",
+    [
+     "Alaska",
+     "United"
+    ]
+   ],
+   [
+    "Phoenix",
+    "PHX",
+    [
+     "American"
+    ]
+   ],
+   [
+    "Portland",
+    "PDX",
+    [
+     "Alaska"
+    ]
+   ],
+   [
+    "Salt Lake City",
+    "SLC",
+    [
+     "Delta"
+    ]
+   ],
+   [
+    "San Diego",
+    "SAN",
+    [
+     "Alaska"
+    ]
+   ],
+   [
+    "San Francisco",
+    "SFO",
+    [
+     "Alaska",
+     "United"
+    ]
+   ],
+   [
+    "Seattle",
+    "SEA",
+    [
+     "Alaska",
+     "Delta"
+    ]
+   ]
+  ]
+ },
+ "rent": {
+  "2026": 9.5,
+  "2027": 10.0
+ }
+}

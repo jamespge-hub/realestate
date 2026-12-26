@@ -42,12 +42,12 @@ def whole_home(x):
     return not (sqft > 0 and x["soldPrice"] < 200000 and x["soldPrice"] / sqft < 60)
 
 
-def sold(town):
+def sold(place):
     seen, stale = {}, 0
     for page in range(1, 40):
         q = {"listingSort": "MLS_LIST_DATE_L_DESC", "listingType": "sold-listing", "page": page, "pageSize": 200,
              "siteId": 190557, "listingSource": "sold listings",
-             "condition": json.dumps({"location": {"city": [f"{town}, OR"]}}), "uiConfig": "{}",
+             "condition": json.dumps({"location": place}), "uiConfig": "{}",
              "timezone": "GMT-0800", "excludeMlsOrg": "true"}
         j = json.loads(get(API + urllib.parse.urlencode(q, quote_via=urllib.parse.quote),
                            {"User-Agent": "jamespagerealtor-market-feed/1.0", "Accept": "application/json"}))
@@ -76,6 +76,17 @@ def summary(rows, a, b):
             "daysToClose": round(statistics.median(days)) if days else None}
 
 
+def months(rows, last):
+    """Sales and median for each full month in the feed, so a month can be compared with the same month a year earlier once the feed holds both."""
+    out, m = {}, max(FIRST, month_add(last, -23))
+    while m <= last:
+        x = summary(rows, m, m)
+        if x:
+            out[m] = [x["sales"], x["median"]]
+        m = month_add(m, 1)
+    return out
+
+
 def fred(series, n):
     rows = [r for r in list(csv.reader(io.StringIO(get(
         "https://fred.stlouisfed.org/graph/fredgraph.csv?id=" + series))))[1:] if len(r) > 1 and r[1] not in ("", ".")]
@@ -95,7 +106,7 @@ def main():
             missed.append(f"{name}: skipped, the site is not answering")
             continue
         try:
-            rows = sold(name)
+            rows = sold({"city": [f"{name}, OR"]})
             year = summary(rows, max(FIRST, month_add(last, -11)), last)
             month = summary(rows, last, last)
             recent = summary(rows, max(FIRST, month_add(last, -2)), last)
@@ -113,9 +124,22 @@ def main():
             if not q3 or q3["sales"] < 10 or (old3 and abs(q3["median"] / old3["median"] - 1) > 0.35):
                 problems.append(f"{name} three month figure kept from last time, new result was {q3}")
                 q3 = old3
-            out["towns"][key] = {"name": name, "year": year, "month": month, "recent": recent, "singleFamily3Months": q3}
+            out["towns"][key] = {"name": name, "year": year, "month": month, "recent": recent, "singleFamily3Months": q3,
+                                  "months": months(rows, last)}
         except Exception as e:
             missed.append(f"{name}: {e}")
+    out["counties"] = dict(old.get("counties", {}))
+    for name in ("Deschutes", "Crook", "Jefferson"):
+        if missed:
+            break
+        try:
+            rows = sold({"county": [f"{name}, OR"]})
+            c = {"name": name, "year": summary(rows, max(FIRST, month_add(last, -11)), last), "month": summary(rows, last, last), "recent": summary(rows, max(FIRST, month_add(last, -2)), last)}
+            if not c["year"] or c["year"]["sales"] < 100 or not c["month"] or not 150000 < c["year"]["median"] < 3000000:
+                raise ValueError(f"unlikely result {c}")
+            out["counties"][name.lower()] = c
+        except Exception as e:
+            problems.append(f"{name} County: {e}")
     if missed:
         # The date on the pages only moves when every town was refreshed. One bad day is normal, three is not.
         out["checked"] = old.get("checked", out["checked"])
