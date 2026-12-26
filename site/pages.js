@@ -323,7 +323,7 @@ if (path === '/sold-listing') part(() => $$('.search-sort span').forEach((s) => 
 part(() => $$('.md-house-listing :is(p,h2,div)').forEach((e) => { if (!e.children.length && /^Hot listings$/i.test(e.textContent.trim())) e.textContent = 'More homes for sale'; }));
 
 /* ---------- the listing office has to be readable in full. Lofty sizes the featured homes before the text settles, so measure it and open whatever cuts it ---------- */
-if (/^\/neighborhood\//.test(path)) {
+{
   const open = () => { for (const e of $$('.md-house .house-provided')) { const r = document.createRange(); r.selectNodeContents(e); const b = r.getBoundingClientRect(); if (!b.height) continue;
     for (let a = e; a && a !== document.body; a = a.parentElement) { const o = getComputedStyle(a); if (o.overflowY === 'visible' && !/paint|strict|content/.test(o.contain)) continue; const cut = () => r.getBoundingClientRect().bottom + 4 - a.getBoundingClientRect().bottom; if (cut() <= 0) continue;
       a.style.setProperty('height', 'auto', 'important'); a.style.setProperty('max-height', 'none', 'important'); const c = cut(); if (c > 0) a.style.setProperty('min-height', Math.ceil(a.getBoundingClientRect().height + c + 20) + 'px', 'important'); } } };
@@ -351,6 +351,19 @@ if (path === '/central-oregon-move-date-planner') part(() => $$('main p').forEac
 /* an email address in a narrow table column breaks after the @, never in the middle of a word */
 if (path.startsWith('/check-an-address')) part(() => $$('main td a[href^="mailto:"]').forEach((a) => { if (a.dataset.at || !a.textContent.includes('@')) return; a.dataset.at = 1; const [x, y] = a.textContent.trim().split('@'); a.textContent = x + '@'; a.append(document.createElement('wbr'), y); }));
 
+/* ---------- spots that ran together ---------- */
+/* steps typed as one paragraph become a spaced list; empty lines between paragraphs go */
+part(() => $$('.md-content.layout1 .intro p').forEach((p) => {
+  if (p.dataset.ol) return; const t = p.innerText.split(/\n+/).map((x) => x.trim()).filter(Boolean); if (t.length < 3 || p.querySelector('a') || !t.every((x, i) => x.startsWith(i + 1 + '. '))) return;
+  p.dataset.ol = 1; const o = document.createElement('ol'); o.className = 'jp-ol'; t.forEach((x) => { const l = document.createElement('li'); l.textContent = x.replace(/^\d+\.\s+/, ''); o.append(l); }); p.after(o); p.style.setProperty('display', 'none', 'important');
+}));
+part(() => $$('.md-content.layout1 .desc p').forEach((p) => { if (!p.textContent.trim() && !p.querySelector('img,iframe,video')) p.classList.add('jp-gap'); }));
+/* two photos stacked on a phone get a space between them */
+part(() => { if (innerWidth > 767) return; $$('main img[src*="/site/img/"],main img[src*="/site/sc/"]').forEach((i) => { const w = i.parentElement, n = w && w.nextElementSibling, j = n && n.querySelector(':scope>img'); if (!j || !i.offsetHeight || !j.offsetHeight) return; const g = j.getBoundingClientRect().top - i.getBoundingClientRect().bottom; if (g > -2 && g < 9) n.style.setProperty('margin-top', '18px', 'important'); }); });
+/* the planner's three choices: each as wide as its words need */
+if (path === '/central-oregon-move-date-planner') part(() => { if (innerWidth > 767) return; const b = $$('main button,main label').filter((x) => /^(Moving here|Selling here|Both)$/.test(x.textContent.trim())); if (b.length !== 3 || b.some((x) => x.parentElement !== b[0].parentElement)) return;
+  const d = b[0].parentElement.style; d.setProperty('display', 'grid', 'important'); d.setProperty('grid-template-columns', 'auto auto auto', 'important'); b.forEach((x) => { x.style.setProperty('width', 'auto', 'important'); x.style.setProperty('padding-left', '8px', 'important'); x.style.setProperty('padding-right', '8px', 'important'); }); });
+part(() => $$('.md-house .mg-title :is(p,h2,span),.md-house .mg-title').forEach((e) => { if (!e.children.length && e.textContent.trim() === 'FEATURED LISTINGS') e.textContent = 'Featured listings'; }));
 const tend = () => every.forEach((f) => { try { f(); } catch (e) { /* the page keeps Lofty's own version of this part */ } });
 /* two places on the homepage where a question comes up, each with its own words. The buttons open the form in ask.js */
 /* two long sections on the homepage show their start and open on a tap: the four tools under the address check, and the rest of James's own words. What is hidden is hidden in jp.css, so nothing jumps */

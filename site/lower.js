@@ -32,7 +32,7 @@ const CSS = `
 /* 3 the address check */
 #app#app .tl-a.air{position:relative;isolation:isolate;display:flex!important;flex-direction:column;justify-content:flex-end;align-items:flex-start!important;gap:26px;box-sizing:border-box;min-height:clamp(560px,78vh,780px);margin:clamp(34px,3.6vw,60px) calc(var(--pad)*-1) clamp(30px,3vw,48px)!important;padding:clamp(28px,3.4vw,56px) var(--pad)!important;border:0!important;background:#1d2420!important;color:#fff!important}
 #app .ar{position:absolute;inset:0;z-index:-1;overflow:hidden}#app .ar canvas{position:absolute;inset:0;width:100%!important;height:100%!important;max-width:none!important;filter:brightness(1.22) saturate(1.12) contrast(1.04)}
-#app .ar::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(12,16,14,0) 38%,rgba(12,16,14,.82))}
+#app .ar::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(12,16,14,.28),rgba(12,16,14,0) 14%,rgba(12,16,14,0) 26%,rgba(12,16,14,.76) 56%,rgba(12,16,14,.92))}
 #app#app .tl-a.air :is(h3,p){color:#fff!important;max-width:30em}#app#app .tl-a.air h3{font-size:var(--s2)!important}
 #app#app .tl-a.air #tlF input{flex:1!important;min-width:0}#app#app .tl-a.air #tlF{position:relative;width:100%!important;max-width:860px;margin:0!important;padding:0 8px 0 20px!important;border:0!important;background:#fff!important}
 #app .ar-i{position:absolute;left:50%;top:38%;width:0;height:0;z-index:1;opacity:0;transition:opacity .4s}#app .ar-i.on{opacity:1}
@@ -40,7 +40,7 @@ const CSS = `
 #app .ar-i.on i{animation:ar-in .7s cubic-bezier(.2,1.4,.4,1) both}@keyframes ar-in{from{scale:3;opacity:0}}
 #app .ar-i b{position:absolute;left:50px;top:-22px;padding:0 14px;background:#fff;color:#111;font:600 var(--t3)/44px var(--sans);white-space:nowrap}
 #app .ar-c{position:absolute;right:12px;top:10px;z-index:1;margin:0!important;color:#fff;font:500 13px/1.4 var(--sans);text-shadow:0 0 6px #000,0 0 2px #000}
-@media(max-width:767px){#app#app .tl-a.air{min-height:640px;gap:18px}#app .ar-i{top:30%}#app .ar-i b{left:0;top:44px;translate:-50% 0;max-width:78vw;overflow:hidden;text-overflow:ellipsis}#app#app .tl-a.air #tlF{padding:0 6px 0 14px!important}}
+@media(max-width:767px){#app#app .tl-a.air{min-height:640px;gap:18px}#app .ar-i{top:30%}#app .ar-i b{left:0;top:44px;translate:-50% 0;max-width:78vw;overflow:hidden;text-overflow:ellipsis}#app#app .tl-a.air #tlF{padding:0 6px 0 14px!important}#app#app .tl-a.air #tlF input{height:64px!important;padding-right:12px!important;font:500 17px/1.3 var(--sans)!important;letter-spacing:0;text-overflow:ellipsis}#app#app .tl-a.air #tlF button{padding:0 20px!important}#app .ar-c{right:auto;left:var(--pad);top:12px;font-size:12px}}
 @media(prefers-reduced-motion:reduce){#app .ar-i.on i{animation:none}}
 /* 4 situations */
 #app .sx{display:none}
