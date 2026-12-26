@@ -146,6 +146,42 @@ function build() {
 }
 let n = 0; const t = setInterval(() => { if (build() || ++n > 80) clearInterval(t); }, 100); build();
 });
+/* second pass: one thing to set, the answer right under it, the down payment and loan one tap deep, no counts said twice, one place to get in touch. It waits for the first pass and for the page's own first answer */
+if (path === '/compare-towns') part(() => {
+const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; };
+const B = '#app#app #jpt .bk', CSS = `
+${B} .step .num{display:none!important}
+${B} .step .tag{display:none!important}
+${B} #jpt-live1,${B} #jpt-buysNote{display:none!important}
+${B}.one{padding-bottom:clamp(44px,5vw,84px)}
+${B}.one .budget-top{display:none!important}
+${B}.one .fold{margin-top:36px}
+${B}.one .fold .panel{padding:10px 0 26px!important}
+${B}.d .fold>summary small{color:#c9c9c9}
+${B}.d .fold{margin-top:0;border-bottom:0}
+${B}.d .fold+.more{margin-top:0!important}
+${B}.d .mybreak{margin-top:0!important;border-top:0!important;padding-top:0!important}
+${B}.d .mybreak .pay-k{display:none!important}
+#app#app .jp-end{display:none!important}
+${B} .picks,${B} .card .range,${B} .card .badge,${B} .card .pill{display:none!important}
+${B} .cards{margin-top:clamp(8px,3.6vw,52px)!important}${B} .card .facts{border-top:0!important;margin-top:6px!important}
+#app#app .md-form.layout13:not(.show){display:none!important}
+@media(min-width:1000px){${B}.one .fold{grid-column:2}}`;
+function build() {
+  const b = $$('#jpt .bk'), s0 = $('#jpt-s0'), s1 = $('#jpt-s1'), s2 = $('#jpt-s2'), note = $('#jpt-buysNote'), br = $('#jpt-break');
+  if (b.length < 6 || !s0 || !s1 || !s2 || !note || !note.textContent || !br || $('.bk.one')) return !!$('.bk.one');
+  const st = el('style'); st.textContent = CSS; document.head.append(st);
+  const one = b[0], down = $('.panel', b[1]);
+  one.classList.add('one'); $('h2', one).textContent = 'Set your monthly budget';
+  const fold = (t, kids) => { const d = el('details', 'fold'), s = el('summary'), w = el('span', '', t), m = el('small'), x = el('div'); w.append(m); s.append(w); x.append(...kids); d.append(s, x); d._m = m; return d; };
+  const f = fold('Change the down payment or loan type', [down, s1]); s0.append(f); b[1].remove(); b[2].remove();
+  const say = () => { const t = note.textContent.replace(/^Based on\s*/, '').replace(/, taxes and insurance\.?$/, '').replace(/\.$/, ''); f._m.textContent = t.charAt(0).toUpperCase() + t.slice(1); }; new MutationObserver(say).observe(note, { childList: true, subtree: true, characterData: true }); say();
+  const more = $('#jpt-more'), at = document.createComment(''); br.before(at); const g = fold('See or change what\u2019s in the payment', [br, more]); g._m.textContent = 'Loan, property taxes, insurance and HOA'; at.after(g);
+  const send = $('#jpt-send'), form = $('.md-form.layout13'); if (send && form) send.addEventListener('click', () => { form.classList.add('show'); [80, 700].forEach((ms) => setTimeout(() => { const q = $('.question input,.question textarea', form), T = q && (q.tagName === 'TEXTAREA' ? HTMLTextAreaElement : HTMLInputElement); if (q && /^My comparison/.test(q.value)) { Object.getOwnPropertyDescriptor(T.prototype, 'value').set.call(q, q.value.replace(/^My c/, 'C')); q.dispatchEvent(new Event('input', { bubbles: true })); } const top = form.getBoundingClientRect().top + scrollY - 60; scrollTo({ top, behavior: calm ? 'instant' : 'smooth' }); }, ms)); }, true); else if (form) form.classList.add('show');
+  dispatchEvent(new Event('resize')); return true;
+}
+let n = 0; const t = setInterval(() => { if (build() || ++n > 80) clearInterval(t); }, 100);
+});
 /* ---------- the tools ---------- */
 /* one tap from the top into the tool */
 const TOOLS = ['/compare-towns', '/cash-to-close-calculator', '/seller-net-proceeds-calculator', '/central-oregon-move-date-planner', '/check-an-address-central-oregon'];
@@ -160,7 +196,7 @@ if (TOOLS.includes(path)) part(() => {
 });
 /* what somebody entered on the homepage (pick.js) is filled in here, and the page goes to the answer */
 { const m = /^#(pay|price|date)=([\d-]{4,10})$/.exec(location.hash), at = { pay: ['/compare-towns', '#jpt-budgetIn'], price: ['/seller-net-proceeds-calculator', '#np1'], date: ['/central-oregon-move-date-planner', 'main input[type=date]'] }[m && m[1]];
-  if (at && at[0] === path) until(() => { const i = $(at[1]); return i && i.value && (m[1] !== 'pay' || $('#jpt .bk') && /\$\d/.test(($('#jpt') || {}).textContent.match(/Buys a home up to about\s*(\S+)/)?.[1] || '')) ? i : 0; }, (i) => {
+  if (at && at[0] === path) until(() => { const i = $(at[1]); return i && i.value && (m[1] !== 'pay' || $('#jpt .bk.one') && /\$\d/.test(($('#jpt') || {}).textContent.match(/Buys a home up to about\s*(\S+)/)?.[1] || '')) ? i : 0; }, (i) => {
     const put = (e, v) => { type(e, v); fire(e, 'change'); }; put(i, m[1] === 'date' ? m[2] : (+m[2]).toLocaleString('en-US')); if (m[1] === 'price' && $('#np2')) put($('#np2'), (Math.round(m[2] * .96 / 5000) * 5000).toLocaleString('en-US'));
     if (m[1] === 'price') { const n = $$('main p,main span,main small').find((x) => !x.children.length && /^It starts at Bend/.test(x.textContent.trim())); if (n) n.textContent = 'This is the price you typed in. Change it anytime.'; }
     history.replaceState(history.state, '', path + location.search); if (scrollY > 60) return; const h = $$('main h2').find((x) => x.offsetHeight && (m[1] === 'pay' ? /^What your budget buys/ : m[1] === 'price' ? /^Your numbers/ : /^$/).test(x.textContent.trim())) || i.closest('section') || i; h.style.scrollMarginTop = h.closest('.bk') ? '150px' : '96px'; h.scrollIntoView({ behavior: calm ? 'auto' : 'smooth' });

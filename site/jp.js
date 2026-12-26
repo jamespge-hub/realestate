@@ -200,7 +200,7 @@ function forms() {
     const b = e.target.closest && e.target.closest('form button.submit'), f = b && b.form, q = f && f.question; if (!q || b.disabled) return;
     const said = q.value.trim(), more = $$('input[name^=singleLineText],textarea[name^=singleLineText]', f).filter((i) => i.value.trim()).map((i) => (i.placeholder || i.getAttribute('aria-label') || '').replace(/\*$/, '') + ' ' + i.value.trim());
     if (more.length && !said.includes(more[0])) put(q, [said, ...more].filter(Boolean).join(' | '));
-    else if (said && $('#jpt') && /breakdown/i.test(b.textContent) && !said.includes('My comparison:')) { put(q, ''); b.dispatchEvent(new MouseEvent('mousedown', { bubbles: true })); put(q, q.value ? said + ' | ' + q.value : said); }
+    else if (said && $('#jpt') && /breakdown/i.test(b.textContent) && !/comparison:/i.test(said)) { put(q, ''); b.dispatchEvent(new MouseEvent('mousedown', { bubbles: true })); put(q, q.value ? said + ' | ' + q.value : said); }
   }, true);
 }
 /* the scripts come from beside this file, whatever commit the homepage block names. home.js imports jp.js, so from another commit it would wait forever on the guard at the top (that happened on December 24, 2026). The block, which holds the map key, then only has to change when its own HTML or CSS does */
