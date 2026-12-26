@@ -65,13 +65,31 @@ def links():
     return out
 
 
-def whole(x):
-    """A house, townhome or condo sold whole, on terms the payment tile assumes: no share of a cabin, no mobile home that may sit on rented land."""
-    try:
-        price, sqft = float(x.get("price") or 0), float(x.get("sqft") or 0)
-    except ValueError:
-        return 0
-    return price if re.search(r"single|condo|town", x.get("propertyType") or "", re.I) and price >= 100000 and sqft > 400 and price / sqft > 90 else 0
+SUBKINDS = ["Single Family Residence", "Condominium", "Townhouse", "Manufactured On Land", "In Park"]
+
+
+def prices(old):
+    """Every asking price in each town, in thousands and rounded up, asked with the very filters Compare Cities uses, so the homepage and that page count the same homes."""
+    out = {}
+    for city, key in TOWNS.items():
+        try:
+            want = {"location": {"city": [city + ", OR"]}, "listingstatus": ["Active"], "propertytype": KINDS, "propertysubtype": SUBKINDS}
+            got, total = {}, 0
+            for n in range(1, 12):
+                j = page(n, want)
+                total = j.get("counts") or total
+                got.update({x["id"]: math.ceil(float(x["price"]) / 1000) for x in j.get("listings") or [] if float(x.get("price") or 0) > 0})
+                if not j.get("listings") or n >= (j.get("totalPage") or 0):
+                    break
+                time.sleep(0.4)
+            if not got or len(got) < total * 0.97:
+                raise ValueError(f"only {len(got)} of {total}")
+            out[key] = sorted(got.values())
+        except Exception as e:
+            print("prices kept from the last run for", city, e)
+            if key in (old or {}).get("prices", {}):
+                out[key] = old["prices"][key]
+    return out
 
 
 def main():
@@ -87,7 +105,7 @@ def main():
     if len(rows) < total * 0.97:
         raise ValueError(f"only {len(rows)} of {total} listings came back")
     pathlib.Path(tempfile.gettempdir(), "jp-homes.json").write_text(json.dumps(list(rows.values())))  # update_guess.py picks from the same list, so the site is asked once
-    cells, towns, prices = collections.Counter(), collections.Counter(), {k: [] for k in TOWNS.values()}
+    cells, towns = collections.Counter(), collections.Counter()
     for x in rows.values():
         if x.get("listingStatus") != "Active" or not HOME.search(x.get("propertyType") or "") or "land" in (x.get("propertyType") or "").lower():
             continue
@@ -100,15 +118,13 @@ def main():
             cells[c] += 1
             if x.get("city") in TOWNS:
                 towns[TOWNS[x["city"]]] += 1
-                if whole(x):
-                    prices[TOWNS[x["city"]]].append(math.ceil(whole(x) / 1000))  # thousands, rounded up, so a count at a price is never too high
     homes = sum(cells.values())
     old = json.loads(OUT.read_text()) if OUT.exists() else None
     if not 700 < homes < 6000 or len(towns) != len(TOWNS) or (old and abs(homes / old["homes"] - 1) > 0.35):
         raise ValueError(f"unlikely count {homes}, was {old and old['homes']}")
     now = dt.datetime.now(dt.timezone.utc) - dt.timedelta(hours=8)
     flat = [v for (x, z), c in sorted(cells.items()) for v in (x, z, c)]
-    OUT.write_text(json.dumps({"checked": now.date().isoformat(), "homes": homes, "towns": dict(towns), "prices": {k: sorted(v) for k, v in prices.items()}, "links": links(), "cell": CELL, "cells": flat}, separators=(",", ":")) + "\n")
+    OUT.write_text(json.dumps({"checked": now.date().isoformat(), "homes": homes, "towns": dict(towns), "prices": prices(old), "links": links(), "cell": CELL, "cells": flat}, separators=(",", ":")) + "\n")
     print("lights:", homes, dict(towns), len(cells), "squares")
 
 
