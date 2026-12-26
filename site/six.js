@@ -1,4 +1,4 @@
-/* jamespagerealtor.com, the homepage in six moments: film, map, my listings, James, the address check, the evening. Live since December 25, 2026; the film only at /#six.
+/* jamespagerealtor.com, the homepage in six moments: film, map, my listings, James, the address check, the evening. Live since December 25, 2026.
    Every word on it comes from the page itself; the sections it leaves out are hidden, not removed. */
 const $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => [...(r || document).querySelectorAll(s)], root = document.documentElement;
 const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; };

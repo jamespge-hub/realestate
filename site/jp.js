@@ -205,8 +205,8 @@ async function start() {
   menu(); mark(); zoom(); forms(); pages(); new MutationObserver(zoom).observe(document.head, { childList: true, subtree: true, attributes: true, attributeFilter: ['content'] });
   /* a block can reach the page after this file has started (seen in Lofty's editor on December 25, 2026), so keep looking for a while. Each file is loaded once */
   let home = $('.jh,.jo'); const inner = path !== '/' && !home, had = {}, once = (s, f) => { if (!had[f] && $(s)) { had[f] = 1; near(f); } };
-  /* the homepage in six moments (six.js), live since December 25, 2026. Its opening film waits for the owner's written permission and shows only at /#six; until then the sky opens the page. /#before shows the longer page it replaced. Lofty's own editor keeps the original blocks, so they can be edited */
-  const film = /^#six\b/.test(location.hash), before = /^#before\b/.test(location.hash) || self !== top; self.JPFILM = film; const seek = () => { home = home || $('.jh,.jo'); once('.jh,.jo', 'home.js'); once('.jo', 'open.js'); if (!before || self.JPSIX) once('.jo', 'six.js'); if (!film) once('.jo', 'sky.js'); once('.jo', 'lower.js'); once('.jb', 'buy.js'); }; seek();
+  /* the homepage in six moments (six.js), live since December 25, 2026. It opens with the drone film; James confirmed Hoffmedia's permission on December 25, 2026. /#before shows the longer page it replaced. Lofty's own editor keeps the original blocks, so they can be edited */
+  const before = /^#before\b/.test(location.hash) || self !== top, film = !before; self.JPFILM = film; const seek = () => { home = home || $('.jh,.jo'); once('.jh,.jo', 'home.js'); once('.jo', 'open.js'); if (!before || self.JPSIX) once('.jo', 'six.js'); if (!film) once('.jo', 'sky.js'); once('.jo', 'lower.js'); once('.jb', 'buy.js'); }; seek();
   if (!had['open.js']) { const o = new MutationObserver(() => { seek(); if (had['open.js']) o.disconnect(); }); o.observe(document.documentElement, { childList: true, subtree: true }); setTimeout(() => o.disconnect(), 30000); }
   if (inner && !$('main>.md-hero')) scene(first(), ...choose());
   scan();
