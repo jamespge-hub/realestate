@@ -589,23 +589,23 @@
    "year": {
     "from": "2026-01",
     "to": "2026-11",
-    "sales": 138,
-    "median": 735000,
-    "daysToClose": 89
+    "sales": 3743,
+    "median": 642000,
+    "daysToClose": 80
    },
    "month": {
     "from": "2026-11",
     "to": "2026-11",
-    "sales": 8,
-    "median": 756488,
-    "daysToClose": 98
+    "sales": 222,
+    "median": 615000,
+    "daysToClose": 108
    },
    "recent": {
     "from": "2026-09",
     "to": "2026-11",
-    "sales": 27,
-    "median": 800000,
-    "daysToClose": 93
+    "sales": 914,
+    "median": 647000,
+    "daysToClose": 96
    }
   },
   "crook": {
