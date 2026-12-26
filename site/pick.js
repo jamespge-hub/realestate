@@ -32,7 +32,7 @@ ${B} .tk-pay{grid-column:span 5;justify-content:flex-start;padding:clamp(22px,2.
 ${B} .tk-pay .n{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;margin:auto 0 0;padding-top:26px}
 ${B} .tk-pay :is(label,output){display:block;font:600 clamp(36px,3vw,54px)/1 var(--serif)!important;letter-spacing:-.03em!important;font-variant-numeric:lining-nums tabular-nums;color:#fff!important;margin:0!important;padding:0!important}
 ${B} .tk-pay .n i{display:block;font:500 14px/1.3 var(--sans);letter-spacing:0;color:#dcdcdc;margin-bottom:8px}${B} .tk-pay output{text-align:right}
-${B} .tk-pay input[type=range]{-webkit-appearance:none;appearance:none;display:block;width:100%;height:52px;margin:8px 0 6px;padding:0;border:0;background:none;cursor:pointer;touch-action:pan-y}
+${B} .tk-pay input[type=range]{-webkit-appearance:none;appearance:none;display:block;width:100%!important;flex:none!important;height:52px!important;min-height:52px!important;max-height:none!important;margin:8px 0 8px!important;padding:0!important;border:0;background:none;cursor:pointer;touch-action:pan-y}
 ${B} .tk-pay input[type=range]::-webkit-slider-runnable-track{height:6px;background:linear-gradient(var(--red),var(--red)) 0/var(--v,30%) 100% no-repeat,#555}
 ${B} .tk-pay input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:36px;height:36px;margin-top:-15px;border:0;border-radius:50%!important;background:#fff;box-shadow:0 2px 14px rgba(0,0,0,.45)}
 ${B} .tk-pay input[type=range]::-moz-range-track{height:6px;background:#555}${B} .tk-pay input[type=range]::-moz-range-progress{height:6px;background:var(--red)}${B} .tk-pay input[type=range]::-moz-range-thumb{width:36px;height:36px;border:0;border-radius:50%;background:#fff}
@@ -47,7 +47,7 @@ ${B} .tk-pay .go{white-space:nowrap;display:flex;align-items:center;justify-cont
 .tk-wait .tk-bar i:last-child{width:42%}
 .tk-mo{display:flex;margin:0 0 auto;padding-top:22px;position:relative;font:600 13px/1 var(--sans)}.tk-mo::before,.tk-mo::after{content:"";position:absolute;left:0;top:5px;height:3px;width:100%;background:#bdb9b2}.tk-mo::after{background:var(--red);transition:width 1.4s cubic-bezier(.3,.7,.2,1)}.tk-wait .tk-mo::after{width:0}
 .tk-mo i{flex:1;font-style:normal}.tk-mo i:last-child{flex:none}.tk-mo::before{z-index:0}
-.tk-mo u{position:absolute;z-index:1;right:-2px;top:-3px;width:19px;height:19px;border-radius:50%;background:var(--red)}
+${B} .tk-mo u{position:absolute;z-index:1;right:-2px;top:-3px;width:19px;height:19px;border-radius:50%!important;background:var(--red)}
 ${B} :is(button,input):focus-visible,${B} a:focus-visible{outline:3px solid #C8102E!important;outline-offset:3px}${B} .tk-pay :is(button,input):focus-visible{outline-color:#fff!important}
 ${B} .tk-all{display:inline-block;margin:30px 0 0;padding:0;color:#111!important;font:600 var(--t3)/1.6 var(--sans);text-decoration:underline;text-decoration-color:var(--red);text-decoration-thickness:2px;text-underline-offset:7px}
 @media(min-width:1000px){${B} #tlF [role=listbox]{top:auto!important;bottom:100%!important}}
@@ -67,7 +67,7 @@ const TOWNS = [['lapine', 'La Pine'], ['madras', 'Madras'], ['prineville', 'Prin
 
 function payment() {
   const d = el('div', 'tk-t tk-pay'), n = el('div', 'n'), l = el('label'), a = el('output'), i = el('input'), L = el('ul', 'tk-tw'), s = el('p', 'sm'), go = el('button', 'go', 'Compare cities at this payment'), left = el('div'), right = el('div');
-  let rate = 0, when = '', T = null, span = '', run = 0; i.type = 'range'; i.id = 'tkPay'; i.min = 1500; i.max = 6000; i.step = 100; i.value = FIRST; l.htmlFor = i.id; a.setAttribute('for', i.id); go.type = 'button';
+  let rate = 0, when = '', T = null, span = '', run = 0; i.type = 'range'; i.id = 'tkPay'; i.setAttribute('aria-label', 'Monthly payment'); i.min = 1500; i.max = 6000; i.step = 100; i.value = FIRST; l.htmlFor = i.id; a.setAttribute('for', i.id); go.type = 'button';
   const chips = TOWNS.map(([k, t]) => { const c = el('li', '', t); c.dataset.k = k; L.append(c); return c; }); L.setAttribute('aria-hidden', 'true');
   const show = () => { const p = +i.value, h = rate ? buys(p, rate) : 0; l.textContent = usd(p); a.textContent = h ? usd(h) : ''; right.style.visibility = h ? '' : 'hidden'; i.style.setProperty('--v', (p - i.min) / (i.max - i.min) * 100 + '%');
     const on = h && T ? chips.filter((c) => { const y = T[c.dataset.k].singleFamily3Months.median <= h; c.classList.toggle('on', y); return y; }).map((c) => c.textContent) : [];
