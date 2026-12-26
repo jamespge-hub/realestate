@@ -510,7 +510,9 @@ if (self === top && (listing || path.startsWith('/check-an-address'))) part(() =
 addEventListener('jp:tend', tend); tend();
 /* the Ask James button and its form */
 import(SITE + 'ask.js').catch(async () => { const r = await fetch('https://raw.githubusercontent.com/jamespge-hub/realestate/' + ((SITE.match(/realestate[@/]([\w-]+)/) || [])[1] || 'main') + '/site/ask.js'); if (r.ok) import(URL.createObjectURL(new Blob([await r.text()], { type: 'text/javascript' }))); });
-/* the price game at #guess and its band on the homepage */
-import(SITE + 'guess.js').catch(async () => { const r = await fetch('https://raw.githubusercontent.com/jamespge-hub/realestate/' + ((SITE.match(/realestate[@/]([\w-]+)/) || [])[1] || 'main') + '/site/guess.js'); if (r.ok) import(URL.createObjectURL(new Blob([await r.text()], { type: 'text/javascript' }))); });
+/* the price game: loaded when somebody asks for it, at #guess or from a [data-guess] button */
+let game = 0; const play = () => { if (game) return; game = 1; import(SITE + 'guess.js').catch(async () => { const r = await fetch('https://raw.githubusercontent.com/jamespge-hub/realestate/' + ((SITE.match(/realestate[@/]([\w-]+)/) || [])[1] || 'main') + '/site/guess.js'); if (r.ok) import(URL.createObjectURL(new Blob([await r.text()], { type: 'text/javascript' }))); }); };
+const asked = () => { if (location.hash === '#guess') play(); }; asked(); addEventListener('hashchange', asked);
+addEventListener('click', (e) => { const a = !game && e.target.closest && e.target.closest('[data-guess]'); if (!a || e.metaKey || e.ctrlKey) return; e.preventDefault(); location.hash = '#guess'; }, true);
 /* shorter pages: long parts fold, one place to get in touch */
 import(SITE + 'tidy.js').catch(async () => { const r = await fetch('https://raw.githubusercontent.com/jamespge-hub/realestate/' + ((SITE.match(/realestate[@/]([\w-]+)/) || [])[1] || 'main') + '/site/tidy.js'); if (r.ok) import(URL.createObjectURL(new Blob([await r.text()], { type: 'text/javascript' }))); });

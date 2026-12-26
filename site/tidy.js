@@ -59,10 +59,11 @@ const endings = () => {
 };
 /* ---------- 3. "my" that sits right before a link ---------- */
 const plain = () => $$('main :is(p,li,td) a').forEach((a) => { const t = a.previousSibling; if (t && t.nodeType === 3 && /\b[Mm]y\s*$/.test(t.data) && !a.closest('blockquote,.comment')) t.data = t.data.replace(/\b([Mm])y(\s*)$/, (x, m, s) => (m === 'M' ? 'The' : 'the') + s); });
-/* the daily numbers find their place by the heading above them, so the folding waits for them */
+/* four pages get whole tables from the daily files, which find their place by the heading above them, so those fold in the same moment the tables arrive. Every other page folds right away */
+const TABLES = /^\/(central-oregon-home-sales|central-oregon-market-snapshot|redmond-oregon-home-value|flights-out-of-redmond-airport)$/.test(path);
 const all = () => [bodies, endings, plain].forEach((f) => { try { f(); } catch (e) { console.warn('tidy', e); } });
 const ready = () => { all(); [600, 1600, 3500].forEach((t) => setTimeout(all, t)); go(); };
-let started = 0; const once = () => { if (!started) { started = 1; ready(); } }; until(() => root.dataset.live && main(), once, 2600); setTimeout(once, 2700);
+let started = 0; const once = () => { if (!started) { started = 1; ready(); } }; addEventListener('jp:live', () => { if (main()) once(); }); until(() => (!TABLES || root.dataset.live) && main(), once, 2600); setTimeout(once, 2700);
 /* a link to a part of this page opens it */
 const go = () => { const h = location.hash.slice(1), t = h && /^[\w-]+$/.test(h) && document.getElementById(h), d = t && t.closest('.tf'); if (d) { d.open = true; setTimeout(() => d.scrollIntoView({ block: 'start' }), 60); } };
 addEventListener('hashchange', go);

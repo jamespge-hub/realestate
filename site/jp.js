@@ -1,6 +1,12 @@
 /* jamespagerealtor.com: the parts of the shared look that need a script. Loaded by Lofty > Settings > Tools > Custom Style & Script > Script. */
 if (self.JPON) await new Promise(() => {}); self.JPON = 1;
 const BASE = self.JPB || new URL('.', import.meta.url).href, $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => [...(r || document).querySelectorAll(s)];
+/* the files a page is sure to need are asked for together, right away, instead of one after the other as each one mentions the next */
+if (BASE.startsWith('http') && !import.meta.url.startsWith('blob:')) {
+  const at = location.pathname.replace(/\/+$/, '') || '/', info = !/^\/($|listing|listing-detail|sold-listing|property-listings|neighborhood|agents|meeting|site(\/|$)|blog)/.test(at), dir = new URL('.', import.meta.url).href;
+  ['pages.js', 'live.js', 'addr.js', 'ask.js', ...(info ? ['tidy.js'] : [])].forEach((f) => { const l = document.createElement('link'); l.rel = 'modulepreload'; l.href = dir + f; document.head.append(l); });
+  if (info) self.JPDATA = Object.fromEntries(['market', 'lights', 'facts', 'rates'].map((f) => [f + '.json', fetch('https://raw.githubusercontent.com/jamespge-hub/realestate/main/data/' + f + '.json', { cache: 'no-cache' }).then((r) => { if (!r.ok) throw r.status; return r.json(); }).catch(() => null)]));
+}
 /* a second source: if the delivery service turns a visitor away, the same file comes straight from GitHub */
 const spare = (u) => u.replace('cdn.jsdelivr.net/gh/jamespge-hub/realestate@', 'raw.githubusercontent.com/jamespge-hub/realestate/').replace('jp%2Ecss', 'jp.css');
 const bring = (f) => import(BASE + f).catch(async () => { const r = await fetch(spare(BASE + f)); if (!r.ok) throw r.status; return import(URL.createObjectURL(new Blob([(await r.text()).replace("'./jp.js'", JSON.stringify(import.meta.url))], { type: 'text/javascript' }))); });
