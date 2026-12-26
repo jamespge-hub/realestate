@@ -5,8 +5,8 @@ const el = (t, c, x) => { const e = document.createElement(t); if (c) e.classNam
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, B = 'html.six #app#app#app#app .tl .tl-a.tk';
 const CSS = `
 html.six #app#app#app#app .tl:has(.tk){order:2!important}
-${B}{display:flex!important;flex-direction:column!important;justify-content:flex-end!important;align-items:stretch!important;gap:0!important;min-height:max(100vh,760px)!important;min-height:max(100svh,760px)!important;padding:150px var(--pad) clamp(64px,6vw,104px)!important;margin:0!important}
-${B} .ar::after{background:linear-gradient(90deg,rgba(10,13,12,.9),rgba(10,13,12,.78) 38%,rgba(10,13,12,.2) 64%,rgba(10,13,12,0) 80%),linear-gradient(rgba(10,13,12,.5),rgba(10,13,12,0) 16%,rgba(10,13,12,0) 40%,rgba(10,13,12,.86) 82%)}
+${B}{display:flex!important;flex-direction:column!important;justify-content:flex-end!important;align-items:stretch!important;gap:0!important;min-height:max(calc(100vh - 86px),700px)!important;min-height:max(calc(100svh - 86px),700px)!important;padding:clamp(56px,9vh,120px) var(--pad) clamp(64px,6vw,104px)!important;margin:0!important}
+${B} .ar::after{background:linear-gradient(90deg,rgba(10,13,12,.9),rgba(10,13,12,.78) 38%,rgba(10,13,12,.2) 60%,rgba(10,13,12,0) 74%),linear-gradient(rgba(10,13,12,.5),rgba(10,13,12,0) 16%,rgba(10,13,12,0) 34%,rgba(10,13,12,.8) 62%,rgba(10,13,12,.92) 84%)}
 ${B} .ar-i{left:73%;top:30%}${B} .ar-i b{left:auto;right:50px}
 ${B} .tk-h{font:600 clamp(48px,5.6vw,104px)/.94 var(--serif)!important;letter-spacing:-.036em!important;color:#fff!important;margin:0 0 clamp(26px,2.8vw,48px)!important;padding:0!important;max-width:8.4em!important;text-wrap:balance}
 .tk-g{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);column-gap:clamp(40px,6vw,120px);grid-auto-rows:auto;position:relative}
@@ -37,7 +37,7 @@ ${B} #tlF{box-sizing:border-box!important;max-width:none!important;margin:0!impo
 ${B} #tlF input{height:64px!important;padding:0 14px 0 18px!important;font:500 18px/1.3 var(--sans)!important;letter-spacing:0!important;color:#111!important}
 ${B} #tlF button[type=submit],${B} #tlF>button{align-self:stretch!important;height:64px!important;padding:0 26px!important;background:var(--red)!important}
 ${B} .tk-all{align-self:flex-start;display:inline-block;margin:0;padding:18px 0 0;border-top:0;color:#fff!important;font:600 var(--t3)/1.6 var(--sans);text-decoration:underline;text-decoration-color:var(--red);text-decoration-thickness:2px;text-underline-offset:7px}
-@media(min-width:1000px){.tk-all-w{border-top:1px solid rgba(255,255,255,.3);width:calc((100% - clamp(40px,6vw,120px))*7/12)}}
+@media(min-width:1000px){${B} .tk-p .sm{max-width:330px!important}${B} #tlF [role=listbox]{top:auto!important;bottom:100%!important}.tk-all-w{border-top:1px solid rgba(255,255,255,.3);width:calc((100% - clamp(40px,6vw,120px))*7/12)}}
 @media(min-width:1000px) and (max-width:1179px){${B}{padding-bottom:130px!important}}
 @media(max-width:999px){
 ${B}{min-height:0!important;padding:310px var(--pad) 56px!important}
@@ -79,7 +79,7 @@ let done = false;
 function build() {
   const a = $('#app .tl .tl-a'), form = a && $('#tlF', a), h3 = a && $('h3', a); if (done || !form || !h3 || !root.classList.contains('six')) return; done = true;
   { const s = el('style'); s.textContent = CSS; document.head.append(s); }
-  const p = $('p:not(.ar-c)', a), old = h3.parentElement === a ? null : h3.parentElement, h = el('h2', 'tk-h', 'What are you trying to figure out?'), g = el('div', 'tk-g'), I = [], sec = a.closest('.tl'); sec.setAttribute('aria-label', h.textContent); sec.id = sec.id || 'tools';
+  const p = $('p:not(.ar-c)', a), old = h3.parentElement === a ? null : h3.parentElement, h = el('h2', 'tk-h', 'What are you trying to figure out?'), g = el('div', 'tk-g'), I = [], sec = a.closest('.tl'); sec.removeAttribute('aria-labelledby'); sec.setAttribute('aria-label', h.textContent); sec.id = sec.id || 'tools';
   const open = (n, by) => { const last = I.findIndex((x) => x.b.getAttribute('aria-expanded') === 'true'); if (n === last) return; const y = by ? I[n].b.getBoundingClientRect().top : 0; I.forEach((x, k) => { x.b.setAttribute('aria-expanded', String(k === n)); x.p.hidden = k !== n; }); if (!by) return;
     /* on a phone the one above folds away, so the line that was tapped stays under the finger */
     if (innerWidth < 1000) scrollBy({ top: I[n].b.getBoundingClientRect().top - y, behavior: 'instant' }); if (innerWidth < 1000) { const bar = $('#jp-mbar'), low = innerHeight - (bar ? bar.offsetHeight : 0) - 16, R = I[n].p.getBoundingClientRect(), T = I[n].b.getBoundingClientRect(); if (R.bottom > low) scrollBy({ top: Math.min(R.bottom - low, T.top - 84), behavior: calm ? 'instant' : 'smooth' }); }
