@@ -121,7 +121,8 @@ const CSS = `.jo-dusk>.jo-air,.jo-dusk>.jo-front{position:absolute;left:0;top:0;
 @media(max-width:767px) and (max-height:600px),(max-height:520px){.jo-day{display:none}}`;
 
 let sky, land, day, box, G = {}, tod = H0, goal = H0, live = true, k0 = 0, born = 0, raf = 0, last = 0, seen = true, mx = 0, my = 0, ox = 0, oy = 0, touched = 0, dead = false, q = 1, avg = 12, clock = 0, drift = [3.1, 1.7], bad = 0, frames = 0, show = null, tries = 0, eyes = [];
-const words = (h) => { let m = Math.round(h * 60) % 1440, a = Math.floor(m / 60); m %= 60; return (a % 12 || 12) + ':' + String(m).padStart(2, '0') + (a < 12 ? ' AM' : ' PM'); };
+const clock24 = (h) => ((h % 24) + 24) % 24;
+const words = (h) => { let m = Math.round(clock24(h) * 60) % 1440, a = Math.floor(m / 60); m %= 60; return (a % 12 || 12) + ':' + String(m).padStart(2, '0') + (a < 12 ? ' AM' : ' PM'); };
 function measure() {
   const w = dusk.clientWidth, h = dusk.clientHeight, tag = $('.jo-word span', dusk), tr = room.getBoundingClientRect(); if (!w || !h) return; const P = [pic.offsetLeft, pic.offsetTop, pic.offsetWidth, pic.offsetHeight], tall = P[3] / P[2] > .55, u = P[2] / (tall ? 2300 : 3840), fy = tall ? .0208696 : .0125, sy = P[1] + fy * P[2];
   G = { w, h, P, u, sy, base: sy + 392 * u, hor: P[1] + P[3] * .30, top: tag ? w < 700 ? Math.max(92, tag.offsetTop - 34) : Math.max(100, tag.offsetTop + 10) : 110 };
@@ -130,7 +131,7 @@ function measure() {
 /* an arc across the picture, from the ridge on the left to the ridge on the right */
 const arc = (x) => [G.w * (.5 + .47 * x), G.hor - (G.hor - G.top) * Math.cos(clamp(x, -1.3, 1.3) * Math.PI / 2)];
 function state() {
-  const s = sun(tod), m = moon(tod), e = mix(-1.5, s.up, k0), [a, b, t] = row(SKY, e), [c, d, r] = row(LIGHT, e), dayl = mix(c[4], d[4], r), cov = WX.cover * k0, gk = smooth(.45, 1, cov) * .92, am = tod < 12 ? smooth(-9, -3, e) * (1 - smooth(4, 12, e)) * k0 : 0;
+  const s = sun(tod), m = moon(tod), e = mix(-1.5, s.up, k0), [a, b, t] = row(SKY, e), [c, d, r] = row(LIGHT, e), dayl = mix(c[4], d[4], r), cov = WX.cover * k0, gk = smooth(.45, 1, cov) * .92, am = clock24(tod) < 12 ? smooth(-9, -3, e) * (1 - smooth(4, 12, e)) * k0 : 0;
   const S = []; for (let i = 0; i < 7; i++) { let v = lerp3(a[1][i], b[1][i], t); if (am && i < 4) v = [v[0], mix(v[1], v[1] * .93, am), mix(v[2], Math.min(1, v[2] * 1.12), am)]; const f = GREY[i].map((x) => x * mix(.13, 1, dayl)); S.push(...lerp3(v, f, gk)); }
   const flat = 1 - .22 * gk, up = smooth(-1.6, .6, s.up) * k0 * (1 - gk * .9), warm = 1 - smooth(3, 16, e), sp = arc(s.x), mi = smooth(-1, 5, m.up) * (1 - smooth(-8, 3, e)) * k0 * (1 - gk), mp = arc(m.x), lit = m.lit * smooth(-2, 12, m.up);
   return { s, m, e, S, dayl, night: smooth(-7, -15, e) * k0, up, warm, sp, mi, mp, cov, moonlight: smooth(-6, -13, e) * lit * (1 - gk) * k0, shade: lerp3(c[1], d[1], r).map((v, i) => v * mix(1, [1.12, 1.10, .98][i], gk)), lit: lerp3(c[2], d[2], r).map((v, i) => v * flat * mix(1, [.86, .92, .95][i], gk)), keep: mix(c[3], d[3], r) * (1 - .25 * gk), glow: lerp3([1, .50, .20], [1, .93, .78], smooth(1, 14, e)) };
@@ -140,14 +141,14 @@ function paint() {
   sky.size(W, H, cap(z.cov > .05 ? .62 : Math.min(dpr, 1.75), small ? 9e5 : 2.6e6) * q); land.size(W, H, cap(Math.min(dpr, 2), small ? 1.5e6 : 3.4e6) * q);
   const air = z.S.slice(3, 6).map((v) => v * mix(.8, .96, z.dayl)), wind = Math.min(WX.wind, 14);
   sky.set({ uIn: k0, uU: G.u, uBase: G.base, uHor: G.hor, uTop: G.top, uS: z.S, uCover: z.cov, uDay: z.dayl, uNight: z.night, uSun: z.sp, uSunI: z.up, uGlow: z.glow, uMoon: z.mp, uMoonI: z.mi, uAge: z.m.age, uT: clock, uTurn: (tod - 12) * .07, uDrift: drift, uFog: WX.fog * k0, uWarm: z.warm * smooth(-9, -2, z.e), uGo: W < 700 ? 15 : 20 }); sky.draw();
-  land.set({ uP: G.P, uOff: [-ox * .010, -oy * .006], uShade: z.shade, uLit: z.lit, uKeep: z.keep, uDay: z.dayl, uCover: z.cov, uDrift: drift, uFog: WX.fog * k0, uMist: tod < 12 && WX.wind < 5 ? smooth(-8, -1, z.e) * (1 - smooth(4, 13, z.e)) * .8 * k0 : 0, uSnow: WX.snow * k0, uRain: WX.rain * k0, uT: clock, uSun: z.sp, uSunI: z.up, uGlow: z.glow, uAir: air, uHaze: (.05 + .16 * z.dayl) * smooth(0, 1, k0) * (z.e > 2 ? 1 : .5), uFall: [clamp(wind * .06, .05, .8), 0], uMoonI: z.moonlight }); land.g.clear(land.g.COLOR_BUFFER_BIT); land.draw();
+  land.set({ uP: G.P, uOff: [-ox * .010, -oy * .006], uShade: z.shade, uLit: z.lit, uKeep: z.keep, uDay: z.dayl, uCover: z.cov, uDrift: drift, uFog: WX.fog * k0, uMist: clock24(tod) < 12 && WX.wind < 5 ? smooth(-8, -1, z.e) * (1 - smooth(4, 13, z.e)) * .8 * k0 : 0, uSnow: WX.snow * k0, uRain: WX.rain * k0, uT: clock, uSun: z.sp, uSunI: z.up, uGlow: z.glow, uAir: air, uHaze: (.05 + .16 * z.dayl) * smooth(0, 1, k0) * (z.e > 2 ? 1 : .5), uFall: [clamp(wind * .06, .05, .8), 0], uMoonI: z.moonlight }); land.g.clear(land.g.COLOR_BUFFER_BIT); land.draw();
   if (self.JP_SKY_SEE) self.JP_SKY_SEE({ z, q, avg, G, k0, tod });
 }
 function tell() {
-  if (END || !day) return; const h = show ? tod : goal, b = $('b', day), s = $('span', day), i = $('input', day), n = sun(h).up < -.83; b.textContent = words(h) + (live ? ' in Bend' : ''); s.textContent = live && !show ? WX.say : ''; $('button', day).hidden = live; i.value = Math.round(h * 60); i.setAttribute('aria-valuetext', words(h) + (n ? ', night' : ''));
+  if (END || !day) return; const h = show ? tod : goal, b = $('b', day), s = $('span', day), i = $('input', day), n = sun(h).up < -.83; b.textContent = words(h) + (live ? ' in Bend' : ''); s.textContent = live && !show ? WX.say : ''; $('button', day).hidden = live; i.value = Math.round(clock24(h) * 60); i.setAttribute('aria-valuetext', words(h) + (n ? ', night' : ''));
   day.style.setProperty('--ball', n ? '#dfe7f5' : '#fff'); day.style.setProperty('--halo', n ? '0 0 0 6px rgba(160,185,235,.24)' : '0 0 0 6px rgba(255,214,150,.30)');
 }
-function go(h, mine) { show = null; goal = h; live = !mine; touched = performance.now(); tell(); clearTimeout(go.t); go.t = setTimeout(() => dispatchEvent(new CustomEvent('jp-hour', { detail: mine ? goal : -1 })), 220); wake(); }
+function go(h, mine) { if (tod < 0) tod += 24; show = null; goal = h; live = !mine; dusk.dataset.day = mine ? 'mine' : 'done'; touched = performance.now(); tell(); clearTimeout(go.t); go.t = setTimeout(() => dispatchEvent(new CustomEvent('jp-hour', { detail: mine ? goal : -1 })), 220); wake(); }
 function controls() {
   if (END) { day = document.createElement('i'); live = false; k0 = 1; const f = () => { const b = dusk.getBoundingClientRect(), x = clamp((innerHeight - b.top) / Math.max(1, Math.min(b.height, innerHeight * 1.15)), 0, 1); goal = mix(SET - 2.1, SET + 2.6, smooth(.22, .98, x)); touched = performance.now(); wake(); }; addEventListener('scroll', f, { passive: true }); addEventListener('resize', f); f(); tod = goal; return; }
   day = document.createElement('div'); day.className = 'jo-day'; day.innerHTML = '<p><b></b><span></span><button type="button" hidden>Back to now</button></p><input type="range" min="0" max="1435" step="5" aria-label="Time of day. Slide to watch the light change over Mt. Bachelor">';
@@ -159,16 +160,18 @@ function controls() {
   if (!small) room.addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse') return; mx = e.clientX / innerWidth * 2 - 1; my = e.clientY / innerHeight * 2 - 1; touched = performance.now(); wake(); }, { passive: true });
   const n = $('.jo-note p'); if (n) n.append(' The sky on the first picture is drawn for the hour in Bend, or the hour on its slider. Clouds, rain, snow, fog, wind and the temperature follow the latest report from the Bend Airport weather station, through the National Weather Service. The evening at the end of the page is tonight\u2019s sunset hour and moon, without the clouds. Both are drawings over a photo, not a live camera.');
 }
-const wake = () => { if (!raf && !dead && seen && !document.hidden) { last = 0; raf = requestAnimationFrame(frame); } };
+/* while the drone film covers this picture (six.js), nothing is drawn */
+let away = false; if (!END) addEventListener('jp:film', (e) => { away = e.detail; if (sky && day) wake(); });
+const wake = () => { if (!raf && !dead && seen && !away && !document.hidden) { last = 0; raf = requestAnimationFrame(frame); } };
 /* back to the plain picture, on a device where this doesn't run well */
 function stop() { dead = true; const old = [sky, land]; eyes.forEach((o) => o.disconnect()); eyes = []; cancelAnimationFrame(raf); raf = 0; dusk.classList.remove('live', 'over'); if (day) day.remove(); setTimeout(() => old.forEach((s) => { if (s) { const x = s.g.getExtension('WEBGL_lose_context'); s.c.remove(); if (x) x.loseContext(); } }), 1000); }
 function frame(now) {
-  raf = 0; if (dead || !seen) return; const gap = last ? now - last : 16, quiet = now - touched > (small ? 9000 : 20000), weather2 = WX.snow || WX.rain || WX.cover > .05, turning = show || Math.abs(goal - tod) > .002 || k0 < 1;
+  raf = 0; if (dead || !seen || away) return; const gap = last ? now - last : 16, quiet = now - touched > (small ? 9000 : 20000), weather2 = WX.snow || WX.rain || WX.cover > .05, turning = show || Math.abs(goal - tod) > .002 || k0 < 1;
   /* full speed while something moves under a hand; half that when nobody is touching it; and with clear skies, still, after a while */
   if (last && !turning && gap < (now - touched > 1500 ? 30 : 14)) { raf = requestAnimationFrame(frame); return; } last = now; const dt = Math.min(.06, gap / 1000);
   if (!born) born = now; k0 = T.now || END ? 1 : smooth(0, 1, (now - born - 500) / 2600); const was = tod;
-  /* the first look: the day runs from first light to this minute, once a visit. A hand on the slider ends it */
-  if (show) { if (!show.t) show.t = now; const x = clamp((now - show.t - 700) / show.d, 0, 1); tod = mix(show.a, goal, x * x * (3 - 2 * x)); if (x === 1) { show = null; tod = goal; } tell(); } else { const g = goal - tod; tod = Math.abs(g) < .002 ? goal : tod + g * (1 - Math.exp(-dt * 7)); }
+  /* the first look: the day runs from first light to this minute (before dawn: from yesterday afternoon). A hand on the slider ends it */
+  if (show) { if (!show.t) show.t = now; const x = clamp((now - show.t - 700) / show.d, 0, 1); tod = mix(show.a, goal, x * x * (3 - 2 * x)); if (x === 1) { show = null; tod = goal; dusk.dataset.day = 'done'; } tell(); } else { const g = goal - tod; tod = Math.abs(g) < .002 ? goal : tod + g * (1 - Math.exp(-dt * 7)); }
   clock += dt; const v = .006 + WX.wind * .0016; drift[0] += dt * v + (tod - was) * .42; drift[1] += dt * v * .3;
   const br = quiet ? 0 : 1, tx = (small ? 0 : mx) + Math.sin(clock * .23) * .55 * br, ty = (small ? 0 : my * .6) + Math.sin(clock * .17 + 1) * .3 * br; ox += (tx - ox) * (1 - Math.exp(-dt * 2.4)); oy += (ty - oy) * (1 - Math.exp(-dt * 2.4));
   paint(); dusk.style.setProperty('--wx', (ox * 2.2).toFixed(2) + 'px');
@@ -189,7 +192,7 @@ async function begin() {
     await Promise.race([wx, new Promise((k) => setTimeout(k, 1500))]); wx.then(() => { tell(); wake(); });
     measure(); if (!G.w) throw 0; for (const s of [sky, land]) s.c.addEventListener('webglcontextlost', (e) => { e.preventDefault(); if (!dead) stop(); });
     if (!dusk.isConnected) throw new Error('the page was rebuilt');
-    { let seenIt = 0; try { seenIt = sessionStorage.getItem('jpDay'); sessionStorage.setItem('jpDay', 1); } catch (e) { /* private window */ } const a = RISE - .4; if (!END && !seenIt && !T.now && live && goal > a + .5) { tod = a; show = { a, d: clamp((goal - a) * 480, 1800, 5200) }; } }
+    if (!END) { const a = goal > RISE + .6 ? RISE - .4 : SET - 27; if (!T.now && live) { tod = a; show = { a, d: clamp((goal - a) * 480, 2600, 5200) }; } dusk.dataset.day = show ? 'run' : 'done'; }
     dusk.prepend(sky.c); (dusk.querySelector('picture') || pic).after(land.c); controls(); paint();
     const wide = matchMedia('(max-aspect-ratio:19/20)'); wide.addEventListener('change', () => stop()); /* the other photo needs the page's own version */
     let rs = 0; addEventListener('resize', () => { cancelAnimationFrame(rs); rs = requestAnimationFrame(() => { measure(); wake(); }); });

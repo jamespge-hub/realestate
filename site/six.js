@@ -30,6 +30,13 @@ html.six-film #app#app#app#app .jo-dusk>.jo-word{display:none!important}
 #app .jo-text{z-index:3}
 @media(max-aspect-ratio:19/20){#app .fm-t svg.t{display:block}#app .fm-t svg.w{display:none}.fm-t{bottom:calc(64px + 56px + 112px)}.fm-p{display:none}.fm::after{background:linear-gradient(rgba(10,10,14,.5),rgba(10,10,14,0) 20%,rgba(10,10,14,.12) 30%,rgba(10,10,14,.5) 48%,rgba(10,10,14,.62) 66%,rgba(10,10,14,.86))}}
 @media(max-width:1179px),(max-height:520px){.fm-p{display:none}}
+/* 1, the usual opening: the film plays once between two looks at Mt. Bachelor, under the page's own title */
+.fm.hy{z-index:1;background:none;opacity:0;visibility:hidden}.fm.hy.on{opacity:1;visibility:visible}.jo:is(.blue,.night) .fm.hy{opacity:0;visibility:hidden}
+#app .fm.hy video{opacity:1;transition:none}
+.fm.hy::after{background:linear-gradient(rgba(10,10,14,.56),rgba(10,10,14,.36) 44%,rgba(10,10,14,.04) 62%,rgba(10,10,14,.62))}
+#app .jo-day{transition:opacity .6s}#app .jo-day.off{opacity:0;pointer-events:none}
+#app .fm-w{position:absolute;z-index:2;color:#fff;font:600 var(--t3)/1.3 var(--sans);text-shadow:0 1px 14px rgba(0,0,0,.6)}
+@media(max-height:360px){#app .jo-word svg{width:78%!important;height:auto!important}}
 .fm-t span{text-shadow:0 1px 18px rgba(0,0,0,.45)}
 /* 3 my listings */
 ${Q} .hm{order:3;display:block;position:relative;background:#0e0e0e;color:#fff;margin:0;padding:0}
@@ -95,6 +102,27 @@ function film() {
   new IntersectionObserver((l) => { there = l[l.length - 1].isIntersecting; look(); }).observe(f); new MutationObserver(look).observe(sec, { attributes: true, attributeFilter: ['class'] }); document.addEventListener('visibilitychange', look); addEventListener('touchstart', () => { if (seen && v.paused) play(); }, { passive: true });
 }
 
+/* the day passes (sky.js), the film plays through once, and Mt. Bachelor comes back. A hand on the slider, or the map, ends it early */
+let shown = false;
+function both() {
+  if (self.JPFILM || shown || calm || thin) return; const d = $('.jo-dusk'), w = $('.jo-word', d), sec = $('.jo'); if (!d || !w || $('.fm', d)) return;
+  const n = tall ? 't' : 'w', f = el('div', 'fm hy'), b = el('b', 'fm-w'), v = el('video'); f.setAttribute('aria-hidden', 'true'); v.muted = true; v.defaultMuted = true; v.playsInline = true; v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.preload = 'none'; v.src = `${HERE}film/film-${n}.mp4`; { const c = w.cloneNode(true); c.style.zIndex = 2; f.append(v, c, b); } d.append(f); /* over the mountain too, with its own copy of the title in the same place */
+  const T0 = performance.now(); let on = false, over = false, done = 0, k = -1;
+  const covered = () => /\b(night|blue)\b/.test(sec.className), sky = (x) => dispatchEvent(new CustomEvent('jp:film', { detail: x }));
+  const put = () => { const y = $('.jo-day', sec), r = y && y.getBoundingClientRect(), F = f.getBoundingClientRect(); if (!r || !r.height) { b.textContent = ''; return; } b.style.left = r.left - F.left + 'px'; b.style.top = r.top - F.top + 'px'; };
+  const end = () => { if (over) return; over = shown = true; clearInterval(t); sky(false); const y = $('.jo-day', sec); setTimeout(() => { f.classList.remove('on'); if (y) y.classList.remove('off'); }, on ? 250 : 0); setTimeout(() => { v.pause(); v.removeAttribute('src'); v.load(); f.remove(); }, 1600); };
+  v.addEventListener('timeupdate', () => { let i = 0; SHOTS.forEach((s, j) => { if (v.currentTime >= s[1]) i = j; }); if (i !== k) { k = i; b.textContent = SHOTS[i][0]; put(); } }); v.addEventListener('ended', end); v.addEventListener('error', () => { if (v.getAttribute('src')) end(); }); addEventListener('resize', put);
+  const start = () => { on = true; const q = v.play(); (q || Promise.resolve()).then(() => { if (over) return; f.classList.add('on'); const y = $('.jo-day', sec); if (y) y.classList.add('off'); setTimeout(() => { if (!over) sky(true); }, 1000); }).catch(end); };
+  const t = setInterval(() => {
+    if (!d.isConnected) { clearInterval(t); over = true; sky(false); return; } const day = d.dataset.day, live = d.classList.contains('live');
+    if (day === 'mine' || covered() || (scrollY > innerHeight * .9)) return end();
+    if (on) { if (document.hidden) v.pause(); else if (v.paused && !v.ended) v.play().catch(end); return; }
+    if (live && v.preload === 'none') { v.preload = 'auto'; v.load(); }
+    if (document.hidden) return; if (live && day === 'done') { done = done || performance.now(); if (performance.now() - done > 1500 && v.readyState > 2) start(); if (performance.now() - done > 12000 && !on) end(); }
+    else if (!live && performance.now() - T0 > 9000) start(); /* a device that can't draw the sky goes from the photo to the film */
+  }, 200);
+}
+
 /* ---------- 3. my listings, one home at a time ---------- */
 const COUNTY = { county: ['Deschutes, OR', 'Crook, OR', 'Jefferson, OR'] }; let homes = null;
 async function more(price, id) {
@@ -127,5 +155,5 @@ function james() {
 
 /* the credits for the map and the listing data stay on the page, under the links */
 function rest() { const cr = $('.jo-note'); if (cr && cr.parentNode !== $('#app')) $('#app').append(cr); if ($('.lk')) return; const n = el('nav', 'lk'); n.setAttribute('aria-label', 'More on this website'); [['What homes sell for', '/central-oregon-market-snapshot'], ['Compare Cities', '/compare-towns'], ['Living in Bend', '/living-in-bend-oregon'], ['Tools', '/tools'], ['Blog', '/blog'], ['Reviews', '/reviews']].forEach(([t, h]) => { const a = el('a', '', t); a.href = h; n.append(a); }); const g = el('button', '', 'Guess the Price'); g.type = 'button'; g.addEventListener('click', () => { root.classList.add('six-game'); const b = $('.jp-gband'); if (b) b.scrollIntoView({ behavior: calm ? 'auto' : 'smooth' }); }); n.append(g); $('#app').append(n); }
-const all = () => [film, listings, james, rest].forEach((f) => { try { f(); } catch (e) { console.log('six', f.name, e && e.message); } });
+const all = () => [film, both, listings, james, rest].forEach((f) => { try { f(); } catch (e) { console.log('six', f.name, e && e.message); } });
 all(); addEventListener('jp:tend', all); { let n = 0; const t = setInterval(() => { all(); if (++n > 40) { clearInterval(t); if (!me) root.classList.add('six-raw'); } if (n > 20 && !me && self !== top && $('.lk')) $('.lk').setAttribute('aria-label', 'More on this website, editor note: ' + why); }, 500); }
