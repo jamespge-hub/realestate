@@ -28,9 +28,15 @@ ${B} .fold.pr{margin-top:clamp(40px,4vw,64px)!important}${B} .fold.pr>div>*{marg
 #app#app .md-form.layout13:is(.md-form){background:#f2efea!important;padding:clamp(68px,7.4vw,110px) var(--pad)!important}#app#app .md-form.layout13 .container-wrap{border-top:0!important;padding-top:0!important;background:none!important}
 #app#app #jpt .wrap.foot{padding-top:clamp(48px,5vw,80px)!important}
 #app#app #jpt .foot .fold{border:0;border-top:1px solid #d6d1ca;border-bottom:1px solid #d6d1ca;margin:22px 0}#app#app #jpt .foot .fold>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;min-height:60px;cursor:pointer;font:600 var(--t2)/1.4 var(--sans);color:#111}#app#app #jpt .foot .fold>summary::-webkit-details-marker{display:none}#app#app #jpt .foot .fold>summary::after{content:"";flex:none;width:9px;height:9px;margin:-4px 6px 0 16px;border:solid var(--red);border-width:0 2px 2px 0;rotate:45deg}#app#app #jpt .foot .fold[open]>summary::after{rotate:225deg}#app#app #jpt .foot .fold>div{padding:0 0 20px}
+${B} .lchips .chip{flex:0 0 auto!important}
+${B} .tap{font:500 var(--t3)/1.45 var(--sans);color:#333;margin:28px 0 6px!important}
+${B} .glance{padding:0!important;margin:0!important;border:0!important;background:none!important}${B} .glance a{padding-left:0!important;padding-right:4px!important;min-height:84px}
+${B} .glance a>:first-child>:first-child{font:600 26px/1.1 var(--serif)!important;letter-spacing:-.015em}
+${B} .glance a>:nth-child(2)>:first-child{font:600 var(--t3)/1.3 var(--sans)!important}${B} .glance a>:nth-child(2)>:first-child::after{content:" homes"}
+@media(max-width:999px){${B} .cards{padding-left:0!important;scroll-padding-left:0!important;margin-left:0!important;margin-right:calc(-1*var(--pad))!important}}
 @media(min-width:1000px){
 ${B}{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,8fr);column-gap:var(--gut);align-items:start}${B}>*{grid-column:1/-1;min-width:0}
-${B}>.step{grid-column:1;margin-bottom:0!important}${B}>.step+:is(.panel,.table-box){grid-column:2}${B}>.fold{grid-column:2}
+${B}>.step{grid-column:1;margin-bottom:0!important}${B}>.step+:is(.panel,.table-box){grid-column:2}${B}>:is(.fold,.tap,.glance){grid-column:2}${B} .step{position:sticky;top:112px}
 }`;
 const fold = (t, sub, kids) => { const d = el('details', 'fold'), s = el('summary'), w = el('span', '', t), b = el('div'), m = el('small', '', sub || ''); if (sub !== undefined) w.append(m); s.append(w); kids[0].before(d); b.append(...kids); d.append(s, b); d._m = m; return d; };
 function build() {
@@ -41,10 +47,11 @@ function build() {
   w.classList.add('bks');
   /* the cities showed up three times in a row. Now step 4 is the short list with its sort box, and the next band is the closer look: pick favorites, swipe the cards, open the price table */
   const s4 = $('#jpt-s3', w), a4 = s4 && s4.closest('.bk'), bar = a4 && $('.toolbar', a4), last = $$('.bk', w).pop(), list = last !== a4 && $('ul,ol', last), grid = $('#jpt-grid', w);
-  if (bar && list && bar.children.length > 1) { const chips = bar.children[1], dots = $('#jpt-dots', w), box = el('div', 'panel picks'), hd = $('.step', last), h2 = $('h2', hd); h2.textContent = 'A closer look at each city'; $('.tag', hd).textContent = 'City by city'; let li = list; while (li.parentElement !== last) li = li.parentElement; a4.append(li); box.append(chips); hd.after(box); box.after(grid); if (dots) grid.after(dots); }
+  if (bar && list && bar.children.length > 1) { const chips = bar.children[1], dots = $('#jpt-dots', w), box = el('div', 'panel picks'), hd = $('.step', last), h2 = $('h2', hd); h2.textContent = 'A closer look at each city'; $('.tag', hd).textContent = 'City by city'; let li = list; while (li.parentElement !== last) li = li.parentElement; list.classList.add('glance'); a4.append(li); li.before(el('p', 'tap', 'Tap a city to see its homes for sale in your budget.')); box.append(chips); hd.after(box); box.after(grid); if (dots) grid.after(dots); }
   const L = $('.loan-panel', w), P = L && ['.loan-grid', '#jpt-rateNote', '.actions', '.lender', '.more'].map((s) => $(':scope>' + s, L)).filter(Boolean);
   if (P && P.length > 3) { const d = fold('Change the interest rate or credit score', '', P), r = $('#jpt-rate'), c = $('#jpt-credit'), say = () => { d._m.textContent = (r.value ? 'Now at ' + r.value + '%, with a credit score of ' : 'Credit score ') + c.options[c.selectedIndex].text; }; say(); L.addEventListener('input', say); L.addEventListener('change', say); L.addEventListener('click', () => setTimeout(say, 60)); [600, 2000, 5000].forEach((t) => setTimeout(say, t)); }
   const h3 = $$('h3', w).find((h) => /^Median prices/.test(h.textContent)); if (h3) { let x = h3; while (x.parentElement && !x.parentElement.classList.contains('bk')) x = x.parentElement; const d = fold('Median prices and monthly payments by city', h3.textContent.replace(/^.*,\s*/, ''), [x]); d.classList.add('pr'); }
+  const mt = $('#jpt-more .t', w); if (mt) mt.textContent = 'Change taxes, insurance or HOA';
   const F = $('#jpt>.foot'), Q = F ? $$(':scope>p', F) : []; if (Q.length > 4) fold('How these estimates work, sources and full disclaimers', undefined, Q.slice(1, -1));
   dispatchEvent(new Event('resize')); return true;
 }
