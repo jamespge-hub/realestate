@@ -65,7 +65,7 @@ async function scene(host, name, word) {
   await second; requestAnimationFrame(() => requestAnimationFrame(() => sky.classList.add('up')));
 }
 /* where the page's own words start, so the ground is always behind them */
-function words() { let t = 1e9; if (now.host) $$('h1,h2,p,a,input,.sub-title,.jp-eyebrow', box(now.host)).forEach((e) => { const b = e.getBoundingClientRect(); if (b.height > 4 && b.width > 4) t = Math.min(t, b.top + scrollY); }); return t; }
+function words() { let t = 1e9; if (now.host) $$('h1,h2,p,a,input,.sub-title,.jp-eyebrow,.main-title,.media-title', box(now.host)).forEach((e) => { const b = e.getBoundingClientRect(); if (b.height > 4 && b.width > 4) t = Math.min(t, b.top + scrollY); }); return t; }
 /* size the word for this window and stand it just behind the ridge */
 function place() {
   if (!sky || !sky.isConnected) return;
