@@ -1,1 +1,1 @@
-/* nothing in the private preview right now */
+{const s=document.createElement('style');s.textContent='#app#app#app form :is(.submit-content,.submit-box,:has(>button.submit)),#app#app#app form :is(.submit-content,.submit-box,:has(>button.submit)):hover{background:none!important}';document.head.append(s);}
