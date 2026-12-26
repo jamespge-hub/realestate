@@ -116,13 +116,25 @@ function census(f, m) {
 /* a blog post is a dated article. Its numbers belong to its day, and it says so */
 function post() { const b = $('main .md-blog-article--content'); if (!b || $('.jp-dated') || !/\$\d|\d%/.test(b.textContent)) return; const p = $(':scope>p', b); (p ? p.after.bind(p) : b.prepend.bind(b))(el('p', 'Numbers in this post are from the day it was published. ' + SALES + 'See today\u2019s home sales and prices</a>.', 'jp-dated')); }
 
+/* the question block that Google and other machines read is typed into each page too. It is rewritten from the answers a visitor sees, so the two always agree */
+const plain = (t) => t.replace(/[\u2018\u2019]/g, "'").replace(/\s+/g, ' ').trim(), key = (t) => plain(t).toLowerCase().replace(/[^a-z0-9 ]/g, '');
+function machine() {
+  const said = {}; $$('main details:not(.tf)').forEach((d) => { const s = $('summary', d); if (!s) return; const t = plain([...d.childNodes].filter((n) => n !== s).map((n) => n.textContent).join(' ')); if (t) said[key(s.textContent)] = t; });
+  const t = $('main .jp-byline time[datetime],main .jp-author time[datetime]'), on = t && t.getAttribute('datetime');
+  $$('script[type="application/ld+json"]').forEach((e) => {
+    if (!/FAQPage/.test(e.textContent)) return; let j; try { j = JSON.parse(e.textContent); } catch (x) { return; } const was = JSON.stringify(j);
+    (j['@graph'] || [j]).forEach((g) => { if (g['@type'] === 'FAQPage') (g.mainEntity || []).forEach((q) => { const now = said[key(q.name || '')]; if (now && q.acceptedAnswer) q.acceptedAnswer.text = now; }); if (on && g.dateModified && g.dateModified < on) g.dateModified = on; });
+    const now = JSON.stringify(j); if (now !== was) e.textContent = now;
+  });
+}
+
 const SKIP = /^\/($|listing|listing-detail|sold-listing|neighborhood|meeting|site\/)/;
 if (/^\/blog\/./.test(path)) { post(); addEventListener('jp:tend', post); }
 else if (!SKIP.test(path)) {
   const [m, l, f, q] = await Promise.all([get('market.json'), get('lights.json'), get('facts.json'), get('rates.json')]);
   /* the feed can't be reached: a page of prices says so instead of showing old ones */
   if (!m && /home-sales|home-value/.test(path)) { const off = 'The numbers aren\u2019t loading right now. Try again in a minute, or call or text me at 541.280.3400 and I\u2019ll read them to you.'; say(short(), off); [/^Prices by city/, /^Sales pace/, /^Inventory/, /^By county/, /^What stands out/, /^What are homes selling for/].forEach((x) => { const h = h2(x); if (h) { fill(x); h.remove(); } }); $$('main details:not(.tf)').forEach((d) => { if (/median|prices|how long/i.test($('summary', d).textContent)) d.remove(); }); }
-  const go = () => { try { if (PAGES[path] && m && !(document.documentElement.dataset.live === path && $('.jp-live'))) PAGES[path](m, l, f, q); if (f) census(f, m); } catch (e) { console.warn('live numbers', e); } const first = !document.documentElement.dataset.live; document.documentElement.dataset.live = path; if (first) dispatchEvent(new Event('jp:live')); };
+  const go = () => { try { if (PAGES[path] && m && !(document.documentElement.dataset.live === path && $('.jp-live'))) PAGES[path](m, l, f, q); if (f) census(f, m); machine(); } catch (e) { console.warn('live numbers', e); } const first = !document.documentElement.dataset.live; document.documentElement.dataset.live = path; if (first) dispatchEvent(new Event('jp:live')); };
   go(); let w = 0; addEventListener('jp:tend', () => { clearTimeout(w); w = setTimeout(go, 60); });
   /* the tools write their text while they are used */
   if (path === '/relaunch-expired-listing') document.addEventListener('click', () => setTimeout(go, 80)), document.addEventListener('change', () => setTimeout(go, 80)), document.addEventListener('input', () => setTimeout(go, 80));
