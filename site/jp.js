@@ -38,8 +38,11 @@ function choose() {
 
 /* the view: sky, then the word, then the ground in front of it. It sits behind the page and is as tall as the page top. */
 const pen = document.createElement('canvas').getContext('2d');
+const turned = {};
 let view, sky, now = {}, ro, via = (u) => u;
-function look(name, w, h) { const k = w / h < .8 ? 't' : 'w', d = DATA[name]; return d && { k, r: d[k], iw: k === 't' ? 900 : 2400, ih: k === 't' ? 1500 : 1200, u: BASE + 'sc/' + name + '-' + k + '-' }; }
+function look(name, w, h, as) { const k = as || (w / h < .8 ? 't' : 'w'), d = DATA[name]; return d && { k, r: d[k], iw: k === 't' ? 900 : 2400, ih: k === 't' ? 1500 : 1200, u: BASE + 'sc/' + name + '-' + k + '-' }; }
+/* the first instant of each page top: the same picture, 28 dots wide, so a page never opens on an empty sky */
+const PRE = {"arrive-t":"UklGRm4AAABXRUJQVlA4IGIAAACwAwCdASoQABoAPu1qrU8ppiQiMAgBMB2JQBOmUDX/wXgmUrUngAD+95XdcNnGPNzW+pbJUpfZpn10ZVXMGb7xD8Y2T3GyUjz1biGwZN1zcYTXUyXKgpLa0NDQVoIECYrYAA==","arrive-w":"UklGRmAAAABXRUJQVlA4IFQAAACwAwCdASocAA4APu1Ct1apoqakGAEwHYliALsAaFcaZlIrw1TxyAD+8YQL2uj9+EW46tbULUjkSLdCopjgJIIE6fevsqZm9IGSKUzhoSJRr9lIIAA=","bend-t":"UklGRmwAAABXRUJQVlA4IGAAAACwAwCdASoQABoAPu1iqU2ppaOiMAgBMB2JQBOmUAFI05W0EYDYAAD+/QBHxnGOxIjLiUZSoqoyr6LcjibF/zpJgweaEBH4DtK0tZLd3rTklvX1yInk0s4UZYn0/S8AAAA=","bend-w":"UklGRmYAAABXRUJQVlA4IFoAAADwAwCdASocAA4APu1kq04ppaQiMAgBMB2JYwCdACHfwMGkFCeGrb1gAP7ugCs24WvWDg6Y/R8dggQBLqvU65fQuyyimA/+mbjmj16jtQJDypr5DFqW0B1AAAA=","canyon-t":"UklGRnIAAABXRUJQVlA4IGYAAADQAwCdASoQABoAPu1iqk2ppaQiMAgBMB2JQBOgBDrQOTZfin5+yAAA/rjKTQd+9ELhobcSNS/yrSpBTEK9YOvP5GD2ClEFl8qRcBZCmr0O3Il4k6dEZ1AOnofJ06ZgEMH07EZeAAA=","canyon-w":"UklGRnoAAABXRUJQVlA4IG4AAACwAwCdASocAA4APu1kqk2ppaQiMAgBMB2JYwCdABP7pQNKFwyLAAD+ojb8kol191pLNWzZLHen7wf/ZLajgaq6G+t7ZmhaZR+6RbYq4NSP+7Q4aZ/JDYsGTiwCCZ3FXXAbdihbcLl/4DNIWAAAAA==","crest-t":"UklGRmAAAABXRUJQVlA4IFQAAABwAwCdASoQABoAPu1iqU2ppaQiMAgBMB2JQBOgBDrkFv5FEggA/ri33AwmZmQG2964gx6K52rXlcbIbZKPabFP80mQb9Fe6UflH+ejg/+ZfOsAAAA=","crest-w":"UklGRmIAAABXRUJQVlA4IFYAAABwAwCdASocAA4APu1kqk4ppaQiMAgBMB2JQBOgA2a47IkTKAAA/UJWXqSifNb37RVUNhYTvxV6a/X8I82aqHVa3L81wmm8QH9k0VBASRqZ1VF+Y8AAAA==","dusk-t":"UklGRl4AAABXRUJQVlA4IFIAAACQAwCdASoQABoAPu1krU6ppaSiMAgBMB2JZACdACHWo3MPEJ/gAP6crn5IYYqxrIlxhsQJm4/3sH5hvKq4A5AI5zK3b/xl5p2BM/z818VqUwAA","dusk-w":"UklGRnwAAABXRUJQVlA4IHAAAAAwBACdASocAA4APu1iqU2ppaOiMAgBMB2JQBOiP/wHkIreBNXrvkO+etAA/UM1Ztv+VStCZUWQRdQGqGUTT4JTxjH2Sr1P1emZiSRw6SYUuDYL2R89hhylEyybXOYT3PMNDgJ+FOAsMzPcJpjtWZIA","lapine-t":"UklGRlAAAABXRUJQVlA4IEQAAABQAwCdASoQABoAPu1mqk2ppaQiMAgBMB2JZQCdACz9hhYQAAD+7wbfVlpu2IE00Ns++RDly0aa6dLFS+itCkotdgAAAA==","lapine-w":"UklGRlgAAABXRUJQVlA4IEwAAABwAwCdASocAA4APu1kqk4ppaQiMAgBMB2JZQCsAC0HvSUs5gAA/u7jdYigLXqWet58MHYwoexSYiheVYXOQkoLMzKY+kNkZKXUAAAA","lights-t":"UklGRlwAAABXRUJQVlA4IFAAAACQAwCdASoQABoAPu1kqk2ppaQiMAgBMB2JQBOmUI7gBuzFFWBAAP7sMZ5+QFTAuaIJzKxk9Pd44lWVgDzqG4vloVp8pQoBmVAg54h6PsSwAA==","lights-w":"UklGRl4AAABXRUJQVlA4IFIAAACQAwCdASocAA4APu1iqk2ppaQiMAgBMB2JQBOgBDh6k9gY0ex0AP7jGIwFrOIJcqjwpA5fBlqJjJwUr3iYGzi40v5E2H67COGdxQzpIWI9l2AA","madras-t":"UklGRloAAABXRUJQVlA4IE4AAADwAwCdASoQABoAPu1kqU2ppaQiMAgBMB2JYwCdACHfvXaZdYY5ugAAAP7wvymUg/LuU6ECtc/Oy1bWmUo4M6PxwjeqavpDygAwjJA1AAA=","madras-w":"UklGRloAAABXRUJQVlA4IE4AAABwAwCdASocAA4APu1mq04ppaQiMAgBMB2JYwCdAC0HryA1xsAA/u3lfetWiyxAqJpiuzF99beRN2G+8asrDFdQjuD2npYyOk4nAKkS4AA=","prineville-t":"UklGRl4AAABXRUJQVlA4IFIAAACQAwCdASoQABoAPu1kq04ppaQiMAgBMB2JQBdgDSvjWPXlROEAAP79AEfF+/ongSXxx8Z1687/z3IIjWdtlaK9ZxQ7SNUZkXuPXHcG8XtA20gA","prineville-w":"UklGRmQAAABXRUJQVlA4IFgAAADwAwCdASocAA4APu1mq04ppaQiMAgBMB2JYwC7ACHXY1+uXaci1ZPgAP7ugIW+kW4D6Rf3hXkZ+yd6So7x/2tKl/D9ItKDcuVECD1PyqHFKz/QMiXNpAAA","redmond-t":"UklGRmgAAABXRUJQVlA4IFwAAADwAwCdASoQABoAPu1krU2ppaSiMAgBMB2JQBOmUAFI05AEMEAR2TIAAP79AEfF+mrTkVM64aMtfiDJ014IshIWqaPoLdF6kS1UiSSBxEp8TdYV99WHCieiYIAAAA==","redmond-w":"UklGRmIAAABXRUJQVlA4IFYAAADwAwCdASocAA4APu1iqk2ppaQiMAgBMB2JYwCdACHfv+PqBmVSB9AAAP7ugCoAtQA3+7Q6yLpMaVFFHMY5DHMxmR43ByvuSXxWFQSFX4Jwh67ACxgAAA==","sisters-t":"UklGRlwAAABXRUJQVlA4IFAAAADwAwCdASoQABoAPu1kqU2ppaOiMAgBMB2JZQCw7CHfrE+ileMANbSgAP7wv0uM8OnoNZQn34l++9DQ0h7+RD8GVGo0wDdfnZ3HCWpJCcAAAA==","sisters-w":"UklGRlwAAABXRUJQVlA4IFAAAACwAwCdASocAA4APu1iqk2ppaQiMAgBMB2JZQCdACHXT5K33DWLgAD+7n78WUxeE7xx9w8G8MijNAybsN9NFSBXNvRWhngE28hLqdgJ27jgAA==","sunriver-t":"UklGRlwAAABXRUJQVlA4IFAAAAAQAwCdASoQABoAPu1mq04ppaQiMAgBMB2JZT0nGxAHEQAA/u81/rRYTrOftfRDlOp6Be/f8iHpU+Sd/t15L37Dh0hWSRNmNxIa8bA9/VgAAA==","sunriver-w":"UklGRlYAAABXRUJQVlA4IEoAAAAwAwCdASocAA4APu1kqk4ppaQiMAgBMB2JYwAAetFtgo4AAP7vXtN7pwOCBO2DLlLX0HzsEBvTgw4nvQAb+0p+DGZU9vyC31IAAA=="};
 const load = (u) => { const i = new Image(), v = spare(u); i.src = u; return i.decode().then(() => u, () => { if (v === u) return ''; i.src = v; return i.decode().then(() => v, () => ''); }); };
 const box = (h) => (h.matches('.md-banner.layout6,.md-content.layout6') ? $('.site-title', h) : h.matches('.md-agent-contact') ? $('.top-container', h) : h) || h;
 function fit() { if (!view || !now.host || !now.host.isConnected) return; const h = box(now.host).getBoundingClientRect().bottom + scrollY; if (h > 80 && Math.abs(h - (now.h || 0)) > .3) { now.h = h; view.style.height = h.toFixed(2) + 'px'; } place(); }
@@ -47,23 +50,29 @@ function watch(host) { if (ro) ro.disconnect(); now.host = host; ro = new Resize
 async function scene(host, name, word) {
   if (!host || !DATA[name] || view) return;
   view = document.createElement('div'); view.className = 'jp-view'; view.setAttribute('aria-hidden', 'true');
-  view.innerHTML = '<div class="jp-sky"><i></i><i></i><b class="jp-word"></b><div class="jp-land"><i></i><i></i></div></div>'; sky = view.firstChild;
+  view.innerHTML = '<div class="jp-pre"></div><div class="jp-sky"><i></i><i></i><b class="jp-word"></b><div class="jp-land"><i></i><i></i></div></div>'; sky = view.lastChild;
   const W = $('.jp-word', sky); [...word].forEach((c, i) => { const s = document.createElement('span'); s.textContent = c; s.style.setProperty('--i', i); W.append(s); });
   now = { name, word }; document.body.prepend(view); watch(host); root.classList.add('jp-on');
-  await document.fonts.load('600 80px JPC').catch(() => 0);
-  const L = place(); if (!L) return;
-  const ok = await Promise.all([load(L.u + 'a.avif'), load(L.u + 'm.webp')]); if (!ok[0]) return;
+  /* everything is asked for at once, and the word rises with the first picture instead of after the second */
+  const L0 = look(name, sky.clientWidth, sky.clientHeight); if (!L0) return;
+  if (PRE[name + '-' + L0.k]) { view.firstChild.style.backgroundImage = 'url(data:image/webp;base64,' + PRE[name + '-' + L0.k] + ')'; view.classList.add('pre'); }
+  const type = Promise.race([document.fonts.load('600 80px JPC').catch(() => 0), new Promise((r) => setTimeout(r, 1500))]);
+  const save = navigator.connection && navigator.connection.saveData, second = save ? 0 : load(L0.u + 'b.avif');
+  const ok = await Promise.all([load(L0.u + 'a.avif'), load(L0.u + 'm.webp')]); await type; const L = place(); if (!L || !ok[0]) return;
   if (ok.some((u) => u.includes('raw.github'))) { via = spare; now.u = 0; place(); }
-  sky.classList.add('on');
-  if (navigator.connection && navigator.connection.saveData) { sky.style.setProperty('--b', 'none'); sky.classList.add('up'); return; }
-  await load(L.u + 'b.avif'); requestAnimationFrame(() => requestAnimationFrame(() => sky.classList.add('up')));
+  requestAnimationFrame(() => requestAnimationFrame(() => sky.classList.add('on')));
+  if (save) { sky.style.setProperty('--b', 'none'); return; }
+  await second; requestAnimationFrame(() => requestAnimationFrame(() => sky.classList.add('up')));
 }
 /* where the page's own words start, so the ground is always behind them */
 function words() { let t = 1e9; if (now.host) $$('h1,h2,p,a,input,.sub-title,.jp-eyebrow', box(now.host)).forEach((e) => { const b = e.getBoundingClientRect(); if (b.height > 4 && b.width > 4) t = Math.min(t, b.top + scrollY); }); return t; }
 /* size the word for this window and stand it just behind the ridge */
 function place() {
   if (!sky || !sky.isConnected) return;
-  const w = sky.clientWidth, h = sky.clientHeight, L = look(now.name, w, h); if (!L || !w || !h) return;
+  const w = sky.clientWidth, h = sky.clientHeight; let L = look(now.name, w, h); if (!L || !w || !h) return;
+  /* a phone turned on its side needs the other picture: the one on screen stays until that one has arrived */
+  if (now.u && now.u !== L.u && sky.classList.contains('on') && !turned[L.u]) { const u = L.u; if (turned[u] === undefined) { turned[u] = 0; Promise.all(['a.avif', 'm.webp', 'b.avif'].map((f) => load(u + f))).then((r) => { if (r[0]) { turned[u] = 1; place(); } else delete turned[u]; }); } L = look(now.name, w, h, now.k); }
+  now.k = L.k;
   if (now.u !== L.u) { now.u = L.u; for (const k of ['a', 'b']) sky.style.setProperty('--' + k, 'url(' + via(L.u + k + '.avif') + ')'); sky.style.setProperty('--m', 'url(' + via(L.u + 'm.webp') + ')'); }
   const s = Math.max(w / L.iw, h / L.ih), low = Math.max(...L.r) / 1000 * L.ih * s, lift = Math.max(0, Math.min(h * .26, low + 30 - words()));
   sky.style.setProperty('--lift', -lift.toFixed(1) + 'px'); sky.style.setProperty('--g', Math.round((low - lift) / h * 100 - 4) + '%');
@@ -204,6 +213,25 @@ function plain() {
   $('h1', e).textContent = v[0]; $('.jp-lead', e).textContent = v[1]; if (!document.title) document.title = v[0] + ' | James Page';
   $$('main h1').forEach((h) => h.setAttribute('aria-level', 2)); head.after(e); scene(first(), ...choose());
 }
+/* the next page's top is fetched while the visitor is still pressing the link (a finger down, or the pointer resting on it), so it is there when the page opens. Works in Safari too, which has no speculation rules. A page is warmed once, and never on a metered connection that asks to save data */
+const warmed = {}, STILL = ['/living-in-bend-oregon', 'img/bend-river.webp'];
+function warm(e) {
+  const a = e.target.closest && e.target.closest('a[href]'); if (!a || a.origin !== location.origin || (navigator.connection && navigator.connection.saveData)) return;
+  const to = a.pathname.replace(/\/+$/, '') || '/', t = TOWNS.find((t) => to.toLowerCase().replace(/-or$/, '').endsWith('/' + t[0].toLowerCase().replace(' ', '-')));
+  const n = PAGE[to] ? PAGE[to].split('|')[0] : /^\/neighborhood\//.test(to) && t ? t[1] : /^\/blog\//.test(to) ? 'crest' : ''; if (!n || to === path || warmed[to]) return; warmed[to] = 1;
+  if (to === STILL[0]) { new Image().src = BASE + STILL[1]; return; }
+  const L = look(n, innerWidth, innerHeight); if (L) for (const f of ['a.avif', 'm.webp', 'b.avif']) new Image().src = L.u + f;
+}
+let rest; addEventListener('pointerover', (e) => { clearTimeout(rest); if (e.pointerType === 'mouse') rest = setTimeout(warm, 60, e); }, { passive: true });
+for (const n of ['touchstart', 'pointerdown', 'focusin']) addEventListener(n, warm, { passive: true, capture: true });
+/* the Bend guide opens on a film: a still of the same view stands there until the film really plays, then the film fades in over it */
+
+function still() {
+  if (path !== STILL[0]) return; const h = $('main>.md-hero .banner-video'), v = h && $('video', h); if (!h) return;
+  if (!h.dataset.still) { h.dataset.still = 1; h.style.setProperty('background', 'url(' + BASE + STILL[1] + ') 50% 50%/cover no-repeat', 'important'); }
+  if (!v || v.dataset.still) return; v.dataset.still = 1; if (!v.paused && v.currentTime > 0) return;
+  v.style.transition = 'opacity .8s'; v.style.opacity = 0; const show = () => { v.style.opacity = 1; }; v.addEventListener('playing', show, { once: true }); v.addEventListener('timeupdate', show, { once: true });
+}
 async function start() {
   menu(); mark(); zoom(); forms(); pages(); new MutationObserver(zoom).observe(document.head, { childList: true, subtree: true, attributes: true, attributeFilter: ['content'] });
   /* a block can reach the page after this file has started (seen in Lofty's editor on December 25, 2026), so keep looking for a while. Each file is loaded once */
@@ -211,7 +239,7 @@ async function start() {
   /* the homepage in six moments (six.js), live since December 25, 2026. It opens with the day passing over Mt. Bachelor (sky.js), then the drone film plays once and Mt. Bachelor comes back at the current minute. /#film shows the film alone. /#before shows the longer page it replaced. Lofty's own editor keeps the original blocks, so they can be edited */
   const before = /^#before\b/.test(location.hash) || self !== top, film = !before && /^#film\b/.test(location.hash); self.JPFILM = film; const seek = () => { home = home || $('.jh,.jo'); once('.jh,.jo', 'home.js'); once('.jo', 'open.js'); if (!before || self.JPSIX) once('.jo', 'six.js'); if (!film) once('.jo', 'sky.js'); once('.jo', 'lower.js'); once('.jb', 'buy.js'); }; seek();
   if (!had['open.js']) { const o = new MutationObserver(() => { seek(); if (had['open.js']) o.disconnect(); }); o.observe(document.documentElement, { childList: true, subtree: true }); setTimeout(() => o.disconnect(), 30000); }
-  if (inner && !$('main>.md-hero')) scene(first(), ...choose());
+  if (inner && !$('main>.md-hero')) scene(first(), ...choose()); still();
   scan();
   await ready(); if (inner) plain();
   { const t = /^\/agents\/James-Page\b/i.test(path) ? 'James Page | Real Estate Advisor, Engel & V\u00f6lkers Bend' : { '/mortgage-calculator': 'Mortgage Calculator | James Page', '/mortgage-lender': 'Questions About a Loan | James Page', '/snapshot': 'Market Snapshot | James Page', '/agents': 'James Page | Real Estate Advisor, Engel & V\u00f6lkers Bend', '/sitemap': 'Sitemap | James Page', '/property-listings/sitemap': 'All Homes for Sale | James Page', '/3610-badger-ave': '3610 SW Badger Ave, Redmond | James Page' }[path]; if (t) document.title = t; }
@@ -225,7 +253,7 @@ async function start() {
   document.addEventListener('click', (e) => { const a = e.target.closest && e.target.closest('a[data-all]'); if (a) { a.href = ALL; e.stopImmediatePropagation(); } }, true);
   /* Lofty's footer link ends in a stray "-->" */
   const tidy = () => $$('a[href*="/site/dsar"]').forEach((x) => { const t = document.createTreeWalker(x, 4); while (t.nextNode()) if (/--\s*>/.test(t.currentNode.data)) t.currentNode.data = t.currentNode.data.replace(/\s*--\s*>\s*/, ''); });
-  const tend = () => { wide(); tidy(); if (inner || home) ending(); if (now.host && !now.host.isConnected) { const h = first(); if (h) watch(h); } curl(); scan(); give(); dispatchEvent(new Event('jp:tend')); };
+  const tend = () => { still(); wide(); tidy(); if (inner || home) ending(); if (now.host && !now.host.isConnected) { const h = first(); if (h) watch(h); } curl(); scan(); give(); dispatchEvent(new Event('jp:tend')); };
   tend(); fit();
   new MutationObserver(() => { clearTimeout(wait); wait = setTimeout(tend, 250); }).observe($('main') || document.body, { childList: true, subtree: true });
   if (HTMLScriptElement.supports && HTMLScriptElement.supports('speculationrules')) { const s = document.createElement('script'); s.type = 'speculationrules'; s.textContent = JSON.stringify({ prefetch: [{ where: { and: [{ href_matches: '/*' }, { not: { href_matches: '/listing*' } }, { not: { href_matches: '/*\\?*' } }] }, eagerness: 'moderate' }] }); document.head.append(s); }

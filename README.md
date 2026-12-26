@@ -37,7 +37,7 @@ If a source fails or returns an unlikely number, the last good value stays and G
 | `home.html`, `home.css`, `home.js` | The homepage opening from the night of December 22, 2026, now only on the hidden page "Home backup Dec 23 2026". `home.css` also holds the rules for the homepage's other sections. The finished block is kept in `embed/home-before.html` |
 | `buy.html`, `buy.css`, `buy.js` | The night flight on top of the Buy page (`/listing`). The first two sit together in the Embed right under the title bar there, filled in the same way as the homepage's. `jp.js` loads the third only when the page has a `.jb` block |
 | `flight.js` | The flight itself, used by the homepage (moved by scrolling) and the Buy page (moves by itself with `fly(k)`) |
-| `sc/` | The rendered landscapes behind the page tops |
+| `sc/` | The rendered landscapes behind the page tops. `PRE` in `jp.js` holds a 28 dot copy of each one, shown in the first instant; make them again if a landscape changes. `warm()` fetches the next page's top while a link is being pressed, and `still()` holds a photo under the Bend guide's film |
 | `home/` | The homepage pictures and the flight data |
 
 Both lines point at one fixed commit, so nothing on the website changes until that commit is changed in Lofty.
