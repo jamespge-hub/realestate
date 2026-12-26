@@ -10,7 +10,7 @@ const CSS = `
 ${Q} :is(.ask,.md-blog,.tb,.st,.md-featured-area,.jp-gband,section:has(.jp-links)),${Q} .md-custom-code:has(.st),${Q} .md-custom-code:has(.tl) :has(>p>a[href*="homes.com"]){display:none!important}
 html.six.six-hm #app#app#app#app .md-house{display:none!important}
 ${Q} .jo-head{position:absolute!important;width:1px!important;height:1px!important;min-height:0!important;margin:0!important;padding:0!important;overflow:hidden!important;clip-path:inset(50%)!important}
-${Q}>.jo-note,${Q} main>.jo-note{order:28;display:block!important;margin:0!important;padding:26px var(--pad) 0!important;max-width:none!important;background:#0e0e0e!important;color:#bbb!important}${Q} .jo-note *{color:#bbb!important}${Q} .jo-note p{max-width:78ch}
+${Q}>.jo-note{display:none!important}${Q} .md-footer .jo-note{display:block!important;margin:0!important;padding:14px 0 0!important;background:none!important}${Q} .md-footer .jo-note,${Q} .md-footer .jo-note *{color:#999!important;font:500 12px/1.6 var(--sans)!important}${Q} .md-footer .jo-note p{max-width:none!important}
 html.six.six-game #app#app#app#app .jp-gband{display:block!important;order:20!important}
 /* Lofty fills these two only once they are on screen, so they wait unseen at the top until the section about James has read them */
 html.six:not(.six-raw) #app#app#app#app :is(.md-testimonial,.md-cta-tc-sc){position:absolute!important;top:0!important;left:0!important;width:100%!important;height:100vh!important;margin:0!important;overflow:hidden!important;opacity:0!important;visibility:hidden!important;pointer-events:none!important;z-index:-1!important}
@@ -61,7 +61,7 @@ ${Q} .hm{order:3;display:block;position:relative;background:#0e0e0e;color:#fff;m
 @media(max-width:767px){
 .hm-1{height:auto}.hm-s{position:relative;height:auto;padding:0 0 46px}#app .hm-s a{position:relative;inset:auto;display:block}
 .hm-g{position:static;display:flex;overflow:auto hidden;scroll-snap-type:x mandatory;scrollbar-width:none;gap:3px}.hm-g::-webkit-scrollbar{display:none}
-#app .hm img.ph{position:static;flex:0 0 94vw;width:94vw!important;height:auto!important;aspect-ratio:1.12;scroll-snap-align:start}
+#app .hm img.ph{position:static;flex:0 0 94vw;width:94vw!important;height:auto!important;aspect-ratio:1.12;scroll-snap-align:start}#app .hm img.ph:only-child{flex-basis:100%;width:100%!important}
 .hm-s .sh,.hm-c{display:none}.hm-t{position:static;display:block;padding:24px var(--pad) 0}#app#app .hm-t h3{font-size:24vw!important}.hm-d{position:static;display:block;width:calc(100% - 2*var(--pad));margin:10px var(--pad) 0;background:none}.hm-b{margin-top:22px;width:100%;box-sizing:border-box;justify-content:center}}
 /* 4 James */
 ${Q} .me{order:4;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);position:relative;margin:0;padding:0;background:#0e0e0e;color:#fff}
@@ -81,8 +81,6 @@ ${Q} .tl .tl-a h3{font:600 clamp(52px,7.4vw,140px)/.9 var(--serif)!important;let
 ${Q} .tl .tl-a p:not(.ar-c){color:#fff!important}
 /* 6 and the way to the rest */
 ${Q} .jp-end{order:24!important}${Q} .md-footer{order:30!important}
-${Q} .lk{order:26;display:flex;flex-wrap:wrap;gap:14px 38px;margin:0;padding:44px var(--pad) 0;background:#0e0e0e}
-#app .lk :is(a,button){padding:8px 0;border:0;background:none;color:#fff!important;font:600 var(--t3)/1.3 var(--sans);text-decoration:none!important;cursor:pointer}#app .lk :is(a,button):hover{box-shadow:inset 0 -2px var(--red)}
 `;
 { const s = el('style'); s.textContent = CSS; document.head.append(s); }
 
@@ -155,7 +153,8 @@ function james() {
   me.append(p, r); $('#app').append(me); root.classList.add('six-me');
 }
 
-/* the credits for the map and the listing data stay on the page, under the links */
-function rest() { const cr = $('.jo-note'); if (cr && cr.parentNode !== $('#app')) $('#app').append(cr); if ($('.lk')) return; const n = el('nav', 'lk'); n.setAttribute('aria-label', 'More on this website'); [['Drives to skiing, golf and coffee', '#a-day'], ['What homes sell for', '/central-oregon-market-snapshot'], ['Compare cities by payment', '/compare-towns'], ['Guide to living in Bend', '/living-in-bend-oregon'], ['Calculators and tools', '/tools'], ['Real estate blog', '/blog'], ['Client reviews', '/reviews']].forEach(([t, h]) => { const a = el('a', '', t); a.href = h; n.append(a); }); const g = el('button', '', 'Play Guess the Price'); g.type = 'button'; g.addEventListener('click', () => { root.classList.add('six-game'); const b = $('.jp-gband'); if (b) b.scrollIntoView({ behavior: calm ? 'auto' : 'smooth' }); }); n.append(g); $('#app').append(n); }
+/* the credits for the map and the listing data stay on the page, in the footer's small print */
+let note = null;
+function rest() { note = note || $('.jo-note'); const f = $('.md-footer .bottom-content') || $('.md-footer .footer-container') || $('.md-footer'); if (!note || !f || note.parentNode === f) return; note.open = false; const s = $('summary', note); if (s) s.textContent = 'About the homepage photo and map'; f.append(note); }
 const all = () => [film, both, listings, james, rest].forEach((f) => { try { f(); } catch (e) { console.log('six', f.name, e && e.message); } });
-all(); addEventListener('jp:tend', all); { let n = 0; const t = setInterval(() => { all(); if (++n > 40) { clearInterval(t); if (!me) root.classList.add('six-raw'); } if (n > 20 && !me && self !== top && $('.lk')) $('.lk').setAttribute('aria-label', 'More on this website, editor note: ' + why); }, 500); }
+all(); addEventListener('jp:tend', all); { let n = 0; const t = setInterval(() => { all(); if (++n > 40) { clearInterval(t); if (!me) root.classList.add('six-raw'); } }, 500); }

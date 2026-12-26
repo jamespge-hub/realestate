@@ -395,7 +395,7 @@ function fresh2() { kept.clear(); tags.forEach((t) => { if (FIL && !fits(t.h, FI
 const noun = (n) => FIL && FIL.want.land ? (n === 1 ? 'land listing' : 'land listings') : n === 1 ? 'home' : 'homes';
 const icon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h10M19 7h2M3 17h2M11 17h10"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg>';
 const roofIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M6 10v10h12V10"/></svg>';
-function flyButton() { const b = document.createElement('button'); b.type = 'button'; b.className = 'jo-sift jo-mine'; b.innerHTML = roofIcon + '<span>Fly to my house<small>See it from the air</small></span>'; b.addEventListener('click', () => { location.hash = '#my-house'; }); return b; }
+function flyButton() { const b = document.createElement('button'); b.type = 'button'; b.className = 'jo-sift jo-mine'; b.innerHTML = roofIcon + '<span>What\u2019s my home worth?</span>'; b.addEventListener('click', () => { location.hash = '#my-house'; }); return b; }
 { const s = document.createElement('style'); s.textContent = '#app#app .jo.g3 .jo-mine{background:var(--red)!important;color:#fff!important;box-shadow:none}#app .jo-mine span{display:block;text-align:left;line-height:1.15}#app .jo-mine small{display:block;margin-top:3px;font:500 13px/1.15 var(--sans);color:#fff}#app#app .jo.g3 .jo-mine+.jo-sift{background:#fff!important;color:#0e0e0e!important;box-shadow:none}@media(hover:hover){#app#app .jo.g3 .jo-mine:hover{background:#fff!important;color:#0e0e0e!important}#app .jo-mine:hover small{color:#0e0e0e}#app#app .jo.g3 .jo-mine+.jo-sift:hover{background:var(--red)!important;color:#fff!important}}@media(max-width:767px){#app#app .jo.g3 .jo-mine,#app#app .jo.g3 .jo-mine+.jo-sift{flex:1 1 auto;justify-content:center;padding:0 8px!important;gap:8px;font-size:15px!important}#app .jo-mine svg,#app .jo-mine+.jo-sift svg{width:19px;height:19px}}'; document.head.append(s); }
 function seekButton() { const b = document.createElement('button'), n = FIL ? used(FIL.want) : 0; b.type = 'button'; b.className = 'jo-sift'; b.innerHTML = icon; b.append(n ? 'Filters' : 'Filter homes'); if (n) { const i = document.createElement('b'); i.textContent = n; b.append(i); } b.setAttribute('aria-expanded', !seek.hidden); b.addEventListener('click', () => seek.hidden ? openSeek() : shutSeek()); return b; }
 /* what a pair of sliders says */
@@ -532,11 +532,12 @@ const NUDGE = .035;
 const roll = (y) => scrollTo({ top: y, behavior: calm ? 'instant' : 'smooth' }), from0 = () => scrollY + sec.getBoundingClientRect().top;
 /* one strip at the bottom of every screen says the way back and the way on, and does it when it is pressed */
 const step = q('.jo-step'), upB = $('.up', step), dnB = $('.dn', step), swipes = matchMedia('(hover:none)').matches; let at4 = -2;
-const below = () => { const e = $('.ask'); roll(e ? scrollY + e.getBoundingClientRect().top - roof() - 28 : from0() + sec.offsetHeight); };
+/* on to the next section that is really on the page: my listings, or the search on the longer page. A hidden section has no place to go to */
+const shows = (c) => { const e = $(c); return e && e.offsetHeight > 40 ? e : null; }, below = () => { const h = shows('.hm'), e = h || shows('.ask'); roll(e ? scrollY + e.getBoundingClientRect().top - roof() - (h ? 0 : 28) : from0() + sec.offsetHeight - roof()); };
 const WAY = [
   [swipes ? 'Swipe up for more' : 'Scroll down for more', '', below],
   [swipes ? 'Swipe up to see homes for sale' : 'Scroll down to see homes for sale', '', () => roll(from0() + room.clientHeight * .62)],
-  ['Next: ask me a question', 'Back to the start', below, () => roll(from0())]];
+  [html.classList.contains('six') || self.JPSIX || self === top ? 'Next: my listings' : 'Next: ask me a question', 'Back to the start', below, () => roll(from0())]];
 function signs(s) {
   const n = !html.classList.contains('jo-tall') || state > 2 ? 0 : (state === 2 && first ? aim < 3 : s < NUDGE) ? 1 : 2;
   if (n === at4) return; at4 = n; const [a, b] = WAY[n]; dnB.firstChild.textContent = a; upB.lastChild.innerHTML = b.replace(/^Back(.*)/, 'Back<b>$1</b>'); upB.hidden = !b;

@@ -1578,3 +1578,5 @@ html.jp-wait #app :is(.jp-table-wrap:not(.jp-live),.jp-answer p:not(.jp-eyebrow)
 /* a list doesn't close with a line when the next section opens with one */
 #app .jp-body>.jp-related:has(+h2) a:last-child,#app .jp-body>:has(+h2) .jp-related a:last-child{border-bottom:0!important}#app .jp-body>.jp-steps:has(+h2){border-bottom:0!important}
 #app#app #jpf .b span{text-align:left!important}
+/* small phones: the map's two buttons share the row without their icons */
+@media(max-width:399px){#app#app .jo.g3 .jo-sift>svg{display:none}#app#app .jo.g3 .jo-sift{padding:0 12px!important;min-width:0}#app#app .jo.g3 .jo-mine span{white-space:normal;text-align:center}}
