@@ -82,5 +82,11 @@ if __name__ == "__main__":
     try:
         main()
     except Exception as e:
-        print(f"::error::price game: {type(e).__name__}: {e}")
-        raise
+        # the feed sometimes doesn't answer for a few minutes; that only matters once the saved days run out
+        days = json.loads(OUT.read_text())["days"] if OUT.exists() else {}
+        tomorrow = ((dt.datetime.now(dt.timezone.utc) - dt.timedelta(hours=8)).date() + dt.timedelta(days=1)).isoformat()
+        if tomorrow in days:
+            print(f"::warning::price game: the feed didn't answer ({type(e).__name__}); homes are saved through {max(days)}")
+        else:
+            print(f"::error::price game: {type(e).__name__}: {e}")
+            raise

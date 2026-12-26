@@ -136,6 +136,19 @@ if (path === '/buying-and-selling-at-the-same-time') until(() => $$('main .jp-bo
 /* two photos of nearly the same view, one above the other on a phone: one is enough there */
 if (path === '/central-oregon-real-estate-investing') until(() => $('main img[alt^="The land around Redmond"]'), (i) => { const s = el('style'); s.textContent = '@media(max-width:767px){#app#app .one-ph{display:none!important}}'; document.head.append(s); (i.closest('.img-box') || i.parentElement).classList.add('one-ph'); });
 /*END*/
+/*NEW2*/
+/* ---------- moving away and Bend neighborhoods: on a phone one photo, the paragraph that matters most with the rest behind a button, and no answer open before it is asked for ---------- */
+const LONG = { '/moving-away': ['>p:nth-child(n+2)', 'Read about pricing and your next agent'], '/bend-neighborhoods': ['>p:nth-child(-n+4)', 'Read how to use this guide'] }[path];
+if (LONG) until(() => $('main .md-banner.layout6 .site-p p'), () => {
+  const s = el('style'), N = '#app#app .md-banner.layout6'; let all = false, busy = 0;
+  /* the words are only hidden while the button is there; Lofty draws this part again after loading, so the button is put back each time */
+  s.textContent = N + ' .rm{display:none}@media(max-width:767px){' + N + ' .image-wrap:has(.second-img img) .first-img{display:none!important}' + N + ' .text-wrap:has(>.rm[aria-expanded=false]) .site-p' + LONG[0] + '{display:none!important}' + N + ' .site-p{padding-bottom:16px!important}' + N + ' .rm{display:block;order:2;box-sizing:border-box;width:auto;margin:0 var(--pad) 34px;padding:10px 0;border:0;background:none;color:#111;font:600 var(--t3)/1.5 var(--sans);text-align:left;text-decoration:underline;text-decoration-color:#C8102E;text-decoration-thickness:2px;text-underline-offset:7px;cursor:pointer}}'; document.head.append(s);
+  const put = () => { busy = 0; const p = $('main .md-banner.layout6 .site-p'), w = p && p.parentElement; if (!w || !w.matches('.text-wrap') || $(':scope>.rm', w)) return; const b = el('button', 'rm', all ? 'Show less' : LONG[1]); b.type = 'button'; b.setAttribute('aria-expanded', all); b.addEventListener('click', () => { all = !all; b.textContent = all ? 'Show less' : LONG[1]; b.setAttribute('aria-expanded', all); }); p.after(b); };
+  put(); new MutationObserver(() => { if (!busy) busy = requestAnimationFrame(put); }).observe($('main'), { childList: true, subtree: true });
+  if (innerWidth < 768) { let touched = false; addEventListener('pointerdown', () => { touched = true; }, { once: true, capture: true }); [900, 2200].forEach((t) => setTimeout(() => { if (!touched && scrollY < 200) $$('main .md-content.layout1 .list>li.active>.title-wrap').forEach((x) => x.click()); }, t)); }
+});
+if (path === '/moving-away') until(() => $$('main .jp-body>h2').find((h) => /^What does a sale look like/.test(h.textContent)), (h) => { const k = []; for (let n = h.nextElementSibling; n && n.tagName !== 'H2' && (n.matches('p') || $('table', n)); n = n.nextElementSibling) k.push(n); if (k.some((n) => $('table', n))) fold(h, 'Every stage, how long to plan on, and whether you can be gone', k).classList.add('last'); });
+/*END2*/
 /* ---------- moving here: the form is the one place to get in touch ---------- */
 if (path === '/moving-to-central-oregon') until(() => $('main .jp-end') && $$('main form').length, () => $('main .jp-end').classList.add('tidied'));
 /* ---------- contact: the number is at the top, the form right after. Reviews: the reviews, then one way to call ---------- */
