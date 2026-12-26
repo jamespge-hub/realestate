@@ -1545,3 +1545,5 @@ html.jp-wait #app :is(.jp-table-wrap:not(.jp-live),.jp-answer p:not(.jp-eyebrow)
 .neighborhood #app .md-house *:has(article){height:auto!important;max-height:none!important}
 .neighborhood #app .md-house article,.neighborhood #app .md-house article *:has(.house-provided),.neighborhood #app .md-house .house-provided{height:auto!important;max-height:none!important;overflow:visible!important}
 .neighborhood #app .md-house :has(>article:last-child),.neighborhood #app .md-house :has(>*:last-child>article){padding-bottom:28px!important}
+.jp-noline::before,.jp-noline::after{display:none!important}
+@media(min-width:1025px){#app .mortgage-calculator .md-calculator .mg-container,.mortgage-calculator #app .md-calculator .mg-container,#app .md-calculator .mg-container,.mortgage-calculator .md-content.richtext .mg-container{box-sizing:border-box!important;width:100%!important;max-width:none!important;margin-left:0!important;margin-right:0!important;padding-left:var(--pad)!important;padding-right:var(--pad)!important}}

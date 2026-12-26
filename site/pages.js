@@ -211,6 +211,23 @@ if (path === '/mortgage-calculator') {
     }).catch(() => 0);
   });
 }
+/* on a computer, Lofty's calculator form scrolls inside a small box, and the contact panel ends in a stray line */
+if (path === '/mortgage-calculator' || path === '/contact') part(() => {
+  if (innerWidth < 1025) return;
+  const set = (e, o) => { for (const k in o) e.style.setProperty(k, o[k], 'important'); };
+  const c = $('.md-calculator'), t = $('.md-agent-contact .top-container');
+  if (c) for (const e of $$('div,form,section', c)) {
+    if (!/auto|scroll/.test(getComputedStyle(e).overflowY) || e.scrollHeight < e.clientHeight + 5 || !$('input', e)) continue;
+    set(e, { height: 'auto', bottom: 'auto', 'max-height': 'none', overflow: 'visible' });
+    const b = $('.mg-container', c) || c, over = e.getBoundingClientRect().bottom - b.getBoundingClientRect().bottom; if (over > -40) set(b, { 'padding-bottom': Math.ceil(parseFloat(getComputedStyle(b).paddingBottom) + over + 56) + 'px' });
+  }
+  if (t) for (const e of $$('*', t)) {
+    const r = e.getBoundingClientRect(), s = getComputedStyle(e); if (r.height < 20) continue;
+    if (r.width && r.width <= 3) { set(e, { display: 'none' }); continue; }
+    if (parseFloat(s.borderLeftWidth) || parseFloat(s.borderRightWidth)) set(e, { 'border-left': '0', 'border-right': '0' });
+    for (const x of ['::before', '::after']) { const q = getComputedStyle(e, x); if (q.content !== 'none' && parseFloat(q.width) <= 3 && parseFloat(q.height) > 20) e.classList.add('jp-noline'); }
+  }
+});
 /* the numbers on the information pages come from the daily files (live.js). The tables that were once typed in wait for them, three seconds at most */
 if (/^\/(central-oregon-home-sales|redmond-oregon-home-value|flights-out-of-redmond-airport)$/.test(path)) { root.classList.add('jp-wait'); const see = () => root.classList.remove('jp-wait'); until(() => root.dataset.live, see, 3000); setTimeout(see, 3100); }
 import(new URL('live.js', import.meta.url)).catch(() => 0);
