@@ -53,6 +53,8 @@ ${B} .tk-all{display:inline-block;margin:30px 0 0;padding:0;color:#111!important
 @media(min-width:1000px){${B} #tlF [role=listbox]{top:auto!important;bottom:100%!important}}
 @media(max-width:999px){.tk-g{gap:10px}${B} .tk-t{grid-column:span 6;min-height:264px;padding:16px}${B} .tk-ad,${B} .tk-pay{grid-column:1/-1;padding:20px}${B} .tk-t .g{font-size:14px}${B} .tk-ad{min-height:470px}${B} .tk-pay{min-height:0}${B} .tk-pay .n{margin-top:0}}
 @media(max-width:767px){${B} .ar-c{left:20px;right:auto}}
+@media(max-width:400px){${B} .tk-pay :is(label,output){font-size:33px!important}${B} .tk-t:not(.tk-ad,.tk-pay){padding:14px}.tk-mo i:nth-child(2){display:none}${B} .tk-t .g::after{margin-left:6px}}
+@media(max-width:370px){${B} .tk-pay :is(label,output){font-size:29px!important}}
 @media(prefers-reduced-motion:reduce){${B} *,${B} *::before,${B} *::after{transition:none!important}}
 `;
 
