@@ -1575,3 +1575,6 @@ html.jp-wait #app :is(.jp-table-wrap:not(.jp-live),.jp-answer p:not(.jp-eyebrow)
 #app#app#app .tl-a .ar-c{font:500 12px/1.4 var(--sans)!important;max-width:none!important;opacity:.92}
 /* the last section and the footer meet without a line of white between them */
 #app .md-footer{position:relative;box-shadow:0 -2px var(--coal)}#app .jp-end{margin-bottom:-1px!important}
+/* a list doesn't close with a line when the next section opens with one */
+#app .jp-body>.jp-related:has(+h2) a:last-child,#app .jp-body>:has(+h2) .jp-related a:last-child{border-bottom:0!important}#app .jp-body>.jp-steps:has(+h2){border-bottom:0!important}
+#app#app #jpf .b span{text-align:left!important}
