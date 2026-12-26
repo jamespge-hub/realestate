@@ -67,7 +67,7 @@ function chart(m, l, one) {
     M.forEach((x, i) => { const [c, p] = t.months[x], b = el('button'), f = el('i'); b.type = 'button'; b.setAttribute('aria-label', month(x, 1) + ': ' + (c ? usd(p) + ', ' + c + ' sold' : 'no sales')); f.style.setProperty('--h', c ? p / top * 100 + '%' : '2px'); f.style.setProperty('--t', i * 35 + 'ms'); b.append(f, el('em', '', innerWidth < 600 ? month(x, 0, 'narrow') : month(x, 0, 'short'))); b.addEventListener('click', () => pick(i)); b.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') pick(i); }); bars.append(b); });
     st.textContent = ''; [[usd(r.median), 'median, ' + Y], [num(r.daysToClose), 'median days from listing to closing'], l && l.towns[k] && fresh(l.checked, 7) && [num(l.towns[k]), 'homes for sale on ' + day(l.checked)]].filter(Boolean).forEach(([a, b]) => { const d = el('div'); d.append(el('b', '', a), el('span', '', b)); st.append(d); });
     if (one) { go.href = '/central-oregon-home-sales'; go.textContent = 'Compare prices in all seven cities'; } else { go.href = slug(k); go.textContent = 'Read the guide to living in ' + t.name; [...chips.children].forEach((c) => c.setAttribute('aria-pressed', c.dataset.k === k)); }
-    fine.textContent = 'Tap a month to see its price.' + (M.some((x) => t.months[x][0] < 20) ? ' With few sales, one month can swing a lot, so the three month figure is the steadier read.' : '') + ' Source: Oregon Data Share MLS sales, updated ' + day(m.checked) + '. Deemed reliable but not guaranteed.'; pick(M.length - 1);
+    fine.textContent = 'Pick a month to see its price.' + (M.some((x) => t.months[x][0] < 20) ? ' With few sales, one month can swing a lot, so the three month figure is the steadier read.' : '') + ' Source: Oregon Data Share MLS sales, updated ' + day(m.checked) + '. Deemed reliable but not guaranteed.'; pick(M.length - 1);
   };
   if (!one) T.forEach(([x, name]) => { const c = el('button', '', name); c.type = 'button'; c.dataset.k = x; c.addEventListener('click', () => { k = x; show(); }); chips.append(c); });
   /* a finger drawn across the bars reads them one after the other */
@@ -78,7 +78,7 @@ const after = (make) => { const a = $('main .jp-answer'); if (!a || $('main .rx'
 const whole = (m) => m && fresh(m.checked, 14) && T.every(([k]) => m.towns[k] && m.towns[k].recent && m.towns[k].recent.median && Object.keys(m.towns[k].months || {}).length > 5);
 
 const TOWN = T.find(([k]) => slug(k) === path);
-if (path === '/central-oregon-home-sales' || TOWN) Promise.all([get('market.json'), get('lights.json')]).then(([m, l]) => { if (whole(m)) stay(() => after(() => chart(m, l, TOWN && TOWN[0]))); });
+if (path === '/central-oregon-home-sales' || TOWN) Promise.all([get('market.json'), get('lights.json')]).then(([m, l]) => { if (whole(m)) stay(() => { after(() => chart(m, l, TOWN && TOWN[0])); /* the guide without a census feed of its own still says when its numbers were checked */ if (path === '/living-in-sunriver-oregon' && $('main .rx')) { const t = $('main .jp-byline time,main .jp-author time'), d = new Date(m.checked + 'T12:00').toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }); if (t && t.textContent !== d) { t.textContent = d; t.setAttribute('datetime', m.checked); } } }); });
 
 /* ---------- the market in five tiles ---------- */
 if (path === '/central-oregon-market-snapshot') Promise.all(['market.json', 'facts.json', 'rates.json'].map(get)).then(([m, f, r]) => {
@@ -101,5 +101,5 @@ if (path === '/relocate') get('market.json').then((m) => { const ok = whole(m); 
 /* ---------- utilities: a button for every number ---------- */
 if (path === '/central-oregon-utilities-by-town') stay(() => $$('main .ut-card dd').forEach((d) => {
   if (d.classList.contains('rung') && $('.rg', d)) return; const A = $$('a[href^="tel:"]', d); if (!A.length) return; css(); let txt = '', last = '', bad = false; const B = el('span'); [...d.childNodes].forEach((n) => { if (A.includes(n)) { const w = /((?:[A-Z][\w&\u2019'.-]*)(?:\s(?:of|and|the|&|[A-Z][\w&\u2019'.-]*))*)\s*$/.exec(last); if (!w) bad = true; else { const a = el('a'); a.href = n.getAttribute('href'); a.append(el('i', '', 'Call ' + w[1]), el('b', '', n.textContent.trim())); a.firstChild.style.fontStyle = 'normal'; B.append(a); } last = ''; } else { txt += n.textContent; last = n.textContent; } }); if (bad) return;
-  const r = el('div', 'rg'), line = txt.replace(/\s+([.,])/g, '$1').replace(/\s+/g, ' ').trim(); r.append(el('p', '', line), B); const k = el('div'); k.append(...d.childNodes); d.append(k, r); d.classList.add('rung');
+  const r = el('div', 'rg'), line = txt.replace(/\s+([.,])/g, '$1').replace(/\s+/g, ' ').trim(); if (A.length > 1 || 'Call ' + line !== B.firstChild.firstChild.textContent) r.append(el('p', '', line)); r.append(B); const k = el('div'); k.append(...d.childNodes); d.append(k, r); d.classList.add('rung');
 }));
