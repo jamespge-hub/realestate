@@ -29,6 +29,13 @@ ${T}>div>*{max-width:48em}${T}>div>:is(.jp-table-wrap,div,iframe){max-width:none
 #app#app .jp-related strong{font:600 var(--t4)/1.3 var(--sans)!important;letter-spacing:0!important;margin:0 0 3px!important}
 #app#app .jp-related a{padding:16px 0 17px!important}#app#app .jp-related a>span{font-size:var(--t2)!important}
 #app#app .jp-section.end3{padding-top:clamp(48px,5vw,84px)!important;padding-bottom:clamp(40px,4vw,64px)!important}#app#app .end3 .jp-related>a:nth-child(n+4){display:none!important}#app#app .end3 .jp-related>a:nth-child(3){border-bottom:1px solid #111!important}#app#app .end3 .jp-eyebrow{display:none!important}
+/* where to go next: tiles, the whole tile is the link (December 26, 2026) */
+#app#app#app .jp-related{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;max-width:none!important}
+#app#app#app .jp-related>a{position:relative;box-sizing:border-box;display:flex!important;flex-direction:column;justify-content:flex-end;min-height:clamp(170px,14vw,240px);margin:0!important;padding:clamp(18px,1.8vw,30px)!important;border:0!important;background:#eceae6!important;color:#111!important;translate:none!important;opacity:1!important;transition:background .25s,color .25s}
+#app#app#app .jp-related>a::after{content:"";position:absolute;top:clamp(20px,2vw,32px);right:clamp(20px,2vw,32px);width:11px;height:11px;border:solid #C8102E;border-width:2px 2px 0 0;rotate:45deg}
+#app#app#app .jp-related strong{font:600 clamp(23px,2vw,34px)/1.1 var(--serif)!important;letter-spacing:-.02em!important;color:inherit!important}#app#app#app .jp-related>a>span{margin-top:7px;font:500 16px/1.45 var(--sans)!important;color:inherit!important}#app#app#app .jp-related em{color:inherit!important}
+#app#app#app .end3 .jp-related>a:first-child{background:#111!important;color:#fff!important}@media(hover:hover){#app#app#app .jp-related>a:hover{background:#C8102E!important;color:#fff!important}#app#app#app .jp-related>a:hover::after{border-color:#fff}}
+@media(max-width:999px){#app#app#app .jp-related{grid-template-columns:1fr;gap:10px}#app#app#app .jp-related>a{min-height:0;padding:22px 56px 22px 20px!important}#app#app#app .jp-related>a::after{top:calc(50% - 7px);right:24px}}
 /* who wrote it and when: one quiet line */
 #app#app .jp .jp-author-sec{padding-bottom:clamp(40px,4vw,64px)!important}#app#app .jp-author img,#app#app .jp-author-bio{display:none!important}
 #app#app .jp-author :is(p,strong){font:500 var(--t2)/1.5 var(--sans)!important;margin:0!important;color:#555!important}

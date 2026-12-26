@@ -214,6 +214,7 @@ self.JPHERE = import.meta.url.startsWith('blob:') ? BASE : new URL('.', import.m
 const near = (f) => { const u = (import.meta.url.startsWith('blob:') ? BASE : new URL('.', import.meta.url).href) + f; import(u).catch(async () => { const r = await fetch(spare(u)); if (r.ok) import(URL.createObjectURL(new Blob([(await r.text()).replace("'./jp.js'", JSON.stringify(import.meta.url))], { type: 'text/javascript' }))); }); };
 const pages = () => near('pages.js');
 if (/^\/tools\/?$/.test(location.pathname)) near('pick.js');
+if (/^\/(central-oregon-home-sales|central-oregon-market-snapshot|central-oregon-utilities-by-town|relocate|living-in-(bend|redmond|sisters|sunriver|la-pine|prineville|madras)-oregon)\/?$/.test(location.pathname)) near('rich.js');
 /* fly to my house: only when somebody asks for it, at /#my-house */
 let house = 0; const homeward = () => { if (!house && location.pathname === '/' && /^#(my-house|house-link)\b/.test(location.hash)) { house = 1; near('myhome.js'); } }; homeward(); addEventListener('hashchange', homeward);
 /* a day from one home, at /#a-day, or from a button that says where (event jp:day) */
