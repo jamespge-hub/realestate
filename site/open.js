@@ -242,14 +242,14 @@ function retake() {
   }, 120);
 }
 function show(h) {
-  shown = h;
+  shown = h; let p2 = null;
   card.textContent = ''; const i = photo(h, 700), v = document.createElement('div'), p = (t, c) => { const e = document.createElement('p'); e.textContent = t; if (c) e.className = c; v.append(e); }, a = document.createElement('a'), n = document.createElement('button'), d = document.createElement('p'); i.className = 'p';
   p(h.price, 'n'); if (h.facts) p(h.facts); p(h.addr); p(h.by, 'b'); a.href = h.url; a.textContent = h.land ? 'See this land' : 'See this home'; n.type = 'button'; n.className = 'next'; n.textContent = (h.land ? 'Next one' : 'Next home') + ' \u2192'; n.addEventListener('click', next); d.className = 'd'; d.append(a);
   /* the address tool needs a house number, so land without one only gets the question link */
   const at = h.addr.replace(/\u00a0/g, ' ').trim(), m = document.createElement('p'), t = document.createElement('a'); if (/^[1-9]\d*\s+\S/.test(at)) { const c = document.createElement('a'); c.className = 'chk'; c.href = '/check-an-address-central-oregon#a=' + encodeURIComponent(at); c.textContent = 'Check this address'; c.addEventListener('click', () => { try { sessionStorage.setItem('jpMap', '1'); const v = +h.price.replace(/\D/g, ''); if (v) sessionStorage.setItem('jpPrice', v); } catch (e) { /* private window */ } }); d.append(c); }
   /* a text message on a phone; ask.js opens the short form everywhere else */
-  t.href = 'sms:+15412803400?body=' + encodeURIComponent('Hi James, I have a question about ' + at + ' (' + h.price + ').'); t.dataset.ask = at; t.textContent = (matchMedia('(hover:none) and (pointer:coarse)').matches ? 'Text' : 'Ask') + ' James about this ' + (h.land ? 'land' : 'home'); m.className = 'm'; m.append(t, n);
-  card.append(i, v, d, m); shut(); $('.x', card).focus({ preventScroll: true });
+  t.href = 'sms:+15412803400?body=' + encodeURIComponent('Hi James, I have a question about ' + at + ' (' + h.price + ').'); t.dataset.ask = at; { const y = document.createElement('button'); y.type = 'button'; y.className = 'next dy'; y.textContent = 'A day from here'; y.addEventListener('click', () => { const g = geo(h.e, h.n); dispatchEvent(new CustomEvent('jp:day', { detail: { line: at.split(',')[0], town: (at.split(',')[1] || '').trim(), y: g[0], x: g[1] } })); }); if (/^[1-9]/.test(at)) p2 = y; } t.textContent = (matchMedia('(hover:none) and (pointer:coarse)').matches ? 'Text' : 'Ask') + ' James about this ' + (h.land ? 'land' : 'home'); m.className = 'm'; m.append(t, n); if (p2) { const w = document.createElement('p'); w.className = 'm'; w.append(p2); p2 = w; }
+  card.append(i, v, d, m); if (p2) card.append(p2); shut(); $('.x', card).focus({ preventScroll: true });
 }
 function close() { seq++; if (!card.hidden) card.hidden = true; sec.classList.remove('in'); if (F && F.gold) F.gold.pick[3] = 0; }
 const pickAt = (h) => { F.gold.pick = [h.e - E0, N1 - h.n, 0, 0]; light = h; };
@@ -617,6 +617,21 @@ JOH = self.JOH = {
     if (!free || !free.house) return; const a = last.slice(), de = a[0] - h.e, dn = a[1] - h.n, D0 = Math.hypot(de, dn), U0 = a[2] - h.g, z0 = Math.atan2(de, dn), D1 = small ? 1.25 : 1.55, U1 = small ? .78 : .66, by = Math.atan(2 * (y - F.hor) * Math.tan(F.fv / 2)) / RAD;
     free = { house: h, a, t: 0, d: 5.2, wait: true, way: (s) => { const D = D0 * Math.pow(D1 / D0, s), U = U0 * Math.pow(U1 / U0, s), z = z0 + 62 * RAD * s, e = h.e + Math.sin(z) * D, n = h.n + Math.cos(z) * D; return [e, n, Math.max(h.g + U, F.ground(e - E0, N1 - n) + LOW), z / RAD + 180, -Math.atan(U * VX / D) / RAD + by]; }, then: () => { if (free && free.house) { free.wait = false; take(); } then(); } }; busy = performance.now(); wake();
   },
+  /* a day from one home (day.js): along a road, the camera behind and above, higher the longer the drive; then a slow turn over the stop */
+  hour: (h) => { if (h < 0) { if (q('.jo-now')) q('.jo-now').click(); } else hour(h); }, now: () => hourNow(), sunset: SET, spot: (la, lo) => { const p = utm(la, lo); return place({ e: p[0], n: p[1] }); }, along: () => free && free.house ? ease(0, 1, free.t) : 1,
+  trail(pts, h, y, then) {
+    close(); town = -1; group = 'house'; hand.still = 1; const N = 140, acc = [0]; for (let i = 1; i < pts.length; i++) acc.push(acc[i - 1] + Math.hypot(pts[i].e - pts[i - 1].e, pts[i].n - pts[i - 1].n)); const L = acc[acc.length - 1] || .001, raw = []; let k = 0;
+    for (let i = 0; i <= N; i++) { const x = L * i / N; while (k < acc.length - 2 && acc[k + 1] < x) k++; const f = (x - acc[k]) / ((acc[k + 1] - acc[k]) || 1), a = pts[k], b = pts[k + 1] || a; raw.push([mix(a.e, b.e, f), mix(a.n, b.n, f)]); }
+    const soft = (A, r) => A.map((v, i) => { const m = Math.min(r, i, N - i), o = v.map(() => 0); for (let j = -m; j <= m; j++) A[i + j].forEach((w, c) => { o[c] += w; }); return o.map((w) => w / (2 * m + 1)); }), T = soft(soft(raw, 7), 7), G = soft(soft(T.map((p) => [place({ e: p[0], n: p[1] }).g]), 6), 6), Z = T.map((p, i) => { const a = T[Math.max(0, i - 9)], b = T[Math.min(N, i + 9)]; return Math.atan2(b[0] - a[0], b[1] - a[1]) / RAD; });
+    for (let i = 1; i <= N; i++) Z[i] = Z[i - 1] + turn(Z[i - 1], Z[i]); const S = soft(soft(Z.map((z) => [z]), 10), 10), at = (A, s) => { const x = s * N, i = Math.min(N - 1, Math.floor(x)); return A[i].map((v, c) => mix(v, A[i + 1][c], x - i)); };
+    const a = last.slice(), dx = T[0][0] - a[0], dy = T[0][1] - a[1], D0 = Math.max(.05, Math.hypot(dx, dy)), z0 = Math.atan2(dx, dy) / RAD, U0 = Math.max(.05, a[2] - G[0][0]), D1 = small ? .95 : 1.15, U1 = small ? .55 : .5, Dm = clamp(.95 + L * .13, 1, 7), Um = clamp(.5 + L * .07, .55, 3.9), by = Math.atan(2 * (y - F.hor) * Math.tan(F.fv / 2)) / RAD, off0 = a[4] - (-Math.atan(U0 * VX / D0) / RAD + by), yaw = turn(z0, a[3]);
+    free = { house: h, a, t: 0, d: clamp(3.4 + Math.log2(1 + L) * 1.15, 4, 9.5), wait: true, way: (s) => { const p = at(T, s), g = at(G, s)[0], r = ease(0, .3, s), mid = ease(0, .3, s) * (1 - ease(.66, 1, s)), z = z0 + turn(z0, at(S, s)[0]) * r, D = mix(mix(D0, D1, s), Dm, mid), U = mix(mix(U0, U1, s), Um, mid), e = p[0] - Math.sin(z * RAD) * D, n = p[1] - Math.cos(z * RAD) * D, up = Math.max(g + U, F.ground(e - E0, N1 - n) + LOW + .12); return [e, n, up, z + yaw * (1 - r), -Math.atan((up - g) * VX / D) / RAD + by + off0 * (1 - r)]; }, then };
+    busy = performance.now(); wake(); return L;
+  },
+  linger(h, y, sec2, then) {
+    if (!last) return; const a = last.slice(), dx = h.e - a[0], dy = h.n - a[1], D = Math.max(.05, Math.hypot(dx, dy)), z = Math.atan2(dx, dy), U = a[2] - h.g, by = a[4] + Math.atan(U * VX / D) / RAD; free = { house: h, a, t: 0, d: sec2, wait: true, way: (s) => { const w = z + 26 * RAD * s, k = 1 - .12 * s, e = h.e - Math.sin(w) * D * k, n = h.n - Math.cos(w) * D * k; return [e, n, Math.max(h.g + U, F.ground(e - E0, N1 - n) + LOW), a[3] + 26 * s, -Math.atan(U * VX / (D * k)) / RAD + by]; }, then }; busy = performance.now(); wake();
+  },
+  rest: () => { if (free && free.house) { free.wait = false; take(); } },
   near: (h) => near3('h' + h.e.toFixed(3) + ',' + h.n.toFixed(3), [h.e, h.n]),
   off() { JOH.panel = JOH.house = JOH.tick = null; if (free) leave(true); wake(); }
 };

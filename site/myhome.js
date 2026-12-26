@@ -173,3 +173,5 @@ function maker() {
 function bye() { run++; now = null; const s = $('.jo'); if (s) s.classList.remove('mh'); if (panel) { panel.remove(); pin.remove(); panel = pin = null; } if (self.JOH && JOH.panel) JOH.off(); if (/^#my-house\b/.test(location.hash)) history.replaceState(history.state, '', location.pathname + location.search); /* closed without flying: back to where they were on the page */ if (was >= 0) scrollTo({ top: was, behavior: 'instant' }); was = -1; }
 const start = () => { if (location.hash === '#house-link') { maker(); return; } if (/^#my-house\b/.test(location.hash) && !now) { was = scrollY; const one = /^#my-house=(.+)$/.exec(location.hash); if (one) { let v = one[1]; try { v = decodeURIComponent(v); } catch (e) { /* as it is */ } sent(v); } else askFor(); if (self.JOH && !JOH.flat()) JOH.map(); else until(() => self.JOH, 15000).then((j) => { if (j && !JOH.flat()) JOH.map(); }); } };
 addEventListener('hashchange', start); start();
+/* day.js uses the same address list and dialog */
+export { list, match, find, slug, shell, bye };
