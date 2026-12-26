@@ -55,5 +55,7 @@ if (path === '/central-oregon-real-estate-investing') until(() => $$('#jpinv>h2'
 /* ---------- buying and selling at once: the four paths, one tap each, then the table that compares them ---------- */
 if (path === '/buying-and-selling-at-the-same-time') until(() => $$('main .jp-body>h3').length === 4, () => { let d; $$('main .jp-body>h3').forEach((h) => { const k = []; for (let n = h.nextElementSibling; n && !/^H[23]$/.test(n.tagName) && !n.matches('table') && !$('table', n); n = n.nextElementSibling) k.push(n); if (k.length) d = fold(h, '', k); }); if (d) d.classList.add('last'); });
 
+/* two photos of nearly the same view, one above the other on a phone: one is enough there */
+if (path === '/central-oregon-real-estate-investing') until(() => $('main img[alt^="The land around Redmond"]'), (i) => { const s = el('style'); s.textContent = '@media(max-width:767px){#app#app .one-ph{display:none!important}}'; document.head.append(s); (i.closest('.img-box') || i.parentElement).classList.add('one-ph'); });
 [300,1500,3000].forEach((t)=>setTimeout(()=>{  $$('main img[alt="James Page"]').forEach((i) => { const t = i.nextElementSibling; if (t && /^\s*Written by/.test(t.textContent) && /Last updated/.test(t.textContent)) { i.classList.add('tidied'); i.parentElement.classList.add('by1'); } });},t));
 if(path==='/about'){let n=0;const t=setInterval(()=>{document.querySelectorAll('main a').forEach((a)=>{if(/^See your (record|sales) on Homes/.test(a.textContent.trim()))a.textContent=a.textContent.replace('your','James\u2019s');});if(++n>40)clearInterval(t);},150);}
