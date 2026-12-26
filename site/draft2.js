@@ -27,7 +27,7 @@ function build() {
   const fold = (t, kids) => { const d = el('details', 'fold'), s = el('summary'), w = el('span', '', t), m = el('small'), x = el('div'); w.append(m); s.append(w); x.append(...kids); d.append(s, x); d._m = m; return d; };
   const f = fold('Change the down payment or loan type', [down, s1]); s0.append(f); b[1].remove(); b[2].remove();
   const say = () => { const t = note.textContent.replace(/^Based on\s*/, '').replace(/, taxes and insurance\.?$/, '').replace(/\.$/, ''); f._m.textContent = t.charAt(0).toUpperCase() + t.slice(1); }; new MutationObserver(say).observe(note, { childList: true, subtree: true, characterData: true }); say();
-  const more = $('#jpt-more'), at = more.previousElementSibling, g = fold('See or change what\u2019s in the payment', [br, more]); g._m.textContent = 'Loan, property taxes, insurance and HOA'; at.after(g);
+  const more = $('#jpt-more'), at = document.createComment(''); br.before(at); const g = fold('See or change what\u2019s in the payment', [br, more]); g._m.textContent = 'Loan, property taxes, insurance and HOA'; at.after(g);
   const send = $('#jpt-send'), form = $('.md-form.layout13'); if (send && form) send.addEventListener('click', () => { form.classList.add('show'); setTimeout(() => form.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60); }, true); else if (form) form.classList.add('show');
   dispatchEvent(new Event('resize')); return true;
 }
