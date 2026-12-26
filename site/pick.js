@@ -113,7 +113,7 @@ const more = (a, d, cls, art) => { if (cls) a.classList.add(...cls.split(' ')); 
 const LOTS = '<g stroke="#fff" stroke-opacity=".38" stroke-width="1.2"><path d="M-10 62C60 50 150 74 330 58M-10 78C60 66 150 90 330 74M118-10C112 30 116 50 122 66M136-10C130 30 134 50 140 66M196 82C190 120 196 150 192 190M214 80C208 120 214 150 210 190"/><path d="M-10 26L116 20M34 26L38 58M76 22L80 62M137 20L330 14M182 18L184 70M232 16L234 66M282 15L284 62M-10 124L194 128M30 76L26 190M72 78L70 190M112 82L110 190M154 84L152 190M211 126L330 122M256 78L254 190M302 76L300 190"/></g><path class="lot" d="M112 82L154 84.500L152.900 127.200L110.800 126.300Z" fill="#C8102E" stroke="#fff" stroke-width="2.200"/>';
 const TP = `
 main :has(>.tp)>:not(.tp){display:none!important}
-html #app#app#app#app .tk.tp{padding-top:clamp(40px,4vw,72px)!important}
+html #app#app#app#app .tk.tp{padding:clamp(24px,3vw,48px) 0 clamp(40px,5vw,80px)!important}
 .tp .tp-h{font:600 clamp(38px,4.2vw,72px)/1 var(--serif)!important;letter-spacing:-.03em!important;color:#111!important;margin:clamp(64px,7vw,120px) 0 clamp(20px,2vw,34px)!important;padding:0!important;border:0!important;text-align:left!important;max-width:none!important}.tp .tp-h:first-child{margin-top:0!important}.tp .tp-h::before,.tp .tp-h::after{content:none!important}
 html #app#app#app#app .tk.tp .tk-t .d{font:500 16px/1.45 var(--sans)!important;color:inherit!important;margin:10px 0 0!important;padding:0!important;max-width:30em!important}
 html #app#app#app#app .tk.tp .tk-t.s4{grid-column:span 4}html #app#app#app#app .tk.tp .tk-t.s5{grid-column:span 5}html #app#app#app#app .tk.tp .tk-t.s6{grid-column:span 6}
