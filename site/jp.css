@@ -1506,3 +1506,10 @@ html.jo-tall #app .jo{height:230vh;height:230lvh}@media(max-width:767px){html.jo
 main:not(:has(.jo,.jh)) :is(.jp-section:not(.jp-end) :is(.jp-h2,h2,.jp-card,.jp-table,figure,blockquote,details),.md-blog-article--content>:is(h2,figure,blockquote,table)){animation:jp-rise linear both;animation-timeline:view();animation-range:entry 0% entry 100%}
 @keyframes jp-rise{from{opacity:.25;translate:0 26px}}
 }}
+/* Christmas 2026, the fine print */
+.jp-nogl #app:has(>.md-nbr-info)>.md-map,.jp-nogl .md-agent-contact .btm-container{display:none!important}
+#app .jp .jp-note+:is(div,ul,ol):not(.jp-btns){margin-top:clamp(28px,3vw,46px)!important}
+.detail-info-header :is(.caculator-container>div,.house-status-container>div:has(.payment-text)) label{transition:opacity .35s}
+.detail-info-header :is(.caculator-container>div,.house-status-container>div:has(.payment-text)):not([data-paid]) label{animation:jp-wait .3s ease 3s backwards}
+@keyframes jp-wait{from{opacity:0}}
+#app#app td a[data-at]{font-size:14px!important;overflow-wrap:break-word;word-break:normal}

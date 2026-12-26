@@ -74,7 +74,7 @@ function place() {
   if (now.u && now.u !== L.u && sky.classList.contains('on') && !turned[L.u]) { const u = L.u; if (turned[u] === undefined) { turned[u] = 0; Promise.all(['a.avif', 'm.webp', 'b.avif'].map((f) => load(u + f))).then((r) => { if (r[0]) { turned[u] = 1; place(); } else delete turned[u]; }); } L = look(now.name, w, h, now.k); }
   now.k = L.k;
   if (now.u !== L.u) { now.u = L.u; for (const k of ['a', 'b']) sky.style.setProperty('--' + k, 'url(' + via(L.u + k + '.avif') + ')'); sky.style.setProperty('--m', 'url(' + via(L.u + 'm.webp') + ')'); }
-  const s = Math.max(w / L.iw, h / L.ih), low = Math.max(...L.r) / 1000 * L.ih * s, lift = Math.max(0, Math.min(h * .26, low + 30 - words()));
+  const s = Math.max(w / L.iw, h / L.ih), low = Math.max(...L.r) / 1000 * L.ih * s, lift = Math.max(0, Math.min(h * .34, low + 30 - words()));
   sky.style.setProperty('--lift', -lift.toFixed(1) + 'px'); sky.style.setProperty('--g', Math.round((low - lift) / h * 100 - 4) + '%');
   const W = $('.jp-word', sky); if (!now.word) return L;
   pen.font = '600 100px JPC, "Crimson Text", Georgia, serif'; const m = pen.measureText(now.word), wide = m.width / 100 - .03 * now.word.length, asc = m.fontBoundingBoxAscent / 100, des = m.fontBoundingBoxDescent / 100;
@@ -150,10 +150,15 @@ addEventListener('click', (ev) => {
 addEventListener('touchstart', (e) => { const f = e.target.closest && e.target.closest('input,select,textarea'); if (f && !/checkbox|radio|range|submit|button/.test(f.type) && parseFloat(getComputedStyle(f).fontSize) < 16) f.style.setProperty('font-size', '16px', 'important'); }, { capture: true, passive: true });
 /* real apostrophes in the page's own words (never in a home's MLS text), and blog previews without the words of their first heading */
 function curl() {
-  const w = document.createTreeWalker($('main') || document.body, NodeFilter.SHOW_TEXT), no = 'script,style,textarea,code,pre,.md-detail-info,.house-grid-item,.search-result-house-grid'; let n;
+  const w = document.createTreeWalker($('main') || document.body, NodeFilter.SHOW_TEXT), no = 'script,style,textarea,code,pre,form,.md-detail-info,.house-grid-item,.search-result-house-grid'; let n;
   while ((n = w.nextNode())) {
     const t = n.nodeValue; let v = t;
     if (/[A-Za-z]'[A-Za-z]/.test(t)) v = v.replace(/([A-Za-z])'(?=[A-Za-z])/g, '$1\u2019');
+    /* the sellers' words, and quotation marks that open and close (an inch mark after a number stays) */
+    if (/s' [a-z]/.test(v)) v = v.replace(/([a-z]s)' (?=[a-z])/g, '$1\u2019 ');
+    if (v.includes('"')) v = v.replace(/(^|[\s(\[\u2014])"(?=[A-Za-z\[\d])/g, '$1\u201c').replace(/([^\s\d(\[])"/g, '$1\u201d');
+    /* a post has a day; nobody needs the minute */
+    if (/^\/blog/.test(path) && /\d{4} \d{1,2}:\d\d [AP]M/.test(v)) v = v.replace(/( \d{4}) \d{1,2}:\d\d [AP]M/, '$1');
     if (/^\s*The short answer\s+[A-Z]/.test(v) && n.parentElement.closest('.md-blog,.md-blog-list')) v = v.replace(/^\s*The short answer\s+/, '');
     if (v !== t && !n.parentElement.closest(no)) n.nodeValue = v;
   }
@@ -232,7 +237,10 @@ function still() {
   if (!v || v.dataset.still) return; v.dataset.still = 1; if (!v.paused && v.currentTime > 0) return;
   v.style.transition = 'opacity .8s'; v.style.opacity = 0; const show = () => { v.style.opacity = 1; }; v.addEventListener('playing', show, { once: true }); v.addEventListener('timeupdate', show, { once: true });
 }
+/* a map that this browser can't draw (no WebGL) would be a tall white hole, so it isn't shown */
+const maps = () => { try { const c = document.createElement('canvas'); if (!c.getContext('webgl2')) root.classList.add('jp-nogl'); } catch (e) { /* leave it */ } };
 async function start() {
+  if (/^\/(neighborhood\/|contact$)/.test(path)) maps();
   menu(); mark(); zoom(); forms(); pages(); new MutationObserver(zoom).observe(document.head, { childList: true, subtree: true, attributes: true, attributeFilter: ['content'] });
   /* a block can reach the page after this file has started (seen in Lofty's editor on December 25, 2026), so keep looking for a while. Each file is loaded once */
   let home = $('.jh,.jo'); const inner = path !== '/' && !home, had = {}, once = (s, f) => { if (!had[f] && $(s)) { had[f] = 1; near(f); } };

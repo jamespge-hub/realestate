@@ -257,7 +257,9 @@ if (listing || path.startsWith('/sold-listing/detail/')) {
   /* the payment uses the same rate as the rest of the site. The MLS feed never says how often an HOA fee is due, so it stands beside the payment and is not added */
   if (listing) part(() => {
     const price = amount(($('.md-detail-info .price-number') || {}).textContent), tax = amount(fact(/^(Annual Tax Amount|Yearly property tax)$/)), fee = fact(/^HOA fee/i), box = $('.detail-info-header .caculator-container>div') || $$('.detail-info-header .house-status-container>div').find((x) => $('.payment-text', x)); if (!box) return;
-    const l = $('label', box); if (l && rate && price > 0 && tax > 0) { const v = '$' + Math.round(month(price * .8, rate) + tax / 12 + 125).toLocaleString('en-US'); if (l.textContent !== v) l.textContent = v; box.title = '20% down, ' + rate.toFixed(2) + '% for 30 years (Freddie Mac average), property tax and $1,500 a year for insurance. An estimate, not a quote.'; }
+    const l = $('label', box); if (l && rate && price > 0 && tax > 0) { const v = '$' + Math.round(month(price * .8, rate) + tax / 12 + 125).toLocaleString('en-US'); l.jpv = v; if (l.textContent !== v) l.textContent = v; box.dataset.paid = 1; /* the number shows once, when it is right (jp.css hides it until then, for three seconds at most) */
+      if (!l.jpo) { l.jpo = 1; new MutationObserver(() => { if (l.textContent !== l.jpv) l.textContent = l.jpv; }).observe(l, { childList: true, characterData: true, subtree: true }); } /* Lofty writes its own number again later; put right before anybody sees it */
+      box.title = '20% down, ' + rate.toFixed(2) + '% for 30 years (Freddie Mac average), property tax and $1,500 a year for insurance. An estimate, not a quote.'; }
     const n = amount(fee) > 0 ? 'plus HOA fee of ' + fee.replace(/\.00$/, '') : ''; if (box.dataset.fee !== n) { box.dataset.fee = n; box.classList.add('jp-pay'); }
   });
   /* and so does the calculator behind it */
@@ -301,6 +303,15 @@ if (path === '/listing' || path === '/sold-listing') {
 /* Lofty sorts sold homes by the day they were listed, so the choice says so */
 if (path === '/sold-listing') part(() => $$('.search-sort span').forEach((s) => { if (!s.children.length && s.textContent.trim() === 'Most Recent') s.textContent = 'Newest listing'; }));
 part(() => $$('.md-house-listing :is(p,h2,div)').forEach((e) => { if (!e.children.length && /^Hot listings$/i.test(e.textContent.trim())) e.textContent = 'More homes for sale'; }));
+
+/* ---------- cash to close: on a phone the loan table borrowed another table's labels ---------- */
+if (path === '/cash-to-close-calculator') { const W = [[/Best for/, '"Lowest down payment"'], [/Prep needed/, '"Good to know"']]; let done = 0;
+  const walk = (R) => { for (const r of R) { if (r.cssRules && r.cssRules.length) walk(r.cssRules); if (r.style && r.style.content) for (const [a, b] of W) if (a.test(r.style.content)) { r.style.setProperty('content', b, r.style.getPropertyPriority('content')); done++; } } };
+  part(() => { if (done) return; for (const f of document.styleSheets) { try { walk(f.cssRules); } catch (e) { /* another site's sheet */ } } });
+}
+
+/* an email address in a narrow table column breaks after the @, never in the middle of a word */
+if (path.startsWith('/check-an-address')) part(() => $$('main td a[href^="mailto:"]').forEach((a) => { if (a.dataset.at || !a.textContent.includes('@')) return; a.dataset.at = 1; const [x, y] = a.textContent.trim().split('@'); a.textContent = x + '@'; a.append(document.createElement('wbr'), y); }));
 
 const tend = () => every.forEach((f) => { try { f(); } catch (e) { /* the page keeps Lofty's own version of this part */ } });
 /* two places on the homepage where a question comes up, each with its own words. The buttons open the form in ask.js */
