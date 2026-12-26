@@ -101,7 +101,7 @@ function build() {
   sec.removeAttribute('aria-labelledby'); sec.setAttribute('aria-label', 'Tools for buying, selling and moving'); sec.id = sec.id || 'tools'; all.href = '/tools';
   h3.textContent = 'Check any address'; if (p) p.textContent = 'See the lot, the rules, the utilities and what it would cost each month.'; const air = $$(':scope>.ar,:scope>.ar-c', a);
   ad.append(...air, h3); if (p) ad.append(p); ad.append(form); if (old) old.remove();
-  const rest = [tile('', 'See what your home is worth', 'Find it on the map', '#my-house', 'tk-river.avif'), keep(), move(), tile('', 'Fly through a day here', 'Pick a home', '#a-day', 'tk-mill.avif')];
+  const rest = [tile('', 'See what your home is worth', 'Find your home', '#my-house', 'tk-river.avif'), keep(), move(), tile('', 'Fly through a day here', 'Pick a home', '#a-day', 'tk-mill.avif')];
   g.append(ad, pay, ...rest); a.classList.add('tk'); a.append(h, sub, g, all);
   /* each drawing moves once, when it comes on screen */
   if (!calm && self.IntersectionObserver) { const o = new IntersectionObserver((l) => l.forEach((x) => { if (!x.isIntersecting) return; o.unobserve(x.target); x.target.classList.remove('tk-wait'); if (x.target.play) x.target.play(); }), { threshold: .45 }); [pay, rest[1], rest[2]].forEach((x) => { if (x !== pay) x.classList.add('tk-wait'); o.observe(x); }); }
