@@ -25,9 +25,9 @@ def utm(lat, lon):
     return e, nn
 
 
-def page(n):
-    q = {"listingSource": "all listings", "page": n, "pageSize": 200, "siteId": 190557,
-         "condition": json.dumps({"location": {"county": ["Deschutes, OR", "Crook, OR", "Jefferson, OR"]}, "listingstatus": ["Active"]}),
+def page(n, condition=None, size=200):
+    q = {"listingSource": "all listings", "page": n, "pageSize": size, "siteId": 190557,
+         "condition": json.dumps(condition or {"location": {"county": ["Deschutes, OR", "Crook, OR", "Jefferson, OR"]}, "listingstatus": ["Active"]}),
          "uiConfig": "{}", "timezone": "GMT-0800", "excludeMlsOrg": "true"}
     for wait in (5, 30, 90, 0):
         try:
@@ -42,6 +42,27 @@ def page(n):
             err = e
             time.sleep(wait)
     raise err
+
+
+COUNTY = {"county": ["Deschutes, OR", "Crook, OR", "Jefferson, OR"]}
+KINDS = ["Single Family Home", "Condo", "Townhouse", "Mobile Home", "Manufactured Home"]
+# the eight links under "By price" and "By home type" on the homepage, with the same words and the same filters
+LINKS = {"Under $500,000": {"price": ",500000"}, "$500,000 to $800,000": {"price": "500000,800000"}, "$800,000 to $1.2 million": {"price": "800000,1200000"}, "Over $1.2 million": {"price": "1200000,"},
+         "Single level homes": {"level(s)": ["One"]}, "Homes on an acre or more": {"acres": "1,"}, "Townhomes and condos": {"propertytype": ["Condo", "Townhouse"]}, "New construction": {"newconstructiony/n": ["Yes"]}}
+
+
+def links():
+    """The number each link's page shows. One that doesn't answer is left out, and that link simply has no number."""
+    out = {}
+    for name, more in LINKS.items():
+        try:
+            n = page(1, {"location": COUNTY, "listingstatus": ["Active"], "propertytype": KINDS, **more}, 1).get("counts")
+            if n:
+                out[name] = int(n)
+        except Exception as e:
+            print("no count for", name, e)
+        time.sleep(0.4)
+    return out
 
 
 def main():
@@ -76,7 +97,7 @@ def main():
         raise ValueError(f"unlikely count {homes}, was {old and old['homes']}")
     now = dt.datetime.now(dt.timezone.utc) - dt.timedelta(hours=8)
     flat = [v for (x, z), c in sorted(cells.items()) for v in (x, z, c)]
-    OUT.write_text(json.dumps({"checked": now.date().isoformat(), "homes": homes, "towns": dict(towns), "cell": CELL, "cells": flat}, separators=(",", ":")) + "\n")
+    OUT.write_text(json.dumps({"checked": now.date().isoformat(), "homes": homes, "towns": dict(towns), "links": links(), "cell": CELL, "cells": flat}, separators=(",", ":")) + "\n")
     print("lights:", homes, dict(towns), len(cells), "squares")
 
 
