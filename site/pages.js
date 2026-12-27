@@ -656,3 +656,27 @@ const asked = () => { if (location.hash === '#guess') play(); }; asked(); addEve
 addEventListener('click', (e) => { const a = !game && e.target.closest && e.target.closest('[data-guess]'); if (!a || e.metaKey || e.ctrlKey) return; e.preventDefault(); location.hash = '#guess'; }, true);
 /* shorter pages: long parts fold, one place to get in touch */
 import(SITE + 'tidy.js').catch(async () => { const r = await fetch('https://raw.githubusercontent.com/jamespge-hub/realestate/' + ((SITE.match(/realestate[@/]([\w-]+)/) || [])[1] || 'main') + '/site/tidy.js'); if (r.ok) import(URL.createObjectURL(new Blob([await r.text()], { type: 'text/javascript' }))); });
+
+/* ---------- website audit, December 26, 2026 ---------- */
+const words = (el, f) => { if (!el) return; const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) { if (n.parentElement.closest('script,style,textarea')) continue; const v = f(n.data); if (v !== n.data) n.data = v; } };
+/* the footer said the listings were last updated on a day in 2024, three times. A date more than 30 days old comes out; the rest of the MLS disclaimer stays word for word, and a current date would stay too */
+const aged = (d) => { const t = Date.parse(d); return t && Date.now() - t > 30 * 864e5; };
+part(() => words($('.md-footer'), (v) => !/last (updated|changed)/.test(v) ? v : v.replace(/Information on this site was last updated (\d\d\/\d\d\/\d{4} \d\d:\d\d)\.\s*/g, (s, d) => aged(d) ? '' : s).replace(/The listing information on this page last changed on (\d\d\/\d\d\/\d{4} \d\d:\d\d)\.\s*/g, (s, d) => aged(d) ? '' : s).replace(/ \(last updated (\d\d\/\d\d\/\d{4} \d\d:\d\d)\)/g, (s, d) => aged(d) ? '' : s)));
+/* the forms make marketing texts a choice, so the policy page says the same */
+if (path === '/site/privacy-terms') part(() => { const m = $('main'); if (!m || $('.jp-consent')) return; const at = $$('main a').find((a) => /^#(terms-of-service|privacy-policy)$/.test(a.getAttribute('href') || '')); let b = at; while (b && b.parentElement && b.parentElement !== m && !b.parentElement.matches('#app')) b = b.parentElement; if (!b) return;
+  const e = document.createElement('section'); e.className = 'jp jp-section jp-consent'; e.innerHTML = '<div class="jp-wrap"><h2>Texts are your choice</h2><p>I only send marketing texts if you check the marketing box on a form. You can leave it blank and still send your message.</p></div>'; b.before(e); });
+/* a review from a friend says so (16 CFR 255.5). The review itself is untouched */
+const FRIENDS = ['Kent Rice'];
+if (path === '/reviews') part(() => $$('main blockquote strong').forEach((s) => { if (!FRIENDS.includes(s.textContent.trim()) || s.dataset.fr) return; let t = s.nextSibling; while (t && !t.textContent.trim()) t = t.nextSibling; const x = t && (t.nodeType === 3 ? t : document.createTreeWalker(t, NodeFilter.SHOW_TEXT).nextNode()); if (!x) return; s.dataset.fr = 1; x.data = x.data.replace(/\S/, (c) => 'Friend and client \u00b7 ' + c); }));
+/* the seller pages shorten one review with a clear gap. Every word of it stays on the reviews page */
+if (/^\/(sell|evaluation)$/.test(path)) part(() => $$('main blockquote').forEach((q) => { if (/inexperienced agent/.test(q.textContent)) words(q, (v) => v.replace(/ When expectations fell short with an inexperienced agent, James stepped in/, ' ... James stepped in')); }));
+/* statistics from the MLS carry the notice its rules ask for (section 7-3), with the period filled in from the daily file */
+const NOTICE = async () => {
+  if (/^\/(blog\/.|listing|sold-listing|property-listings|meeting|site\/)/.test(path)) return; const m = await fetch('https://raw.githubusercontent.com/jamespge-hub/realestate/main/data/market.json').then((r) => r.json()).catch(() => 0), b = m && m.towns && m.towns.bend; if (!b) return;
+  const span = path === '/compare-towns' ? b.recent : b.year, long = (iso, last) => { const [y, mo] = iso.split('-').map(Number); return new Date(y, last ? mo : mo - 1, last ? 0 : 1).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }); };
+  const text = 'Based in whole or in part on information supplied and copyrighted by Oregon Data Share, LLC for the period ' + long(span.from) + ' through ' + long(span.to, 1) + '.';
+  part(() => { const have = $('.jp-mls'); if (have) { const d = have.closest('details'); if (d) d.after(have); return; } const hits = $$('main p,main small,main li').filter((e) => /Oregon Data ?[Ss]hare/.test(e.textContent) && /MLS sales|homes sold|median/i.test(e.textContent) && !e.closest('.md-footer,.house,article.house-item')); const last = hits[hits.length - 1]; if (!last) return;
+    const p = document.createElement('p'); p.className = 'jp-note jp-mls'; const s = document.createElement('small'); s.textContent = text; p.append(s); const box = last.closest('details') || last.closest('p,ul,ol') || last; box.after(p); });
+  tend();
+};
+NOTICE(); tend();
