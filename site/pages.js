@@ -568,6 +568,21 @@ if (path === '/reviews') part(() => { const b = $('main .jp-hero .jp-btns'), c =
 /* ---------- from the audit of December 26, 2026 ---------- */
 /* the header's phone link holds the number twice, once for each layout, so it gets one name. The footer's gets a taller place to tap */
 part(() => $$('.md-header a[href^="tel:"]').forEach((a) => { if (!a.closest('.jpn') && a.getAttribute('aria-label') !== 'Call 541.280.3400') a.setAttribute('aria-label', 'Call 541.280.3400'); }));
+/* an email link's spoken name says the address it really writes to (Lofty's still holds an old one) */
+part(() => $$('a[href^="mailto:"][aria-label*="@"]').forEach((a) => { const to = decodeURIComponent(a.getAttribute('href').slice(7).split('?')[0]), v = a.getAttribute('aria-label'), n = v.replace(/[\w.+-]+@[\w-]+(?:\.[\w-]+)+/, to); if (to.includes('@') && n !== v) a.setAttribute('aria-label', n); }));
+/* the search box on a phone has room for one tag, so a search of all three counties read "2 More, County: Jefferson". The links on the homes carry the search itself: only when that is the three counties and nothing else does it say so. Tapping it still opens Lofty's list */
+if (path === '/listing') {
+  const s = document.createElement('style'); s.textContent = '@media(max-width:767px){.jp-3co{font-size:0!important}.jp-3co>*{display:none!important}.jp-3co::after{content:"All 3 counties";font-size:14px;line-height:20px}.jp-3co~.jp-3no{display:none!important}}'; document.head.append(s);
+  let seen = 0; const look = () => {
+    const old = $('.jp-3co'), off = () => { if (old) old.classList.remove('jp-3co'); $$('.jp-3no').forEach((e) => e.classList.remove('jp-3no')); }; if (!phone()) return off();
+    const tag = $$('main span,main div').find((e) => !e.children.length && /^County: (Deschutes|Crook|Jefferson), OR$/.test(e.textContent.trim()) && e.getClientRects().length) || $('.jp-3no span,.jp-3no div'), box = tag && tag.closest('.jp-3no') || (tag && tag.parentElement), more = box && box.previousElementSibling;
+    let c = null; try { c = JSON.parse(new URL($('main a[href*="/listing-detail/"][href*="condition="]').href).searchParams.get('condition')); } catch (e) { /* no homes on the page yet */ }
+    const all = c && Object.keys(c).join() === 'location' && Object.keys(c.location).join() === 'county' && c.location.county.length === 3;
+    if (!all || !more || !/^2\s*More$/.test(more.textContent.trim())) return off();
+    if (old !== more || !box.classList.contains('jp-3no')) { off(); more.classList.add('jp-3co'); box.classList.add('jp-3no'); }
+    if (seen !== more.parentElement) { seen = more.parentElement; new MutationObserver(look).observe(seen, { childList: true, characterData: true, subtree: true }); } /* a county taken off or a filter added shows at once */
+  }; part(look);
+}
 { const s = document.createElement('style'); s.textContent = '#app#app .md-footer a[href^="tel:"]{display:inline-block;min-height:24px;line-height:24px!important}'
   /* the homepage's sections are put in order by the styles. Browsers that know reading-flow then read and tab through them in that same order */
   /* words come up the screen at full strength: starting them see-through left headings hard to read, and Google marked them down for it */
