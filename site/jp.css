@@ -1504,7 +1504,7 @@ html.jo-tall #app .jo{height:230vh;height:230lvh}@media(max-width:767px){html.jo
 /* inner pages: each part settles into place as it comes up the screen, driven by the scroll itself (no script, nothing to wait for). Browsers without scroll timelines, and people who ask for less motion, simply see it in place */
 @supports(animation-timeline:view()){@media(prefers-reduced-motion:no-preference){
 main:not(:has(.jo,.jh)) :is(.jp-section:not(.jp-end) :is(.jp-h2,h2,.jp-card,.jp-table,figure,blockquote,details),.md-blog-article--content>:is(h2,figure,blockquote,table)){animation:jp-rise linear both;animation-timeline:view();animation-range:entry 0% entry 100%}
-@keyframes jp-rise{from{opacity:.25;translate:0 26px}}
+@keyframes jp-rise{from{translate:0 34px}}
 }}
 /* Christmas 2026, the fine print */
 .jp-nogl #app:has(>.md-nbr-info)>.md-map,.jp-nogl .md-agent-contact .btm-container{display:none!important}
@@ -1582,3 +1582,5 @@ html.jp-wait #app :is(.jp-table-wrap:not(.jp-live),.jp-answer p:not(.jp-eyebrow)
 @media(max-width:399px){#app#app .jo.g3 .jo-sift>svg{display:none}#app#app .jo.g3 .jo-sift{padding:0 12px!important;min-width:0}#app#app .jo.g3 .jo-mine span{white-space:normal;text-align:center}}
 /* the second button lines up with the first when it wraps */
 @media(max-width:640px){#app#app :is(.jp-hero,.md-nbr-info,.md-banner,.md-sell-banner,.md-evaluation-banner,.md-hero,.md-agent-contact) :is(.banner-button-v2,.banner-button) .btn-item+.btn-item.btn-item.btn-item{margin-left:0!important}}
+/* the phone and email under the Sell form are far enough apart to tap */
+#app#app .agent-detail .more a{display:inline-block;min-height:24px;line-height:24px}
