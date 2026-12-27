@@ -1,6 +1,0 @@
-(async()=>{const o=document.createElement('main');const show=(n,s)=>{const e=document.createElement('pre');e.setAttribute('role','note');e.textContent='@@ '+n+'\n'+s;o.append(e)};
-const D=(p)=>fetch(p).then(r=>r.text()).then(t=>new DOMParser().parseFromString(t,'text/html'));
-const skel=(e,d)=>{if(d>7||!e||e.matches&&e.matches('script,style,svg'))return'';let own=[...e.childNodes].filter(n=>n.nodeType===3).map(n=>n.data.trim()).join(' ').slice(0,70);return' '.repeat(d)+e.tagName.toLowerCase()+'.'+String(e.className||'').slice(0,60)+(e.style&&e.style.display?'{'+e.style.display+'}':'')+(own?' "'+own+'"':'')+'\n'+[...e.children].slice(0,14).map(c=>skel(c,d+1)).join('')};
-let d=await D('/snapshot');const T=d.querySelector('.location_tips_container');let r=T;while(r&&r.parentElement&&!/md-/.test(r.className))r=r.parentElement;show('snapshot',skel(r,0).slice(0,14000));
-d=await D('/compare-towns');show('compare scripts',[...d.querySelectorAll('main script')].map(s=>(s.src||'inline '+s.textContent.length+' '+s.textContent.slice(0,300))).join('\n')+'\nLIM '+(d.documentElement.innerHTML.match(/.{80}(?:jumbo|conforming).{120}/gi)||[]).slice(0,8).join('\n  '));
-document.body.replaceChildren(o);document.title='DUMP'})();
