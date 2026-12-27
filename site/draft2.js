@@ -1,6 +1,6 @@
 (async()=>{
 const Z=ms=>new Promise(r=>setTimeout(r,ms));const PART=location.search;document.open();document.write('<!doctype html><title>RENDER</title><body><main><h1>RENDER</h1><p id=st>working</p><pre role=note id=out></pre></main>');document.close();
-const st=document.getElementById('st'),O=location.origin;
+const st=document.getElementById('st'),O=location.origin;await Z(6000);
 const xml=await(await fetch('/sitemap.xml')).text();let P=[...new Set([...xml.matchAll(/<loc>([^<]+)/g)].map(m=>new URL(m[1]).pathname.replace(/\/+$/,'')||'/'))].filter(p=>!/listing-detail|property-listings\/./.test(p));
 const inMap=new Set(P);for(const p of ['/','/listing','/sold-listing','/blog','/mortgage-calculator','/mortgage-lender','/owner','/site/privacy-terms','/site/dsar','/accessibility','/sitemap','/property-listings/sitemap','/meeting/844772496581727/james_page','/listing-detail/1192228339/3610-Badger-AVE-Redmond-OR','/listing-detail/1192728907/64552-Sylvan-LOOP-Bend-OR','/no-such-page-audit'])if(!P.includes(p))P.push(p);
 const lum=c=>{const a=c.map(v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4});return .2126*a[0]+.7152*a[1]+.0722*a[2]},rgb=s=>(s.match(/[\d.]+/g)||[0,0,0]).map(Number);
