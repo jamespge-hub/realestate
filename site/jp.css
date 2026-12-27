@@ -1582,14 +1582,3 @@ html.jp-wait #app :is(.jp-table-wrap:not(.jp-live),.jp-answer p:not(.jp-eyebrow)
 @media(max-width:399px){#app#app .jo.g3 .jo-sift>svg{display:none}#app#app .jo.g3 .jo-sift{padding:0 12px!important;min-width:0}#app#app .jo.g3 .jo-mine span{white-space:normal;text-align:center}}
 /* the second button lines up with the first when it wraps */
 @media(max-width:640px){#app#app :is(.jp-hero,.md-nbr-info,.md-banner,.md-sell-banner,.md-evaluation-banner,.md-hero,.md-agent-contact) :is(.banner-button-v2,.banner-button) .btn-item+.btn-item.btn-item.btn-item{margin-left:0!important}}
-
-/* December 26, 2026: open houses that are over, equal prices, plain names on links, and sizes a thumb and an eye can use */
-#app .house-status.jp-over,#app .house-detail .jp-same{display:none!important}
-#app .md-house .mg-more.jp-said,#app .md-blog .mg-more.jp-said,.neighborhood #app .main-title .jp-said{text-transform:none!important}
-#app .house-status .status-text{font-size:13px!important}
-#app .house-trend{font-size:13px!important}#app .house-trend.trend-down,#app .house-trend.trend-down *{color:#b3101f!important}#app .house-trend.trend-up,#app .house-trend.trend-up *{color:#1f6b3a!important}
-#app .md-accessibility .content{color:#333!important;font-size:17px!important;line-height:1.6!important}
-@media(max-width:767px){
-#app .md-calculator :is(input:not([type=checkbox]):not([type=submit]),select){font-size:16px!important}
-#app :is(.tb-x,.sell-agent .more a,.mg-more.jp-said){position:relative!important}#app :is(.tb-x,.sell-agent .more a,.mg-more.jp-said)::after{content:"";position:absolute;inset:-11px 0}
-#app .md-blog-article.article-share .iconfont{position:relative}#app .md-blog-article.article-share .iconfont::after{content:"";position:absolute;inset:-7px}}

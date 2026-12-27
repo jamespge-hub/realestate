@@ -507,6 +507,16 @@ part(() => { if (innerWidth > 767) return; $$('main img[src*="/site/img/"],main 
 if (path === '/central-oregon-move-date-planner') part(() => { if (innerWidth > 767) return; const b = $$('main button,main label').filter((x) => /^(Moving here|Selling here|Both)$/.test(x.textContent.trim())); if (b.length !== 3 || b.some((x) => x.parentElement !== b[0].parentElement)) return;
   const d = b[0].parentElement.style; d.setProperty('display', 'grid', 'important'); d.setProperty('grid-template-columns', '1.25fr 1.3fr .8fr', 'important'); });
 /* ---------- listing cards (December 26, 2026) ---------- */
+/* jp.css is pinned to one version in Lofty's Style box, so anything newer has to come from here */
+{ const s = document.createElement('style'); s.textContent = `#app#app .house-status.jp-over,#app#app .jp-same{display:none!important}
+#app#app .jp-said{text-transform:none!important}
+#app#app .house-status .status-text,#app#app .house-trend{font-size:13px!important}
+#app#app .house-trend.trend-down,#app#app .house-trend.trend-down *{color:#b3101f!important}#app#app .house-trend.trend-up,#app#app .house-trend.trend-up *{color:#1f6b3a!important}
+#app#app .md-accessibility .content{color:#333!important;font-size:17px!important;line-height:1.6!important}
+@media(max-width:767px){#app#app .md-calculator :is(input:not([type=checkbox]):not([type=submit]),select){font-size:16px!important}
+#app#app :is(.tb-x,.sell-agent .more a,.mg-more.jp-said),#app#app .article-share .iconfont{position:relative!important}
+#app#app :is(.tb-x,.sell-agent .more a,.mg-more.jp-said)::after{content:"";position:absolute;inset:-11px 0}
+#app#app .article-share .iconfont::after{content:"";position:absolute;inset:-7px}}`; document.head.append(s); }
 /* Lofty leaves "Open 12/26 12:30PM-2:30PM" on a home after the open house is over. Times are Central Oregon's, whatever clock the visitor is on */
 const ended = (t) => {
   const m = t.match(/Open\s+(?:(\d{1,2})\/(\d{1,2})|(Sun|Mon|Tue|Wed|Thu|Fri|Sat)[a-z]*|(Today)),?\s+.*?(\d{1,2})(?::(\d\d))?\s*([AP])M\s*$/i); if (!m) return false;
@@ -523,9 +533,9 @@ const cards = () => {
 part(cards); setInterval(() => { if (!document.hidden) cards(); }, 4000);
 /* links and titles that say what they open */
 part(() => {
-  const at = path.match(/^\/neighborhood\/\d+\/([a-z-]+)/), T = at && at[1].split('-').map((w) => w[0].toUpperCase() + w.slice(1)).join(' '), put = (e, t) => { if (!e) return; const n = [...e.childNodes].find((x) => x.nodeType === 3 && x.nodeValue.trim()); if (n ? n.nodeValue.trim() !== t : !e.children.length && e.textContent.trim() !== t) { if (n) n.nodeValue = t; else e.textContent = t; } if (e.tagName === 'A' && e.getAttribute('aria-label') !== t) e.setAttribute('aria-label', t); if (e.classList.contains('mg-more')) e.classList.add('jp-said'); };
+  const at = path.match(/^\/neighborhood\/\d+\/([a-z-]+)/), T = at && at[1].split('-').map((w) => w[0].toUpperCase() + w.slice(1)).join(' '), put = (e, t) => { if (!e) return; const w = document.createTreeWalker(e, NodeFilter.SHOW_TEXT); let n, first; while ((n = w.nextNode())) { const v = n.nodeValue.trim(); if (!v || !/[a-z]/i.test(v)) continue; if (!first) { first = 1; if (v !== t) n.nodeValue = t; } else n.nodeValue = ''; } if (e.tagName === 'A' && e.getAttribute('aria-label') !== t) e.setAttribute('aria-label', t); if (e.classList.contains('mg-more')) e.classList.add('jp-said'); };
   if (T) {
-    put($('.md-house .main-title .mg-more'), 'See all homes for sale in ' + T);
+    $$('main .mg-more[href*="/listing"]').forEach((a) => put(a, 'See all homes for sale in ' + T));
     $$('main h2').forEach((h) => { const t = h.textContent.trim(); const n = /^listings$/i.test(t) ? 'On the market now' : /^get more information$/i.test(t) ? 'Ask about homes in ' + T : ''; if (n) { h.textContent = n; h.classList.add('jp-said'); } });
     $$('.md-nbr-info p').forEach((p) => { if (!p.children.length && /^\s*Here you can browse homes for sale in /.test(p.textContent)) p.textContent = 'Questions about a listing, or what homes are selling for here? Call or text me at 541.280.3400.'; });
   }
