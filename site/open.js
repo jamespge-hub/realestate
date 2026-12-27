@@ -63,9 +63,12 @@ function warm() { if (warmed || thin || calm || !self.WebGL2RenderingContext) re
 if (able()) warm();
 let DAY, LIT = [], mine = null, FIL = null, ALL = null, HOMES3 = 0;
 const ask = q('.jo-fly'), tell = (t) => { if (calm || !ask.animate) { ask.textContent = t; return; } ask.animate({ color: ['#0e0e0e', 'rgba(14,14,14,0)'] }, { duration: 140, fill: 'forwards' }).onfinish = (e) => { ask.textContent = t; e.target.cancel(); ask.animate({ color: ['rgba(14,14,14,0)', '#0e0e0e'] }, 260); }; };
+/* The button goes down to the map, so it says how many homes are on the map. Where the map can't run it opens the search instead, active homes only, and says how many that search shows (LINKS in scripts/update_lights.py). No count for that search, no number */
+const count = () => { if (!DAY || !ask) return; const n = document.documentElement.classList.contains('jo-tall') ? DAY.homes : DAY.links && DAY.links['All homes'], t = n > 500 ? 'See ' + n.toLocaleString('en-US') + ' homes for sale' : 'See the homes for sale'; if (t !== ask.dataset.t) { ask.dataset.t = t; if (t !== ask.textContent) tell(t); } };
+if (ask) ask.href = '/listing?listingSource=all%20listings&condition=' + encodeURIComponent(JSON.stringify({ location: { county: ['Deschutes, OR', 'Crook, OR', 'Jefferson, OR'] }, listingstatus: ['Active'], propertytype: ['Single Family Home', 'Condo', 'Townhouse', 'Mobile Home', 'Manufactured Home'] })) + '&page=1';
 /* today's count of homes for sale, by town and by 400 metre square: one light for each */
 const today = fetch('https://raw.githubusercontent.com/jamespge-hub/realestate/main/data/lights.json').then((r) => r.json()).then((d) => {
-  if (!(d.homes > 500) || Date.now() - new Date(d.checked + 'T12:00:00') > 6 * 864e5) return; DAY = d; tell('See ' + d.homes.toLocaleString('en-US') + ' homes for sale'); let s = 11; const r = () => { s = s * 16807 % 2147483647; return s / 2147483647; }, k = d.cell / 1000;
+  if (!(d.homes > 500) || Date.now() - new Date(d.checked + 'T12:00:00') > 6 * 864e5) return; DAY = d; count(); let s = 11; const r = () => { s = s * 16807 % 2147483647; return s / 2147483647; }, k = d.cell / 1000;
   for (let i = 0; i < d.cells.length; i += 3) for (let c = 0; c < d.cells[i + 2]; c++) LIT.push([(d.cells[i] + .08 + r() * .84) * k, (d.cells[i + 1] + .08 + r() * .84) * k, d.cells[i], d.cells[i + 1], c]);
 }).catch(() => 0);
 
@@ -468,7 +471,7 @@ function ping(now) {
 /* ---------- the live picture ---------- */
 const html = document.documentElement, TRAVEL = 2;
 /* the section is tall while the flight can run. When it can't, it goes back to one screen without moving what the visitor is looking at */
-function tall(on) { if (html.classList.contains('jo-tall') === on) return; const t = sec.getBoundingClientRect(), a = t.height; html.classList.toggle('jo-tall', on); const b = sec.getBoundingClientRect().height, y = scrollY, top = y + t.top; if (!on && y > top + 4) scrollTo({ top: y >= top + a - innerHeight * .6 ? y + b - a : top, behavior: 'instant' }); else if (on && y > top + b - innerHeight * 1.2 && t.bottom < innerHeight * .75) scrollTo({ top: y + b - a, behavior: 'instant' }); }
+function tall(on) { if (html.classList.contains('jo-tall') === on) return; const t = sec.getBoundingClientRect(), a = t.height; html.classList.toggle('jo-tall', on); count(); const b = sec.getBoundingClientRect().height, y = scrollY, top = y + t.top; if (!on && y > top + 4) scrollTo({ top: y >= top + a - innerHeight * .6 ? y + b - a : top, behavior: 'instant' }); else if (on && y > top + b - innerHeight * 1.2 && t.bottom < innerHeight * .75) scrollTo({ top: y + b - a, behavior: 'instant' }); }
 /* no map on this device: the first screen is a picture with a button, and the page goes on under it */
 const flat = () => { state = 3; sec.classList.remove('on', 'in', 'early', 'hands'); card.hidden = true; if (F) F.ready = false; tall(false); [lights, sky, q('.jo-hour'), pad2, hint, tagBox, home, spot, shade].forEach((e) => see01(e, 0)); dim = 0; early = false; veil = 0; nightfall(0, 0); signs(0); };
 /* how long one picture takes on this device: far too long means it keeps the still picture. Anything in between is settled by pace(), from real frames */

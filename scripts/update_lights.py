@@ -46,8 +46,9 @@ def page(n, condition=None, size=200):
 
 COUNTY = {"county": ["Deschutes, OR", "Crook, OR", "Jefferson, OR"]}
 KINDS = ["Single Family Home", "Condo", "Townhouse", "Mobile Home", "Manufactured Home"]
+# "All homes" is the big button at the top of the homepage: the same filters as its link, so the number and the page agree
 # the eight links under "By price" and "By home type" on the homepage, with the same words and the same filters
-LINKS = {"Under $500,000": {"price": ",500000"}, "$500,000 to $800,000": {"price": "500000,800000"}, "$800,000 to $1.2 million": {"price": "800000,1200000"}, "Over $1.2 million": {"price": "1200000,"},
+LINKS = {"All homes": {}, "Under $500,000": {"price": ",500000"}, "$500,000 to $800,000": {"price": "500000,800000"}, "$800,000 to $1.2 million": {"price": "800000,1200000"}, "Over $1.2 million": {"price": "1200000,"},
          "Single level homes": {"level(s)": ["One"]}, "Homes on an acre or more": {"acres": "1,"}, "Townhomes and condos": {"propertytype": ["Condo", "Townhouse"]}, "New construction": {"newconstructiony/n": ["Yes"]}}
 
 

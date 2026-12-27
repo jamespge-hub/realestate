@@ -49,7 +49,7 @@ if (listing) {
     $$('.sqft-count').forEach((c) => { const n = $('.number', c), w = $('.house', c), v = n && parseFloat(n.textContent.replace(/,/g, '')); if (!w || !/sq/i.test(w.textContent) || !(v > 0)) return; const a = v / 43560; n.textContent = (a < 10 ? Math.round(a * 100) / 100 : Math.round(a)).toLocaleString('en-US'); w.textContent = 'Acres'; });
   });
   /* the price goes along to the address check */
-  addEventListener('click', (e) => { const a = e.target.closest && e.target.closest('a[href*="/check-an-address"]'); if (!a) return; const c = $('a[href*="/cash-to-close-calculator#p="]'), p = c && +c.getAttribute('href').split('#p=')[1]; if (p > 0) keep('jpPrice', p); }, true);
+  addEventListener('click', (e) => { const a = e.target.closest && e.target.closest('a[href*="/check-an-address"]'); if (!a) return; const c = $('a[href*="/cash-to-close-calculator#p="]'), p = c && +c.getAttribute('href').split('#p=')[1]; if (p > 0) keep('jpPrice', p); const f = $$('.info-content').find((x) => /^HOA fee/i.test((($('.info-title', x) || {}).textContent || '').trim())), v = f && (($('.info-data', f) || {}).textContent || '').trim().replace(/\.00$/, ''); keep('jpFee', p > 0 && /^\$[\d,.]*[1-9]/.test(v || '') ? { p, v } : undefined); }, true);
 }
 
 /* ---------- coming from a home: land on the answer ---------- */
@@ -227,7 +227,9 @@ if (path === '/check-an-address-central-oregon') {
   };
   part(() => {
     $$('#caO .ca-v').forEach((v) => { if (!/didn.t answer/.test(v.textContent) || v.parentElement.querySelector('.jp-again')) return; const b = document.createElement('button'); b.type = 'button'; b.className = 'jp-again'; b.textContent = 'Try again'; b.addEventListener('click', () => { const i = $('#caI'), h = $('#caO h2'), f = i && i.form; if (!f) return; if (h) i.value = h.textContent.trim(); f.requestSubmit(); }); v.parentElement.append(b); });
-    const p = kept('jpPrice'), i = $('#caO input[placeholder="Type the price"]') || $('main input[placeholder="Type the price"]'); if ((fromHome || fromMap) && p && i && !i.value) { keep('jpPrice'); type(i, (+p).toLocaleString('en-US')); }
+    const p = kept('jpPrice'), i = $('#caO input[placeholder="Type the price"]') || $('main input[placeholder="Type the price"]'); if ((fromHome || fromMap) && p && i && !i.value) { keep('jpPrice'); type(i, (+p).toLocaleString('en-US'));
+      /* the HOA fee from that listing. The feed doesn't say how often it's due, so it is told and not typed in */
+      const f = kept('jpFee'); keep('jpFee'); if (f && f.p === p) { const n = document.createElement('p'); n.className = 'jp-fee'; n.style.cssText = 'margin:8px 0 0;font-size:15px;line-height:1.45'; n.textContent = 'This listing has an HOA fee of ' + f.v + '. Ask how often it\u2019s due.'; i.after(n); } }
   });
 }
 /* Compare Cities in the bottom bar goes nowhere on its own page */
@@ -563,6 +565,8 @@ if (!SELLING && !/^\/(reviews|about|compare-towns)?$/.test(path)) part(() => { c
 /* the loan form named every box twice */
 if (path === '/mortgage-lender') { const s = document.createElement('style'); s.textContent = '#app#app .md-form.column .input-container .label-top{display:none!important}#app#app .md-form.column .input-container :is(input,textarea)::placeholder{color:transparent!important}'; document.head.append(s); }
 if (path === '/reviews') part(() => { const b = $('main .jp-hero .jp-btns'), c = b && $('a[href="/compare-towns"]', b), t = b && $('a[href="/contact"]', b); if (c && t) { c.remove(); t.classList.remove('jp-btn--ghost'); } });
+/* what the link does, and the booking page it does it on */
+if (path === '/bend-neighborhoods') part(() => $$('main a').forEach((a) => { if (/^book a consultation$/i.test(a.textContent.trim())) { a.textContent = 'Set up a time to talk'; a.href = '/meeting/844772496581727/james_page'; } }));
 /* James works all over the region, and the page's title and questions still name Bend */
 if (path === '/sell') part(() => { const h = $('.md-sell-banner h1'); if (h && h.textContent.trim() === 'Sell Your Bend Home') h.textContent = 'Sell Your Central Oregon Home'; });
 /* the Madras sale: the dates from the MLS (they are in the post about it), so the seller's own round numbers beside them make sense */
