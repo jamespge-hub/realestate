@@ -1,3 +1,0 @@
-(async()=>{const o=document.createElement('main');const t=await fetch('/central-oregon-market-snapshot').then(r=>r.text());const d=new DOMParser().parseFromString(t,'text/html');const show=(s)=>{const e=document.createElement('pre');e.setAttribute('role','note');e.textContent=s;o.append(e)};
-[...d.querySelectorAll('main script,#app script,script')].filter(s=>/market\.json|popul/i.test(s.textContent)&&s.type!=='application/ld+json').forEach(s=>show('SCRIPT '+s.textContent.replace(/AIza[\w-]+/g,'KEY').slice(0,6000)));
-const i=t.indexOf('Population, July 1');show('RAW '+t.slice(i-500,i+500));document.body.replaceChildren(o);document.title='DUMP'})();
