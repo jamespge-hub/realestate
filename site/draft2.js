@@ -1,5 +1,5 @@
 (async()=>{
-const Z=ms=>new Promise(r=>setTimeout(r,ms));document.open();document.write('<!doctype html><title>RENDER</title><body><main><h1>RENDER</h1><p id=st>working</p><pre role=note id=out></pre></main>');document.close();
+const Z=ms=>new Promise(r=>setTimeout(r,ms));const PART=location.search;document.open();document.write('<!doctype html><title>RENDER</title><body><main><h1>RENDER</h1><p id=st>working</p><pre role=note id=out></pre></main>');document.close();
 const st=document.getElementById('st'),O=location.origin;
 const xml=await(await fetch('/sitemap.xml')).text();let P=[...new Set([...xml.matchAll(/<loc>([^<]+)/g)].map(m=>new URL(m[1]).pathname.replace(/\/+$/,'')||'/'))].filter(p=>!/listing-detail|property-listings\/./.test(p));
 const inMap=new Set(P);for(const p of ['/','/listing','/sold-listing','/blog','/mortgage-calculator','/mortgage-lender','/owner','/site/privacy-terms','/site/dsar','/accessibility','/sitemap','/property-listings/sitemap','/meeting/844772496581727/james_page','/listing-detail/1192228339/3610-Badger-AVE-Redmond-OR','/listing-detail/1192728907/64552-Sylvan-LOOP-Bend-OR','/no-such-page-audit'])if(!P.includes(p))P.push(p);
@@ -27,7 +27,7 @@ M.querySelectorAll('img').forEach(i=>{const r=vis(i);if(!r)return;if(!i.hasAttri
 [...M.querySelectorAll('input,select,textarea')].forEach(i=>{if(!vis(i)||/hidden|submit/.test(i.type))return;if(!i.getAttribute('aria-label')&&!i.labels?.length&&!i.getAttribute('aria-labelledby')&&!i.title)add('no label',i.placeholder||i.name||i.className)});
 if(W>800)add('words',txt.length);
 }catch(e){add('ERR',String(e).slice(0,100))}f.remove();return[p,W,F]};
-const J=P.flatMap(p=>[[p,390],[p,1366]]),R=[];let k=0;const go=async()=>{while(k<J.length){R.push(await one(J[k++]));st.textContent='working '+R.length+' of '+J.length}};await Promise.all([go(),go(),go(),go(),go()]);
+const part=+(new URLSearchParams(PART).get('part')||1);const NP=4;P=P.filter((x,i)=>i%NP===part-1);const J=P.flatMap(p=>[[p,390],[p,1366]]),R=[];let k=0;const go=async()=>{while(k<J.length){R.push(await one(J[k++]));st.textContent='working '+R.length+' of '+J.length}};await Promise.all([go(),go(),go()]);
 const bad=[];for(const[p,from]of LK){try{const r=await fetch(p);if(r.status>=400)bad.push(r.status+' '+p+' on '+from)}catch(e){bad.push('ERR '+p)}}
 const A=new Map;R.forEach(([p,W,F])=>Object.entries(F).forEach(([key,S])=>{if(key==='words')return;S.forEach(v=>{const z=key+' :: '+v;(A.get(z)||A.set(z,[]).get(z)).push(p+(W>800?'*':''))})}));
 document.getElementById('out').textContent='PAGES '+P.length+' NOT IN SITEMAP '+P.filter(p=>!inMap.has(p)).join(' ')+'\nBAD LINKS '+(bad.join(' ; ')||'none')+' of '+LK.size+'\n'+[...A].sort((a,b)=>a[0]<b[0]?-1:1).map(([z,q])=>z+'  <<'+(q.length>3?q.length+'x '+q.slice(0,2).join(' '):q.join(' '))).join('\n')+'\nTHIN '+R.filter(r=>r[1]>800&&[...(r[2].words||[0])][0]<1500).map(r=>r[0]+' '+[...(r[2].words||[0])][0]).join(', ');st.textContent='RENDER DONE';
