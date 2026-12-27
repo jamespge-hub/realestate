@@ -78,7 +78,7 @@ function payment() {
   const show = () => { const p = +i.value, h = rate ? buys(p, rate) : 0; l.textContent = usd(p); a.textContent = h ? usd(h) : ''; right.style.visibility = h ? '' : 'hidden'; i.style.setProperty('--v', (p - i.min) / (i.max - i.min) * 100 + '%');
     if (h && T) { hd.textContent = 'Homes for sale now up to ' + usd(h); rows.forEach((r) => { const c = T[r.k].filter((v) => v * 1000 <= h).length; const least = T[r.k][0]; r.b.className = c ? '' : 'fr'; r.b.textContent = c ? c.toLocaleString('en-US') : 'from $' + least + 'k'; r.x.href = homes(r.t, c ? h : least * 1000); r.x.setAttribute('aria-label', c ? c + (c === 1 ? ' home' : ' homes') + ' for sale in ' + r.t + ' up to ' + usd(h) : 'Homes in ' + r.t + ' start at about ' + usd(least * 1000)); }); }
     i.setAttribute('aria-valuetext', usd(p) + ' a month' + (h ? ', a home up to about ' + usd(h) : '')); };
-  const note = () => { s.textContent = !rate ? '' : (T ? 'Homes listed as active on ' + on + ', from Oregon Data Share. Tap a town to see them. ' : '') + 'The payment is an estimate, not a loan quote: taxes and insurance included, HOA fees not included, 20% down, 30 years at ' + rate + '%, the Freddie Mac average on ' + when + '.'; };
+  const note = () => { s.textContent = !rate ? '' : (T ? 'Homes listed as active on ' + on + ', from Oregon Datashare. Tap a town to see them. ' : '') + 'The payment is an estimate, not a loan quote: taxes and insurance included, HOA fees not included, 20% down, 30 years at ' + rate + '%, the Freddie Mac average on ' + when + '.'; };
   left.append(el('i', '', 'Each month'), l); right.append(el('i', '', 'Buys up to about'), a); right.style.textAlign = 'right'; n.append(left, right); d.append(title('See what your payment buys'), n, i, hd, L, go, s);
   i.addEventListener('input', () => { cancelAnimationFrame(run); run = -1; a.removeAttribute('aria-live'); show(); }); go.addEventListener('click', () => { /* as a link, so it gets the same answer to a tap as every other link (jp.js) */ const x = el('a'); x.href = '/compare-towns#pay=' + i.value; x.style.display = 'none'; d.append(x); x.click(); x.remove(); }); show();
   /* the first time it is on screen the slider moves by itself, so it is clear that it can */
@@ -160,8 +160,8 @@ function page() {
     const T = m && fresh(m.checked, 14) && m.towns, all = T && TOWNS.map(([k, t]) => [t, T[k] && T[k].singleFamily3Months.median, T[k] && T[k].year]).filter((x) => x[1] > 5e4 && x[2]); if (!all || all.length < TOWNS.length) { bars.remove(); num.remove(); return; }
     all.sort((a, b) => b[1] - a[1]); const M = (v) => new Date(v + '-15T12:00:00').toLocaleDateString('en-US', { month: 'long' }), q = T.bend.singleFamily3Months, y = T.bend.year;
     all.forEach(([t, v], i) => { const li = el('li'), b = el('b', '', usd(v)); b.style.setProperty('--w', v / all[0][1] * 100 + '%'); b.style.setProperty('--t', i * 60 + 'ms'); li.append(el('span', '', t), b); bars.append(li); });
-    $('.d', sell).after(el('p', 'q', 'Shown: the median house price, ' + M(q.from) + ' through ' + M(q.to) + ', from Oregon Data Share.'));
-    num.append(el('b', '', all.reduce((a, x) => a + x[2].sales, 0).toLocaleString('en-US')), el('i', '', 'homes sold in seven cities, ' + M(y.from) + ' through ' + M(y.to) + ' ' + y.to.slice(0, 4) + ' (Oregon Data Share)'));
+    $('.d', sell).after(el('p', 'q', 'Shown: the median house price, ' + M(q.from) + ' through ' + M(q.to) + ', from Oregon Datashare.'));
+    num.append(el('b', '', all.reduce((a, x) => a + x[2].sales, 0).toLocaleString('en-US')), el('i', '', 'homes sold in seven cities, ' + M(y.from) + ' through ' + M(y.to) + ' ' + y.to.slice(0, 4) + ' (Oregon Datashare)'));
   });
 }
 if (location.pathname.replace(/\/$/, '') === '/tools') { page(); addEventListener('jp:tend', page); let n = 0; const t = setInterval(() => { page(); if (++n > 40) clearInterval(t); }, 250); }

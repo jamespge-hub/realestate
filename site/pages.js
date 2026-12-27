@@ -313,6 +313,8 @@ if (path === '/mortgage-calculator') {
     put($('.description-container div', c), 'Put in the price, the down payment and the rate your lender gave you. Open Advanced to add property tax, insurance and HOA dues. This is an estimate, not a rate quote.');
     put(under('Interest Rate'), R && !own ? 'It starts at ' + R.rate.toFixed(2) + '%, the national average for a 30 year fixed loan from ' + R.source + ' on ' + new Date(R.date + 'T12:00').toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) + '. Yours depends on your credit, your down payment and the type of loan.' : 'Use the rate your lender gives you. It depends on your credit, your down payment and the type of loan.');
     put(under('Property Tax Rate'), 'Property tax starts at zero here. Add it under Advanced to see the whole payment.');
+    { const d = under('Down Payment'), y = under('Loan Type'), n = y && y.nextElementSibling, fix = (e, a, b) => { if (e && e.textContent.includes(a)) e.textContent = e.textContent.replace(a, b); }; fix(d, 'some mortgage loans require as little as 3.5 percent down', 'many loans start at 3 or 3.5 percent, and VA and USDA loans can start at zero for buyers who qualify');
+      for (const e of $$('.md-content.richtext p,.md-content.richtext div')) if (!e.children.length) { fix(e, 'if you have a 5/1 ARM, you will have the same interest rate for the first 5 years, and then your interest rate will change from year to year', 'a 5/6 ARM keeps the same rate for the first 5 years and can then change every 6 months'); fix(e, 'before changing interest rates from year to year', 'before the rate starts to change'); } }
     const d = under('Down Payment'); if (d && / - or the more expensive a house/.test(d.textContent)) d.textContent = d.textContent.replace(' - or the more expensive a house', ', or the more expensive a house');
     return c;
   };
@@ -340,6 +342,11 @@ if (path === '/mortgage-calculator') part(() => {
     const b = $('.mg-container', c) || c, over = e.getBoundingClientRect().bottom - b.getBoundingClientRect().bottom; if (over > -40) set(b, { 'padding-bottom': Math.ceil(parseFloat(getComputedStyle(b).paddingBottom) + over + 56) + 'px' });
   }
 });
+/* Lofty's accessibility page: one title, plain words, and links instead of typed dashes */
+if (path === '/accessibility') part(() => { const a = $('.md-accessibility article'); if (!a) return; const h = $('h1', a); if (h) { h.setAttribute('aria-level', 2); const n = [...h.childNodes].find((x) => x.nodeType === 3 && /Commitment for ADA/.test(x.data)); if (n) n.data = 'What this site aims for'; }
+  $$('p.content', a).forEach((p) => { const f = p.firstChild; if (/^If you are in need of assistance/.test(p.textContent)) p.textContent = 'If a page, a map or a listing doesn\u2019t work for you, say which one and what happened, and you\u2019ll get the information another way.'; else if (f && f.nodeType === 3 && /^\s*- /.test(f.data)) f.data = f.data.replace(/^\s*- Phone Number:/, 'Call or text').replace(/^\s*- Email Address:/, 'Email'); }); });
+/* the homepage: the MLS by its own name, and the same number of years as the About page */
+if (path === '/') part(() => { const w = document.createTreeWalker($('main') || document.body, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) { const v = n.data.replace(/Oregon Data Share/g, 'Oregon Datashare').replace('through twenty years in sales, including my years at a Fortune 50 company', 'through nearly 20 years in sales, most of it with a Fortune 50 company,'); if (v !== n.data) n.data = v; } });
 /* the homepage no longer types a rating with a month on it */
 if (path === '/') part(() => { for (const p of $$('main p')) { if (!/Rated 5\.0 on/.test(p.textContent)) continue; const w = document.createTreeWalker(p, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) { const v = n.nodeValue.replace(/Rated 5\.0 on/, 'Five star reviews on').replace(/\s*as of [A-Z][a-z]+ \d{4}\./, '.'); if (v !== n.nodeValue) n.nodeValue = v; } } });
 /* the numbers on the information pages come from the daily files (live.js). The tables that were once typed in wait for them, three seconds at most */
@@ -475,7 +482,7 @@ const THINGS = 'guides?|pages?|site|website|listings?|reviews?|tools?|maps?|blog
 const plainly = (t, whole, label) => {
   if (!/\bmy\b/i.test(t) || /my Google profile/.test(whole)) return t; for (const [a, b] of FIXED) t = t.replace(a, b); if (!/\bmy\b/i.test(t)) return t;
   if (label || /\?\s*$/.test(whole)) { if (/\?\s*$/.test(whole) && !/\byou\b/i.test(whole)) t = t.replace(/\bI([\u2019'])(ve|ll|d)\b/g, 'you$1$2').replace(/\bI[\u2019']m\b/g, 'you\u2019re').replace(/\b(am|was) I\b/gi, 'are you').replace(/\bI\b/g, 'you'); return t.replace(/\bMy\b/g, 'Your').replace(/\bmy\b/g, 'your'); }
-  return t.replace(new RegExp('\\b(M|m)y (?=(?:[\\w&-]+ ){0,3}(?:' + THINGS + ')\\b)', 'g'), (x, m) => m === 'M' ? 'The ' : 'the ').replace(/\b(guide|start|see|read|use|try) (with |to )?my\s*$/i, (x) => x.replace(/my(\s*)$/i, 'the$1'));
+  return t.replace(new RegExp('\\b(M|m)y (?!own\\b)(?=(?:[\\w&-]+ ){0,3}(?:' + THINGS + ')\\b)', 'g'), (x, m) => m === 'M' ? 'The ' : 'the ').replace(/\b(guide|start|see|read|use|try) (with |to )?my\s*$/i, (x) => x.replace(/my(\s*)$/i, 'the$1'));
 };
 const KEEP = '.md-testimonial,.review-slider-item,blockquote,.comment,.md-blog-article--content,.md-detail-info,.detail-info,[class*=description-wrap],textarea,script,style,[contenteditable]';
 const publicly = () => {

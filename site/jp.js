@@ -44,6 +44,8 @@ function choose() {
 
 /* Lofty's agent list has one agent on it, and About says it all better */
 if (path === '/agents' && self === top) location.replace('/about');
+/* Lofty's own snapshot page asks for a search it doesn't show on a phone. Without a search in the address, the page with the numbers opens instead */
+if (path === '/snapshot' && !location.search && self === top) location.replace('/central-oregon-market-snapshot');
 /* the blog opens on its articles: a shorter top, set before the view is drawn so nothing jumps */
 if (path === '/blog') { const s = document.createElement('style'); s.textContent = '#app#app .md-banner.standard .banner{min-height:min(48svh,430px)!important}#app#app .md-banner.standard .title-container{padding-top:clamp(190px,28svh,250px)!important;padding-bottom:26px!important}#app#app .md-blog-list{padding-top:clamp(26px,3.4vw,56px)!important}'; document.head.append(s); }
 

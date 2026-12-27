@@ -1,6 +1,6 @@
 /* "Guess the Price": five homes for sale a day, the same five for everyone, then "Now try to stump me", which sends a homeowner's address to James.
    Opens over any page at #guess, from [data-guess] and from its band on the homepage, which is the first question of the day: is this home listed for more or less than a round number? Which homes: data/guess.json (scripts/update_guess.py). What they are and cost: the site's own feed, asked at the moment of playing.
-   MLS rules this keeps to (Oregon Data Share, section 5-3): every home shows its listing office and the MLS as the source, homes are picked by town and price only, nothing about a listing is changed, and "Show me the price" is always there, so a price is never locked away.
+   MLS rules this keeps to (Oregon Datashare, section 5-3): every home shows its listing office and the MLS as the source, homes are picked by town and price only, nothing about a listing is changed, and "Show me the price" is always there, so a price is never locked away.
    Loaded by pages.js. */
 if (self.JPGUESS) await new Promise(() => {}); self.JPGUESS = 1;
 const $ = (s, r) => (r || document).querySelector(s), root = document.documentElement, calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -95,7 +95,7 @@ function build() {
     + '<div class="track" aria-hidden="true" hidden><i class="you-i"></i><span class="you-t">You</span><i class="ask-i"></i><span class="ask-t">Asking</span></div><button type="button" class="go lock"></button><button type="button" class="skip">Show me the price</button></div></div>'
     + '<div class="over" hidden><div class="res"><div><h2 class="score" tabindex="-1"></h2><p class="say"></p><div class="send"><p class="msg"></p><button type="button" class="go share">Text it to a friend</button></div></div><ul class="rows"></ul></div>'
     + '<div class="stump"><div><div><h3 tabindex="-1">Now try to stump me.</h3><p class="big">Give me your address and I\u2019ll guess what your home would list for. You\u2019ll get a number, plus a short video of how I got there, within one business day.</p></div><div class="mine"></div></div></div>'
-    + '<div class="foot"><b>James Page, Engel & V\u00f6lkers Bend, ' + NUM + '</b>Homes shown are listed by the offices named with them. Source: Oregon Data Share. This information is for your personal, non-commercial use to find a home you may want to buy. It is deemed reliable but not guaranteed accurate by the MLS. Homes are picked at random by town and price range.</div></div>';
+    + '<div class="foot"><b>James Page, Engel & V\u00f6lkers Bend, ' + NUM + '</b>Homes shown are listed by the offices named with them. Source: Oregon Datashare. This information is for your personal, non-commercial use to find a home you may want to buy. It is deemed reliable but not guaranteed accurate by the MLS. Homes are picked at random by town and price range.</div></div>';
   $('.start', D).style.setProperty('--pic', 'url("' + BASE + 'home/' + (small ? 'ht' : 'hw') + '.avif")'); $('.top small', D).textContent = nice(today());
   document.body.append(D); form();
   $('.x', D).addEventListener('click', () => D.close());
@@ -210,7 +210,7 @@ const line = (h) => { const n = h.a * (+h.id.slice(-1) % 2 ? 1.22 : .8), s = n <
     hd.append(el('p', '', 'Here\u2019s the first of today\u2019s five.'));
     const f = el('figure'), g = el('img'), two = el('div', 'two'); f.dataset.guess = 'look'; g.alt = 'Photo of a home for sale in ' + lead.town; g.decoding = 'async'; g.onerror = () => { g.onerror = null; g.src = lead.pic; }; g.src = lead.w; f.append(g);
     two.append(btn('', 'less', 'Less', 'M12 5v14M5.5 12.5L12 19l6.5-6.5'), btn('', 'more', 'More', 'M12 19V5M5.5 11.5L12 5l6.5 6.5'));
-    q.append(el('h3', 'ask-m', 'Is this ' + lead.town + ' home listed for more or less than ' + usd(lead.line) + '?'), el('p', 'fx', lead.facts), two, btn('see', 'show', 'Just show me the price'), el('p', 'by', lead.by + (/[.]$/.test(lead.by) ? '' : '.') + ' Source: Oregon Data Share.')); i.append(hd, f, q);
+    q.append(el('h3', 'ask-m', 'Is this ' + lead.town + ' home listed for more or less than ' + usd(lead.line) + '?'), el('p', 'fx', lead.facts), two, btn('see', 'show', 'Just show me the price'), el('p', 'by', lead.by + (/[.]$/.test(lead.by) ? '' : '.') + ' Source: Oregon Datashare.')); i.append(hd, f, q);
   };
   redo(); const get = async () => { try { const { five } = await plan(), x = pick(five[0], await once(five[0]), five, new Set()); if (!x) return; const h = shape(x); h.line = line(h); lead = h; if (!D || !D.open) redo(); } catch (e) { /* the plain band stays */ } };
   if (!self.IntersectionObserver) { get(); return; } const o = new IntersectionObserver((e) => { if (e.some((x) => x.isIntersecting)) { o.disconnect(); get(); } }, { rootMargin: '1600px 0px' }); o.observe(b);

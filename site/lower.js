@@ -149,7 +149,7 @@ async function counts() {
   if (!data || Date.now() - new Date(data.checked + 'T12:00:00Z') > 4 * 864e5) return; /* an old count is no count */
   $$('#app .md-featured-area a').forEach((a) => { const t = $('.site-title', a), k = t && TOWN[t.textContent.replace(/\u00a0/g, ' ').trim().toLowerCase()], n = k && data.towns[k]; if (n && !$('.ct', a)) t.append(el('span', 'ct', n.toLocaleString('en-US') + ' for sale')); });
   const B = $('#app .jp-links'), N = data.links; if (!B || !N) return; let any = 0; $$('li>a', B).forEach((a) => { if ($('.cn', a)) return; const n = N[a.textContent.trim()]; if (n) { a.append(el('span', 'cn', n.toLocaleString('en-US'))); any = 1; } });
-  if (any && !$('.cn-n', B.parentElement)) B.after(el('p', 'cn-n', 'Homes for sale in Deschutes, Crook and Jefferson counties on ' + new Date(data.checked + 'T12:00:00').toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) + '. Source: Oregon Data Share.'));
+  if (any && !$('.cn-n', B.parentElement)) B.after(el('p', 'cn-n', 'Homes for sale in Deschutes, Crook and Jefferson counties on ' + new Date(data.checked + 'T12:00:00').toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) + '. Source: Oregon Datashare.'));
 }
 
 /* ---------- 6. prices by town: highest first, or fastest first, and the rows trade places ---------- */
