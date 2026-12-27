@@ -565,6 +565,21 @@ if (!SELLING && !/^\/(reviews|about|compare-towns)?$/.test(path)) part(() => { c
 /* the loan form named every box twice */
 if (path === '/mortgage-lender') { const s = document.createElement('style'); s.textContent = '#app#app .md-form.column .input-container .label-top{display:none!important}#app#app .md-form.column .input-container :is(input,textarea)::placeholder{color:transparent!important}'; document.head.append(s); }
 if (path === '/reviews') part(() => { const b = $('main .jp-hero .jp-btns'), c = b && $('a[href="/compare-towns"]', b), t = b && $('a[href="/contact"]', b); if (c && t) { c.remove(); t.classList.remove('jp-btn--ghost'); } });
+/* ---------- from the audit of December 26, 2026 ---------- */
+/* the header's phone link holds the number twice, once for each layout, so it gets one name. The footer's gets a taller place to tap */
+part(() => $$('.md-header a[href^="tel:"]').forEach((a) => { if (!a.closest('.jpn') && a.getAttribute('aria-label') !== 'Call 541.280.3400') a.setAttribute('aria-label', 'Call 541.280.3400'); }));
+{ const s = document.createElement('style'); s.textContent = '#app#app .md-footer a[href^="tel:"]{display:inline-block;min-height:24px;line-height:24px!important}'
+  /* the homepage's sections are put in order by the styles. Browsers that know reading-flow then read and tab through them in that same order */
+  /* words come up the screen at full strength: starting them see-through left headings hard to read, and Google marked them down for it */
+  + '@keyframes jp-rise{from{translate:0 34px}}#app#app .agent-detail .more a{display:inline-block;min-height:24px;line-height:24px}'
+  + '#app:has(.jo),#app:has(.jh),main:has(>.jo),main:has(>.jh){reading-flow:flex-visual}'; document.head.append(s); }
+/* one main heading on a page, and no level left out, for people who listen to it. Nothing changes on screen */
+part(() => { const H = $$('main h1,main h2,main h3,main h4,main h5,main h6').filter((h) => !h.closest('dialog,[aria-hidden=true],.md-footer,.md-header')); let last = 0, one = false;
+  H.forEach((h) => { const real = !h.dataset.jpl && +h.getAttribute('aria-level') || +h.tagName[1]; let n = real === 1 && one ? 2 : real; if (last) n = Math.min(n, last + 1); if (real === 1) one = true; last = n; if (n !== real) { h.dataset.jpl = 1; if (h.getAttribute('aria-level') !== String(n)) h.setAttribute('aria-level', n); } else if (h.dataset.jpl) { delete h.dataset.jpl; h.removeAttribute('aria-level'); } }); });
+/* a link to one policy opens with its text on screen, not at the top of the page */
+if (path === '/site/privacy-terms' && location.hash.length > 1) until(() => { const a = $$('main a').find((x) => x.getAttribute('href') === location.hash); return a && a.offsetHeight && a; }, (a) => { a.click(); setTimeout(() => { const y = a.getBoundingClientRect().top + scrollY - 96; if (scrollY < y - 200) scrollTo({ top: y, behavior: 'instant' }); }, 400); }, 15000);
+/* the form doesn't ask how somebody wants to hear back */
+if (path === '/contact') part(() => $$('main p').forEach((p) => p.childNodes.forEach((n) => { if (n.nodeType === 3 && n.data.includes('follow up the way you prefer')) n.data = n.data.replace(/I(.)ll follow up the way you prefer/, 'I$1ll call, text or email you back'); })));
 /* what the link does, and the booking page it does it on */
 if (path === '/bend-neighborhoods') part(() => $$('main a').forEach((a) => { if (/^book a consultation$/i.test(a.textContent.trim())) { a.textContent = 'Set up a time to talk'; a.href = '/meeting/844772496581727/james_page'; } }));
 /* James works all over the region, and the page's title and questions still name Bend */

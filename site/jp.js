@@ -93,7 +93,7 @@ function place() {
   pen.font = '600 100px JPC, "Crimson Text", Georgia, serif'; const m = pen.measureText(now.word), wide = m.width / 100 - .03 * now.word.length, asc = m.fontBoundingBoxAscent / 100, des = m.fontBoundingBoxDescent / 100;
   const ox = (w - L.iw * s) / 2, tall = L.k === 't', keep = tall ? .87 : .80, hid = tall ? .36 : .46, top = (w < 1180 ? 54 : 88) + (tall ? 22 : 26), n = L.r.length - 1;
   let em = keep * w / wide, base = 0;
-  for (let t = 0; t < 4; t++) { const half = wide * em / 2; let hi = 1e9, sum = 0, c = 0; for (let i = 0; i <= n; i++) { const x = ox + i / n * L.iw * s; if (Math.abs(x - w / 2) > half) continue; const y = L.r[i] / 1000 * L.ih * s - lift; hi = Math.min(hi, y); sum += y; c++; } const dip = hid * (.42 + .58 * Math.min(1, (sum / c - hi) / (em * .12))); base = Math.max(hi + dip * em * .66, sum / c - em * .10); em = Math.min(keep * w / wide, (base - top) / .70); }
+  for (let t = 0; t < 4; t++) { const half = wide * em / 2; let hi = 1e9, sum = 0, c = 0; for (let i = 0; i <= n; i++) { const x = ox + i / n * L.iw * s; if (Math.abs(x - w / 2) > half) continue; const y = L.r[i] / 1000 * L.ih * s - lift; hi = Math.min(hi, y); sum += y; c++; } const dip = hid * (.42 + .58 * Math.min(1, (sum / c - hi) / (em * .12))); base = path === '/mortgage-lender' ? hi + em * .05 : Math.max(hi + dip * em * .66, sum / c - em * .10); /* the foot of the L in Loans has nothing under it to be read by, so that word stands on the ridge */ em = Math.min(keep * w / wide, (base - top) / .70); }
   W.style.fontSize = em.toFixed(1) + 'px'; W.style.left = (w / 2 - wide * em / 2).toFixed(1) + 'px'; W.style.top = (base - ((1 - asc - des) / 2 + asc) * em).toFixed(1) + 'px';
   return L;
 }
