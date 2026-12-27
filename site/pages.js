@@ -528,7 +528,7 @@ const ended = (t) => {
 const cards = () => {
   $$('.house-status .status-text').forEach((e) => { const t = e.textContent.trim(), b = e.closest('.house-status'); if (/^Open\s/i.test(t)) b.classList.toggle('jp-over', ended(t)); else b.classList.remove('jp-over'); });
   /* a home that sold for its asking price doesn't show the same price twice, once crossed out */
-  $$('.sold-container del,.house-detail del').forEach((e) => { const now = e.closest('.house-detail,.sold-container'), q = e.closest('p') || e, a = (now.textContent.match(/\$\s?[\d,]+/) || [''])[0].replace(/\s/g, ''); q.classList.toggle('jp-same', a === e.textContent.replace(/\s/g, '')); });
+  $$('.house-initial-price').forEach((q) => { const p = $('.house-sold-price', q.parentElement), n = (e) => e.textContent.replace(/\s/g, ''); q.classList.toggle('jp-same', !!p && n(p) === n(q)); });
 };
 part(cards); setInterval(() => { if (!document.hidden) cards(); }, 4000);
 /* links and titles that say what they open */
@@ -536,14 +536,16 @@ part(() => {
   const at = path.match(/^\/neighborhood\/\d+\/([a-z-]+)/), T = at && at[1].split('-').map((w) => w[0].toUpperCase() + w.slice(1)).join(' '), put = (e, t) => { if (!e) return; const w = document.createTreeWalker(e, NodeFilter.SHOW_TEXT); let n, first; while ((n = w.nextNode())) { const v = n.nodeValue.trim(); if (!v || !/[a-z]/i.test(v)) continue; if (!first) { first = 1; if (v !== t) n.nodeValue = t; } else n.nodeValue = ''; } if (e.tagName === 'A' && e.getAttribute('aria-label') !== t) e.setAttribute('aria-label', t); if (e.classList.contains('mg-more')) e.classList.add('jp-said'); };
   if (T) {
     $$('main .mg-more[href*="/listing"]').forEach((a) => put(a, 'See all homes for sale in ' + T));
-    $$('main h2').forEach((h) => { const t = h.textContent.trim(); const n = /^listings$/i.test(t) ? 'On the market now' : /^get more information$/i.test(t) ? 'Ask about homes in ' + T : ''; if (n) { h.textContent = n; h.classList.add('jp-said'); } });
+    $$('main h2,main .mg-title,main .mg-title p').forEach((h) => { if (h.children.length) return; const t = h.textContent.trim(), n = /^(featured )?listings$/i.test(t) ? 'On the market now' : /^get more information$/i.test(t) ? 'Ask about homes in ' + T : ''; if (n) { h.textContent = n; h.classList.add('jp-said'); } });
     $$('.md-nbr-info p').forEach((p) => { if (!p.children.length && /^\s*Here you can browse homes for sale in /.test(p.textContent)) p.textContent = 'Questions about a listing, or what homes are selling for here? Call or text me at 541.280.3400.'; });
   }
   if (path === '/') { const a = $('.md-house .mg-more[data-all]'); if (a) a.setAttribute('aria-label', 'See all homes for sale'); put($('.md-blog .mg-more'), 'See all articles'); const h = $('.md-featured-area .featured-area-title h2'); if (h) h.setAttribute('aria-label', 'Homes for sale in all seven towns'); }
 });
 /* pages the counties have moved: the old addresses only reach a general page now */
 const MOVED = [[/deschutes(county)?\.(gov|org)\/cd\/page\/onsiteseptic/i, 'https://www.deschutescounty.gov/546/OnsiteSeptic'], [/deschutes(county)?\.(gov|org)\/cd\/page\/tumalo-community-plan-update/i, 'https://www.deschutescounty.gov/DocumentCenter/View/8881/Appendix-B---Tumalo-Community-Plan'], [/deschutes(county)?\.(gov|org)\/road\/page\/weekly-road-construction-update/i, 'https://ktvz.com/?p=1429118'], [/deschutes(county)?\.(gov|org)\/finance\/page\/transient-lodging-tax/i, 'https://www.deschutescounty.gov/719/Transient-Lodging-Tax']];
-part(() => $$('main a[href*="/page/"]').forEach((a) => { for (const [re, to] of MOVED) if (re.test(a.href)) { a.href = to; if (/ktvz/.test(to)) a.textContent = 'KTVZ, new roundabouts on U.S. 20 between Bend and Tumalo'; } }));
+part(() => $$('main a[href*="/page/"]').forEach((a) => { for (const [re, to] of MOVED) if (re.test(a.href)) { a.href = to; if (/ktvz/.test(to)) {
+    const n = a.previousSibling, own = n && n.nodeType === 3 && / ODOT built new roundabouts[^]*Riley Road that\s*$/.test(n.nodeValue); if (own) n.nodeValue = n.nodeValue.replace(/ ODOT built new roundabouts[^]*$/, ' ');
+    a.textContent = own ? 'Four new roundabouts have been built on U.S. 20 between Bend and Tumalo' : 'KTVZ, new roundabouts on U.S. 20 between Bend and Tumalo'; } } }));
 
 part(() => $$('.md-house .mg-title :is(p,h2,span),.md-house .mg-title').forEach((e) => { if (!e.children.length && e.textContent.trim() === 'FEATURED LISTINGS') e.textContent = 'Featured listings'; }));
 /* ---------- the next step fits the page (December 26, 2026): people selling get the pricing plan, not the tool that compares cities for buyers ---------- */
