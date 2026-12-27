@@ -544,7 +544,7 @@ part(() => {
 /* pages the counties have moved: the old addresses only reach a general page now */
 const MOVED = [[/deschutes(county)?\.(gov|org)\/cd\/page\/onsiteseptic/i, 'https://www.deschutescounty.gov/546/OnsiteSeptic'], [/deschutes(county)?\.(gov|org)\/cd\/page\/tumalo-community-plan-update/i, 'https://www.deschutescounty.gov/DocumentCenter/View/8881/Appendix-B---Tumalo-Community-Plan'], [/deschutes(county)?\.(gov|org)\/road\/page\/weekly-road-construction-update/i, 'https://ktvz.com/?p=1429118'], [/deschutes(county)?\.(gov|org)\/finance\/page\/transient-lodging-tax/i, 'https://www.deschutescounty.gov/719/Transient-Lodging-Tax']];
 part(() => $$('main a[href*="/page/"]').forEach((a) => { for (const [re, to] of MOVED) if (re.test(a.href)) { a.href = to; if (/ktvz/.test(to)) {
-    const n = a.previousSibling, own = n && n.nodeType === 3 && / ODOT built new roundabouts[^]*Riley Road that\s*$/.test(n.nodeValue); if (own) n.nodeValue = n.nodeValue.replace(/ ODOT built new roundabouts[^]*$/, ' ');
+    const n = a.previousSibling, own = n && n.nodeType === 3 && / ODOT built new roundabouts[^]*Riley Road that\s*$/.test(n.nodeValue); if (own) { n.nodeValue = n.nodeValue.replace(/ ODOT built new roundabouts[^]*$/, ' '); const x = a.nextSibling; if (x && x.nodeType === 3) x.nodeValue = x.nodeValue.replace(/^\s*in\s+November\s+2023/, ''); }
     a.textContent = own ? 'Four new roundabouts have been built on U.S. 20 between Bend and Tumalo' : 'KTVZ, new roundabouts on U.S. 20 between Bend and Tumalo'; } } }));
 
 part(() => $$('.md-house .mg-title :is(p,h2,span),.md-house .mg-title').forEach((e) => { if (!e.children.length && e.textContent.trim() === 'FEATURED LISTINGS') e.textContent = 'Featured listings'; }));
