@@ -163,6 +163,14 @@ def main():
             out["population"][county] = {"year": int(d[:4]), "value": round(v * 1000)}
         except Exception as e:
             problems.append(f"{county} population: {e}")
+    # Portland State certifies the new year months before the federal series has it, and the rest of the site uses it. One page, one number.
+    try:
+        p = json.loads((ROOT / "data" / "facts.json").read_text())["people"]
+        for county, c in p["counties"].items():
+            if county in out["population"] and p["year"] >= out["population"][county]["year"]:
+                out["population"][county] = {"year": p["year"], "value": c["now"]}
+    except Exception as e:
+        problems.append(f"Portland State population: {e}")
     if set(out["towns"]) != set(TOWNS):
         sys.exit("Missing towns: " + "; ".join(problems))
     OUT.write_text(json.dumps(out, indent=1) + "\n")
