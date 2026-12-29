@@ -12,18 +12,18 @@
       "source": "Freddie Mac"
     },
     "fha": {
-      "rate": 7.04,
-      "date": "2026-12-23",
+      "rate": 7.0,
+      "date": "2026-12-28",
       "source": "Optimal Blue via FRED"
     },
     "va": {
-      "rate": 6.84,
-      "date": "2026-12-23",
+      "rate": 6.9,
+      "date": "2026-12-28",
       "source": "Optimal Blue via FRED"
     },
     "jumbo": {
-      "rate": 7.18,
-      "date": "2026-12-23",
+      "rate": 7.38,
+      "date": "2026-12-28",
       "source": "Optimal Blue via FRED"
     }
   }
