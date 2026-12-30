@@ -238,23 +238,23 @@
    "year": {
     "from": "2026-01",
     "to": "2026-11",
-    "sales": 287,
+    "sales": 288,
     "median": 385000,
-    "daysToClose": 105
+    "daysToClose": 104
    },
    "month": {
     "from": "2026-11",
     "to": "2026-11",
-    "sales": 18,
-    "median": 392010,
-    "daysToClose": 170
+    "sales": 19,
+    "median": 399020,
+    "daysToClose": 158
    },
    "recent": {
     "from": "2026-09",
     "to": "2026-11",
-    "sales": 70,
-    "median": 378750,
-    "daysToClose": 123
+    "sales": 71,
+    "median": 385000,
+    "daysToClose": 122
    },
    "singleFamily3Months": {
     "from": "2026-09",
@@ -305,8 +305,8 @@
      385000
     ],
     "2026-11": [
-     18,
-     392010
+     19,
+     399020
     ]
    }
   },
@@ -589,22 +589,22 @@
    "year": {
     "from": "2026-01",
     "to": "2026-11",
-    "sales": 3743,
+    "sales": 3744,
     "median": 642000,
     "daysToClose": 80
    },
    "month": {
     "from": "2026-11",
     "to": "2026-11",
-    "sales": 222,
+    "sales": 223,
     "median": 615000,
-    "daysToClose": 108
+    "daysToClose": 107
    },
    "recent": {
     "from": "2026-09",
     "to": "2026-11",
-    "sales": 914,
-    "median": 647000,
+    "sales": 915,
+    "median": 645000,
     "daysToClose": 96
    }
   },
