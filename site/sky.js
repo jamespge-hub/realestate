@@ -66,10 +66,11 @@ void main(){vec2 p=vec2(gl_FragCoord.x,uRes.y-gl_FragCoord.y)/uPx;float w=uRes.x
  c=mix(c,mix(vec3(1.,.82,.55),vec3(1.,.99,.95),uDay),disc*.97);
  c=mix(c,mix(uS[0],uS[1],.5),uFog*(1.-smoothstep(0.,.32,t))*.80);
  c+=(hash(gl_FragCoord.xy+fract(uT)*61.)-.5)/170.;o=vec4(c,1.);}`;
+/* the cutout is read at full size, outside any if: read inside one, its blurred copies came up along the photo's top edge as a thin line across the sky */
 const FS_LAND = HEAD + NOISE + `uniform sampler2D uPic,uCut;uniform vec2 uRes,uOff,uSun,uDrift,uFall;uniform vec4 uP;uniform float uPx,uKeep,uDay,uCover,uFog,uMist,uSnow,uRain,uT,uSunI,uHaze,uMoonI;uniform vec3 uShade,uLit,uAir,uGlow;out vec4 o;
 void main(){vec2 p=vec2(gl_FragCoord.x,uRes.y-gl_FragCoord.y)/uPx;float w=uRes.x/uPx;vec2 uv=(p-uP.xy)/uP.zw;
  float dep=mix(.22,1.,smoothstep(.02,.95,uv.y));vec2 q=(uv-.5)*(1.-.012*dep)+.5+uOff*dep;q.y=min(q.y,.998);
- float a=q.y<0.?0.:texture(uCut,q).r;vec4 res=vec4(0.);
+ float a=textureLod(uCut,clamp(q,vec2(.001),vec2(.999)),0.).r*step(.006,q.y);vec4 res=vec4(0.);
  if(a>.003){vec3 s=texture(uPic,clamp(q,vec2(.001),vec2(.999))).rgb;vec3 l=pow(s,vec3(2.2));float y=dot(l,vec3(.25,.65,.10));float warm=smoothstep(1.35,2.6,l.r/(l.b+.012))*smoothstep(.015,.12,l.r);
   vec3 c=mix(vec3(y),l,uKeep)*mix(uShade,uLit,warm);
   /* moonlight finds the snow */
