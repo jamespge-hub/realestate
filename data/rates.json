@@ -2,28 +2,28 @@
   "checked": "2026-12-31",
   "loans": {
     "30": {
-      "rate": 7.21,
-      "date": "2026-12-24",
+      "rate": 7.25,
+      "date": "2026-12-31",
       "source": "Freddie Mac"
     },
     "15": {
-      "rate": 6.59,
-      "date": "2026-12-24",
+      "rate": 6.63,
+      "date": "2026-12-31",
       "source": "Freddie Mac"
     },
     "fha": {
-      "rate": 7.02,
-      "date": "2026-12-29",
+      "rate": 7.05,
+      "date": "2026-12-30",
       "source": "Optimal Blue via FRED"
     },
     "va": {
-      "rate": 6.82,
-      "date": "2026-12-29",
+      "rate": 6.78,
+      "date": "2026-12-30",
       "source": "Optimal Blue via FRED"
     },
     "jumbo": {
-      "rate": 7.54,
-      "date": "2026-12-29",
+      "rate": 7.22,
+      "date": "2026-12-30",
       "source": "Optimal Blue via FRED"
     }
   }
