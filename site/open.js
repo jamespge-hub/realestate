@@ -529,7 +529,7 @@ let sharper = null, busy = 0, moved = 0; ['pointermove', 'pointerdown', 'touchmo
 /* on the way back up the first screen's button waits until the map's own button and towns are gone (u > START + .5 below), or the two lie on top of each other */
 /* one nudge of the scroll brings the night; it takes its own time, and a little less when the visitor keeps scrolling */
 let full = false, v = 0, aim = START, there = 0, stay = null, kindWas = kind();
-const FAST = [[START, 1.0], [3.1, 1.05], [3.5, .84], [3.95, .66], [4.6, .8], [5.3, .62], [6.4, .8]], pacing = (t) => { let i = 0; while (i < FAST.length - 2 && t > FAST[i + 1][0]) i++; const a = FAST[i], b = FAST[i + 1]; return mix(a[1], b[1], clamp((t - a[0]) / (b[0] - a[0]), 0, 1)); };
+const FAST = [[START, 1.9], [3.1, 1.9], [3.5, 1.5], [3.95, 1.1], [4.6, .8], [5.3, .62], [6.4, .8]], pacing = (t) => { let i = 0; while (i < FAST.length - 2 && t > FAST[i + 1][0]) i++; const a = FAST[i], b = FAST[i + 1]; return mix(a[1], b[1], clamp((t - a[0]) / (b[0] - a[0]), 0, 1)); };
 const NUDGE = .035;
 /* the ways on from the first screen and from the map */
 const roll = (y) => scrollTo({ top: y, behavior: calm ? 'instant' : 'smooth' }), from0 = () => scrollY + sec.getBoundingClientRect().top;
@@ -550,8 +550,8 @@ dnB.addEventListener('click', () => go4(2)); upB.addEventListener('click', () =>
 function fly(s, dt, now) {
   if (u > HOMES - .12) there = there || now; else if (u < 3) there = 0;
   let go = aim = stay !== null ? stay : s < NUDGE ? START : HOMES; if (free && go !== HOMES) { leave(1); go = aim = HOMES; } if (go > START && u === START && (dim < .2 || G3 && !F.seen)) return;
-  const far = go - u, top = far < 0 ? 2.3 : pacing(u) * (1 + .9 * clamp((s - .35) / 1.2, 0, 1)), want = clamp(far * 3, -top, top);
-  v += (want - v) * (1 - Math.exp(-dt * 5)); u += v * dt; if (Math.abs(far) < .002 && Math.abs(v) < .02 || u < START) { u = Math.max(go, START); v = 0; } else busy = now;
+  const far = go - u, top = far < 0 ? 2.3 : pacing(u) * (1 + .9 * clamp((s - .35) / 1.2, 0, 1)), want = clamp(far * 4, -top, top);
+  v += (want - v) * (1 - Math.exp(-dt * 8)); u += v * dt; if (Math.abs(far) < .002 && Math.abs(v) < .02 || u < START) { u = Math.max(go, START); v = 0; } else busy = now;
 }
 /* standing still. While the photo covers it nothing is drawn at all. Once the lights are there, the picture is drawn once at the screen's own sharpness and then left alone, which is kinder to the battery too. Its clock stops meanwhile, so nothing jumps when it moves again */
 const FULL = small ? (apple ? 3900000 : 2300000) : 6200000; let settled = 0, crisp = 0, kept2 = null;
@@ -561,6 +561,9 @@ function sharpen(now, moves) {
   if (moves || F.opt.keep) { soften(now); return false; } if (crisp) return true; settled = settled || now; if (now - settled < 260) return false;
   kept2 = { p: F.opt.pixels, s: F.opt.samples, k: F.scale }; F.opt.pixels = Math.max(FULL, F.opt.pixels); F.opt.samples = Math.min(2, F.opt.samples); F.scale = 1; crisp = now; F.draw(now); return true;
 }
+/* the finger on the first screen, or the mouse on its button, is the visitor asking for the map: it starts then, not once the page has moved. Someone who does neither still costs no map load */
+const soon = () => { if (G3 && F && state === 2 && !F.begun && html.classList.contains('jo-tall')) { F.start(); wake(); } };
+room.addEventListener('touchstart', soon, { passive: true }); [ask, dnB].forEach((b) => b.addEventListener('pointerenter', soon));
 function frame(now) {
   if (over3) { raf = 0; return; } raf = near ? requestAnimationFrame(frame) : 0; if (now - (was || 0) < (small && now - busy > 7000 ? 30 : 10)) return; const gap = now - (was || now), dt = Math.min(.1, gap / 1000); was = now;
   if (G3 && F && state === 2 && !F.begun && html.classList.contains('jo-tall') && -sec.getBoundingClientRect().top > 8) F.start();
@@ -574,7 +577,7 @@ function paint(now, dt, gap) {
   const turning = tod !== todTo; if (turning) { const g = todTo - tod; tod = Math.abs(g) < .01 ? todTo : tod + clamp(g * (1 - Math.exp(-dt * 7)), -dt * 5, dt * 5); busy = now; if (tod === todTo) drawDial(); }
   const kk = kind(); if (kk !== kindWas) { kindWas = kk; plan(); }
   if (sharper && u > 3.8 && v === 0) sharper();
-  if (u > 2.92) lit = Math.min(1, lit + dt / 2.6); else if (u < 2.88) lit = 0;
+  if (u > 2.92) lit = Math.min(1, lit + dt / 1.5); else if (u < 2.88) lit = 0;
   if (free && (u < 3.4 || u > 4.3)) { if (free.home || !free.done) { free = null; close(); back = null; if (town >= 0) { town = -1; press(); speak(-1); near3(-1); } } }
   drift(dt, now); laid(now); if (F.tQ && F.qk < 1) F.qk = Math.min(1, F.qk + dt / .9); if (mine && !free && u > 2.9 && u < 5.4) streets(mine, P.S.see);
   set(u); if (G3 && last) { const y = skyline(), m = roof(), z = t9() && y < m * (steep ? 1.2 : 1); if (z !== steep) { steep = z; sec.classList.toggle('steep', z); } } const t = u, r = ease(5.22, 5.86, t), open = !!(mine && mine.price), g = t > 4.98 ? 'dark' : t > 4.36 ? 'clear' : day > .5 && kv2() ? 'dark' : day > .5 && veil < .5 && !steep ? 'sky' : 'clear'; if (sec.dataset.ground !== g) { sec.dataset.ground = g; bar(); }
