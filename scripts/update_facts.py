@@ -7,7 +7,8 @@ import csv, datetime as dt, html, io, json, pathlib, re, time, urllib.error, url
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / "data" / "facts.json"
-ACS = "https://www2.census.gov/programs-surveys/acs/summary_file/{y}/table-based-SF/data/5YRData/acsdt5y{y}-{t}.dat"
+# The date in the address skips stored copies, which can hand out a file that is still locked.
+ACS = "https://www2.census.gov/programs-surveys/acs/summary_file/{y}/table-based-SF/data/5YRData/acsdt5y{y}-{t}.dat?d={d}"
 PSU = "https://www.pdx.edu/population-research/population-estimate-reports"
 PLACES = {"bend": "05800", "redmond": "61200", "prineville": "59850", "madras": "45250", "sisters": "67950", "lapine": "41050"}
 COUNTIES = {"deschutes": "017", "crook": "013", "jefferson": "031"}
@@ -42,8 +43,10 @@ def exists(url):
     try:
         raw(url, "HEAD")
         return True
-    except Exception:
-        return False
+    except urllib.error.HTTPError as e:
+        if e.code == 404:
+            return False
+        raise
 
 
 def words(url):
@@ -53,7 +56,7 @@ def words(url):
 
 def table(y, t, cols):
     out = {}
-    lines = get(ACS.format(y=y, t=t)).splitlines()
+    lines = get(ACS.format(y=y, t=t, d=dt.date.today())).splitlines()
     head = lines[0].split("|")
     at = [head.index(f"{t.upper()}_E{c:03d}") for c in cols]
     for line in lines[1:]:
@@ -64,9 +67,21 @@ def table(y, t, cols):
     return out
 
 
-def acs(old, this_year):
-    have = (old or {}).get("to", 0)
-    y = next((y for y in range(this_year, max(have, 2023), -1) if exists(ACS.format(y=y, t="b25077"))), None)
+def acs(old, today):
+    """The Census Bureau loads a new year weeks before its release date and keeps it locked (401) until then.
+    Until it opens, the year we have is the current one, so that is not a problem. Still locked in March is."""
+    try:
+        return newest_acs(old, today)
+    except urllib.error.HTTPError as e:
+        if e.code not in (401, 403) or not old or today >= dt.date(old["to"] + 3, 3, 1):
+            raise
+        print("census: the next year is loaded but not released yet, so", old["to"], "stays")
+        return old
+
+
+def newest_acs(old, today):
+    this_year, have = today.year, (old or {}).get("to", 0)
+    y = next((y for y in range(this_year, max(have, 2023), -1) if exists(ACS.format(y=y, t="b25077", d=dt.date.today()))), None)
     if not y:
         return old
     out = {"from": y - 4, "to": y, "places": {k: {} for k in PLACES}, "counties": {k: {} for k in COUNTIES}}
@@ -162,7 +177,7 @@ def main():
     today = (dt.datetime.now(dt.timezone.utc) - dt.timedelta(hours=8)).date()
     old = json.loads(OUT.read_text()) if OUT.exists() else {}
     out, seen, problems = {}, dict(old.get("seen", {})), []
-    for name, f in (("acs", lambda: acs(old.get("acs"), today.year)), ("people", lambda: people(old.get("people"))), ("permits", lambda: permits(old.get("permits"))), ("flights", flights), ("rent", rent)):
+    for name, f in (("acs", lambda: acs(old.get("acs"), today)), ("people", lambda: people(old.get("people"))), ("permits", lambda: permits(old.get("permits"))), ("flights", flights), ("rent", rent)):
         try:
             out[name] = f()
             seen[name] = today.isoformat()
